@@ -1,0 +1,74 @@
+# =================================================================================================
+# instances.yml — the tiny problems behind the interactive figures
+# =================================================================================================
+# One definition, two readers: the figures (JavaScript) and the "See it in R" chunks (HiGHS).
+# The R chunks assert that HiGHS agrees with `expect`, so a figure can never drift from the truth.
+#
+# Every instance has two variables, x and y, both >= 0.
+#   sense     max | min
+#   c         objective coefficients for x and y
+#   cons      constraints  a[1]*x + a[2]*y  (op)  b
+#   integer   true when x and y must be whole numbers
+#   box       plotting window [xmax, ymax]
+#   expect    the answer, as computed by HiGHS (checked by 90_support/tests/make_expected.R)
+# NOTE: write "y" in quotes. A bare y means TRUE in YAML, and the y-coordinate silently disappears.
+# =================================================================================================
+
+# ---- farm_lp: how many hectares of each action? (B2, B3, B8) -----------------------------------
+# x = hectares of forest restoration, y = hectares of coffee converted to agroforestry.
+# Benefit points per hectare: 7 and 6. Costs in $1000 per hectare: 4 and 2.
+# Labour in person-weeks per hectare: 1 and 3.
+farm_lp:
+  sense: max
+  integer: false
+  vars:
+    - {name: x, label: "Restoration (ha)"}
+    - {name: "y", label: "Agroforestry (ha)"}
+  c: [7, 6]
+  cons:
+    - {id: budget, label: "Budget", a: [4, 2], op: "<=", b: 40, unit: "$1000"}
+    - {id: labour, label: "Labour", a: [1, 3], op: "<=", b: 30, unit: "person-weeks"}
+    - {id: land_x, label: "Restorable land", a: [1, 0], op: "<=", b: 8, unit: "ha"}
+    - {id: land_y, label: "Convertible coffee", a: [0, 1], op: "<=", b: 9, unit: "ha"}
+  optional: {id: min_area, label: "Minimum area", a: [1, 1], op: ">=", b: 12}
+  box: [12, 12]
+  sweep: {cons: budget, from: 0, to: 60, step: 1}
+  expect: {x: 6, "y": 8, value: 90}
+
+# ---- nursery_bigm: a switch that turns planting on (B7) ----------------------------------------
+# x = hectares planted (any amount up to 10), y = 1 if a nursery is built, 0 if not.
+# Planting earns 3 per hectare; the nursery costs 40. Planting needs the nursery:  x <= M * y.
+# The figure lets the reader change M. The honest value is M = 10 (the land available).
+nursery_bigm:
+  sense: max
+  types: [C, B]
+  vars:
+    - {name: x, label: "Hectares planted"}
+    - {name: "y", label: "Nursery built (0 or 1)"}
+  c: [3, -40]
+  cons:
+    - {id: link, label: "Plant only if built", a: [1, -10], op: "<=", b: 0}
+    - {id: land, label: "Land available", a: [1, 0], op: "<=", b: 10, unit: "ha"}
+    - {id: one, label: "At most one nursery", a: [0, 1], op: "<=", b: 1}
+  bigm: {cons: link, default: 10, min: 10, max: 200, check: [10, 20, 50, 100, 200]}
+  box: [12, 1.2]
+  expect: {x: 0, "y": 0, value: 0}
+
+# ---- parcels_ip: whole parcels only (B4, B5, B6) -----------------------------------------------
+# x = restoration parcels, y = agroforestry parcels. Parcels come whole: 3.6 parcels is not a plan.
+# Benefit points per parcel: 3 and 4. Cost in $1000: 5 and 2. Labour in person-weeks: 5 and 8.
+# Chosen by search (see the build plan, Task 2) because it teaches well:
+#   the fractional optimum is (3.6, 2.5); rounding to the nearest whole numbers is not allowed;
+#   rounding down gives 17; the true whole-number optimum is far away at (1, 4), worth 19.
+parcels_ip:
+  sense: max
+  integer: true
+  vars:
+    - {name: x, label: "Restoration parcels"}
+    - {name: "y", label: "Agroforestry parcels"}
+  c: [3, 4]
+  cons:
+    - {id: budget, label: "Budget", a: [5, 2], op: "<=", b: 23, unit: "$1000"}
+    - {id: labour, label: "Labour", a: [5, 8], op: "<=", b: 38, unit: "person-weeks"}
+  box: [6, 6]
+  expect: {relaxed: {x: 3.6, "y": 2.5, value: 20.8}, x: 1, "y": 4, value: 19}

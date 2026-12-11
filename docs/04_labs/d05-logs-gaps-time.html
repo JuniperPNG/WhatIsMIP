@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Logs, gaps and time limits – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../04_labs/d06-sweeps.html" rel="next">
+<link href="../04_labs/d04-input-layers.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../04_labs/d01-three-ways.html">D. R labs</a></li><li class="breadcrumb-item"><a href="../04_labs/d05-logs-gaps-time.html">Logs, gaps and time limits</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#what-this-lab-is-for" id="toc-what-this-lab-is-for" class="nav-link active" data-scroll-target="#what-this-lab-is-for">What this lab is for</a></li>
+  <li><a href="#step-1.-one-model-three-ways-in" id="toc-step-1.-one-model-three-ways-in" class="nav-link" data-scroll-target="#step-1.-one-model-three-ways-in">Step 1. One model, three ways in</a></li>
+  <li><a href="#step-2.-read-the-same-numbers-in-two-logs" id="toc-step-2.-read-the-same-numbers-in-two-logs" class="nav-link" data-scroll-target="#step-2.-read-the-same-numbers-in-two-logs">Step 2. Read the same numbers in two logs</a></li>
+  <li><a href="#step-3.-steer-by-the-gap-and-the-clock" id="toc-step-3.-steer-by-the-gap-and-the-clock" class="nav-link" data-scroll-target="#step-3.-steer-by-the-gap-and-the-clock">Step 3. Steer by the gap and the clock</a></li>
+  <li><a href="#step-4.-compare-fairly" id="toc-step-4.-compare-fairly" class="nav-link" data-scroll-target="#step-4.-compare-fairly">Step 4. Compare fairly</a></li>
+  <li><a href="#things-that-bite" id="toc-things-that-bite" class="nav-link" data-scroll-target="#things-that-bite">Things that bite</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../04_labs/d01-three-ways.html">D. R labs</a></li><li class="breadcrumb-item"><a href="../04_labs/d05-logs-gaps-time.html">Logs, gaps and time limits</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Logs, gaps and time limits</h1>
+<p class="subtitle lead">How do you run one model on three solvers, steer each one by its log, and compare them fairly when the same run takes different times on different tries?</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="what-this-lab-is-for" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-lab-is-for">What this lab is for</h2>
+<p><a href="../02_theory/b06-solvers-and-logs.html">Module B6</a> taught how to read one solver’s log, and <a href="../02_theory/b08-bottleneck.html">module B8</a> measured why solving becomes the bottleneck. This lab puts one model in front of three solvers: <span class="g">HiGHS</span>, which this course uses throughout; <span class="g">GLPK</span>, an older open-source solver; and <span class="g">Gurobi</span>, a commercial one. It shows how the same model is handed to each, how to read and steer each by its log, and how to compare them without fooling yourself.</p>
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Interfaces</strong><span>One model, three ways in</span></li>
+  <li><strong>2. Logs</strong><span>The same numbers, differently printed</span></li>
+  <li><strong>3. Steer</strong><span>Gaps and time limits</span></li>
+  <li><strong>4. Compare</strong><span>Seeds, noise and fair summaries</span></li>
+</ol>
+<p><strong>Before you start.</strong> You need <code>highs</code>, and for step 1 <code>Rglpk</code>. <a href="https://www.gurobi.com/">Gurobi</a> needs a licence; its results here were run once and stored, so this page builds without it. The live chunks ran with highs 1.15.1.2, Rglpk 0.6.5.1.</p>
+</section>
+<section id="step-1.-one-model-three-ways-in" class="level2">
+<h2 class="anchored" data-anchor-id="step-1.-one-model-three-ways-in">Step 1. One model, three ways in</h2>
+<p>The model is lab D3’s coffee landscape at 14 by 14 plots, built by <code>coffee_model()</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/coffee.R"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">coffee_model</span>(<span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">3</span>, <span class="at">n_side =</span> <span class="dv">14</span>), <span class="at">budget =</span> <span class="fu">round</span>(<span class="fl">0.15</span> <span class="sc">*</span> <span class="dv">14</span><span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">variables =</span> <span class="fu">ncol</span>(m<span class="sc">$</span>A), <span class="at">constraints =</span> <span class="fu">nrow</span>(m<span class="sc">$</span>A))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   variables constraints </span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;         696         413</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><a href="https://highs.dev/">HiGHS</a> takes each constraint as a range, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>≤</mo><msup><mi>a</mi><mi>⊤</mi></msup><mi>x</mi><mo>≤</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">l \le a^\top x \le u</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math> for a missing side. That is how the course writes models.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>r_highs <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> m<span class="sc">$</span>obj, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> m<span class="sc">$</span>upper, <span class="at">A =</span> m<span class="sc">$</span>A, <span class="at">lhs =</span> m<span class="sc">$</span>lhs, <span class="at">rhs =</span> m<span class="sc">$</span>rhs,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                              <span class="at">types =</span> m<span class="sc">$</span>types, <span class="at">maximum =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                              <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">threads =</span> <span class="dv">1</span>L, <span class="at">mip_rel_gap =</span> <span class="dv">0</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">status =</span> r_highs<span class="sc">$</span>status_message, <span class="at">value =</span> <span class="fu">round</span>(r_highs<span class="sc">$</span>objective_value, <span class="dv">3</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    status     value </span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; "Optimal" "723.974"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><a href="https://www.gnu.org/software/glpk/">GLPK</a> and Gurobi take each constraint as one side and a direction: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>⊤</mi></msup><mi>x</mi><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a^\top x \le b</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\ge b</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">= b</annotation></semantics></math>. A short function turns one form into the other; a row with two finite sides would have to become two rows, and the function refuses it rather than guess.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>as_rows <span class="ot">&lt;-</span> <span class="cf">function</span>(m) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  eq <span class="ot">&lt;-</span> <span class="fu">is.finite</span>(m<span class="sc">$</span>lhs) <span class="sc">&amp;</span> <span class="fu">is.finite</span>(m<span class="sc">$</span>rhs) <span class="sc">&amp;</span> m<span class="sc">$</span>lhs <span class="sc">==</span> m<span class="sc">$</span>rhs</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  le <span class="ot">&lt;-</span> <span class="sc">!</span>eq <span class="sc">&amp;</span> <span class="fu">is.finite</span>(m<span class="sc">$</span>rhs)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  ge <span class="ot">&lt;-</span> <span class="sc">!</span>eq <span class="sc">&amp;</span> <span class="fu">is.finite</span>(m<span class="sc">$</span>lhs)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">any</span>(le <span class="sc">&amp;</span> ge)) <span class="fu">stop</span>(<span class="st">"FAIL-FAST: a row bounded on both sides; split it first."</span>, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">A =</span> m<span class="sc">$</span>A, <span class="at">sense =</span> <span class="fu">ifelse</span>(eq, <span class="st">"="</span>, <span class="fu">ifelse</span>(le, <span class="st">"&lt;"</span>, <span class="st">"&gt;"</span>)), <span class="at">rhs =</span> <span class="fu">ifelse</span>(eq <span class="sc">|</span> le, m<span class="sc">$</span>rhs, m<span class="sc">$</span>lhs))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">as_rows</span>(m)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(rows<span class="sc">$</span>sense)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;   = </span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 217 196</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Rglpk)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(m<span class="sc">$</span>obj)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>r_glpk <span class="ot">&lt;-</span> <span class="fu">Rglpk_solve_LP</span>(m<span class="sc">$</span>obj, rows<span class="sc">$</span>A, <span class="fu">c</span>(<span class="st">"="</span> <span class="ot">=</span> <span class="st">"=="</span>, <span class="st">"&lt;"</span> <span class="ot">=</span> <span class="st">"&lt;="</span>, <span class="st">"&gt;"</span> <span class="ot">=</span> <span class="st">"&gt;="</span>)[rows<span class="sc">$</span>sense], rows<span class="sc">$</span>rhs,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">types =</span> <span class="fu">ifelse</span>(m<span class="sc">$</span>types <span class="sc">==</span> <span class="st">"I"</span>, <span class="st">"I"</span>, <span class="st">"C"</span>), <span class="at">max =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                         <span class="at">bounds =</span> <span class="fu">list</span>(<span class="at">lower =</span> <span class="fu">list</span>(<span class="at">ind =</span> <span class="dv">1</span><span class="sc">:</span>n, <span class="at">val =</span> <span class="fu">rep</span>(<span class="dv">0</span>, n)), <span class="at">upper =</span> <span class="fu">list</span>(<span class="at">ind =</span> <span class="dv">1</span><span class="sc">:</span>n, <span class="at">val =</span> m<span class="sc">$</span>upper)),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>                         <span class="at">control =</span> <span class="fu">list</span>(<span class="at">tm_limit =</span> <span class="dv">60000</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">status =</span> r_glpk<span class="sc">$</span>status, <span class="at">value =</span> <span class="fu">round</span>(r_glpk<span class="sc">$</span>optimum, <span class="dv">3</span>))     <span class="co"># status 0 means solved to optimality</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  status   value </span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   0.000 723.974</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Gurobi’s R interface takes a list. This chunk is shown as typed, not run: the stored results in step 4 came from it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">A =</span> rows<span class="sc">$</span>A, <span class="at">obj =</span> m<span class="sc">$</span>obj, <span class="at">modelsense =</span> <span class="st">"max"</span>, <span class="at">rhs =</span> rows<span class="sc">$</span>rhs, <span class="at">sense =</span> rows<span class="sc">$</span>sense,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">vtype =</span> <span class="fu">ifelse</span>(m<span class="sc">$</span>types <span class="sc">==</span> <span class="st">"I"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>), <span class="at">lb =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(m<span class="sc">$</span>obj)), <span class="at">ub =</span> m<span class="sc">$</span>upper)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>r_gurobi <span class="ot">&lt;-</span> gurobi<span class="sc">::</span><span class="fu">gurobi</span>(model, <span class="fu">list</span>(<span class="at">Threads =</span> <span class="dv">1</span>, <span class="at">MIPGap =</span> <span class="dv">0</span>, <span class="at">TimeLimit =</span> <span class="dv">60</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">status =</span> r_gurobi<span class="sc">$</span>status, <span class="at">value =</span> r_gurobi<span class="sc">$</span>objval)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>All three find the same best income, 723,974 dollars a year. Three interfaces, three ways of saying “at most”, and one model. Write the model once, in one form, and convert it with a tested function; never retype it for each solver.</p>
+<p>Two names differ for the same idea, and they catch people out. GLPK reports success as status <code>0</code>; HiGHS says <code>"Optimal"</code>; Gurobi says <code>"OPTIMAL"</code>. Each also has its own name for the gap and the time limit: <code>mip_rel_gap</code> and <code>time_limit</code> in HiGHS, <code>MIPGap</code> and <code>TimeLimit</code> in Gurobi, and <code>tm_limit</code>, in milliseconds, in this GLPK interface.</p>
+</section>
+<section id="step-2.-read-the-same-numbers-in-two-logs" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-read-the-same-numbers-in-two-logs">Step 2. Read the same numbers in two logs</h2>
+<p>Both logs below are from the same model and the same settings, run once and stored. Lines that would identify the licence holder or the computer’s user were removed from Gurobi’s log, as they should be from any log you share.</p>
+<details class="code-fold">
+<summary>
+Show the HiGHS log
+</summary>
+<pre><code>MIP has 413 rows; 696 cols; 5922 nonzeros; 588 integer variables (500 binary)
+Coefficient ranges:
+  Matrix  [2e-02, 6e+00]
+  Cost    [4e-01, 9e+00]
+  Bound   [5e-01, 1e+00]
+  RHS     [1e+00, 3e+01]
+Presolving model
+325 rows, 505 cols, 5130 nonzeros  0s
+325 rows, 505 cols, 5022 nonzeros  0s
+Presolve reductions: rows 325(-88); columns 505(-191); nonzeros 5022(-900) 
+Solving MIP model with:
+   325 rows
+   505 cols (397 binary, 0 integer, 0 implied int., 108 continuous, 0 domain fixed)
+   5022 nonzeros
+Src: B =&gt; Branching; C =&gt; Central rounding; F =&gt; Feasibility pump; H =&gt; Heuristic;
+     I =&gt; Shifting; J =&gt; Feasibility jump; L =&gt; Sub-MIP; P =&gt; Empty MIP; R =&gt; Randomized rounding;
+     S =&gt; Solve LP; T =&gt; Evaluate node; U =&gt; Unbounded; X =&gt; User solution; Y =&gt; HiGHS solution;
+     Z =&gt; ZI Round; l =&gt; Trivial lower; p =&gt; Trivial point; u =&gt; Trivial upper; z =&gt; Trivial zero
+        Nodes      |    B&amp;B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+ J       0       0         0   0.00%   inf             664.902            Large        0      0      0         0     0.0s
+ R       0       0         0   0.00%   724.3885607     720.4683195        0.54%        0      0      0       259     0.1s
+27.5% inactive integer columns, restarting
+Model after restart has 111 rows, 289 cols (181 bin., 0 int., 0 impl., 108 cont., 0 dom.fix.), and 2597 nonzeros
+         0       0         0   0.00%   724.3885607     720.4683195        0.54%        0      0      0       259     0.1s
+ R       0       0         0   0.00%   724.3885607     723.2070574        0.16%        0      0      0       278     0.1s
+26.5% inactive integer columns, restarting
+Model after restart has 108 rows, 239 cols (132 bin., 0 int., 0 impl., 107 cont., 0 dom.fix.), and 2265 nonzeros
+         0       0         0   0.00%   724.3885607     723.2070574        0.16%        0      0      0       278     0.1s
+         0       0         0   0.00%   724.3885607     723.2070574        0.16%        0      0      0       278     0.1s
+ L       0       0         0   0.00%   724.1903396     723.9557554        0.03%      977     70      0       646     0.7s
+59.1% inactive integer columns, restarting
+Model after restart has 59 rows, 112 cols (54 bin., 0 int., 0 impl., 58 cont., 0 dom.fix.), and 939 nonzeros
+         0       0         0   0.00%   724.1901376     723.9557554        0.03%       31      0      0      5722     1.1s
+         0       0         0   0.00%   724.1901376     723.9557554        0.03%       31     31      0      5778     1.1s
+ B      89       6        41  85.40%   724.1839637     723.9742031        0.03%      712     77    716     18702     2.5s
+       199       0        99 100.00%   723.9742031     723.9742031        0.00%     1374    116   1179     23310     3.0s
+Solving report
+  Status            Optimal
+  Primal bound      723.974203051
+  Dual bound        723.974203051
+  Gap               0%
+  P-D integral      0.00404256002366
+  Solution status   feasible
+                    723.974203051 (objective)
+                    0 (bound viol.)
+                    4.18332035679e-13 (int. viol.)
+                    0 (row viol.)
+  Timing            3.05
+  Max sub-MIP depth 4
+  Nodes             199
+  Repair LPs        0
+  LP iterations     23310
+                    6441 (strong br.)
+                    1292 (separation)
+                    11395 (heuristics)</code></pre>
+</details>
+<details class="code-fold">
+<summary>
+Show the Gurobi log
+</summary>
+<pre><code>Gurobi 13.0.2 (win64, R) logging started Wed Nov 25 13:14:34 2026
+Set parameter TimeLimit to value 60
+Set parameter MIPGap to value 0
+Set parameter Seed to value 1
+Set parameter Threads to value 1
+--------------------------------------------
+--------------------------------------------
+Gurobi Optimizer version 13.0.2 build v13.0.2rc1 (win64 - Windows 11+.0 (26300.2))
+Thread count: 8 physical cores, 16 logical processors, using up to 1 threads
+Non-default parameters:
+TimeLimit  60
+MIPGap  0
+Seed  1
+Threads  1
+Optimize a model with 413 rows, 696 columns and 5922 nonzeros (Max)
+Model fingerprint: 0x5e985de6
+Model has 324 linear objective coefficients
+Variable types: 108 continuous, 588 integer (588 binary)
+Coefficient statistics:
+  Matrix range     [2e-02, 6e+00]
+  Objective range  [4e-01, 9e+00]
+  Bounds range     [5e-01, 1e+00]
+  RHS range        [1e+00, 3e+01]
+Found heuristic solution: objective 656.4384978
+Presolve removed 112 rows and 311 columns
+Presolve time: 0.02s
+Presolved: 301 rows, 385 columns, 4652 nonzeros
+Found heuristic solution: objective 668.8876646
+Variable types: 108 continuous, 277 integer (277 binary)
+Root relaxation: objective 7.243886e+02, 145 iterations, 0.00 seconds (0.00 work units)
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+     0     0  724.38856    0    9  668.88766  724.38856  8.30%     -    0s
+H    0     0                     711.3992171  724.38856  1.83%     -    0s
+H    0     0                     711.4194759  724.38856  1.82%     -    0s
+H    0     0                     721.6360432  724.38856  0.38%     -    0s
+H    0     0                     723.7871989  724.38856  0.08%     -    0s
+     0     0  724.30824    0   15  723.78720  724.30824  0.07%     -    0s
+     0     0  724.30824    0    9  723.78720  724.30824  0.07%     -    0s
+     0     0  724.30824    0   15  723.78720  724.30824  0.07%     -    0s
+H    0     0                     723.9557554  724.30083  0.05%     -    0s
+     0     0  724.29724    0   15  723.95576  724.29724  0.05%     -    0s
+     0     0  724.25626    0   17  723.95576  724.25626  0.04%     -    0s
+     0     0  724.24812    0   16  723.95576  724.24812  0.04%     -    0s
+     0     0  724.24749    0   17  723.95576  724.24749  0.04%     -    0s
+     0     0  724.24719    0   17  723.95576  724.24719  0.04%     -    0s
+     0     0  724.22550    0   20  723.95576  724.22550  0.04%     -    0s
+     0     0  724.21780    0   21  723.95576  724.21780  0.04%     -    0s
+     0     0  724.21763    0   22  723.95576  724.21763  0.04%     -    0s
+     0     0  724.20294    0   21  723.95576  724.20294  0.03%     -    0s
+     0     0  724.20142    0   22  723.95576  724.20142  0.03%     -    0s
+     0     0  724.19770    0   20  723.95576  724.19770  0.03%     -    0s
+     0     0  724.19758    0   18  723.95576  724.19758  0.03%     -    0s
+     0     0  724.19700    0   23  723.95576  724.19700  0.03%     -    0s
+     0     0  724.19699    0   23  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19699    0    9  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19699    0   16  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19699    0   16  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19699    0   20  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19699    0   21  723.95576  724.19699  0.03%     -    0s
+     0     0  724.19698    0   23  723.95576  724.19698  0.03%     -    0s
+     0     0  724.19696    0   24  723.95576  724.19696  0.03%     -    0s
+     0     0  724.19536    0   20  723.95576  724.19536  0.03%     -    0s
+     0     0  724.19456    0   20  723.95576  724.19456  0.03%     -    0s
+     0     0  724.19450    0   21  723.95576  724.19450  0.03%     -    0s
+     0     0  724.19294    0   21  723.95576  724.19294  0.03%     -    0s
+     0     0  724.19288    0   21  723.95576  724.19288  0.03%     -    0s
+     0     2  724.19279    0   21  723.95576  724.19279  0.03%     -    0s
+H    8     8                     723.9680497  724.19249  0.03%  13.1    0s
+*  343   125              11     723.9742031  724.12180  0.02%   9.4    0s
+Cutting planes:
+  Gomory: 2
+  Cover: 9
+  MIR: 44
+  Inf proof: 2
+  RLT: 2
+Explored 652 nodes (7840 simplex iterations) in 0.68 seconds (0.19 work units)
+Thread count was 1 (of 16 available processors)
+Solution count 10: 723.974 723.968 723.956 ... 656.438
+Optimal solution found (tolerance 0.00e+00)
+Best objective 7.239742030508e+02, best bound 7.239742030508e+02, gap 0.0000%</code></pre>
+</details>
+<p>The two logs print the same few quantities under different names.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What it is</th>
+<th>HiGHS log</th>
+<th>Gurobi log</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Size before and after presolve</td>
+<td>“MIP has … rows; … cols”, then “Presolve reductions”</td>
+<td>“Optimize a model with …”, then “Presolved: …”</td>
+</tr>
+<tr class="even">
+<td>Best plan found so far, the <span class="g">incumbent</span></td>
+<td>column “BestSol”; at the end, “Primal bound”</td>
+<td>column “Incumbent”; at the end, “Best objective”</td>
+</tr>
+<tr class="odd">
+<td>The proven limit on how good any plan can be</td>
+<td>column “BestBound”; at the end, “Dual bound”</td>
+<td>column “BestBd”; at the end, “best bound”</td>
+</tr>
+<tr class="even">
+<td>The <span class="g">gap</span> between them</td>
+<td>column “Gap”</td>
+<td>column “Gap”</td>
+</tr>
+<tr class="odd">
+<td>Work done</td>
+<td>columns “Proc.” (nodes) and “LpIters”</td>
+<td>“Explored … nodes (… simplex iterations)”</td>
+</tr>
+<tr class="even">
+<td>How it ended</td>
+<td>“Solving report”, “Status Optimal”</td>
+<td>“Optimal solution found”</td>
+</tr>
+</tbody>
+</table>
+<p>Read every log the same way: the size after presolve, how fast the incumbent and the bound close in on each other, and how it ended. Both logs also mark the plans their heuristics find, HiGHS with a letter in its “Src” column and Gurobi with an <code>H</code> at the start of the line, which shows how much of the speed comes from finding good plans early. HiGHS also restarts the search when presolve can remove many more columns, which it reports as “restarting”.</p>
+</section>
+<section id="step-3.-steer-by-the-gap-and-the-clock" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-steer-by-the-gap-and-the-clock">Step 3. Steer by the gap and the clock</h2>
+<p>The hardest of the three landscapes took HiGHS up to 46 seconds to prove its best plan. Give it five seconds.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>hard <span class="ot">&lt;-</span> <span class="fu">coffee_model</span>(<span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">8</span>, <span class="at">n_side =</span> <span class="dv">14</span>), <span class="at">budget =</span> <span class="fu">round</span>(<span class="fl">0.15</span> <span class="sc">*</span> <span class="dv">14</span><span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>quick <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> hard<span class="sc">$</span>obj, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> hard<span class="sc">$</span>upper, <span class="at">A =</span> hard<span class="sc">$</span>A, <span class="at">lhs =</span> hard<span class="sc">$</span>lhs, <span class="at">rhs =</span> hard<span class="sc">$</span>rhs,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                            <span class="at">types =</span> hard<span class="sc">$</span>types, <span class="at">maximum =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                            <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">threads =</span> <span class="dv">1</span>L, <span class="at">time_limit =</span> <span class="dv">5</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">status =</span> quick<span class="sc">$</span>status_message, <span class="at">incumbent =</span> <span class="fu">round</span>(quick<span class="sc">$</span>objective_value, <span class="dv">3</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">bound =</span> <span class="fu">round</span>(quick<span class="sc">$</span>info<span class="sc">$</span>mip_dual_bound, <span class="dv">3</span>), <span class="at">gap_percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> quick<span class="sc">$</span>info<span class="sc">$</span>mip_gap, <span class="dv">3</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;               status            incumbent                bound          gap_percent </span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; "Time limit reached"            "777.506"            "778.043"              "0.069"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After five seconds HiGHS reports “Time limit reached”. It holds a plan earning $777,506 a year, and it has proved that no plan earns more than $778,043. The proven best, from the stored runs, is $777,662, so the quick plan is $156 short. The bound told you, without knowing the answer, that it could be at most $537 short.</p>
+<p>That is how to steer: decide how large a gap you can accept, and let the solver stop there. A gap of 0.1 per cent on an income of $777,000 is $777 a year, which is less than the uncertainty in almost any input. Proving the last 0.1 per cent can take most of the run.</p>
+</section>
+<section id="step-4.-compare-fairly" class="level2">
+<h2 class="anchored" data-anchor-id="step-4.-compare-fairly">Step 4. Compare fairly</h2>
+<p>Every run of the stored benchmark used one thread, a time limit of 60 seconds and a gap of zero. HiGHS and Gurobi each ran five times on each landscape, with a different <strong>random seed</strong> each time. The seed changes nothing about the model; it only changes the order in which a solver makes some of its choices.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code that draws this figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>runs<span class="sc">$</span>stopped <span class="ot">&lt;-</span> runs<span class="sc">$</span>seconds <span class="sc">&gt;=</span> <span class="fl">59.9</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>runs<span class="sc">$</span>solver <span class="ot">&lt;-</span> <span class="fu">factor</span>(runs<span class="sc">$</span>solver, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Gurobi"</span>, <span class="st">"HiGHS"</span>, <span class="st">"GLPK"</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>runs<span class="sc">$</span>landscape <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">paste</span>(<span class="st">"Landscape"</span>, runs<span class="sc">$</span>instance), <span class="at">levels =</span> <span class="fu">paste</span>(<span class="st">"Landscape"</span>, <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">8</span>)))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(runs, <span class="fu">aes</span>(seconds, solver)) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> stopped), <span class="at">size =</span> <span class="fl">2.6</span>, <span class="at">colour =</span> course_cols<span class="sc">$</span>goal, <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.12</span>, <span class="at">width =</span> <span class="dv">0</span>, <span class="at">seed =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">4</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">60</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"1"</span>, <span class="st">"3"</span>, <span class="st">"10"</span>, <span class="st">"30"</span>, <span class="st">"60"</span>)) <span class="sc">+</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>landscape, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Seconds (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-times" class="quarto-float quarto-figure quarto-figure-left anchored" alt="A chart with three panels, one per landscape, each showing points for HiGHS, GLPK and Gurobi on a logarithmic time axis. Gurobi's points lie between about 0.7 and 5 seconds, HiGHS's between about 2 and 46 seconds, and GLPK's between about 5.6 seconds and the 60-second limit, which it hit twice on the third landscape.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-times-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="d05-logs-gaps-time_files/figure-html/fig-times-1.png" class="img-fluid figure-img" alt="A chart with three panels, one per landscape, each showing points for HiGHS, GLPK and Gurobi on a logarithmic time axis. Gurobi's points lie between about 0.7 and 5 seconds, HiGHS's between about 2 and 46 seconds, and GLPK's between about 5.6 seconds and the 60-second limit, which it hit twice on the third landscape." width="1065">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-times-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Solve times for one model, three landscapes, three solvers. Each point is one run; HiGHS and Gurobi ran five times with different random seeds, GLPK twice. The time axis is logarithmic. Crosses are runs stopped by the 60-second limit.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Three things to notice.</p>
+<ul>
+<li><strong>The same solver, the same model, different times.</strong> On the third landscape HiGHS took from 18.8 to 46.4 seconds, only because the seed differed. This is <span class="g" data-k="performance-variability">performance variability</span>, and it is normal: small changes steer the search down different branches. One run of each solver proves nothing.</li>
+<li><strong>The machine adds its own noise.</strong> GLPK has no random seed, so its two runs did exactly the same work; yet on the second landscape they took 50.2 and 30.6 seconds. Other programs were running on this computer during the benchmark. Timings are measurements of the machine as well as of the solver.</li>
+<li><strong>Not finishing is a result.</strong> GLPK hit the 60-second limit twice on the third landscape, with a plan just short of the best. A fair summary counts a stopped run at the limit and says how many there were.</li>
+</ul>
+<p>A fair summary over many runs and models is the <span class="g" data-k="shifted-geometric-mean">shifted geometric mean</span>: the geometric mean of the times plus a small shift (here one second), minus the shift. The geometric mean stops one slow run from dominating, and the shift stops very fast runs from dominating instead.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>summary_t<span class="sc">$</span>median <span class="ot">&lt;-</span> <span class="fu">round</span>(summary_t<span class="sc">$</span>median, <span class="dv">2</span>); summary_t<span class="sc">$</span>shifted_geomean <span class="ot">&lt;-</span> <span class="fu">round</span>(summary_t<span class="sc">$</span>shifted_geomean, <span class="dv">2</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>summary_t</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   solver median shifted_geomean</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Gurobi   2.22            2.11</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  HiGHS   8.44            9.86</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3   GLPK  40.36           24.27</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>On these runs Gurobi was the fastest, with a shifted geometric mean of 2.1 seconds, then HiGHS at 9.9, then GLPK at 24.3. Read that as a result about these models on this computer. A solver comparison holds for the kind of model it was run on; on another kind the order can change.</p>
+<p>How the model is written can matter as much as which solver reads it. Comparing four formulations of district-heating network design, <a href="https://doi.org/10.1016/j.energy.2024.132885">Lambert, Ceruti and Spliethoff (2024)</a> found that fewer integer variables did not necessarily mean faster solves, and that redundant binary variables, which add symmetry, made solving slower. That is <a href="../02_theory/b07-formulation.html">module B7</a>’s lesson, measured.</p>
+</section>
+<section id="things-that-bite" class="level2">
+<h2 class="anchored" data-anchor-id="things-that-bite">Things that bite</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>Why</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A solver reports “success” with no plan in sight</td>
+<td>Status words differ: <code>0</code>, <code>"Optimal"</code>, <code>"OPTIMAL"</code></td>
+<td>Read each interface’s own status, as lab D1 did</td>
+</tr>
+<tr class="even">
+<td>A model converted for another solver gives another answer</td>
+<td>A row bounded on both sides was converted to one side</td>
+<td>Convert with a tested function; compare the answers</td>
+</tr>
+<tr class="odd">
+<td>One solver looks twice as fast</td>
+<td>One run each, and a different seed or a busy machine</td>
+<td>Several seeds, same machine, same settings; report the spread</td>
+</tr>
+<tr class="even">
+<td>A shared log names the licence holder</td>
+<td>Gurobi’s log prints the licence and the log file’s path</td>
+<td>Remove those lines before sharing</td>
+</tr>
+<tr class="odd">
+<td>A run “fails” at the time limit with a good plan</td>
+<td>The limit stopped the proof, not the plan</td>
+<td>Report the incumbent, the bound and the gap</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<p><strong>1. Your own variability.</strong> Solve the hard landscape five times with HiGHS, seeds 1 to 5, and a time limit of 60 seconds. How do your times compare with the stored ones?</p>
+<details class="code-fold">
+<summary>
+Show an answer
+</summary>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cf">function</span>(s) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> hard<span class="sc">$</span>obj, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> hard<span class="sc">$</span>upper, <span class="at">A =</span> hard<span class="sc">$</span>A, <span class="at">lhs =</span> hard<span class="sc">$</span>lhs, <span class="at">rhs =</span> hard<span class="sc">$</span>rhs,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">types =</span> hard<span class="sc">$</span>types, <span class="at">maximum =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">threads =</span> <span class="dv">1</span>L, <span class="at">time_limit =</span> <span class="dv">60</span>, <span class="at">random_seed =</span> s))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Your times will differ from the stored ones, and from each other. A different computer, a different load and a different version of HiGHS all move them. That is why a comparison needs several runs, taken under the same conditions, close together in time.</p>
+</details>
+<p><strong>2. Stop at a gap.</strong> Solve the hard landscape with <code>mip_rel_gap = 0.001</code> instead of zero. How much faster is it, and how far from the proven best is the plan?</p>
+<details class="code-fold">
+<summary>
+Show an answer
+</summary>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>loose <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> hard<span class="sc">$</span>obj, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> hard<span class="sc">$</span>upper, <span class="at">A =</span> hard<span class="sc">$</span>A, <span class="at">lhs =</span> hard<span class="sc">$</span>lhs, <span class="at">rhs =</span> hard<span class="sc">$</span>rhs,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                            <span class="at">types =</span> hard<span class="sc">$</span>types, <span class="at">maximum =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                            <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">threads =</span> <span class="dv">1</span>L, <span class="at">mip_rel_gap =</span> <span class="fl">0.001</span>))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">seconds =</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0, <span class="at">short_of_best =</span> proven <span class="sc">-</span> loose<span class="sc">$</span>objective_value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The plan is at most 0.1 per cent short, often less, and usually found in a fraction of the time. Most of the run is spent proving the last fraction.</p>
+</details>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“Solver A is faster than solver B.”</em> On which models, on which machine, with how many runs? One run each says almost nothing.</p>
+<p><em>“A run stopped by the clock failed.”</em> It may hold an excellent plan. The incumbent and the bound say how good.</p>
+<p><em>“The same settings give the same time.”</em> Not even for a solver without randomness: the machine’s own load moves the clock.</p>
+<p><em>“A commercial solver makes formulation irrelevant.”</em> A poor formulation slows every solver. The formulation is the cheapest speed-up there is.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>HiGHS solved the same model in 19 seconds with one seed and 46 with another. What does that show?</p>
+<ul>
+<li><span class="no" data-why="Both proved the same optimum. Only the path through the search differed.">That one of the runs was wrong.</span></li>
+<li><span class="ok" data-why="Performance variability is normal for integer programming.">That solve times vary from run to run, so comparisons need several runs.</span></li>
+<li><span class="no" data-why="Variability appears in well-formulated models too.">That the model was formulated badly.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>After five seconds a solver holds a plan worth 777.4 and a bound of 778.1. What can you say?</p>
+<ul>
+<li><span class="ok" data-why="The bound is a proof that no plan does better than 778.1.">The plan is at most 0.7 short of the best possible, whatever the best is.</span></li>
+<li><span class="no" data-why="It is at most 0.7 short; it may be closer, or even best already.">The plan is 0.7 short of the best.</span></li>
+<li><span class="no" data-why="The incumbent and the bound are both valid at any moment.">Nothing, because the solver did not finish.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Why summarise solve times with a shifted geometric mean?</p>
+<ul>
+<li><span class="no" data-why="It is applied to every solver alike.">It makes the faster solver look better.</span></li>
+<li><span class="ok" data-why="The geometric mean tames slow outliers; the shift tames tiny times.">It stops one very slow or many very fast runs from dominating the summary.</span></li>
+<li><span class="no" data-why="It summarises the variability; it does not remove it.">It removes the effect of random seeds.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> The same model reaches different solvers through different interfaces, so write it once and convert it with a tested function. Every log prints the same few numbers: the size after presolve, the incumbent, the bound, the gap and the work done; steer by stopping at a gap you can accept. Solve times vary with the random seed and with the machine’s load, so compare solvers with several runs under the same conditions, count stopped runs at the limit, summarise with a shifted geometric mean, and remember that the result holds for the kind of model it was run on.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Lambert, Ceruti and Spliethoff (2024), <a href="https://doi.org/10.1016/j.energy.2024.132885"><em>Benchmark of mixed-integer linear programming formulations for district heating network design</em></a>. Four formulations of one problem, and why fewer integer variables need not mean faster solving.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>The <a href="https://ergo-code.github.io/HiGHS/dev/">HiGHS documentation</a>, for the options used in this lab, among them <code>mip_rel_gap</code>, <code>time_limit</code>, <code>threads</code> and <code>random_seed</code>.</li>
+<li>Run the benchmark script <code>90_support/R/benchmarks/d5_solvers.R</code> on your own computer, alone, and compare your shifted geometric means with the ones above.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../04_labs/d04-input-layers.html" class="pagination-link" aria-label="Building input layers">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Building input layers</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../04_labs/d06-sweeps.html" class="pagination-link" aria-label="Sensitivity sweeps that finish">
+        <span class="nav-page-text">Sensitivity sweeps that finish</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

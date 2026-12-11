@@ -1,0 +1,259 @@
+---
+title: "Cuts, presolve, and reading a solver log"
+subtitle: "What a modern solver adds to the search, and how to read what it prints."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Why the toy needed no branching
+
+At the end of [module B5](b05-branch-and-bound.qmd), plain [branch-and-bound]{.g k="branch-and-bound"} needed 13 sub-problems for the whole-parcels problem. [HiGHS](https://highs.dev/) needed one. This module explains the difference, and then teaches you to read the running commentary a [solver]{.g} prints, which is the main way you will ever see inside one.
+
+A modern solver wraps the search in three additions.
+
+```{=html}
+<ol class="mip-flow" aria-label="What a modern solver does">
+  <li><strong>Presolve</strong><span>Shrink and tidy the model before starting</span></li>
+  <li><strong>Relax</strong><span>Solve the easy fractional version for a ceiling</span></li>
+  <li><strong>Cut</strong><span>Add constraints that lower the ceiling</span></li>
+  <li><strong>Hunt</strong><span>Use quick tricks to find good whole-number plans</span></li>
+  <li><strong>Branch</strong><span>Split, and repeat on each part</span></li>
+</ol>
+```
+
+Steps 2 and 5 are module B5. This module covers 1, 3 and 4. Together the method is called [branch-and-cut]{.g k="branch-and-cut"}.
+
+## Presolve: tidy before you search
+
+Models built from real data carry a lot of dead weight. Before any search, the solver runs [presolve]{.g}, a set of clean-up rules. A few examples:
+
+- A constraint that can never bind, such as "total cost at most $1 billion" when every site together costs $2 million, is deleted.
+- A variable that is forced to one value by its constraints is fixed and removed.
+- A site that costs more than the whole budget can never be bought. Its variable is set to 0.
+- Coefficients are tightened so that the relaxation fits the whole-number plans more closely.
+
+On messy real models presolve often removes a large share of the rows and columns. It is routine for a solver to report that a model of a million rows has become one of a few hundred thousand. [Achterberg and colleagues (2020)](https://doi.org/10.1287/ijoc.2018.0857) describe the rules used in [Gurobi](https://www.gurobi.com/) and show that switching presolve off makes many models unsolvable.
+
+For you this has one practical meaning: **do not spend your time hand-trimming obviously redundant constraints.** The solver does that well. Spend it on the structure of the model, which presolve cannot fix.
+
+## Cutting planes: lower the ceiling without branching
+
+In module B5 the ceiling came down only by splitting the problem. There is a second way, and it is often far more powerful.
+
+A [cutting plane]{.g k="cutting-plane"}, or cut, is an extra constraint with two properties:
+
+1. every whole-number plan still obeys it, and
+2. the current fractional best point does not.
+
+Adding it slices off a piece of the relaxed region that contained no real plans, and the ceiling drops.
+
+::: {.mip-widget data-widget="cuts" data-instance="parcels_ip"}
+An interactive figure. Three cuts are added in turn to the whole-parcels problem. The ceiling falls from 20.8 to 20.67, then to 19.33, then to 19, where the best fractional plan becomes the whole-number plan (1, 4).
+:::
+
+Press **Add a cut** three times.
+
+**Where the first cut comes from.** It can be derived by hand, and the derivation shows the whole idea. Take the two constraints and add them:
+
+$$
+(5x + 2y) + (5x + 8y) \;\le\; 23 + 38 \qquad\text{which is}\qquad 10x + 10y \le 61
+$$
+
+::: {.aloud}
+**Say it aloud.** [The quantity five x plus two y, plus the quantity five x plus eight y, is at most twenty-three plus thirty-eight. That is: ten x plus ten y is at most sixty-one.]{.say}
+:::
+
+Divide by 10:
+
+$$
+x + y \le 6.1
+$$
+
+So far nothing has changed; this is true for fractional plans too. But parcels are whole, so $x + y$ is a whole number, and a whole number that is at most 6.1 is at most 6:
+
+$$
+x + y \le 6
+$$
+
+That last step is only valid for whole-number plans. It removes the fractional point (3.6, 2.5), whose coordinates add to 6.1, and it removes no real plan. This rounding argument was introduced by [Ralph Gomory in 1958](https://doi.org/10.1090/S0002-9904-1958-10224-4).
+
+::: {.aloud}
+**Say it aloud.** $x + y \le 6.1$ is read "x plus y is less than or equal to six point one". The reasoning is: "x plus y is a whole number, so it is at most six."
+:::
+
+**The other two cuts** are the strongest possible. Tick **Show the tightest shape**. That outline is the smallest straight-sided region containing every whole-number plan, called the [integer hull]{.g k="integer-hull"}. A relaxation that tight has whole-number corners, so the linear programme alone gives the answer. Cuts 2 and 3 lie along its sides.
+
+In this toy the figure can find the tightest shape because there are only nineteen plans. In a real model nobody knows that shape, and finding it is as hard as the original problem. Solvers generate weaker cuts by algebra, as in the derivation above, many at a time. They rarely reach the tightest shape. They do not need to: every cut lowers the ceiling, and a lower ceiling means more branches are discarded.
+
+## Heuristics: find a good plan early
+
+The discard rule of module B5 compares each ceiling against the best plan in hand. So the sooner the solver holds a *good* plan, the more it can discard. Solvers therefore run a battery of quick tricks, called [primal heuristics]{.g k="primal-heuristic"}, whose only job is to produce good whole-number plans fast. Some round the fractional answer in clever ways. Some fix most variables and solve the small problem that remains. Some dive down one branch of the tree.
+
+None of them guarantees anything. They do not need to. The guarantee comes from the ceiling. The heuristics just supply plans to measure against it.
+
+## Reading a solver log
+
+A solver prints a running commentary called a [solver log]{.g k="solver-log"}. It is dense, and worth learning: it tells you whether a run is going well, where the time goes, and what to change.
+
+Below is a real one. The model chooses sites on a landscape of 196 sites to protect 40 species within a budget, with a reward for choosing neighbouring sites together. It has 600 yes-or-no variables.
+
+```{r}
+#| echo: false
+#| results: asis
+log_lines <- readLines(file.path("90_support", "data", "logs", "highs_clumped_cover.log"), warn = FALSE)
+embed_json(list(lines = log_lines), "log-data")
+```
+
+::: {.mip-widget .is-wide data-widget="log-reader" data-source="log-data"}
+A real HiGHS log of 53 lines, with buttons that highlight and explain each part: the model size, presolve, the progress table with its BestBound, BestSol and Gap columns, a restart, and the final report. The run ends with status Optimal, a best plan worth 51.5 and a ceiling of 51.5.
+:::
+
+The same log as a picture:
+
+```{r}
+#| label: fig-log
+#| echo: false
+#| fig-width: 7.4
+#| fig-height: 3.6
+#| fig-cap: "The two numbers from the log above, against time. The best plan found jumps to within 1 per cent of the final answer in about 3 seconds. The remaining time is spent lowering the ceiling until it meets the plan."
+#| fig-alt: "Step chart. The ceiling starts near 52.7 and falls slowly to 51.5 over 18 seconds. The best plan found starts near 29.5, jumps to 51 at about 3 seconds, and creeps up to 51.5."
+is_row <- grepl("^ ?[A-Za-z ]\\s+\\d+\\s+\\d+\\s+\\d+\\s+[0-9.]+%", log_lines)
+parse_row <- function(ln) {
+  f <- strsplit(trimws(sub("^ ?[A-Za-z]\\s", " ", ln)), "\\s+")[[1]]
+  data.frame(ceiling = suppressWarnings(as.numeric(f[5])), best = suppressWarnings(as.numeric(f[6])),
+             seconds = as.numeric(sub("s$", "", f[12])))
+}
+prog <- do.call(rbind, lapply(log_lines[is_row], parse_row))
+prog <- prog[is.finite(prog$ceiling) & prog$best > 2, ]
+stopifnot(nrow(prog) >= 6, all(diff(prog$ceiling) <= 1e-9), all(diff(prog$best) >= -1e-9),
+          isTRUE(all.equal(tail(prog$ceiling, 1), tail(prog$best, 1))))
+final <- tail(prog, 1)
+close_t <- prog$seconds[which(prog$best >= 0.99 * final$best)[1]]
+ggplot(prog, aes(seconds)) +
+  geom_step(aes(y = ceiling), colour = course_cols$region, linewidth = 1) +
+  geom_step(aes(y = best), colour = course_cols$ink, linewidth = 1.9) +
+  geom_step(aes(y = best), colour = course_cols$whole, linewidth = 1) +
+  annotate("text", x = max(prog$seconds) * 0.55, y = max(prog$ceiling) + 1.3, label = "Ceiling (BestBound)",
+           colour = course_cols$ink2, family = course_font(), size = 3.7, hjust = 0) +
+  annotate("text", x = max(prog$seconds) * 0.55, y = final$best - 2.2, label = "Best plan found (BestSol)",
+           colour = course_cols$ink2, family = course_font(), size = 3.7, hjust = 0) +
+  scale_x_continuous(breaks = seq(0, 20, 4)) +
+  labs(x = "Seconds since the start", y = "Objective value")
+```
+
+Three things to take from this log, which hold for most real runs.
+
+1. **A good plan appears early.** After `r close_t` seconds the solver already held a plan within 1 per cent of the final answer.
+2. **Most of the time goes on proof.** The remaining `r round(final$seconds - close_t, 1)` seconds improved the plan only slightly. They were spent lowering the ceiling until it met the plan. If you can accept a gap of 1 or 2 per cent, you can often stop many times sooner.
+3. **Almost nothing happened in the tree.** The run processed 9 nodes. The work was done by cuts and heuristics at the root.
+
+```{r}
+#| include: false
+stopifnot(close_t < 5, final$seconds > 10)
+```
+
+### What to look for when a run goes badly
+
+| What you see in the log | What it usually means | What to try |
+|---|---|---|
+| BestSol appears quickly but BestBound hardly moves | The relaxation is loose: the ceiling is far above any real plan | Tighten the model (module B7). Or accept the gap |
+| BestBound falls well but no BestSol for a long time | Feasible plans are hard to find | Give the solver a starting plan. Check that constraints are not nearly contradictory |
+| Gap stuck at a few per cent for hours | Many near-identical plans, often from [symmetry]{.g} | Stop at that gap. It is usually smaller than the error in your data |
+| Coefficient ranges spanning ten or more powers of ten | Numerical trouble ahead | Rescale units, for example dollars to thousands of dollars |
+| "Infeasible" immediately | Two constraints contradict each other | Remove constraints one at a time to find the pair |
+| Presolve removes most of the model | Nothing wrong. Your model had spare parts | Nothing |
+
+### The same things in a Gurobi log
+
+Gurobi prints the same information under different headings. If your group uses Gurobi, this is the dictionary.
+
+| HiGHS | Gurobi | Meaning |
+|---|---|---|
+| BestBound, Dual bound | BestBd, best bound | The ceiling |
+| BestSol, Primal bound | Incumbent, best objective | The best plan found |
+| Gap | Gap | The distance between them |
+| Proc. and InQueue | Expl and Unexpl | Nodes processed and nodes waiting |
+| A letter at the start of a line | `H` or `*` at the start of a line | A better plan was found (`H`: by a heuristic, `*`: by branching) |
+| Cuts | A "Cutting planes" list near the end | Cuts generated |
+
+One caution if you ever share a Gurobi log. Its first lines name the licence holder. Delete them before you publish or post the log anywhere.
+
+## Telling the solver when to stop
+
+Two settings matter more than all the others. Both simply decide when to stop.
+
+```{r}
+#| eval: false
+library(highs)
+
+highs_solve(
+  ...,                                  # the model, as in earlier modules
+  control = highs_control(
+    time_limit  = 600,                  # stop after 10 minutes whatever happens
+    mip_rel_gap = 0.01                  # or as soon as the gap is 1 per cent
+  )
+)
+```
+
+Either way you receive the best plan found and the ceiling. With both, you can always report "a plan worth X, proven to be within Y per cent of the best possible".
+
+::: {.misread}
+**Common misreadings.**
+
+*"A good solver finds the optimum quickly."* A good solver usually *finds* the optimum quickly and then spends most of its time *proving* it.
+
+*"More cuts are always better."* Each cut makes every later linear programme a little bigger and slower. Solvers add cuts in moderation and discard the ones that stop helping.
+
+*"If the log shows 0 nodes, nothing happened."* The opposite. Everything was settled at the root, which is the best outcome there is.
+:::
+
+## Check yourself
+
+::: {.quiz}
+What two properties must a cutting plane have?
+
+- [It must remove at least one whole-number plan and lower the ceiling.]{.no why="A cut that removes a whole-number plan could remove the best one. That is never allowed."}
+- [Every whole-number plan obeys it, and the current fractional best point does not.]{.ok why="So it shrinks the relaxed region without losing any real plan."}
+- [It must be parallel to the objective.]{.no why="Direction has nothing to do with it."}
+:::
+
+::: {.quiz}
+A log shows BestSol reaching 940 after one minute and staying there. BestBound creeps from 990 down to 985 over the next hour. What is most likely going on?
+
+- [The solver is broken.]{.no why="This pattern is very common and perfectly healthy."}
+- [The relaxation is loose, so the ceiling is hard to lower. The plan may already be the best.]{.ok why="Proof is the slow part. Tightening the formulation, or accepting a gap of about 5 per cent, are the two ways forward."}
+- [No feasible plan exists.]{.no why="A plan worth 940 is in hand."}
+:::
+
+::: {.quiz}
+Which lines of a log should you read first?
+
+- [The coefficient ranges.]{.no why="Useful when something looks wrong, but not the headline."}
+- [The final report: status, best plan, ceiling and gap.]{.ok why="Those four tell you what you have and how far it can be trusted."}
+- [The number of LP iterations.]{.no why="That is a measure of effort, not of the result."}
+:::
+
+::: {.onebreath}
+**In one breath.** A modern solver tidies the model, lowers the ceiling with cutting planes, hunts for good plans with heuristics, and branches only when it must. Its log shows the ceiling falling and the best plan rising. Read the final status, the two bounds and the gap first, and expect most of a run to be spent on proof.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Achterberg, Bixby, Gu, Rothberg and Weninger (2020), [*Presolve reductions in mixed integer programming*](https://doi.org/10.1287/ijoc.2018.0857). What presolve does, from the people who build Gurobi.
+- Koch, Berthold, Pedersen and Vanaret (2022), [*Progress in mathematical programming solvers from 2001 to 2020*](https://doi.org/10.1016/j.ejco.2022.100031). How much faster solvers became, and how much of that came from hardware and how much from algorithms.
+- Gomory (1958), [*Outline of an algorithm for integer solutions to linear programs*](https://doi.org/10.1090/S0002-9904-1958-10224-4). The four-page origin of cutting planes.
+- Achterberg and Wunderling (2013), [*Mixed integer programming: analyzing 12 years of progress*](https://doi.org/10.1007/978-3-642-38189-8_18). Which parts of a solver matter most, measured by switching them off one at a time.
+- Huangfu and Hall (2018), [*Parallelizing the dual revised simplex method*](https://doi.org/10.1007/s12532-017-0130-5). The paper behind the simplex code inside HiGHS.
+
+**Training material**
+
+- Gurobi, [*Mixed-Integer Programming (MIP): The Complete FAQ Guide*](https://www.gurobi.com/resources/faq/mixed-integer-programming-mip). Branch-and-bound, presolve, cuts and heuristics on one web page.
+- The [HiGHS documentation](https://ergo-code.github.io/HiGHS/dev/), for the options named in this module.
+- The ["MIP logging" section](https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html) of the Gurobi reference manual, when you start reading Gurobi logs in earnest.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

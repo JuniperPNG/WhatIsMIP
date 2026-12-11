@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Glossary – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../06_shelf/02-further-reading.html" rel="next">
+<link href="../05_pipelines/e07-another-field.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Shelf</a></li><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Glossary</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Shelf</a></li><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Glossary</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Glossary</h1>
+<p class="subtitle lead">Every piece of jargon in the course, defined once, in plain words.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Wherever a word in the course has a dotted underline, pointing at it or tabbing to it shows its meaning. This page holds all 259 of those meanings in one place, in 12 groups.</p>
+<p>Each entry says where the term is taught. A term may appear earlier than that, with its pop-up, before it is explained in full.</p>
+<div class="mip-glossary-filter">
+  <label for="mip-glossary-filter">Find a term</label>
+  <input id="mip-glossary-filter" type="search" placeholder="type any part of a word" autocomplete="off">
+  <span id="mip-glossary-count" role="status" aria-live="polite"></span>
+</div>
+<div class="mip-glossary">
+<section id="the-basics" class="level2">
+<h2 class="anchored" data-anchor-id="the-basics">The basics</h2>
+<dl>
+<dt id="g-constraint">Constraint</dt>
+<dd>A rule every acceptable plan must obey, such as "total cost cannot exceed the budget".<span class="mip-gl-first">Also written: constraints. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-decision-variable">Decision variable</dt>
+<dd>A quantity the model is allowed to choose, such as how many hectares to restore or whether to protect a site. <span class="mip-gl-more">Everything else in the model is fixed data. The solver's whole job is to pick values for the decision variables.</span><span class="mip-gl-first">Also written: decision variables, variable, variables. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-exact-method">Exact method</dt>
+<dd>A method that, given enough time, finds the best plan and proves that nothing better exists.<span class="mip-gl-first">Also written: exact methods, exact solver, exact solvers, exact algorithm, exact algorithms, exact optimisation. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-feasible">Feasible</dt>
+<dd>A plan is feasible when it obeys every constraint. It does not have to be good, only allowed.<span class="mip-gl-first">Also written: feasible plan, feasible plans, feasible solution, feasibility. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-feasible-region">Feasible region</dt>
+<dd>The set of all plans that obey every constraint. With two variables it is a shape on a graph; the solver searches inside it.<span class="mip-gl-first">Also written: feasible set, feasible regions. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-formulation">Formulation</dt>
+<dd>The particular way a problem is written down as variables, an objective and constraints. The same problem can be formulated in many ways, and some are far easier for a solver.<span class="mip-gl-first">Also written: formulations. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-heuristic">Heuristic</dt>
+<dd>A rule of thumb or search procedure that usually finds a good plan quickly, but cannot tell you how far that plan is from the best one.<span class="mip-gl-first">Also written: heuristics, heuristic method. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-infeasible">Infeasible</dt>
+<dd>A problem is infeasible when no plan can obey all the constraints at once. The feasible region is empty.<span class="mip-gl-first">Also written: infeasibility, infeasible problem. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-linear">Linear</dt>
+<dd>A formula is linear when each variable is only multiplied by a fixed number and the results are added up. No variable multiplies another, and there are no squares, thresholds or curves.<span class="mip-gl-first">Also written: linearity. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-objective">Objective function</dt>
+<dd>The single number the model tries to make as large (or as small) as possible, written as a formula of the decision variables.<span class="mip-gl-first">Also written: objective, objective functions, objectives. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-optimal">Optimal solution</dt>
+<dd>The best feasible plan. No other allowed plan scores better on the objective. <span class="mip-gl-more">The word optimal always means optimal for the model as written. If the model leaves something out, the plan can be optimal and still wrong for the real world.</span><span class="mip-gl-first">Also written: optimal, optimum, optimal plan, optimal solutions, optimality. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-optimisation">Optimisation</dt>
+<dd>Choosing the best option from a set of allowed options, where "best" and "allowed" are both written down as mathematics. <span class="mip-gl-more">Also called mathematical programming. "Programming" here is an old word for planning; it has nothing to do with writing code.</span><span class="mip-gl-first">Also written: optimization, mathematical optimisation, mathematical programming. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-parameter">Parameter</dt>
+<dd>A number the model is given and may not change, such as a cost per hectare or the size of the budget.<span class="mip-gl-first">Also written: parameters. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-planning-unit">Planning unit</dt>
+<dd>One of the pieces the landscape is divided into for planning, such as a grid cell, a parcel or a catchment. Decisions are made for each planning unit.<span class="mip-gl-first">Also written: planning units, site, sites. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-predictive-model">Predictive model</dt>
+<dd>A model that estimates what is there or what will happen, such as where a species occurs. It describes the world; it does not choose an action.<span class="mip-gl-first">Also written: predictive models, predictive. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-prescriptive-model">Prescriptive model</dt>
+<dd>A model that recommends what to do. It needs a goal, a list of possible actions and the limits on them.<span class="mip-gl-first">Also written: prescriptive models, prescriptive. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-rhs">Right-hand side</dt>
+<dd>The number on the right of a constraint, usually the amount of something available, such as the budget or the labour on hand.<span class="mip-gl-first">Also written: right-hand sides, rhs. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-unbounded">Unbounded</dt>
+<dd>A problem is unbounded when the objective can be improved for ever because nothing stops it. It almost always means a constraint is missing.<span class="mip-gl-first">Also written: unbounded problem. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+</dl>
+</section>
+<section id="linear-programming" class="level2">
+<h2 class="anchored" data-anchor-id="linear-programming">Linear programming</h2>
+<dl>
+<dt id="g-binding">Binding constraint</dt>
+<dd>A constraint that the best plan pushes right up against, with nothing to spare. Loosening it would allow a better plan.<span class="mip-gl-first">Also written: binding, binding constraints, active constraint. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-convex">Convex</dt>
+<dd>A shape is convex if the straight line between any two of its points stays inside it. The feasible region of a linear programme is always convex, which is why a corner that beats its neighbours beats everything.<span class="mip-gl-first">Also written: convexity. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-vertex">Corner (vertex)</dt>
+<dd>A corner of the feasible region, where two or more constraints meet. If a linear programme has a best plan, one sits at a corner.<span class="mip-gl-first">Also written: corner, corners, vertex, vertices, extreme point. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-duality">Duality</dt>
+<dd>Every linear programme has a twin problem, the dual, whose variables are the shadow prices of the original constraints. Both problems have the same best value.<span class="mip-gl-first">Also written: dual problem, the dual. Taught in <a href="../02_theory/b03-shadow-prices.html">module B3, Shadow prices</a>.</span></dd>
+<dt id="g-interior-point">Interior-point method</dt>
+<dd>A way to solve a linear programme that travels through the inside of the feasible region instead of along its edges. Often quicker on very large problems.<span class="mip-gl-first">Also written: interior-point, interior point method, barrier method, barrier. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-iso-line">Iso-objective line</dt>
+<dd>A line joining all the plans that have the same objective value, like a contour line on a map.<span class="mip-gl-first">Also written: iso-objective lines, objective line. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-lp">Linear programme (LP)</dt>
+<dd>An optimisation problem whose objective and constraints are all linear, and whose variables may take any value, including fractions.<span class="mip-gl-first">Also written: linear program, linear programme, linear programming, lps, linear programmes. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-reduced-cost">Reduced cost</dt>
+<dd>For an action the best plan does not use, the amount by which its payoff would have to improve before it became worth using.<span class="mip-gl-first">Also written: reduced costs. Taught in <a href="../02_theory/b03-shadow-prices.html">module B3, Shadow prices</a>.</span></dd>
+<dt id="g-sensitivity-analysis">Sensitivity analysis</dt>
+<dd>Asking how the best plan and its value change when the input numbers change.<span class="mip-gl-first">Also written: sensitivity analyses, sensitivity. Taught in <a href="../02_theory/b03-shadow-prices.html">module B3, Shadow prices</a>.</span></dd>
+<dt id="g-shadow-price">Shadow price</dt>
+<dd>How much the best objective value would improve if one constraint were loosened by one unit, with everything else unchanged. <span class="mip-gl-more">Also called a dual value. It is valid only over a limited range; push the constraint further and the shadow price changes.</span><span class="mip-gl-first">Also written: shadow prices, dual value, dual values. Taught in <a href="../02_theory/b03-shadow-prices.html">module B3, Shadow prices</a>.</span></dd>
+<dt id="g-simplex">Simplex method</dt>
+<dd>The classic way to solve a linear programme. Start at a corner of the feasible region and walk along edges to better corners until no neighbouring corner is better.<span class="mip-gl-first">Also written: simplex, simplex algorithm. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-slack">Slack</dt>
+<dd>The unused amount in a constraint, such as budget left over or labour not used.<span class="mip-gl-first">Also written: slacks. Taught in <a href="../02_theory/b02-lp-geometry.html">module B2, The geometry of linear programming</a>.</span></dd>
+<dt id="g-value-function">Value function</dt>
+<dd>The best achievable objective value, seen as a function of one input such as the budget.<span class="mip-gl-first">Also written: value functions. Taught in <a href="../02_theory/b03-shadow-prices.html">module B3, Shadow prices</a>.</span></dd>
+</dl>
+</section>
+<section id="integer-programming" class="level2">
+<h2 class="anchored" data-anchor-id="integer-programming">Integer programming</h2>
+<dl>
+<dt id="g-binary-variable">Binary variable</dt>
+<dd>A variable that can only be 0 or 1. It stands for a yes-or-no decision, such as "protect this site or not".<span class="mip-gl-first">Also written: binary variables, binary, binaries, yes/no variable, yes/no variables. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-bound">Bound</dt>
+<dd>A proven limit on how good the best plan can possibly be. When maximising it is a ceiling; no plan can score higher. <span class="mip-gl-more">Solver logs call it the best bound or the dual bound. It comes from relaxations, and the search steadily tightens it.</span><span class="mip-gl-first">Also written: bounds, best bound, dual bound. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+<dt id="g-combinatorial-explosion">Combinatorial explosion</dt>
+<dd>The way the number of possible plans multiplies as decisions are added. Ten yes-or-no decisions give about a thousand plans; three hundred give more plans than there are atoms in the observable universe.<span class="mip-gl-first">Also written: combinatorial. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+<dt id="g-incumbent">Incumbent</dt>
+<dd>The best whole-number plan the solver has found so far. It is a real plan you could act on, even if the search is not finished.<span class="mip-gl-first">Also written: incumbents, primal bound, best solution found. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-integer-hull">Integer hull</dt>
+<dd>The tightest convex shape that contains every whole-number plan. If we knew it, solving a linear programme over it would give the whole-number answer directly.<span class="mip-gl-first">Also written: convex hull, hull. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-ip">Integer programme (IP)</dt>
+<dd>A model in which every variable must be a whole number and everything else is linear.<span class="mip-gl-first">Also written: integer program, integer programme, integer programming, ilp, integer linear programme, integer linear programming. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-integer-variable">Integer variable</dt>
+<dd>A variable that may only take whole-number values, such as a number of parcels.<span class="mip-gl-first">Also written: integer variables, whole-number variable. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-integrality-gap">Integrality gap</dt>
+<dd>The difference between the best value of the LP relaxation and the best value of the true whole-number problem. A small gap makes a problem easy to solve; a large one makes it hard.<span class="mip-gl-first">Also written: integrality gaps. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+<dt id="g-knapsack">Knapsack problem</dt>
+<dd>Choosing items, each with a value and a cost, to get the most value within a budget. Reserve selection with a budget is one.<span class="mip-gl-first">Also written: knapsack, knapsack model. Taught in <a href="../03_practice/c14-who-decides.html">module C14, Who decides</a>.</span></dd>
+<dt id="g-lp-relaxation">LP relaxation</dt>
+<dd>The same problem with the whole-number requirement dropped, so that variables may be fractional. It is easy to solve, and its best value is a limit that the true best value cannot beat.<span class="mip-gl-first">Also written: relaxation, linear relaxation, relaxed problem, relaxations. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+<dt id="g-mip">Mixed integer programme (MIP)</dt>
+<dd>A linear programme in which some of the variables must be whole numbers. "Mixed" means whole-number and fractional variables can appear together. <span class="mip-gl-more">MILP (mixed integer linear programme) means the same thing and stresses that everything else is linear.</span><span class="mip-gl-first">Also written: mixed integer program, mixed integer programme, mixed integer programming, mips, milp, mixed integer linear programme, mixed integer linear programming. Taught in <a href="../02_theory/b01-anatomy.html">module B1, Anatomy of a model</a>.</span></dd>
+<dt id="g-nested-plans">Nested plans</dt>
+<dd>Plans are nested when the best plan for a bigger budget contains the best plan for a smaller one. Best plans are often not nested, so a small plan cannot always be topped up into the best big one.<span class="mip-gl-first">Also written: nested, not nested. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-np-hard">NP-hard</dt>
+<dd>A label for problems for which no method is known that stays fast on every instance as the problem grows. In the worst case the solving time explodes. <span class="mip-gl-more">Mixed integer programming is NP-hard. That is a statement about the worst case; many large real problems still solve in seconds.</span><span class="mip-gl-first">Also written: np hard, np-hardness. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+<dt id="g-gap">Optimality gap</dt>
+<dd>The distance between the best plan found so far and the bound on what is possible, usually given as a percentage. A gap of zero means the plan is proven best.<span class="mip-gl-first">Also written: gap, mip gap, gaps. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-total-unimodularity">Total unimodularity</dt>
+<dd>A property of some sets of constraints, including many network and assignment problems, that makes the linear programme come out in whole numbers by itself.<span class="mip-gl-first">Also written: totally unimodular. Taught in <a href="../02_theory/b04-integers.html">module B4, Why integers change everything</a>.</span></dd>
+</dl>
+</section>
+<section id="how-solvers-search" class="level2">
+<h2 class="anchored" data-anchor-id="how-solvers-search">How solvers search</h2>
+<dl>
+<dt id="g-branch-and-bound">Branch-and-bound</dt>
+<dd>The basic method for whole-number problems. Split the problem into smaller sub-problems (branch), and use bounds to discard sub-problems that cannot contain the best plan (bound).<span class="mip-gl-first">Also written: branch and bound. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-branch-and-cut">Branch-and-cut</dt>
+<dd>Branch-and-bound with cutting planes added along the way. All modern MIP solvers work like this.<span class="mip-gl-first">Also written: branch and cut. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-branching">Branching</dt>
+<dd>Splitting a sub-problem in two by forcing one fractional variable down in one half and up in the other.<span class="mip-gl-first">Also written: branch, branches. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-cutting-plane">Cutting plane</dt>
+<dd>An extra constraint the solver adds for itself, which slices off fractional answers without removing any whole-number plan.<span class="mip-gl-first">Also written: cut, cuts, cutting planes. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-enumeration">Enumeration</dt>
+<dd>Finding the best plan by trying every possible plan in turn. It needs no solver and no trust, and it is possible only for tiny problems.<span class="mip-gl-first">Also written: exhaustive search, enumerate, trying every plan. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-node">Node</dt>
+<dd>One sub-problem in a branch-and-bound search. Each node is the original problem plus the extra limits added by the branches above it.<span class="mip-gl-first">Also written: nodes. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-presolve">Presolve</dt>
+<dd>A clean-up pass before the search starts. The solver removes rows and columns it does not need and tightens what remains, so the problem is smaller and easier.<span class="mip-gl-first">Also written: presolving, preprocessing. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-primal-heuristic">Primal heuristic</dt>
+<dd>A quick routine inside the solver whose only job is to find good whole-number plans early, so that pruning can begin.<span class="mip-gl-first">Also written: primal heuristics. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-pruning">Pruning</dt>
+<dd>Discarding a branch of the search tree without exploring it, because it has been shown that the best plan cannot be inside it.<span class="mip-gl-first">Also written: prune, pruned, fathoming. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-root-node">Root node</dt>
+<dd>The first sub-problem a solver handles, which is the whole problem with its whole-number requirements relaxed.<span class="mip-gl-first">Also written: root, root relaxation. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-search-tree">Search tree</dt>
+<dd>The record of a branch-and-bound search. Each split creates two child sub-problems, so the search looks like an upside-down tree.<span class="mip-gl-first">Also written: tree, search trees. Taught in <a href="../02_theory/b05-branch-and-bound.html">module B5, Branch-and-bound</a>.</span></dd>
+<dt id="g-solver-log">Solver log</dt>
+<dd>The running commentary a solver prints while it works, listing the bound, the best plan so far, the gap, the nodes explored and the time.<span class="mip-gl-first">Also written: log, logs, solver logs. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-solver-status">Solver status</dt>
+<dd>The solver's own one-line verdict on a run, such as Optimal, Infeasible or Time limit reached. Read it before any number, because after a failed run the numbers mean nothing. <span class="mip-gl-more">Optimal means optimal to within the gap that was allowed, which is not always zero.</span><span class="mip-gl-first">Also written: status, statuses, solver statuses. Taught in <a href="../04_labs/d01-three-ways.html">module D1, A first LP and MIP, three ways</a>.</span></dd>
+<dt id="g-tolerance">Tolerance</dt>
+<dd>A small error the solver is allowed. It stops when the gap falls below a tolerance, and it treats tiny rule violations as zero.<span class="mip-gl-first">Also written: tolerances. Taught in <a href="../02_theory/b06-solvers-and-logs.html">module B6, Cuts, presolve, and reading a solver log</a>.</span></dd>
+<dt id="g-warm-start">Warm start</dt>
+<dd>Giving the solver a head start, such as a plan from an earlier, similar run, instead of making it begin from nothing.<span class="mip-gl-first">Also written: warm starts, warm-starting. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+</dl>
+</section>
+<section id="formulation" class="level2">
+<h2 class="anchored" data-anchor-id="formulation">Formulation</h2>
+<dl>
+<dt id="g-acquisition-function">Acquisition function</dt>
+<dd>In Bayesian optimisation, the score that says how worthwhile a run at each setting would be. The next run goes where it is highest.<span class="mip-gl-first">Also written: acquisition functions, acquisition. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-modelling-language">Algebraic modelling language</dt>
+<dd>Software that lets you write a model as formulas with sums and indices, and turns it into the matrix a solver needs. In R, ompr is one.<span class="mip-gl-first">Also written: modelling language, modelling languages. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-assignment-constraint">Assignment constraint</dt>
+<dd>A constraint that gives each planning unit exactly one of its possible actions. The yes-or-no variables of one unit's actions add up to one.<span class="mip-gl-first">Also written: assignment constraints, one action per plot. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-auxiliary-variable">Auxiliary variable</dt>
+<dd>An extra variable that is not a real decision but helps to write the model, such as one that records whether two neighbouring sites are both chosen.<span class="mip-gl-first">Also written: auxiliary variables, helper variable. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-bayesian-optimisation">Bayesian optimisation</dt>
+<dd>A way to find a good setting of a slow black-box function with few runs. It guesses the whole curve from the runs so far and runs next wherever a run is most worth making.<span class="mip-gl-first">Also written: bayesian optimization, bayesopt. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-big-m">Big-M</dt>
+<dd>A way to switch a constraint on or off with a binary variable, using a large constant called M. If M is larger than it needs to be, the model becomes weak and slow.<span class="mip-gl-first">Also written: big m, big-m constraint. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-black-box">Black-box function</dt>
+<dd>Something you can run to get a number for a setting, such as a simulation, but whose inner formula you cannot read or use.<span class="mip-gl-first">Also written: black box, black-box, black-box functions, black-box function. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-constraint-matrix">Constraint matrix</dt>
+<dd>The table of numbers a solver actually receives, with one row for each constraint and one column for each variable.<span class="mip-gl-first">Also written: matrix form. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-convex-objective">Convex objective</dt>
+<dd>An objective shaped like a bowl when it is minimised, or a dome when it is maximised. It has a single valley, so the best plan found nearby is the best plan overall. <span class="mip-gl-more">Not the same as a convex region (see "Convex"), although the two together make the easy case.</span><span class="mip-gl-first">Also written: convex objectives, bowl-shaped objective, convex function. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-diminishing-returns">Diminishing returns</dt>
+<dd>Each extra unit adds less than the one before, such as the tenth hectare of habitat adding less than the first.<span class="mip-gl-first">Also written: diminishing return. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-eligibility">Eligibility</dt>
+<dd>Whether an action is allowed on a planning unit at all. Open land cannot be given shade trees for its coffee, so that choice is fixed at no.<span class="mip-gl-first">Also written: eligible, eligibility rule, eligibility mask. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-expected-improvement">Expected improvement</dt>
+<dd>The average amount by which a run at a setting would beat the best run so far, counting both a high guess and a wide uncertainty.<span class="mip-gl-first">Also written: ei. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-network-flow">Flow formulation</dt>
+<dd>A way to enforce connection by imagining something that flows out from one chosen site and may travel only through chosen sites. Every chosen site must receive some, so all must be connected to the start.<span class="mip-gl-first">Also written: network flow, flow constraints, single-commodity flow. Taught in <a href="../03_practice/c07-spatial-structure.html">module C7, Spatial structure</a>.</span></dd>
+<dt id="g-gaussian-process">Gaussian process</dt>
+<dd>A way of guessing a smooth curve from a few points, with an uncertainty band that is narrow near the points and wide between them.<span class="mip-gl-first">Also written: gaussian processes, gp, gaussian process regression. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-indicator-constraint">Indicator constraint</dt>
+<dd>A constraint that applies only when a given binary variable has a given value. Several solvers accept these directly, in place of a big-M.<span class="mip-gl-first">Also written: indicator constraints. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-linearisation">Linearisation</dt>
+<dd>Rewriting something that is not linear, such as two variables multiplied together, with extra variables and linear constraints, so that an LP or MIP solver can handle it.<span class="mip-gl-first">Also written: linearization, linearise, linearised, linearising. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-local-optimum">Local optimum</dt>
+<dd>A plan better than every plan close to it, but not necessarily the best of all.<span class="mip-gl-first">Also written: local optima, local best, false bottom. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-minlp">Mixed integer nonlinear programme (MINLP)</dt>
+<dd>An optimisation model in which some variables must be whole numbers and some formulas are curves of any kind, such as powers, exponentials or thresholds.<span class="mip-gl-first">Also written: mixed integer nonlinear programming, mixed-integer nonlinear programming, mixed-integer nonlinear optimisation, minlp, minlps. Taught in <a href="../02_theory/b11-minlp.html">module B11, Mixed integer nonlinear programming</a>.</span></dd>
+<dt id="g-mga">Modelling to generate alternatives</dt>
+<dd>Finding plans that are nearly as good as the best but different from it, by keeping the objective within a slack of the best and asking the solver to move away from the plans already found.<span class="mip-gl-first">Also written: modeling to generate alternatives, MGA. Taught in <a href="../03_practice/c10-near-optimal.html">module C10, Near-optimal alternatives</a>.</span></dd>
+<dt id="g-multi-commodity-flow">Multi-commodity flow</dt>
+<dd>A flow formulation that traces a separate flow for each destination, here one unit of supply for each connected building, instead of one shared flow. It has many more variables, but its LP relaxation is much tighter.<span class="mip-gl-first">Also written: multicommodity flow, traced supply. Taught in <a href="../05_pipelines/e07-another-field.html">module E7, Taking it to another field</a>.</span></dd>
+<dt id="g-non-convex">Non-convex</dt>
+<dd>Said of an objective with several valleys, or a feasible region with dents. A search can then stop at a plan that only looks best nearby.<span class="mip-gl-first">Also written: nonconvex, non-convexity. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-outer-approximation">Outer approximation</dt>
+<dd>A way to solve curved models with whole numbers. Replace each curve by straight lines that bound it, solve that simpler model, add a line wherever it was wrong, and repeat.<span class="mip-gl-first">Also written: outer approximations. Taught in <a href="../02_theory/b11-minlp.html">module B11, Mixed integer nonlinear programming</a>.</span></dd>
+<dt id="g-piecewise-linear">Piecewise linear</dt>
+<dd>A curve approximated by a chain of straight segments, so that it can be used in a linear model.<span class="mip-gl-first">Also written: piecewise-linear. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-qp">Quadratic programme (QP)</dt>
+<dd>An optimisation model whose constraints are linear but whose objective may also multiply two variables together, as in a square or a variance. <span class="mip-gl-more">With some whole-number variables it is a mixed integer quadratic programme (MIQP). HiGHS solves quadratic programmes whose objective is bowl-shaped, and none with whole-number variables.</span><span class="mip-gl-first">Also written: quadratic programming, quadratic program, quadratic programmes, quadratic programs, qp, qps, miqp, mixed integer quadratic programme. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-sparse-matrix">Sparse matrix</dt>
+<dd>A way to store a large table that is mostly zeros by recording only the entries that are not zero.<span class="mip-gl-first">Also written: sparse, sparse matrices. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-spatial-branch-and-bound">Spatial branch-and-bound</dt>
+<dd>A search for non-convex problems that branches on continuous variables as well as whole numbers, cutting each curve into smaller ranges that can be bounded more tightly.<span class="mip-gl-first">Also written: spatial branch and bound. Taught in <a href="../02_theory/b11-minlp.html">module B11, Mixed integer nonlinear programming</a>.</span></dd>
+<dt id="g-surrogate">Surrogate model</dt>
+<dd>A quick stand-in for a slow model, fitted to that model's runs, used to guess what the slow model would say elsewhere.<span class="mip-gl-first">Also written: surrogate, surrogates, surrogate models, emulator. Taught in <a href="../02_theory/b12-bayesian-optimisation.html">module B12, Bayesian optimisation</a>.</span></dd>
+<dt id="g-symmetry">Symmetry</dt>
+<dd>When many different-looking plans are really the same plan with labels swapped. The solver can waste a great deal of time proving each of them separately.<span class="mip-gl-first">Also written: symmetric. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+<dt id="g-tight">Tight formulation</dt>
+<dd>A formulation is tight when its LP relaxation hugs the whole-number plans closely. Tight formulations give better bounds and solve faster; weak ones leave the solver far more searching to do.<span class="mip-gl-first">Also written: tight, tighter, strong formulation, weak formulation, tightness. Taught in <a href="../02_theory/b07-formulation.html">module B7, Formulation</a>.</span></dd>
+</dl>
+</section>
+<section id="solvers-and-computing" class="level2">
+<h2 class="anchored" data-anchor-id="solvers-and-computing">Solvers and computing</h2>
+<dl>
+<dt id="g-exactextractr">exactextractr</dt>
+<dd>An R package that summarises raster cells inside polygons, weighting each cell by the share of it that lies inside, so edges are counted exactly.<span class="mip-gl-first">Website: <a href="https://isciences.gitlab.io/exactextractr/">isciences.gitlab.io/exactextractr</a>. Also written: exact_extract. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-glpk">GLPK</dt>
+<dd>An older open-source solver for linear and mixed integer programmes, reached from R through the Rglpk package. Slower than HiGHS on most integer models.<span class="mip-gl-first">Website: <a href="https://www.gnu.org/software/glpk/">gnu.org/software/glpk</a>. Also written: GNU Linear Programming Kit, Rglpk. Taught in <a href="../04_labs/d05-logs-gaps-time.html">module D5, Logs, gaps and time limits</a>.</span></dd>
+<dt id="g-gurobi">Gurobi</dt>
+<dd>A commercial solver that is free for academic use and among the fastest available. It is optional in this course.<span class="mip-gl-first">Website: <a href="https://www.gurobi.com/">gurobi.com</a>. Taught in <a href="../01_orientation/a02-pros-and-cons.html">module A2, Pros, cons, and when not to use it</a>.</span></dd>
+<dt id="g-highs">HiGHS</dt>
+<dd>An open-source solver for linear and mixed integer programmes. It is the default solver in this course, so anyone can re-run every result.<span class="mip-gl-first">Website: <a href="https://highs.dev/">highs.dev</a>. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-mdptoolbox">MDPtoolbox</dt>
+<dd>An R package, the Markov Decision Processes Toolbox on CRAN. Lab D10 does not use it: its solver is written by hand in base R.<span class="mip-gl-first">Website: <a href="https://cran.r-project.org/package=MDPtoolbox">cran.r-project.org/package=MDPtoolbox</a>. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-ompr">ompr</dt>
+<dd>An R package for writing a model as formulas, with named variables and sums, in place of a table of numbers. It builds the table and passes it to a solver. <span class="mip-gl-more">It is an algebraic modelling language. It reaches solvers through the ROI package, so it needs one small bridging package for each solver.</span><span class="mip-gl-first">Website: <a href="https://dirkschumacher.github.io/ompr/">dirkschumacher.github.io/ompr</a>. Taught in <a href="../04_labs/d01-three-ways.html">module D1, A first LP and MIP, three ways</a>.</span></dd>
+<dt id="g-sweep">Parameter sweep</dt>
+<dd>Solving the same model again and again while stepping one or more inputs through a range of values.<span class="mip-gl-first">Also written: sweep, sweeps. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-performance-variability">Performance variability</dt>
+<dd>The way the solve time of one integer model changes, sometimes several-fold, with small changes that do not change the answer, such as a random seed or the order of the rows.<span class="mip-gl-first">Also written: variability in solve times. Taught in <a href="../04_labs/d05-logs-gaps-time.html">module D5, Logs, gaps and time limits</a>.</span></dd>
+<dt id="g-pomdp-r">pomdp (R package)</dt>
+<dd>An R package that its CRAN page describes as infrastructure for partially observable Markov decision processes. Lab D10 does not use it: its solver is written by hand in base R.<span class="mip-gl-first">Website: <a href="https://cran.r-project.org/package=pomdp">cran.r-project.org/package=pomdp</a>. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-roi">ROI (R Optimization Infrastructure)</dt>
+<dd>An R package that gives many different solvers one common way of being called. ompr uses it to reach HiGHS.<span class="mip-gl-first">Website: <a href="https://cran.r-project.org/package=ROI">cran.r-project.org/package=ROI</a>. Taught in <a href="../04_labs/d01-three-ways.html">module D1, A first LP and MIP, three ways</a>.</span></dd>
+<dt id="g-scenario">Scenario</dt>
+<dd>One possible version of the uncertain inputs, such as one set of future prices and rainfall.<span class="mip-gl-first">Also written: scenarios. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-sf">sf</dt>
+<dd>The R package for points, lines and polygons, such as the outlines of plots or farms. It reads and writes the usual map formats.<span class="mip-gl-first">Website: <a href="https://r-spatial.github.io/sf/">r-spatial.github.io/sf</a>. Also written: sf package. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-shifted-geometric-mean">Shifted geometric mean</dt>
+<dd>A summary of many solve times, the geometric mean of the times plus a small shift, minus the shift, so that neither one very slow run nor many very fast ones dominate.<span class="mip-gl-first">Also written: shifted geometric means. Taught in <a href="../04_labs/d05-logs-gaps-time.html">module D5, Logs, gaps and time limits</a>.</span></dd>
+<dt id="g-solver">Solver</dt>
+<dd>The software that takes a written-down model and finds the best plan. HiGHS and Gurobi are solvers.<span class="mip-gl-first">Also written: solvers. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+</dl>
+</section>
+<section id="conservation-and-land-use-planning" class="level2">
+<h2 class="anchored" data-anchor-id="conservation-and-land-use-planning">Conservation and land-use planning</h2>
+<dl>
+<dt id="g-agroforestry">Agroforestry</dt>
+<dd>Growing trees together with crops or livestock on the same land, such as coffee grown under shade trees.<span class="mip-gl-first">Also written: agroforest, shade coffee. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-biocontrol">Biocontrol</dt>
+<dd>Pests kept down by their natural enemies, such as the birds, bats and ants that eat coffee berry borers.<span class="mip-gl-first">Also written: biological control, natural pest control. Taught in <a href="../04_labs/d03-coffee-landscape.html">module D3, A toy coffee landscape, from scratch</a>.</span></dd>
+<dt id="g-boundary-penalty">Boundary penalty</dt>
+<dd>A cost added for each stretch of edge between chosen and unchosen sites. It favours compact reserves over scattered ones.<span class="mip-gl-first">Also written: boundary length penalty, boundary-length penalty, compactness. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-complementarity">Complementarity</dt>
+<dd>How much a site adds to what the other chosen sites already cover. A site rich in species adds little if those species are already protected elsewhere.<span class="mip-gl-first">Also written: complementary. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-connectivity">Connectivity</dt>
+<dd>How well chosen sites link to one another, so that animals, seeds or ecosystem services can move between them.<span class="mip-gl-first">Also written: connected. Taught in <a href="../03_practice/c00-gallery.html">module C0, Use-case gallery</a>.</span></dd>
+<dt id="g-contiguity">Contiguity</dt>
+<dd>The rule that all chosen sites form one patch, so that you can walk from any chosen site to any other without leaving chosen land.<span class="mip-gl-first">Also written: contiguous, contiguity constraints, one patch. Taught in <a href="../03_practice/c07-spatial-structure.html">module C7, Spatial structure</a>.</span></dd>
+<dt id="g-ecosystem-service">Ecosystem service</dt>
+<dd>A benefit people get from nature, such as pollination, clean water or carbon storage.<span class="mip-gl-first">Also written: ecosystem services. Taught in <a href="../03_practice/c00-gallery.html">module C0, Use-case gallery</a>.</span></dd>
+<dt id="g-feature">Feature</dt>
+<dd>Something a plan aims to protect or provide, such as a species, a habitat type or an ecosystem service.<span class="mip-gl-first">Also written: features, conservation feature, conservation features. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-information-rent">Information rent</dt>
+<dd>What a programme pays above people's own costs because it cannot know those costs, for example when one price is paid to every farm that joins.<span class="mip-gl-first">Also written: information rents. Taught in <a href="../03_practice/c14-who-decides.html">module C14, Who decides</a>.</span></dd>
+<dt id="g-irreplaceability">Irreplaceability</dt>
+<dd>How hard it would be to meet the targets without a particular site. A site holding the only population of a species is completely irreplaceable.<span class="mip-gl-first">Also written: irreplaceable. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-sparing-sharing">Land sparing and land sharing</dt>
+<dd>Two ends of a range of strategies. Sparing farms some land intensively and sets other land aside for nature. Sharing farms in a wildlife-friendly way everywhere.<span class="mip-gl-first">Also written: land sparing, land sharing, sparing, sharing. Taught in <a href="../03_practice/c00-gallery.html">module C0, Use-case gallery</a>.</span></dd>
+<dt id="g-locked-in">Locked in, locked out</dt>
+<dd>A site is locked in when every plan must include it, such as an existing reserve. It is locked out when no plan may include it, such as land that is not for sale. The solver chooses among the remaining sites.<span class="mip-gl-first">Also written: locked in, locked out, lock in, lock out, locked. Taught in <a href="../04_labs/d02-prioritizr.html">module D2, Reserve selection with prioritizr</a>.</span></dd>
+<dt id="g-marxan">Marxan</dt>
+<dd>Widely used conservation planning software that searches for good reserve systems with simulated annealing.<span class="mip-gl-first">Website: <a href="https://marxansolutions.org/">marxansolutions.org</a>. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-max-cover">Maximum coverage problem</dt>
+<dd>The planning problem that asks, with a fixed budget, for the set of sites that covers as many features as possible.<span class="mip-gl-first">Also written: maximum coverage, maximal covering, max coverage. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-min-set">Minimum set problem</dt>
+<dd>The planning problem that asks for the cheapest set of sites that meets every target.<span class="mip-gl-first">Also written: minimum set, min set. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-opportunity-cost">Opportunity cost</dt>
+<dd>What is given up by choosing an action, such as the farm income lost when land is restored.<span class="mip-gl-first">Also written: opportunity costs. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-prioritizr">prioritizr</dt>
+<dd>An R package that writes conservation planning problems as integer programmes and hands them to an exact solver.<span class="mip-gl-first">Website: <a href="https://prioritizr.net/">prioritizr.net</a>. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-representation">Representation</dt>
+<dd>How much of a feature a plan holds, given as an amount or as a share of all there is of that feature.<span class="mip-gl-first">Also written: represented, feature representation. Taught in <a href="../04_labs/d02-prioritizr.html">module D2, Reserve selection with prioritizr</a>.</span></dd>
+<dt id="g-reserve-selection">Reserve selection</dt>
+<dd>Choosing a set of sites to protect so that conservation goals are met, usually at the least cost.<span class="mip-gl-first">Also written: reserve design, site selection. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-shortfall">Shortfall</dt>
+<dd>The amount by which a plan misses a target. It is zero when the target is met.<span class="mip-gl-first">Also written: shortfalls, target shortfall. Taught in <a href="../04_labs/d02-prioritizr.html">module D2, Reserve selection with prioritizr</a>.</span></dd>
+<dt id="g-simulated-annealing">Simulated annealing</dt>
+<dd>A heuristic search that makes random changes to a plan, always keeps improvements, and sometimes accepts a worse plan so that it does not get stuck. Marxan uses it.<span class="mip-gl-first">Also written: annealing. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-species-area">Species–area relationship</dt>
+<dd>The pattern that larger areas hold more species, but each extra hectare adds fewer. It is often written as species equal to a constant times area to a power below 1.<span class="mip-gl-first">Also written: species-area relationship, species–area curve, species-area curve, species-area. Taught in <a href="../02_theory/b11-minlp.html">module B11, Mixed integer nonlinear programming</a>.</span></dd>
+<dt id="g-sdm">Species distribution model</dt>
+<dd>A statistical model that predicts where a species occurs, or how suitable each place is for it, from environmental data.<span class="mip-gl-first">Also written: species distribution models, sdms. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-scp">Systematic conservation planning</dt>
+<dd>A structured process for deciding where to act for conservation, with explicit goals, explicit data and a transparent method for choosing areas.<span class="mip-gl-first">Also written: conservation planning. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-target">Target</dt>
+<dd>The amount of each feature that a plan must secure, such as 30 per cent of every habitat type.<span class="mip-gl-first">Also written: targets. Taught in <a href="../03_practice/c02-reserve-selection.html">module C2, Reserve selection</a>.</span></dd>
+<dt id="g-weighted-overlay">Weighted overlay</dt>
+<dd>Scoring every site on several criteria, multiplying each score by a weight, and adding them up to rank the sites.<span class="mip-gl-first">Also written: weighted overlays, scoring. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-zonation">Zonation</dt>
+<dd>Conservation planning software that ranks a whole landscape by repeatedly removing the least valuable remaining cell.<span class="mip-gl-first">Website: <a href="https://zonationteam.github.io/Zonation5/">zonationteam.github.io/Zonation5</a>. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+</dl>
+</section>
+<section id="trade-offs-and-uncertainty" class="level2">
+<h2 class="anchored" data-anchor-id="trade-offs-and-uncertainty">Trade-offs and uncertainty</h2>
+<dl>
+<dt id="g-cvar">Conditional value at risk (CVaR)</dt>
+<dd>The average outcome across the worst few per cent of scenarios. It is used to find plans that hold up in bad years.<span class="mip-gl-first">Also written: cvar, conditional value at risk. Taught in <a href="../03_practice/c03-uncertainty.html">module C3, Carrying uncertainty through</a>.</span></dd>
+<dt id="g-correlation">Correlation</dt>
+<dd>A number from −1 to 1 saying how closely two uncertain quantities rise and fall together. 1 means always together, 0 means unrelated, −1 means one is high exactly when the other is low.<span class="mip-gl-first">Also written: correlations, correlated, uncorrelated. Taught in <a href="../02_theory/b10-portfolio.html">module B10, Portfolio theory</a>.</span></dd>
+<dt id="g-counterfactual-explanation">Counterfactual explanation</dt>
+<dd>An explanation that says what would have to be different for the answer to be different, such as how much cheaper restoration would have to be for a plot to be restored.<span class="mip-gl-first">Also written: counterfactual explanations. Taught in <a href="../05_pipelines/e04-explaining-a-plan.html">module E4, Explaining a plan</a>.</span></dd>
+<dt id="g-covariance">Covariance</dt>
+<dd>A number saying how much two uncertain quantities rise and fall together. It is positive if they tend to be high together, negative if one tends to be high when the other is low.<span class="mip-gl-first">Also written: covariances, covariance matrix, covariance table. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-deterministic-equivalent">Deterministic equivalent</dt>
+<dd>A stochastic programme written out as one ordinary model, with a copy of the decisions that wait for each scenario. Any solver can read it; it grows with every scenario.<span class="mip-gl-first">Also written: extensive form. Taught in <a href="../02_theory/b13-stochastic-programming.html">module B13, Stochastic programming</a>.</span></dd>
+<dt id="g-diversification">Diversification</dt>
+<dd>Spreading effort across places or options that do not all fail together, so that the whole is steadier than its parts.<span class="mip-gl-first">Also written: diversify, diversifying, diversified. Taught in <a href="../02_theory/b10-portfolio.html">module B10, Portfolio theory</a>.</span></dd>
+<dt id="g-dynamic-programming">Dynamic programming</dt>
+<dd>A method for sequences of decisions over time. It works backwards from the end, finding the best action for every situation that could arise.<span class="mip-gl-first">Also written: stochastic dynamic programming, sdp. Taught in <a href="../01_orientation/a01-predicting-vs-deciding.html">module A1, Predicting versus deciding</a>.</span></dd>
+<dt id="g-epsilon-constraint">Epsilon-constraint method</dt>
+<dd>A way to trace trade-offs. Optimise one objective while requiring the others to reach set levels, then move those levels step by step.<span class="mip-gl-first">Also written: epsilon-constraint, epsilon constraint. Taught in <a href="../02_theory/b08-bottleneck.html">module B8, Why optimisation becomes the bottleneck</a>.</span></dd>
+<dt id="g-first-stage">First-stage decision</dt>
+<dd>A decision that must be made before the uncertainty clears, such as how much to plant this season. Decisions that wait for the outcome are recourse.<span class="mip-gl-first">Also written: first-stage decisions, here and now, here-and-now, here-and-now decision. Taught in <a href="../02_theory/b13-stochastic-programming.html">module B13, Stochastic programming</a>.</span></dd>
+<dt id="g-portfolio-theory">Modern Portfolio Theory</dt>
+<dd>A method from finance that chooses a mix by trading expected return against its variance. The mix is less risky when its parts do not all fail together.<span class="mip-gl-first">Also written: portfolio theory, mpt, mean-variance. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+<dt id="g-out-of-sample">Out-of-sample test</dt>
+<dd>Judging a plan on scenarios or data it was not chosen on. A plan always looks better on the scenarios it was fitted to than it will on new ones.<span class="mip-gl-first">Also written: out-of-sample, out of sample, in-sample, in sample. Taught in <a href="../04_labs/d07-scenarios-cvar.html">module D7, Scenarios and CVaR</a>.</span></dd>
+<dt id="g-pareto">Pareto frontier</dt>
+<dd>The set of plans in which no objective can be improved without making another one worse.<span class="mip-gl-first">Also written: pareto frontiers, efficiency frontier, trade-off curve, frontier. Taught in <a href="../01_orientation/a02-pros-and-cons.html">module A2, Pros, cons, and when not to use it</a>.</span></dd>
+<dt id="g-robust-optimisation">Robust optimisation</dt>
+<dd>Optimisation that looks for a plan that stays acceptable in the worst case within a stated range of uncertainty.<span class="mip-gl-first">Also written: robust optimization, robust. Taught in <a href="../01_orientation/a02-pros-and-cons.html">module A2, Pros, cons, and when not to use it</a>.</span></dd>
+<dt id="g-scenario-tree">Scenario tree</dt>
+<dd>The branching set of futures in a plan with several stages: each outcome of one period splits again in the next, so the number of paths multiplies with every stage.<span class="mip-gl-first">Also written: scenario trees. Taught in <a href="../02_theory/b13-stochastic-programming.html">module B13, Stochastic programming</a>.</span></dd>
+<dt id="g-smart-objectives">SMART objectives</dt>
+<dd>Objectives written to be specific, measurable, achievable, relevant and time-bound, so that a plan can be judged against them.<span class="mip-gl-first">Also written: SMART, SMART objective. Taught in <a href="../03_practice/c14-who-decides.html">module C14, Who decides</a>.</span></dd>
+<dt id="g-solution-pool">Solution pool</dt>
+<dd>A set of different plans that are all nearly as good as the best one. Comparing them shows where there is room to negotiate.<span class="mip-gl-first">Also written: solution pools, near-optimal alternatives, near-optimal. Taught in <a href="../01_orientation/a02-pros-and-cons.html">module A2, Pros, cons, and when not to use it</a>.</span></dd>
+<dt id="g-stochastic-programming">Stochastic programming</dt>
+<dd>Optimisation that plans for many scenarios at once, weighting each one by how likely it is.<span class="mip-gl-first">Also written: stochastic programme, stochastic program. Taught in <a href="../01_orientation/a02-pros-and-cons.html">module A2, Pros, cons, and when not to use it</a>.</span></dd>
+<dt id="g-structured-decision-making">Structured decision making</dt>
+<dd>A way for a group to make a decision in steps that keep it on the decision: the problem, the objectives, the alternatives, what each alternative would lead to, and which trade-offs to accept.<span class="mip-gl-first">Also written: structured decision-making, SDM process, PrOACT. Taught in <a href="../03_practice/c14-who-decides.html">module C14, Who decides</a>.</span></dd>
+<dt id="g-unsupported">Unsupported plan</dt>
+<dd>A plan on the frontier of best trade-offs that no weighted sum of the aims can pick, because it sits in a dent of the frontier. With yes-or-no decisions there are often many.<span class="mip-gl-first">Also written: unsupported, unsupported plans, unsupported point, unsupported points, supported, supported plans. Taught in <a href="../03_practice/c09-trade-offs.html">module C9, Trade-offs</a>.</span></dd>
+<dt id="g-value-at-risk">Value at risk</dt>
+<dd>The outcome at the edge of the bad tail, such as the income below which a plan falls in one year in ten. CVaR is the average of the outcomes beyond it.<span class="mip-gl-first">Also written: VaR, value-at-risk. Taught in <a href="../04_labs/d07-scenarios-cvar.html">module D7, Scenarios and CVaR</a>.</span></dd>
+<dt id="g-vss">Value of the stochastic solution</dt>
+<dd>How much better the plan made across scenarios does, on average, than the plan made for the average scenario. It says whether modelling the uncertainty was worth it.<span class="mip-gl-first">Also written: VSS, value of the stochastic solution (VSS). Taught in <a href="../02_theory/b13-stochastic-programming.html">module B13, Stochastic programming</a>.</span></dd>
+<dt id="g-variance">Variance</dt>
+<dd>A measure of how far an uncertain quantity tends to stray from its average. Its square root, the standard deviation, is in the same units as the quantity.<span class="mip-gl-first">Also written: variances, standard deviation, standard deviations, spread. Taught in <a href="../02_theory/b09-quadratic.html">module B9, Quadratic programming</a>.</span></dd>
+</dl>
+</section>
+<section id="maths-toolkit" class="level2">
+<h2 class="anchored" data-anchor-id="maths-toolkit">Maths toolkit</h2>
+<dl>
+<dt id="g-coefficient">Coefficient</dt>
+<dd>A fixed number that multiplies a variable. In 4x the coefficient of x is 4.<span class="mip-gl-first">Also written: coefficients. Taught in <a href="../01_orientation/a03-maths-symbols.html">module A3, Maths toolkit 1: symbols, sums and sets</a>.</span></dd>
+<dt id="g-dot-product">Dot product</dt>
+<dd>Multiply two lists of numbers entry by entry and add up the results. The objective of a linear model is a dot product of payoffs and decisions.<span class="mip-gl-first">Also written: dot products, inner product. Taught in <a href="../01_orientation/a04-maths-matrices.html">module A4, Maths toolkit 2: vectors and matrices</a>.</span></dd>
+<dt id="g-index">Index (subscript)</dt>
+<dd>A small letter or number written low after a symbol, as in x with a small i, that says which one of many is meant. In R it is the number in square brackets.<span class="mip-gl-first">Also written: index, indices, subscript, subscripts. Taught in <a href="../01_orientation/a03-maths-symbols.html">module A3, Maths toolkit 1: symbols, sums and sets</a>.</span></dd>
+<dt id="g-inequality">Inequality</dt>
+<dd>A statement that one side is at most, or at least, the other. Constraints are nearly always inequalities.<span class="mip-gl-first">Also written: inequalities. Taught in <a href="../01_orientation/a03-maths-symbols.html">module A3, Maths toolkit 1: symbols, sums and sets</a>.</span></dd>
+<dt id="g-matrix">Matrix</dt>
+<dd>A rectangular table of numbers, with rows and columns, treated as one object.<span class="mip-gl-first">Also written: matrices. Taught in <a href="../01_orientation/a04-maths-matrices.html">module A4, Maths toolkit 2: vectors and matrices</a>.</span></dd>
+<dt id="g-set">Set</dt>
+<dd>A collection of distinct things, written inside curly brackets. In a model, sets are usually collections of sites, species, actions or years.<span class="mip-gl-first">Also written: sets. Taught in <a href="../01_orientation/a03-maths-symbols.html">module A3, Maths toolkit 1: symbols, sums and sets</a>.</span></dd>
+<dt id="g-slope">Slope</dt>
+<dd>How much a line rises for each step of one unit to the right.<span class="mip-gl-first">Also written: slopes, gradient. Taught in <a href="../01_orientation/a04-maths-matrices.html">module A4, Maths toolkit 2: vectors and matrices</a>.</span></dd>
+<dt id="g-summation">Summation</dt>
+<dd>Adding up a list of terms. The large Greek letter sigma is the instruction to add, and the small print under and over it says which terms.<span class="mip-gl-first">Also written: sum, sums, sigma notation, summation sign. Taught in <a href="../01_orientation/a03-maths-symbols.html">module A3, Maths toolkit 1: symbols, sums and sets</a>.</span></dd>
+<dt id="g-transpose">Transpose</dt>
+<dd>A matrix flipped so that its rows become columns. A small raised T after a letter means "transposed".<span class="mip-gl-first">Also written: transposed. Taught in <a href="../01_orientation/a04-maths-matrices.html">module A4, Maths toolkit 2: vectors and matrices</a>.</span></dd>
+<dt id="g-vector">Vector</dt>
+<dd>An ordered list of numbers treated as one object. A plan with one number per site is a vector.<span class="mip-gl-first">Also written: vectors. Taught in <a href="../01_orientation/a04-maths-matrices.html">module A4, Maths toolkit 2: vectors and matrices</a>.</span></dd>
+</dl>
+</section>
+<section id="data-uncertainty-and-time" class="level2">
+<h2 class="anchored" data-anchor-id="data-uncertainty-and-time">Data, uncertainty and time</h2>
+<dl>
+<dt id="g-active-learning">Active and passive learning</dt>
+<dd>Passive learning updates the beliefs from whatever the plan happens to do. Active learning chooses some actions partly for what they will teach, and counts that teaching as part of their value.<span class="mip-gl-first">Also written: active learning, passive learning, active adaptive management, passive adaptive management. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-adaptive-management">Adaptive management</dt>
+<dd>Managing while learning. Actions are chosen partly for what they will reveal, monitoring is planned from the start, and decisions are revised as evidence comes in.<span class="mip-gl-first">Also written: adaptive. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-additive">Additive</dt>
+<dd>Benefits are additive when the benefit of a whole plan equals the sum of the benefits of its parts. A linear model assumes this unless you write the exceptions in.<span class="mip-gl-first">Also written: additivity. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-alpha-vector">Alpha vector</dt>
+<dd>In a POMDP, the value of one way of carrying on, given separately for each hidden state. The value of a belief is the largest belief-weighted average over the alpha vectors, so the value is piecewise linear and convex.<span class="mip-gl-first">Also written: alpha vectors. Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-approximate-dynamic-programming">Approximate dynamic programming</dt>
+<dd>Solving large decision processes approximately: replacing the table of values with a formula, such as a weighted sum of a few features, or simulating instead of listing every state.<span class="mip-gl-first">Also written: ADP. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-bayes-rule">Bayes's rule</dt>
+<dd>The rule for updating a belief with new evidence. The updated belief weighs what was thought before against what the evidence says, each by how reliable it is.<span class="mip-gl-first">Also written: bayes rule, bayes' rule, bayes’s rule, bayes theorem, bayes's theorem. Taught in <a href="../03_practice/c06-benefit-numbers.html">module C6, Where benefit numbers come from</a>.</span></dd>
+<dt id="g-belief-state">Belief state</dt>
+<dd>A probability for each state the system might be in, updated after every observation. When the state cannot be seen, decisions are based on it.<span class="mip-gl-first">Also written: belief states. Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-bellman-equation">Bellman equation</dt>
+<dd>The value of a state is the best, over the actions open there, of what the action earns now plus the expected value of the state it leads to. Applied from the end backwards, it gives the best policy.<span class="mip-gl-first">Also written: Bellman equations. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-beta-binomial">Beta-binomial model</dt>
+<dd>Beliefs about a rate kept as two counts, successes and failures. Each new result adds to a count, and the believed chance of success is the share of successes, the prior counts included. <span class="mip-gl-more">The counts are the two parameters of a beta distribution. With several trials at once the number of successes follows a beta-binomial distribution: the trials share the one unknown rate, so their results move together.</span><span class="mip-gl-first">Also written: beta-binomial, beta distribution, beta prior. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-causal-diagram">Causal diagram</dt>
+<dd>A drawing of variables joined by arrows, each arrow a claim that one thing changes another. It shows which comparisons are fair and which confounders must be dealt with.<span class="mip-gl-first">Also written: causal diagrams, DAG, directed acyclic graph. Taught in <a href="../03_practice/c13-effects-of-actions.html">module C13, Effects of actions</a>.</span></dd>
+<dt id="g-certainty-equivalent">Certainty-equivalent planning</dt>
+<dd>Planning with today's best estimates as if they were certain. Each re-solve of a model does this, so it takes no account of what today's choice will teach.<span class="mip-gl-first">Also written: certainty equivalence, certainty-equivalent. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-chance-constraint">Chance constraint</dt>
+<dd>A constraint that must hold in at least a stated share of scenarios, such as meeting a target in 9 futures out of 10.<span class="mip-gl-first">Also written: chance constraints. Taught in <a href="../03_practice/c03-uncertainty.html">module C3, Carrying uncertainty through</a>.</span></dd>
+<dt id="g-common-random-numbers">Common random numbers</dt>
+<dd>Giving every policy the same luck in each simulated future, so that a difference between policies is not a difference in luck.<span class="mip-gl-first">Also written: same random numbers. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-confounder">Confounder</dt>
+<dd>Something that changes both whether an action is taken and the outcome, so that comparing places with and without the action mixes the action's effect with its own.<span class="mip-gl-first">Also written: confounders, confounding, confounding variable, common cause. Taught in <a href="../03_practice/c13-effects-of-actions.html">module C13, Effects of actions</a>.</span></dd>
+<dt id="g-constrained-mdp">Constrained Markov decision process</dt>
+<dd>A Markov decision process with extra limits on expected totals, such as discounted spending of at most a budget. It is solved as a linear programme over occupation measures.<span class="mip-gl-first">Also written: constrained MDP, constrained MDPs. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-crs">Coordinate reference system</dt>
+<dd>The rule that ties a map's numbers to places on Earth, such as degrees of latitude and longitude, or metres in one zone of a projection. Two layers must use the same one before they can be combined.<span class="mip-gl-first">Also written: coordinate reference systems, CRS, map projection, projection. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-counterfactual">Counterfactual</dt>
+<dd>What would have happened without the action, everything else the same. An effect is the difference between what happened and the counterfactual, which is never observed directly.<span class="mip-gl-first">Also written: counterfactuals. Taught in <a href="../03_practice/c13-effects-of-actions.html">module C13, Effects of actions</a>.</span></dd>
+<dt id="g-covariate">Covariate</dt>
+<dd>A variable used to predict another, such as elevation used to predict how many coffee berries the borer attacks.<span class="mip-gl-first">Also written: covariates, predictor, predictors. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-curse-of-dimensionality">Curse of dimensionality</dt>
+<dd>The number of states multiplies with every thing the state must remember, so a method that visits every state soon needs more time and memory than any computer has.<span class="mip-gl-first">Also written: state-space explosion. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-decision-focused">Decision-focused learning</dt>
+<dd>Training a prediction model by the quality of the decisions its predictions lead to, rather than by its prediction error alone.<span class="mip-gl-first">Also written: decision focused learning, predict-then-optimise, predict then optimize, smart predict then optimize. Taught in <a href="../03_practice/c06-benefit-numbers.html">module C6, Where benefit numbers come from</a>.</span></dd>
+<dt id="g-decision-table">Decision table</dt>
+<dd>The table a model is built from. It has one row for each combination of planning unit and action, with that action's cost and its contribution to each goal and each limit.<span class="mip-gl-first">Also written: decision tables, decision cube. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-trigger">Decision trigger</dt>
+<dd>A value of a monitored quantity, agreed in advance, at which a plan must be reconsidered or a different action taken.<span class="mip-gl-first">Also written: trigger, triggers, threshold, thresholds. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-discount-factor">Discount factor</dt>
+<dd>The number between 0 and 1 by which a reward one period later is multiplied to compare it with a reward now. At 0.95, a point next year counts as 0.95 of a point today. <span class="mip-gl-more">With a yearly discount rate r it is 1 / (1 + r). Its value is a judgement about how much the future matters, and it can change the best policy.</span><span class="mip-gl-first">Also written: discount factors. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-discount-rate">Discount rate</dt>
+<dd>How much less a benefit or cost counts for each year it is delayed. At 5 per cent a year, a benefit next year counts for about 95 per cent of the same benefit now.<span class="mip-gl-first">Also written: discounting, discounted, discount. Taught in <a href="../03_practice/c08-land-use.html">module C8, Land-use allocation and restoration</a>.</span></dd>
+<dt id="g-kernel">Distance kernel</dt>
+<dd>A rule for how an effect fades with distance from its source, such as pest control weakening the further a coffee plant is from forest.<span class="mip-gl-first">Also written: kernel, kernels, distance-decay, distance decay. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-dual-control">Dual control</dt>
+<dd>Choosing actions that both manage a system and teach something about it, with the learning valued as part of the decision.<span class="mip-gl-first">Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-effect">Effect of an action</dt>
+<dd>The difference an action makes. It is the outcome if the action is taken minus the outcome if it is not. A model needs this, and a map of current conditions does not provide it.<span class="mip-gl-first">Also written: effect, effects, treatment effect, marginal effect. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-ensemble">Ensemble</dt>
+<dd>A set of equally credible versions of the same layer or number, such as 200 maps drawn from a statistical model. It carries the uncertainty that a single map hides.<span class="mip-gl-first">Also written: ensembles, draws, posterior draws. Taught in <a href="../03_practice/c03-uncertainty.html">module C3, Carrying uncertainty through</a>.</span></dd>
+<dt id="g-episode">Episode (in reinforcement learning)</dt>
+<dd>One simulated run of the whole decision problem, from the first decision to the last. A learner improves its policy over many episodes.<span class="mip-gl-first">Also written: episodes, training episodes. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-epsilon-greedy">Epsilon-greedy exploration</dt>
+<dd>Taking the action that looks best, except with a small chance epsilon of taking a random one instead, so that every action keeps being tried.<span class="mip-gl-first">Also written: epsilon-greedy. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-expected-value">Expected value</dt>
+<dd>The average outcome over all scenarios, each weighted by how likely it is.<span class="mip-gl-first">Also written: expectation, expected. Taught in <a href="../03_practice/c03-uncertainty.html">module C3, Carrying uncertainty through</a>.</span></dd>
+<dt id="g-evpi">Expected value of perfect information (EVPI)</dt>
+<dd>The value of learning everything that is uncertain before deciding. It is an upper limit on what any research or monitoring can be worth to the decision.<span class="mip-gl-first">Also written: evpi, expected value of perfect information. Taught in <a href="../03_practice/c05-value-of-information.html">module C5, Value of information</a>.</span></dd>
+<dt id="g-evsi">Expected value of sample information (EVSI)</dt>
+<dd>The value of a particular, imperfect piece of data, such as one more year of surveys, to the decision.<span class="mip-gl-first">Also written: evsi, expected value of sample information. Taught in <a href="../03_practice/c05-value-of-information.html">module C5, Value of information</a>.</span></dd>
+<dt id="g-exploration">Exploring and exploiting</dt>
+<dd>Exploiting chooses what looks best now. Exploring chooses an action partly to learn about it. Too little exploring can lock a plan into an option that only looked best.<span class="mip-gl-first">Also written: exploring, exploration, exploiting, exploitation. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-factored-mdp">Factored Markov decision process</dt>
+<dd>A Markov decision process whose state is made of parts, such as many sites, each changing mostly on its own; methods for it use that structure instead of listing every combined state.<span class="mip-gl-first">Also written: factored MDP. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-function-approximation">Function approximation</dt>
+<dd>Replacing a table of values by a formula with a few adjustable weights, such as a weighted sum of features or a neural network, so that states never visited still get a value.<span class="mip-gl-first">Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-gam">Generalised additive model</dt>
+<dd>A regression model that fits a smooth curve for each covariate instead of a straight line, letting the data show the shape of each effect.<span class="mip-gl-first">Also written: generalised additive models, generalized additive model, GAM, GAMs. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-internal-validity">Internal validity</dt>
+<dd>Whether a study's comparison is fair for the places it studied. External validity is whether the result holds for other places; designs strong on one are often weaker on the other.<span class="mip-gl-first">Also written: external validity, generalisability. Taught in <a href="../03_practice/c13-effects-of-actions.html">module C13, Effects of actions</a>.</span></dd>
+<dt id="g-mse">Management strategy evaluation</dt>
+<dd>Testing a whole way of managing, not one plan, by simulating the loop of the real world, monitoring, decisions and what actually gets done, many times over.<span class="mip-gl-first">Also written: management strategy evaluations, MSE, closed-loop simulation, closed loop simulation. Taught in <a href="../03_practice/c12-testing-rules.html">module C12, Testing re-planning rules</a>.</span></dd>
+<dt id="g-mdp">Markov decision process</dt>
+<dd>A model of decisions over time in which the state of the system is seen, each action moves it to a new state with known chances, and each step earns something. Solving it gives the best action for every state. <span class="mip-gl-more">Markov means that the next state depends only on the present state and action, not on how the system got there. When the state cannot be seen, the model becomes a partially observable one.</span><span class="mip-gl-first">Also written: MDP, MDPs, Markov decision processes. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-mixed-observability">Mixed observability</dt>
+<dd>A decision problem in which part of the state is seen and part is hidden. Keeping the seen part out of the belief makes it smaller to solve.<span class="mip-gl-first">Also written: MOMDP. Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-model-based">Model-based method</dt>
+<dd>A method that solves a written-down model of how the system changes, such as value iteration with its table of chances.<span class="mip-gl-first">Also written: model-based. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-model-free">Model-free method</dt>
+<dd>A learning method that never sees the table of chances, only what happens when actions are tried, in a simulator or in the field.<span class="mip-gl-first">Also written: model-free. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-mpc">Model predictive control</dt>
+<dd>The control-engineering name for a rolling horizon: predict, choose a sequence of actions, carry out the first, observe, and choose again.<span class="mip-gl-first">Also written: MPC, receding horizon control. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-non-stationary">Non-stationary</dt>
+<dd>Describes a system whose rules change over time, as under climate change. Old observations then describe a world that no longer exists, so learning must forget as well as accumulate.<span class="mip-gl-first">Also written: non-stationarity, nonstationary. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-observation-model">Observation model</dt>
+<dd>The chance of each piece of news, such as a survey finding or missing living seedlings, in each true state. It links what is seen to what is hidden.<span class="mip-gl-first">Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-occupation-measure">Occupation measure</dt>
+<dd>The expected, discounted number of periods a system spends in each state taking each action. Occupation measures are the variables of the dual linear programme of a Markov decision process.<span class="mip-gl-first">Also written: occupation measures. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-off-policy">Off-policy learning</dt>
+<dd>Learning the value of one policy, usually the best, while following another, as Q-learning does.<span class="mip-gl-first">Also written: off-policy. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-omitted-variable-bias">Omitted variable bias</dt>
+<dd>The error in an estimated effect when a confounder is left out of the model. More data do not shrink it.<span class="mip-gl-first">Also written: omitted-variable bias. Taught in <a href="../03_practice/c13-effects-of-actions.html">module C13, Effects of actions</a>.</span></dd>
+<dt id="g-on-policy">On-policy learning</dt>
+<dd>Learning the value of the policy being followed, exploration included, as SARSA does.<span class="mip-gl-first">Also written: on-policy. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-optimizers-curse">Optimizer's curse</dt>
+<dd>The option an optimiser picks from many noisy estimates tends to be worth less than estimated, because a high estimate is often partly luck. It happens even when every estimate is unbiased.<span class="mip-gl-first">Also written: optimiser's curse, optimizer’s curse, optimiser’s curse, the optimizer's curse. Taught in <a href="../03_practice/c06-benefit-numbers.html">module C6, Where benefit numbers come from</a>.</span></dd>
+<dt id="g-option-value">Option value</dt>
+<dd>What it is worth to keep a choice open until more is known. It is largest when a step cannot be undone and the uncertainty is expected to shrink.<span class="mip-gl-first">Also written: value of flexibility, real options. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-partial-dependence">Partial dependence</dt>
+<dd>A model's average prediction as one input changes while the others keep their observed values. It shows what the model relies on, not what causes what.<span class="mip-gl-first">Also written: partial dependence curve, partial dependence plot. Taught in <a href="../05_pipelines/e03-ai-in-the-pipeline.html">module E3, AI in the pipeline</a>.</span></dd>
+<dt id="g-evppi">Partial value of perfect information</dt>
+<dd>What it would be worth to learn one of several uncertain numbers exactly before deciding, the others staying uncertain. Comparing it across the numbers says which to measure first.<span class="mip-gl-first">Also written: EVPPI, expected value of partial perfect information, partial EVPI. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-pomdp">Partially observable Markov decision process</dt>
+<dd>A model of decisions over time in which the true state of the system is never seen directly, only through imperfect monitoring. Each decision rests on a belief state.<span class="mip-gl-first">Also written: POMDP, POMDPs, partial observability. Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-pick-and-freeze">Pick-and-freeze design</dt>
+<dd>A way to estimate Sobol indices from two random samples of all inputs, swapping one input at a time from the second sample into the first and comparing the model's answers.<span class="mip-gl-first">Also written: pick and freeze. Taught in <a href="../04_labs/d06-sweeps.html">module D6, Sensitivity sweeps that finish</a>.</span></dd>
+<dt id="g-point-based-solver">Point-based solver</dt>
+<dd>A POMDP solver that updates the value only at a set of beliefs likely to be reached, not everywhere, which lets it handle much larger problems approximately. SARSOP is one.<span class="mip-gl-first">Also written: point-based solvers, point-based value iteration. Taught in <a href="../02_theory/b15-pomdps.html">module B15, Partially observable Markov decision processes</a>.</span></dd>
+<dt id="g-policy">Policy (in decisions over time)</dt>
+<dd>A rule that gives a decision for every situation that could arise. A plan is one list of decisions for one assumed future; a policy says what to do whatever happens. <span class="mip-gl-more">Re-solving a model each year with today's beliefs is a policy. Its settings, such as a tolerance or a charge for change, are tuned by simulating it in many possible worlds.</span><span class="mip-gl-first">Also written: policies. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-policy-evaluation">Policy evaluation</dt>
+<dd>Working out the long-run value of every state under one fixed policy. With one action fixed in each state there is no maximum to take, so the values solve a set of linear equations.<span class="mip-gl-first">Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-policy-iteration">Policy iteration</dt>
+<dd>Solving a decision process by valuing a policy, switching each state to a better action where one exists, and repeating until nothing changes. It usually needs only a few rounds.<span class="mip-gl-first">Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-prior">Prior and posterior</dt>
+<dd>The prior is what is believed before the new data arrive; the posterior is the belief after them, worked out by Bayes's rule.<span class="mip-gl-first">Also written: prior belief, posterior belief, posterior. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-q-learning">Q-learning</dt>
+<dd>A reinforcement-learning method that keeps a table of what each action is worth in each state, and moves each entry towards what was just earned plus the best entry of the next state. It needs a simulator or real experience, not a model.<span class="mip-gl-first">Also written: tabular Q-learning. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-randomised-policy">Randomised policy</dt>
+<dd>A policy that chooses between actions by chance in some state, such as planting in 40 per cent of degraded years. Under a budget or another limit on expected totals, the best policy can need one.<span class="mip-gl-first">Also written: randomised policies, mixed policy. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-raster">Raster</dt>
+<dd>A map stored as a grid of equal cells, each holding one number, such as elevation or the share of a cell under coffee.<span class="mip-gl-first">Also written: rasters, raster layer, grid of cells. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+<dt id="g-recourse">Recourse</dt>
+<dd>A decision that can be left until after some uncertainty has been resolved. Keeping recourse open is often worth paying for.<span class="mip-gl-first">Also written: recourse decision, recourse decisions. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-regret">Regret</dt>
+<dd>How much better you could have done had you known what was going to happen. It is the value of the best plan for the future that occurred, minus the value your plan achieved in it.<span class="mip-gl-first">Also written: regrets. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-reinforcement-learning">Reinforcement learning</dt>
+<dd>Machine-learning methods that build a policy by trying actions, usually in a simulation, and keeping what earns the most reward over time.<span class="mip-gl-first">Also written: deep reinforcement learning. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-risk-averse">Risk-averse</dt>
+<dd>Willing to give up some average outcome in exchange for doing less badly when things go wrong.<span class="mip-gl-first">Also written: risk aversion, risk averse. Taught in <a href="../03_practice/c03-uncertainty.html">module C3, Carrying uncertainty through</a>.</span></dd>
+<dt id="g-rolling-horizon">Rolling horizon</dt>
+<dd>Plan several years ahead, carry out only the first year, then plan again with whatever has been learnt. The planning window rolls forward one step at a time.<span class="mip-gl-first">Also written: rolling plan, rolling plans, rolling re-optimisation. Taught in <a href="../03_practice/c04-reoptimising.html">module C4, Re-optimising through time</a>.</span></dd>
+<dt id="g-sample-average-approximation">Sample average approximation</dt>
+<dd>Replacing every possible future by a random sample of them, each with the same weight, so that a scenario model stays small enough to solve. Its answer is only as good as its sample.<span class="mip-gl-first">Also written: SAA, sampled scenarios. Taught in <a href="../04_labs/d10-decision-loops.html">module D10, Three decision loops</a>.</span></dd>
+<dt id="g-sample-efficiency">Sample efficiency</dt>
+<dd>How much experience a learning method needs to learn well. A method that needs thousands of simulated decades must learn from a simulator, not from real sites.<span class="mip-gl-first">Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-sarsa">SARSA</dt>
+<dd>A temporal-difference method that learns action values like Q-learning but judges the next state by the action it will actually take there, so it learns the value of the policy it follows, exploration included.<span class="mip-gl-first">Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-shrinkage">Shrinkage</dt>
+<dd>Pulling each noisy estimate towards the average, by more when it is noisier. It removes the optimism of picking the highest estimates.<span class="mip-gl-first">Also written: shrink, shrinking, shrunk, shrunken estimates. Taught in <a href="../03_practice/c06-benefit-numbers.html">module C6, Where benefit numbers come from</a>.</span></dd>
+<dt id="g-simulator">Simulator</dt>
+<dd>A program that plays out what happens to a system under given decisions, step by step and often with chance, so that a plan is scored by running it rather than by a formula.<span class="mip-gl-first">Also written: simulators, simulation model. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-sobol-indices">Sobol indices</dt>
+<dd>Shares of the variation in a model's answer caused by each uncertain input when all vary together. The first-order index counts an input alone; the total index adds every interaction it takes part in.<span class="mip-gl-first">Also written: Sobol index, Sobol's method, first-order index, total index, global sensitivity analysis. Taught in <a href="../04_labs/d06-sweeps.html">module D6, Sensitivity sweeps that finish</a>.</span></dd>
+<dt id="g-spatial-cv">Spatial cross-validation</dt>
+<dd>Testing a map-making model by holding out whole areas and predicting them, instead of holding out scattered samples whose neighbours stay in. It tests what a map is used for.<span class="mip-gl-first">Also written: spatial block cross-validation, block cross-validation, spatial blocks. Taught in <a href="../05_pipelines/e03-ai-in-the-pipeline.html">module E3, AI in the pipeline</a>.</span></dd>
+<dt id="g-support">Spatial support</dt>
+<dd>The size and shape of the area that a number refers to, such as a 30 metre pixel or a whole farm. Layers must be brought to the same support as the planning units before they can be combined.<span class="mip-gl-first">Also written: support. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-spillover">Spillover</dt>
+<dd>A benefit or cost of an action that lands on other places, not on the place where the action is taken.<span class="mip-gl-first">Also written: spillovers, neighbour effect, neighbour effects. Taught in <a href="../03_practice/c01-model-inputs.html">module C1, From spatial layers to model inputs</a>.</span></dd>
+<dt id="g-decision-state">State (of a decision problem)</dt>
+<dd>Everything known when a decision is made that the decision may depend on, such as what has been done, what is believed and how much money is left.<span class="mip-gl-first">Also written: state variable, state variables. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-step-size">Step size (in learning)</dt>
+<dd>How far an estimate moves towards each new target. Large steps learn fast but never settle; small steps settle but learn slowly.<span class="mip-gl-first">Also written: step sizes. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-expert-elicitation">Structured expert elicitation</dt>
+<dd>Asking experts for numbers in a way that reduces known biases, for example by asking each alone first, for a range as well as a best guess, and with questions whose answers are known.<span class="mip-gl-first">Also written: expert elicitation, elicitation, eliciting. Taught in <a href="../03_practice/c14-who-decides.html">module C14, Who decides</a>.</span></dd>
+<dt id="g-temporal-difference">Temporal-difference learning</dt>
+<dd>Learning a value by moving it, after each step, towards what was just earned plus the estimated value of where the system went; the gap between the two is the temporal-difference error.<span class="mip-gl-first">Also written: temporal-difference error, TD learning. Taught in <a href="../02_theory/b16-reinforcement-learning.html">module B16, Reinforcement learning</a>.</span></dd>
+<dt id="g-transition-probability">Transition probability</dt>
+<dd>The chance that a system moves to a given state next period, given its state now and the action taken. A table of them, one row for each state and action, describes how the system changes.<span class="mip-gl-first">Also written: transition probabilities. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-value-iteration">Value iteration</dt>
+<dd>Solving a decision process by applying the Bellman equation to every state. Over a fixed number of years it takes one pass per year, working back from the last; this is also called backward induction.<span class="mip-gl-first">Also written: backward induction. Taught in <a href="../02_theory/b14-markov-decision-processes.html">module B14, Markov decision processes</a>.</span></dd>
+<dt id="g-voi">Value of information</dt>
+<dd>How much better you can expect to do if you learn something before deciding, compared with deciding now. Information that would not change the decision has no value in this sense.<span class="mip-gl-first">Also written: voi. Taught in <a href="../03_practice/c05-value-of-information.html">module C5, Value of information</a>.</span></dd>
+<dt id="g-zonal-statistics">Zonal statistics</dt>
+<dd>A summary, such as a mean or a sum, of the raster cells that fall inside each polygon. It is how a map becomes one number per planning unit.<span class="mip-gl-first">Also written: zonal statistic, zonal summary. Taught in <a href="../04_labs/d04-input-layers.html">module D4, Building input layers</a>.</span></dd>
+</dl>
+</section>
+<section id="other-families-of-method" class="level2">
+<h2 class="anchored" data-anchor-id="other-families-of-method">Other families of method</h2>
+<dl>
+<dt id="g-agent-based-model">Agent-based model</dt>
+<dd>A simulation of individuals, such as landholders, who each follow rules and respond to one another and to policy. What the whole system does emerges from them.<span class="mip-gl-first">Also written: agent-based models, agent-based modelling, ABM. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-bilevel-model">Bilevel model</dt>
+<dd>An optimisation inside an optimisation. A leader decides first, knowing that followers will then make their own best choices in response.<span class="mip-gl-first">Also written: bilevel models, bi-level model, bilevel optimisation. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-constraint-programming">Constraint programming</dt>
+<dd>A method from artificial intelligence that searches for plans satisfying a set of rules by automatic reasoning. It can express rules that are awkward to write as linear sums.<span class="mip-gl-first">Also written: constraint programmes. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-deep-uncertainty">Deep uncertainty</dt>
+<dd>Uncertainty about which people cannot agree even on the probabilities, such as the path of climate policy or how an ecosystem will reorganise.<span class="mip-gl-first">Also written: deeply uncertain. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-info-gap">Info-gap theory</dt>
+<dd>A way of choosing under deep uncertainty that asks how far the future can differ from the best estimate before a plan stops being good enough, and prefers the plan that tolerates most.<span class="mip-gl-first">Also written: info-gap decision theory, robust satisficing. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-matheuristic">Matheuristic</dt>
+<dd>A heuristic built around a mathematical programming solver, for example one that repeatedly solves small integer programmes.<span class="mip-gl-first">Also written: matheuristics. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-mcda">Multi-criteria decision analysis</dt>
+<dd>Scoring each option on several criteria and combining the scores with weights that express what people value. Suited to a handful of options. <span class="mip-gl-more">Applied to every cell of a map instead of to a few options, the same arithmetic is a weighted overlay.</span><span class="mip-gl-first">Also written: MCDA, multi-criteria analysis, multicriteria analysis. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-priority-ranking">Priority ranking</dt>
+<dd>Ordering every place from most to least important, so that the top share of the ranking is a plan for any budget.<span class="mip-gl-first">Also written: priority rankings, spatial priority ranking. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+<dt id="g-robust-decision-making">Robust decision making</dt>
+<dd>Testing candidate plans across many possible futures to find ones that are acceptable in most of them, and to see where each one fails.<span class="mip-gl-first">Also written: RDM. Taught in <a href="../03_practice/c11-beyond-mip.html">module C11, Beyond MIP</a>.</span></dd>
+</dl>
+</section>
+<section id="other-fields" class="level2">
+<h2 class="anchored" data-anchor-id="other-fields">Other fields</h2>
+<dl>
+<dt id="g-district-heating">District heating</dt>
+<dd>Heating many buildings from one plant: hot water is made centrally and carried to the buildings through a network of insulated pipes.<span class="mip-gl-first">Also written: heat network, heat networks, district heating network. Taught in <a href="../05_pipelines/e07-another-field.html">module E7, Taking it to another field</a>.</span></dd>
+</dl>
+</section>
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../05_pipelines/e07-another-field.html" class="pagination-link" aria-label="Taking it to another field">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Taking it to another field</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../06_shelf/02-further-reading.html" class="pagination-link" aria-label="Further reading">
+        <span class="nav-page-text">Further reading</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

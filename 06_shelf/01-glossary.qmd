@@ -1,0 +1,58 @@
+---
+title: "Glossary"
+subtitle: "Every piece of jargon in the course, defined once, in plain words."
+toc-depth: 2
+execute:
+  freeze: false   # built from the YAML files in 90_support/data/, so it must re-run on every build
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R")
+esc      <- htmltools::htmlEscape
+glossary <- yaml::read_yaml(file.path("90_support", "data", "glossary.yml"))
+modules  <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))$modules
+
+module_of <- function(id) Filter(function(m) identical(m$id, id), modules)[[1]]
+category  <- vapply(glossary, function(e) e$category, character(1))
+term      <- vapply(glossary, function(e) e$term, character(1))
+stopifnot(!anyDuplicated(vapply(glossary, function(e) e$key, character(1))),
+          all(vapply(glossary, function(e) !is.null(e$first) && length(Filter(function(m) identical(m$id, e$first), modules)) == 1,
+                     logical(1))))
+```
+
+Wherever a word in the course has a dotted underline, pointing at it or tabbing to it shows its meaning. This page holds all `r length(glossary)` of those meanings in one place, in `r length(unique(category))` groups.
+
+Each entry says where the term is taught. A term may appear earlier than that, with its pop-up, before it is explained in full.
+
+```{=html}
+<div class="mip-glossary-filter">
+  <label for="mip-glossary-filter">Find a term</label>
+  <input id="mip-glossary-filter" type="search" placeholder="type any part of a word" autocomplete="off">
+  <span id="mip-glossary-count" role="status" aria-live="polite"></span>
+</div>
+```
+
+```{r}
+#| echo: false
+#| results: asis
+cat("::: {.mip-glossary}\n\n")
+for (group in unique(category)) {
+  cat("## ", group, "\n\n```{=html}\n<dl>\n", sep = "")
+  members <- which(category == group)
+  for (k in members[order(tolower(term[members]))]) {
+    e <- glossary[[k]]
+    m <- module_of(e$first)
+    taught <- if (identical(m$status, "ready")) {
+      sprintf('<a href="../%s">module %s, %s</a>', m$href, toupper(m$id), esc(m$title))
+    } else sprintf("module %s, %s (not yet written)", toupper(m$id), esc(m$title))
+    also <- if (length(e$aliases) > 0) sprintf("Also written: %s. ", esc(paste(unlist(e$aliases), collapse = ", "))) else ""
+    more <- if (!is.null(e$more)) sprintf(' <span class="mip-gl-more">%s</span>', esc(e$more)) else ""
+    site <- if (!is.null(e$link)) sprintf('Website: <a href="%s">%s</a>. ', esc(e$link), esc(sub("/$", "", sub("^https?://(www\\.)?", "", e$link)))) else ""
+    cat(sprintf('<dt id="g-%s">%s</dt>\n<dd>%s%s<span class="mip-gl-first">%s%sTaught in %s.</span></dd>\n',
+                e$key, esc(e$term), esc(e$plain), more, site, also, taught))
+  }
+  cat("</dl>\n```\n\n")
+}
+cat(":::\n")
+```

@@ -1,0 +1,720 @@
+---
+title: "A toy coffee landscape, from scratch"
+subtitle: "How do you write a model with several actions for each plot, a budget and a neighbour effect, line by line, and know that it says what you meant?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+suppressPackageStartupMessages(library(patchwork))
+has_ompr <- all(vapply(c("ompr", "ompr.roi", "ROI.plugin.highs"), requireNamespace, logical(1), quietly = TRUE))
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+built_with <- paste(vapply(c("highs", if (has_ompr) c("ompr", "ompr.roi", "ROI.plugin.highs")), version_of, character(1)), collapse = ", ")
+```
+
+## What this lab is for
+
+Lab [D1](d01-three-ways.qmd) typed a two-variable model three ways, and lab [D2](d02-prioritizr.qmd) built a reserve plan in a package made for the job. This lab builds a model that no package hands you ready-made, the kind a thesis chapter needs. Every plot of a small coffee landscape can have one of three things done to it, there is a budget, and what is done on one plot changes the income of the plots around it.
+
+The neighbour effect is the one from [module C1](../03_practice/c01-model-inputs.qmd): forest shelters the birds and ants that eat the coffee berry borer, so it removes part of the borer's loss in coffee nearby, less with distance and only up to a cap. What is new here is the choice. A coffee plot can also get shade trees, which shelter fewer of those animals and cost part of its crop. And any plot can become forest.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Landscape</strong><span>The plots as a table</span></li>
+  <li><strong>2. Algebra</strong><span>Five kinds of line</span></li>
+  <li><strong>3. Code</strong><span>The same lines in ompr</span></li>
+  <li><strong>4. Check</strong><span>Against a plain scorer</span></li>
+  <li><strong>5. Question it</strong><span>Budget, rules, proof</span></li>
+</ol>
+```
+
+**Before you start.** You need the packages `ompr`, `ompr.roi`, `ROI.plugin.highs` and `highs`, and an R session started in the course folder, because the landscape comes from the course file `90_support/R/coffee.R`. Type the code yourself. Every chunk shown here ran when the page was built, with `r built_with`.
+
+```{r}
+#| echo: false
+#| results: asis
+if (!has_ompr) cat("::: {.jargon}\n**Not run on this build.** One of the packages `ompr`, `ompr.roi` and `ROI.plugin.highs` was not installed when this page was built. The ompr code is shown as it would be typed, without its output.\n:::\n")
+```
+
+## Step 1. The landscape as a table
+
+```{r}
+source("90_support/R/course_helpers.R")      # solve_model(), the course's door to HiGHS
+source("90_support/R/coffee.R")              # the toy landscape, its rules, and a plain scorer
+
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+head(land, 4)
+table(land$now)
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(land) == 100, sum(land$now == "coffee") == 55, sum(land$now == "open") == 45,
+          all(is.na(land$cost_shade[land$now == "open"])), all(land$value[land$now == "open"] == 0),
+          min(land$value[land$now == "coffee"]) == 3, max(land$value[land$now == "coffee"]) == 12.4,
+          min(land$cost_forest) == 1.8, max(land$cost_forest) == 5.9,
+          min(land$cost_shade, na.rm = TRUE) == 0.8, max(land$cost_shade, na.rm = TRUE) == 1.6)
+```
+
+One row for each plot. All the numbers are invented.
+
+| Column | What it holds |
+|---|---|
+| `now` | What the plot is today: coffee, or open land |
+| `value` | What its coffee would earn in a year with no borer, in $1,000 (0 on open land) |
+| `damage` | The share of that value the borer takes when nothing protects the plot |
+| `cost_shade` | What planting shade trees costs, once, in $1,000 (coffee plots only) |
+| `cost_forest` | What restoring the plot to forest costs, once, in $1,000 |
+
+```{r}
+#| label: fig-landscape
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 3.3
+#| fig-cap: "The landscape of this lab: 100 plots, all invented. Left: what each plot is today. Middle: what the borer takes from each coffee plot in a year when nothing protects it. Right: what it costs to restore each plot to forest."
+#| fig-alt: "Three maps of a ten by ten grid. The first shows coffee plots and open plots in two colours, with coffee in several large patches. The second shades coffee plots by their yearly loss to the borer, from under one thousand dollars to over four thousand. The third shades every plot by the cost of restoring it, from about two to six thousand dollars."
+map_theme <- theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+                   panel.grid.major = element_blank(), legend.position = "bottom", legend.title = element_text(size = 9),
+                   plot.title = element_text(size = 11))
+bar <- guide_colourbar(barwidth = 7, barheight = 0.45, title.position = "top")
+land$at_risk <- ifelse(land$now == "coffee", land$value * land$damage, NA)
+p1 <- ggplot(land, aes(col, row, fill = ifelse(now == "coffee", "Coffee", "Open land"))) +
+  geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_manual(values = c("Coffee" = course_cols$goal, "Open land" = course_cols$whole), name = NULL) +
+  guides(fill = guide_legend(nrow = 2)) + coord_equal(expand = FALSE) + labs(title = "What each plot is now") + map_theme
+p2 <- ggplot(land, aes(col, row, fill = at_risk)) + geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", name = "$1,000 a year", limits = c(0, NA), guide = bar) +
+  coord_equal(expand = FALSE) + labs(title = "Lost to the borer") + map_theme
+p3 <- ggplot(land, aes(col, row, fill = cost_forest)) + geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_gradientn(colours = course_seq, name = "$1,000, once", limits = c(0, NA), guide = bar) +
+  coord_equal(expand = FALSE) + labs(title = "Cost to restore") + map_theme
+p1 + p2 + p3
+stopifnot(min(land$at_risk, na.rm = TRUE) < 1, max(land$at_risk, na.rm = TRUE) > 4, max(land$at_risk, na.rm = TRUE) < 4.6,
+          round(100 * 0.35 * exp(-1 / 1.5)) == 18)
+land$at_risk <- NULL
+```
+
+The rules of the toy world are in one list.
+
+```{r}
+str(coffee_rules)
+```
+
+Three actions are possible, and each plot gets exactly one of them.
+
+| Action | Allowed on | Costs | Gives |
+|---|---|---|---|
+| `keep` | every plot | nothing | nothing new |
+| `shade` | coffee only | `cost_shade` once, and a tenth of the plot's value every year | half the habitat of forest, on the plot itself and around it |
+| `forest` | every plot | `cost_forest` once, and all the plot's coffee income if it was coffee | full habitat for the animals that eat the borer |
+
+Habitat helps coffee through the kernel of module C1: a plot of forest removes `r round(100 * 0.35 * exp(-1 / 1.5))` per cent of the borer's loss in the coffee plot next door, less further away, and nothing beyond three plot widths. However much habitat surrounds a plot, at most half of its loss can be removed. The whole thing is [agroforestry]{.g} and [biocontrol]{.g} reduced to a few numbers. How such numbers are measured in the field, and why they are uncertain, is the subject of module C13. Here they are given.
+
+## Step 2. The model in algebra
+
+Write it on paper before typing anything. Call the coffee plots $C$ and the open plots $O$. For each plot $p$ and action $a$, the [decision variable]{.g k="decision-variable"} $x_{p,a}$ is 1 if plot $p$ gets action $a$. For each coffee plot, a second variable $s_p$ is the share of its borer loss that is removed.
+
+Three numbers for each coffee plot come from the table: its income with nothing done, $b_p = v_p (1 - d_p)$, which is its value $v_p$ minus the share $d_p$ the borer takes; the loss to the borer, $r_p = v_p\, d_p$; and the yearly cost of shade trees, $\sigma\, v_p$, with $\sigma = 0.1$.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{p \in C} \Big( b_p\,(x_{p,\text{keep}} + x_{p,\text{shade}}) \;-\; \sigma v_p\, x_{p,\text{shade}} \;+\; r_p\, s_p \Big) && \text{(yearly income)}\\
+\text{subject to}\quad & x_{p,\text{keep}} + x_{p,\text{shade}} + x_{p,\text{forest}} = 1 \quad \forall\, p && \text{(one action per plot)}\\
+                       & x_{p,\text{shade}} = 0 \quad \forall\, p \in O && \text{(only coffee can be shaded)}\\
+                       & s_p \le \displaystyle\sum_{q} K_{pq} \big( \tfrac{1}{2}\, x_{q,\text{shade}} + x_{q,\text{forest}} \big) \quad \forall\, p \in C && \text{(protection comes from habitat nearby)}\\
+                       & s_p \le \tfrac{1}{2} \big( x_{p,\text{keep}} + x_{p,\text{shade}} \big) \quad \forall\, p \in C && \text{(the cap, and no coffee, no protection)}\\
+                       & \displaystyle\sum_{p} \big( c^{S}_p\, x_{p,\text{shade}} + c^{F}_p\, x_{p,\text{forest}} \big) \le B && \text{(budget)}\\
+                       & x_{p,a} \in \{0, 1\}, \quad s_p \ge 0
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over p in C of: b p times, x p keep plus x p shade, minus sigma v p x p shade, plus r p s p. Subject to: x p keep plus x p shade plus x p forest equals one, for all p. x p shade equals zero, for all p in O. s p is at most the sum over q of K p q times, one half x q shade plus x q forest, for all p in C. s p is at most one half times, x p keep plus x p shade, for all p in C. The sum over p of c S p x p shade plus c F p x p forest is at most B. Each x p a is zero or one, and each s p is at least zero.]{.say} The letter $\sigma$ is the Greek "sigma". $K_{pq}$ is the kernel: the share of plot $p$'s loss removed by forest on plot $q$.
+:::
+
+Each line has one job.
+
+- **One action per plot** is an [assignment constraint]{.g k="assignment-constraint"}. Without it the solver could shade a plot and turn it to forest at once, and count both.
+- **Only coffee can be shaded** is a rule of [eligibility]{.g}. It could also be written by never creating those variables. Step 9 does it a third way.
+- **Protection comes from habitat nearby** is the [spillover]{.g} of module C1, now from two kinds of habitat: shade counts for half of forest.
+- **The cap line does two jobs.** It holds every plot's protection to one half, as in module C1. And when a coffee plot becomes forest, $x_{p,\text{keep}} + x_{p,\text{shade}}$ is 0, so its protection must be 0 too: there is no coffee left to protect. One line, two meanings. This is the "levels off" recipe of [module B7](../02_theory/b07-formulation.qmd), joined to a switch.
+- **The budget** adds up what is spent once. The objective counts what is earned every year. Mixing the two would need a rate that turns one into the other, and the model would then be about a different question.
+
+Everything is [linear]{.g}, so the solver can prove its answer best.
+
+## Step 3. The same lines in ompr
+
+[ompr](https://dirkschumacher.github.io/ompr/) lets each line of the algebra become one line of code. First the numbers the model needs, under the names used on paper.
+
+```{r}
+#| eval: !expr has_ompr
+library(ompr)
+library(ompr.roi)
+library(ROI.plugin.highs)
+
+plots  <- land$id                              # every plot
+coffee <- land$id[land$now == "coffee"]        # the set C
+open   <- land$id[land$now == "open"]          # the set O
+v  <- land$value;  d <- land$damage            # value and borer share, by plot id
+cS <- ifelse(is.na(land$cost_shade), 0, land$cost_shade)
+cF <- land$cost_forest
+K  <- coffee_kernel(land)                      # K[p, q], a 100 by 100 table
+near <- K > 0                                  # pairs within reach
+budget <- 15
+```
+
+Then the model, one line of algebra at a time.
+
+```{r}
+#| eval: !expr has_ompr
+model <- MIPModel() |>
+  add_variable(keep[p],   p = plots, type = "binary") |>
+  add_variable(shade[p],  p = plots, type = "binary") |>
+  add_variable(forest[p], p = plots, type = "binary") |>
+  add_variable(s[p], p = coffee, type = "continuous", lb = 0, ub = 0.5) |>
+  # yearly income
+  set_objective(sum_over(v[p] * (1 - d[p]) * (keep[p] + shade[p]) - 0.1 * v[p] * shade[p] + v[p] * d[p] * s[p],
+                         p = coffee), sense = "max") |>
+  # one action per plot
+  add_constraint(keep[p] + shade[p] + forest[p] == 1, p = plots) |>
+  # only coffee can be shaded
+  add_constraint(shade[p] == 0, p = open) |>
+  # protection comes from habitat nearby
+  add_constraint(s[p] <= sum_over(K[p, q] * (0.5 * shade[q] + forest[q]), q = plots, near[p, q]), p = coffee) |>
+  # the cap, and no coffee, no protection
+  add_constraint(s[p] <= 0.5 * (keep[p] + shade[p]), p = coffee) |>
+  # budget
+  add_constraint(sum_over(cS[p] * shade[p], p = coffee) + sum_over(cF[p] * forest[p], p = plots) <= budget)
+
+model
+```
+
+Four habits are worth copying.
+
+- **Index by plot id**, not by row number. `s[p]` exists only for the coffee plots, and `p = coffee` says so. Its numbering has gaps, and ompr does not mind.
+- **Filter the sum.** `sum_over(..., q = plots, near[p, q])` adds only over the plots within reach. The third argument is a condition that must be TRUE. Without it every coffee plot's line would hold 100 terms, most of them zero.
+- **Name the numbers as on paper.** `v`, `d`, `K`, `cS` and `cF` make the code readable beside the algebra.
+- **Put a bound on a variable where it belongs.** `ub = 0.5` on `s` is the cap written as a bound. The cap line is still needed, for its second job.
+
+```{r}
+#| include: false
+#| eval: !expr has_ompr
+built <- extract_constraints(model)
+stopifnot(nrow(built$matrix) == 100 + 45 + 55 + 55 + 1, ncol(built$matrix) == 300 + 55,
+          all(built$sense[1:100] == "=="), sum(near[coffee, ]) == sum(K[coffee, ] > 0))
+```
+
+The model has `r if (has_ompr) ncol(built$matrix) else 355` variables and `r if (has_ompr) nrow(built$matrix) else 256` constraints: 100 for one action per plot, 45 for eligibility, 55 for the neighbour effect, 55 for the cap, and 1 for the budget.
+
+## Step 4. Solve, and check the answer against a plain scorer
+
+```{r}
+#| eval: !expr has_ompr
+result <- ompr::solve_model(model, with_ROI(solver = "highs"))
+solver_status(result)
+result$additional_solver_output$ROI$message$status_message      # what HiGHS itself said
+objective_value(result)
+```
+
+ompr says "success" and [HiGHS](https://highs.dev/) says "Optimal": the answer is proved best. Remember from lab D1 why both are read. Now turn the solution into a plan, one action per plot.
+
+```{r}
+#| eval: !expr has_ompr
+shaded   <- get_solution(result, shade[p])      # a table: plot id and value
+forested <- get_solution(result, forest[p])
+
+plan <- rep("keep", 100)
+plan[shaded$p[shaded$value > 0.5]]     <- "shade"
+plan[forested$p[forested$value > 0.5]] <- "forest"
+table(plan)
+```
+
+A model can be wrong in ways the solver never notices: a sign, a missing term, an index that points at the wrong plot. The solver will then prove the best answer to the wrong question. So score the plan a second way, with code that has nothing to do with the model.
+
+`coffee_score()` in `90_support/R/coffee.R` does the arithmetic of the toy world directly. It adds up the habitat around each coffee plot, applies the cap, and adds up income, losses and spending. It has no variables and no solver.
+
+```{r}
+#| echo: false
+#| results: asis
+src  <- readLines(file.path("90_support", "R", "coffee.R"), warn = FALSE, encoding = "UTF-8")
+from <- grep("^coffee_score <- function", src); to <- grep("^# ==== 4\\.", src) - 1
+stopifnot(length(from) == 1, length(to) == 1, to > from)
+body <- src[(from - 3):to]
+cat("<details class=\"code-fold\">\n<summary>Show the plain scorer, <code>coffee_score()</code></summary>\n\n```r\n",
+    paste(body[seq_len(max(which(nzchar(body))))], collapse = "\n"), "\n```\n\n</details>\n", sep = "")
+```
+
+```{r}
+#| eval: !expr has_ompr
+check <- coffee_score(land, plan)
+c(solver = objective_value(result), scorer = check$income, spent = check$cost)
+```
+
+```{r}
+#| include: false
+stored  <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "d3_coffee.json"), simplifyVector = FALSE)
+by_hand <- solve_coffee(land, 15)
+score15 <- coffee_score(land, by_hand$plan)
+nothing <- coffee_score(land, rep("keep", 100))
+if (has_ompr) stopifnot(solver_status(result) == "success",
+                        result$additional_solver_output$ROI$message$status_message == "Optimal",
+                        isTRUE(all.equal(objective_value(result), check$income, tolerance = 1e-9)),
+                        isTRUE(all.equal(objective_value(result), by_hand$value, tolerance = 1e-9)),
+                        check$cost <= 15 + 1e-9)
+stopifnot(by_hand$status == "Optimal", isTRUE(all.equal(by_hand$value, stored$solver_values$best, tolerance = 1e-9)),
+          isTRUE(all.equal(score15$income, by_hand$value, tolerance = 1e-9)),
+          isTRUE(all.equal(nothing$income, stored$scores$nothing$income, tolerance = 1e-9)),
+          round(by_hand$value, 2) == 360.13, round(nothing$income, 2) == 335.93,
+          sum(by_hand$plan == "forest" & land$now == "coffee") == 0)
+gain15 <- by_hand$value - nothing$income
+```
+
+The two agree to the last digit, so the model says what the toy world says. The plan earns $`r format(round(1000 * by_hand$value), big.mark = ",")` a year, against $`r format(round(1000 * nothing$income), big.mark = ",")` with nothing done: $`r format(round(1000 * gain15), big.mark = ",")` more every year, for $15,000 spent once.
+
+Keep a scorer like this for every model you build. It is the cheapest test there is, and it catches the mistakes that matter most: the model that solves and is wrong.
+
+## Step 5. Read the plan
+
+```{r}
+#| eval: !expr has_ompr
+check[c("base", "saved", "shade_loss")]       # income with nothing done, borer loss removed, cost of shade
+sum(check$share > 0)                          # coffee plots that get some protection
+sum(check$share >= 0.5 - 1e-9)                # coffee plots at the cap
+```
+
+```{r}
+#| include: false
+n_shade  <- sum(by_hand$plan == "shade"); n_forest <- sum(by_hand$plan == "forest")
+n_helped <- sum(score15$share > 1e-9); n_capped <- sum(score15$share >= 0.5 - 1e-9)
+stopifnot(n_shade == 4, n_forest == 5, n_helped == 33, n_capped == 4,
+          round(score15$saved, 2) == 28.14, round(score15$shade_loss, 2) == 3.94)
+```
+
+`r n_shade` coffee plots get shade trees and `r n_forest` open plots become forest. No coffee plot is taken out of production. The habitat removes $`r format(round(1000 * score15$saved), big.mark = ",")` of borer loss a year, spread over `r n_helped` of the 55 coffee plots, and `r n_capped` of them reach the cap. Shade trees take back $`r format(round(1000 * score15$shade_loss), big.mark = ",")` of that in lost coffee.
+
+Look at the plan on the map, then make your own.
+
+```{r}
+#| echo: false
+#| results: asis
+fixture <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "d3_coffee.json"), simplifyVector = FALSE)
+stopifnot(identical(unlist(fixture$plans$best), by_hand$plan) ||
+            isTRUE(all.equal(coffee_score(land, unlist(fixture$plans$best))$income, by_hand$value, tolerance = 1e-9)))
+embed_json(fixture, "action-map-data")
+```
+
+::: {.mip-widget data-widget="action-map" data-source="action-map-data"}
+An interactive map of the 100 plots. Selecting a plot changes its action: coffee goes from as it is, to shade trees, to forest, and back; open land goes from as it is to forest. Coffee plots darken as more of their borer loss is removed, up to half. The money spent, the yearly income and the loss removed are shown beside the map. The solver's plan for $15,000 earns $`r format(round(1000 * by_hand$value), big.mark = ",")` a year, $`r format(round(1000 * gain15), big.mark = ",")` more than doing nothing.
+:::
+
+Three things to try.
+
+1. **Load the best plan for $15,000.** Then change one plot. Whatever you do, the income falls or the budget breaks. That is what "proved best" means.
+2. **Shade one coffee plot in the middle of a coffee patch**, and look at the coffee around it darken. Then turn the same plot to forest instead: its neighbours gain more, and the plot itself earns nothing.
+3. **Load the plan for $10,000, then the plan for $15,000.** Step 7 explains why the second is not the first with more added.
+
+```{r}
+#| include: false
+# "whatever you do, the income falls or the budget breaks": every change of one plot's action
+one_change <- unlist(lapply(seq_len(100), function(p) {
+  others <- setdiff(if (land$now[p] == "coffee") coffee_actions else c("keep", "forest"), by_hand$plan[p])
+  vapply(others, function(a) {
+    trial <- by_hand$plan; trial[p] <- a
+    s <- coffee_score(land, trial)
+    s$cost > 15 + 1e-9 || s$income < by_hand$value - 1e-9
+  }, logical(1))
+}))
+stopifnot(length(one_change) == 55 * 2 + 45, all(one_change))
+```
+
+## Step 6. Switch the neighbour effect off
+
+`solve_coffee()` in `90_support/R/coffee.R` builds the same model as numbers, and has a switch that leaves the neighbour effect out.
+
+```{r}
+blind <- solve_coffee(land, budget = 15, neighbours = FALSE)
+table(blind$plan)
+c(model_says = blind$value, nothing_done = nothing$income)
+```
+
+```{r}
+#| include: false
+stopifnot(blind$status == "Optimal", all(blind$plan == "keep"), isTRUE(all.equal(blind$value, nothing$income)),
+          # on its own plot shade removes 0.5 x 0.35 of the loss, which never repays a tenth of the value
+          all(0.5 * 0.35 * land$damage[land$now == "coffee"] < 0.1))
+```
+
+Without the neighbour effect the model does nothing at all, and spends nothing. It is right to, by its own lights. Shade on a plot removes 0.5 × 0.35 = 17.5 per cent of that plot's own loss, and no plot here loses enough to the borer for that to repay a tenth of its value. Forest on a plot earns nothing on that plot.
+
+So in this landscape the whole value of shade and forest lies in what they do for the plots around them. A model that cannot see neighbours recommends doing nothing, and reports that nothing could be done better. Nothing in its answer says what it missed.
+
+## Step 7. Change the budget
+
+Solve again at budgets from 0 to $40,000.
+
+```{r}
+budgets <- seq(0, 40, by = 2.5)
+by_budget <- do.call(rbind, lapply(budgets, function(b) {
+  r <- solve_coffee(land, b)
+  data.frame(budget = b, income = r$value, shade = sum(r$plan == "shade"), forest = sum(r$plan == "forest"))
+}))
+by_budget[c(1, 3, 5, 7, 9, 13, 17), ]
+```
+
+```{r}
+#| label: fig-budget
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 3.6
+#| fig-cap: "The best plan at each budget. Left: what the landscape earns each year, above what it earns with nothing done. Right: how many plots get each action. Each point is one solve, proved best."
+#| fig-alt: "Two charts. On the left a rising curve that flattens: yearly income gained rises quickly at small budgets and slowly at large ones, reaching about 35 thousand dollars at a budget of 40 thousand. On the right two stepped lines: the number of forest plots rises steadily to 11, and the number of shaded plots moves up and down between 0 and 9."
+gain_plot <- ggplot(by_budget, aes(budget, income - nothing$income)) +
+  geom_line(colour = course_cols$goal, linewidth = 1) +
+  geom_point(shape = 21, size = 2.4, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.5) +
+  scale_x_continuous(breaks = seq(0, 40, 10), labels = function(b) paste0("$", b, "k")) +
+  labs(x = "Budget, spent once", y = "Income gained ($1,000 a year)")
+mix <- rbind(data.frame(budget = by_budget$budget, plots = by_budget$forest, action = "Forest"),
+             data.frame(budget = by_budget$budget, plots = by_budget$shade, action = "Shade trees"))
+mix_plot <- ggplot(mix, aes(budget, plots, colour = action)) +
+  geom_step(linewidth = 1, direction = "mid") +
+  scale_colour_manual(values = c("Forest" = course_lines[1], "Shade trees" = course_lines[2]), name = NULL) +
+  scale_x_continuous(breaks = seq(0, 40, 10), labels = function(b) paste0("$", b, "k")) +
+  scale_y_continuous(breaks = seq(0, 12, 2), limits = c(0, 12)) +
+  labs(x = "Budget, spent once", y = "Plots")
+gain_plot + mix_plot
+```
+
+```{r}
+#| include: false
+steps <- diff(by_budget$income)
+first_step <- steps[1]; last_step <- steps[length(steps)]
+stopifnot(all(steps > 0), first_step > 4, last_step < 1, max(by_budget$forest) == 11, max(by_budget$shade) == 9,
+          all(diff(by_budget$forest) >= 0), any(diff(by_budget$shade) < 0),
+          round(by_budget$income[by_budget$budget == 40] - nothing$income, 1) == 34.6)
+```
+
+Two things to read off.
+
+- **[Diminishing returns]{.g k="diminishing-returns"}.** The first $2,500 adds $`r format(round(1000 * first_step), big.mark = ",")` a year; the last $2,500 adds $`r format(round(1000 * last_step), big.mark = ",")`. The best places are used first, and each new patch of habitat overlaps more with protection already there, up to the cap.
+- **The mix changes, not only the amount.** Forest plots only ever increase with the budget, but shade trees come and go. At some budgets the best plan has fewer shaded plots than at a smaller budget, because a patch of forest now does their work.
+
+The second point has a consequence. Compare the best plans for $10,000 and $15,000 plot by plot.
+
+```{r}
+plan10 <- solve_coffee(land, 10)$plan
+plan15 <- by_hand$plan
+c(acted_at_10_not_at_15 = sum(plan10 != "keep" & plan15 == "keep"),
+  acted_at_15_not_at_10 = sum(plan10 == "keep" & plan15 != "keep"))
+```
+
+```{r}
+#| include: false
+undone <- sum(plan10 != "keep" & plan15 == "keep")
+stopifnot(undone == 2, sum(plan10 == "keep" & plan15 != "keep") == 4)
+```
+
+`r undone` plots that the $10,000 plan acts on are left as they are in the $15,000 plan. The best plans are not [nested]{.g k="nested-plans"}: the bigger plan is not the smaller one with more added.
+
+That matters when money arrives in instalments. Suppose $10,000 comes this year and is spent on the best plan for $10,000, and $5,000 more comes next year. What can be built on top?
+
+```{r}
+# add the best single action, again and again, until nothing more fits the budget
+top_up <- function(plan, budget) {
+  repeat {
+    now <- coffee_score(land, plan)$income
+    best_next <- NULL; best_gain <- 1e-12
+    for (p in which(plan == "keep")) for (a in c("shade", "forest")) {
+      if (a == "shade" && land$now[p] != "coffee") next
+      trial <- plan; trial[p] <- a
+      s <- coffee_score(land, trial)
+      if (s$cost <= budget + 1e-9 && s$income - now > best_gain) { best_gain <- s$income - now; best_next <- trial }
+    }
+    if (is.null(best_next)) return(plan)
+    plan <- best_next
+  }
+}
+in_two_steps <- top_up(plan10, budget = 15)
+c(two_instalments = coffee_score(land, in_two_steps)$income, planned_at_once = by_hand$value)
+```
+
+```{r}
+#| include: false
+two_steps <- coffee_score(land, in_two_steps)$income
+lost_two  <- by_hand$value - two_steps
+stopifnot(two_steps < by_hand$value - 0.5, coffee_score(land, in_two_steps)$cost <= 15 + 1e-9, round(1000 * lost_two) == 949)
+```
+
+Built in two instalments, the landscape earns $`r format(round(1000 * lost_two), big.mark = ",")` a year less than if the whole $15,000 had been planned at once. Spent money cannot be unspent. When a plan will be carried out in stages, the stages should be planned together, or the first stage chosen knowing that more may come. That is the subject of module C4 and lab D8.
+
+## Step 8. Add a rule
+
+A certification scheme might require some of the land to be forest. Say at least 12 of the 100 plots, with a budget of $30,000.
+
+```{r}
+free <- solve_coffee(land, budget = 30)
+rule <- solve_coffee(land, budget = 30, min_forest = 12)
+c(forest_without_rule = sum(free$plan == "forest"), forest_with_rule = sum(rule$plan == "forest"),
+  shade_without_rule = sum(free$plan == "shade"), shade_with_rule = sum(rule$plan == "shade"))
+c(income_without_rule = free$value, income_with_rule = rule$value)
+```
+
+```{r}
+#| include: false
+rule_cost <- free$value - rule$value
+rule10 <- solve_coffee(land, budget = 30, min_forest = 10)
+rule14 <- solve_coffee(land, budget = 30, min_forest = 14)
+stopifnot(sum(free$plan == "forest") == 9, sum(rule$plan == "forest") == 12, sum(rule$plan == "shade") == 0,
+          round(1000 * rule_cost) == 4149, round(1000 * (free$value - rule10$value)) == 142,
+          rule14$status == "Infeasible", rule$status == "Optimal", sum(sort(land$cost_forest)[1:14]) > 30,
+          sum(free$plan == "shade") > 0)
+```
+
+Without the rule the best plan has `r sum(free$plan == "forest")` forest plots. With it, the plan finds three more and drops its shade trees to pay for them. The rule costs $`r format(round(1000 * rule_cost), big.mark = ",")` a year.
+
+The price of a rule does not grow evenly. Asking for 10 forest plots instead of 12 costs only $`r round(1000 * (free$value - rule10$value))` a year. Asking for 14 is impossible within $30,000: the solver reports the problem [infeasible]{.g}, because 14 of even the cheapest plots cost more than the budget. A rule's price is worth computing before the rule is agreed.
+
+## Step 9. Is it really the best?
+
+The solver says "Optimal". Check it once in a way that needs no trust at all: try every possible plan. On the 100-plot landscape that is hopeless.
+
+```{r}
+3^55 * 2^45      # coffee plots have three choices, open plots two
+```
+
+So shrink the landscape until [enumeration]{.g} is possible: three plots by three.
+
+```{r}
+tiny <- make_coffee_landscape(seed = 3, n_side = 3)
+choices <- lapply(seq_len(nrow(tiny)), function(p) if (tiny$now[p] == "coffee") coffee_actions else c("keep", "forest"))
+every_plan <- expand.grid(choices, stringsAsFactors = FALSE)
+nrow(every_plan)
+
+income <- apply(every_plan, 1, function(plan) {
+  s <- coffee_score(tiny, unname(plan))
+  if (s$cost <= 6) s$income else NA            # plans over a budget of 6 are not allowed
+})
+c(plans_within_budget = sum(!is.na(income)), best_by_trying_all = max(income, na.rm = TRUE),
+  best_by_solver = solve_coffee(tiny, budget = 6)$value)
+```
+
+```{r}
+#| include: false
+tiny_best <- solve_coffee(tiny, budget = 6)
+stopifnot(nrow(every_plan) == 3888, sum(!is.na(income)) == 180,
+          isTRUE(all.equal(max(income, na.rm = TRUE), tiny_best$value, tolerance = 1e-9)),
+          sum(abs(income - max(income, na.rm = TRUE)) < 1e-9, na.rm = TRUE) == 1,
+          format(3^55 * 2^45, digits = 2) == "6.1e+39")
+```
+
+Of `r format(nrow(every_plan), big.mark = ",")` plans, `r sum(!is.na(income))` fit the budget, and the best of them earns exactly what the solver found. On the full landscape there are about $6 \times 10^{39}$ plans, and the solver proved its answer in a moment. [Branch-and-bound]{.g} did not look at them: it proved that whole groups of them could not win, as module B5 showed.
+
+## Step 10. The same model as numbers
+
+`coffee_model()` in `90_support/R/coffee.R` builds the same model as a [constraint matrix]{.g k="constraint-matrix"} for the course helper `solve_model()`, the route of lab D1. It writes "only coffee can be shaded" a third way: as an upper bound of zero on those variables, so it needs no rows at all.
+
+```{r}
+#| echo: false
+#| results: asis
+from <- grep("^coffee_model <- function", src); to <- grep("^#' Solve the matrix model", src) - 1
+stopifnot(length(from) == 1, length(to) == 1, to > from)
+body <- src[(from - 5):to]
+cat("<details class=\"code-fold\">\n<summary>Show the model as a matrix, <code>coffee_model()</code></summary>\n\n```r\n",
+    paste(body[seq_len(max(which(nzchar(body))))], collapse = "\n"), "\n```\n\n</details>\n", sep = "")
+```
+
+```{r}
+m <- coffee_model(land, budget = 15)
+dim(m$A)                                         # rows (constraints) by columns (variables)
+c(matrix_route = by_hand$value, ompr_route = if (has_ompr) objective_value(result) else NA)
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(m$A) == 100 + 55 + 55 + 1, ncol(m$A) == 355, sum(m$upper == 0) == 45)
+```
+
+The same answer, with 45 fewer rows. Which route to use is a matter of size and taste. ompr reads like the algebra and is the better place to start. The matrix route builds much faster on large models, which is the bottleneck of [module B8](../02_theory/b08-bottleneck.qmd), and the later labs use it through `solve_coffee()`. Write the first version in the readable form, keep it, and check the fast version against it.
+
+## Six things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| A plot is shaded and turned to forest at once, and counted twice | No assignment constraint | One action per plot: the actions of a plot add up to 1 |
+| Forest on a coffee plot still "protects" that plot | The cap line left out, or written as a plain bound | Tie protection to the plot still being coffee |
+| The model recommends doing nothing | The benefit flows through neighbours, and the model cannot see them | Model the spillover, as in step 2 |
+| The solver's value and your own sum of the plan differ | A sign, a missing term or a wrong index in the model | Score every plan with code that has no solver in it |
+| Money is spent first on the best $10,000 plan, then topped up | Best plans are not nested | Plan the stages together |
+| `get_solution()` returns values like 0.9999999 | Solvers work to a tolerance | Read a yes/no variable as `value > 0.5` |
+
+## Exercises
+
+Try each one before opening its answer.
+
+**1. Cheaper shade.** Suppose shade trees cost nothing in lost coffee. How many coffee plots get shade at a budget of $15,000, and how much more does the landscape earn?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+free_shade <- coffee_rules
+free_shade$shade_loss <- 0
+cheap <- solve_coffee(land, budget = 15, rules = free_shade)
+c(shaded = sum(cheap$plan == "shade"), forest = sum(cheap$plan == "forest"), income = cheap$value, before = by_hand$value)
+```
+
+More plots get shade and fewer become forest, because shade is now cheap in every way. The rules change the mix of actions, not only the income. A field measurement of what shade really costs in yield would move this plan.
+
+</details>
+
+**2. When does coffee become forest?** No coffee plot was turned to forest. Make the borer twice as damaging on every coffee plot (capped at 90 per cent) and solve again at $15,000. What changes?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+worse <- land
+worse$damage <- ifelse(worse$now == "coffee", pmin(0.9, 2 * worse$damage), 0)
+w <- solve_coffee(worse, budget = 15)
+c(shaded = sum(w$plan == "shade"), forest_on_open = sum(w$plan == "forest" & worse$now == "open"),
+  forest_on_coffee = sum(w$plan == "forest" & worse$now == "coffee"))
+```
+
+With more at stake, protection is worth more. Shade can now repay its cost on the plot itself on some plots, so the plan leans on shade. Coffee is still not turned to forest: in this landscape there is always open land near enough to do that job without giving up a harvest.
+
+</details>
+
+**3. An existing patch of forest.** Plot 45 is open land that is already forest, paid for long ago. Lock it in at no cost, and see what the plan does around it.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+given <- land
+given$cost_forest[45] <- 0
+m3 <- coffee_model(given, budget = 15)
+m3$A <- rbind(m3$A, replace(numeric(ncol(m3$A)), m3$xi(45, "forest"), 1))   # x[45, forest] = 1
+m3$lhs <- c(m3$lhs, 1); m3$rhs <- c(m3$rhs, 1)
+r3 <- solve_model(m3$obj, m3$A, m3$lhs, m3$rhs, maximum = TRUE, types = m3$types, lower = 0, upper = m3$upper, rel_gap = 0)
+c(income_with_patch = r3$value, income_without = by_hand$value)
+```
+
+The income rises: the patch protects coffee for free, and the budget goes elsewhere. Locking in is one more row: the variable equals 1. Setting its cost to zero says the money is already spent, the same lesson as step 6 of lab D2.
+
+</details>
+
+**4. No cap.** Set the cap to 1, so that protection can remove the whole loss. Does the solver choose the same plan? Score its plan under the real rules.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+no_cap <- coffee_rules
+no_cap$cap <- 1
+optimistic <- solve_coffee(land, budget = 15, rules = no_cap)
+c(promised = optimistic$value, delivered_with_real_cap = coffee_score(land, optimistic$plan)$income,
+  best_real = by_hand$value)
+```
+
+The model without the cap promises more than its plan can deliver under the real rule, and its plan delivers less than the best real plan. That is module C1's lesson again, now with several actions.
+
+</details>
+
+**5. The rule in ompr.** Add "at least 12 plots of forest" to the ompr model of step 3, with a budget of 30, and check that it gives the value of step 8.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+#| eval: !expr has_ompr
+budget <- 30
+model30 <- MIPModel() |>
+  add_variable(keep[p],   p = plots, type = "binary") |>
+  add_variable(shade[p],  p = plots, type = "binary") |>
+  add_variable(forest[p], p = plots, type = "binary") |>
+  add_variable(s[p], p = coffee, type = "continuous", lb = 0, ub = 0.5) |>
+  set_objective(sum_over(v[p] * (1 - d[p]) * (keep[p] + shade[p]) - 0.1 * v[p] * shade[p] + v[p] * d[p] * s[p],
+                         p = coffee), sense = "max") |>
+  add_constraint(keep[p] + shade[p] + forest[p] == 1, p = plots) |>
+  add_constraint(shade[p] == 0, p = open) |>
+  add_constraint(s[p] <= sum_over(K[p, q] * (0.5 * shade[q] + forest[q]), q = plots, near[p, q]), p = coffee) |>
+  add_constraint(s[p] <= 0.5 * (keep[p] + shade[p]), p = coffee) |>
+  add_constraint(sum_over(cS[p] * shade[p], p = coffee) + sum_over(cF[p] * forest[p], p = plots) <= budget) |>
+  add_constraint(sum_over(forest[p], p = plots) >= 12)                       # the rule
+objective_value(ompr::solve_model(model30, with_ROI(solver = "highs")))
+```
+
+One more line. The value is the one step 8 found with the matrix route.
+
+</details>
+
+```{r}
+#| include: false
+stopifnot(sum(cheap$plan == "shade") > n_shade, cheap$value > by_hand$value, sum(cheap$plan == "forest") < n_forest,
+          sum(w$plan == "shade") > n_shade, sum(w$plan == "forest" & worse$now == "coffee") == 0,
+          any(0.5 * 0.35 * worse$damage[worse$now == "coffee"] > 0.1),
+          given$now[45] == "open", r3$status == "Optimal", r3$value > by_hand$value,
+          optimistic$value > coffee_score(land, optimistic$plan)$income + 1,
+          coffee_score(land, optimistic$plan)$income < by_hand$value)
+if (has_ompr) stopifnot(isTRUE(all.equal(objective_value(ompr::solve_model(model30, with_ROI(solver = "highs"))), rule$value, tolerance = 1e-6)))
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"The solver said Optimal, so the plan is right."* It is the best plan for the model you wrote. Whether the model says what you meant is checked by scoring the plan another way, as in step 4.
+
+*"No action was chosen, so no action is worth taking."* The model in step 6 chose nothing because it could not see where the value goes. Before trusting an empty plan, ask what the model cannot see.
+
+*"Twice the budget buys twice the plan."* The first dollars go to the best places, and protection overlaps up to the cap. Here the first $2,500 earns several times what the last $2,500 earns.
+
+*"A bigger budget adds to the smaller plan."* Best plans are not nested. Some plots acted on with less money are left alone with more.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In the cap line, $s_p \le \tfrac{1}{2}(x_{p,\text{keep}} + x_{p,\text{shade}})$, what happens to $s_p$ when coffee plot $p$ is turned to forest?
+
+- [It stays at most one half, because the cap still applies.]{.no why="When the plot is forest, x keep and x shade are both 0, so the right-hand side is 0."}
+- [It must be 0: the plot has no coffee left to protect.]{.ok why="The same line caps protection and switches it off when the coffee is gone."}
+- [It is free, because forest has no income.]{.no why="It is forced to 0, not left free. Left free, the solver would count protection for coffee that is not there."}
+:::
+
+::: {.quiz}
+A model of this landscape without the neighbour effect recommends doing nothing. What does that show?
+
+- [That shade and forest are not worth their cost here.]{.no why="Step 6 showed they are worth a lot, but only through the plots around them."}
+- [That the model cannot see where their value goes, so its answer says nothing about it.]{.ok why="The plan is the best for a model that leaves out the main effect. Nothing in the answer tells you so."}
+- [That the solver failed.]{.no why="It solved to proved optimality. The model, not the solver, is what misses the value."}
+:::
+
+::: {.quiz}
+The best plan for $10,000 is carried out this year, and $5,000 more arrives next year. Can the landscape still reach the income of the best plan for $15,000?
+
+- [Yes, by adding the best actions next year.]{.no why="Step 7 found the top-up falls short, because the best $15,000 plan leaves two of the $10,000 plan's plots alone."}
+- [Not always: the best plans are not nested, and money already spent cannot be moved.]{.ok why="Here the two-step landscape earns about $950 a year less than one planned at once."}
+- [Only if the solver is run with a smaller gap.]{.no why="Both plans were proved best. The shortfall comes from deciding in two steps, not from the solver."}
+:::
+
+::: {.onebreath}
+**In one breath.** A landscape with several actions per plot is a table of yes-or-no variables, one per plot and action, held together by five kinds of line: one action per plot, which actions each plot allows, where protection comes from, a cap that also switches protection off when coffee goes, and a budget. Written in ompr, each line of algebra becomes one line of code. Score the solver's plan with code that has no solver in it, because a wrong model solves just as well as a right one. Then question the plan: without the neighbour effect the model does nothing, returns fall as the budget grows, the best plans are not nested, and every rule has a price worth computing.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Cardona Tejada, Parra, Grass and Schurr (2026), [*Coffee berry borer control, but not coffee yield, is mediated by non-additive interaction between birds and ants across different cultivation systems*](https://doi.org/10.1016/j.baae.2025.11.002). A field experiment in Colombian sun, coffee-plantain and shade coffee. Birds reduced borer infestation only where ants were present, and shade coffee consistently had less infestation. Real effects can depend on each other, which this lab's kernel leaves out.
+- Moreno-Ramírez and colleagues (2026, online 2025), [*Coffee berry borer infestations and natural enemy communities shaped by altitude, shade, and management practices*](https://doi.org/10.1016/j.agee.2025.109944). On 24 Colombian farms over two years, infestation was not associated with shade trees, but the diversity of the borer's natural enemies rose with shade and tree density. A reason not to trust any single number for what shade does.
+- Moreno-Ramírez and colleagues (2027 volume, online 2026), [*Insecticide use and shade management shape scale-dependent effects of landscape composition on coffee berry borer and its natural enemies*](https://doi.org/10.1016/j.agee.2026.110784). Less infestation where forest and open vegetation lay within 100 to 250 metres, and a weaker link on sun-coffee farms that used insecticides. The shape of a real kernel, and what changes it.
+- López-Cubillos, McDonald-Madden, Mayfield and Runting (2023), [*Optimal restoration for pollination services increases forest cover while doubling agricultural profits*](https://doi.org/10.1371/journal.pbio.3002107). Older than the rest of this list, and kept because this lab's model follows its pattern: restoration chosen by optimisation in a coffee landscape, with a benefit that flows to neighbouring crops.
+
+**Training material**
+
+- The [ompr documentation](https://dirkschumacher.github.io/ompr/). Its examples use the same `add_variable()`, `sum_over()` and filtered quantifiers as step 3.
+- Rebuild this lab's model for your own question. Change the actions, their costs and what they give, keep the five kinds of line, and write a plain scorer before you trust the first answer.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

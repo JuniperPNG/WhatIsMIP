@@ -1,0 +1,149 @@
+---
+title: "One pipeline, many fields"
+subtitle: "What is the chain that runs from evidence to a plan in use, where does it break, and why do the same steps appear in forestry, fisheries and energy?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+pipeline <- yaml::read_yaml(file.path("90_support", "data", "pipeline.yml"))
+modules  <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))$modules
+ids      <- vapply(modules, function(m) m$id, character(1))
+```
+
+## Why this matters
+
+Parts A to D taught pieces: how a solver thinks, how layers become numbers, how plans adapt, how to code it all in R. In real work the pieces form a chain, from what is known about the effects of actions to a plan that people actually carry out. Most failures happen not inside a piece but at the hand-off between two: a number handed on in the wrong units, an association handed on as an effect, a plan handed over without its reasons.
+
+The chain is the same in fields that look nothing alike. A forest planner, a fisheries scientist and an energy-system modeller each move from evidence, through inputs and a decision model, to rules tested against an uncertain world, to explanations, to tools that people use, to the question of who answers for the model. Seeing the chain makes the skills of one field usable in another. This module draws it, and the rest of Part E works through the steps the earlier parts left out.
+
+## The chain in plain words
+
+```{r}
+#| echo: false
+#| results: asis
+steps <- pipeline$steps
+named <- unique(unlist(lapply(steps, function(s) s$modules)))
+stopifnot(length(steps) == 7, all(named %in% ids), all(vapply(steps, function(s) grepl("^https://doi.org/", s$link), logical(1))))
+embed_json(list(steps = steps), "pipeline-map-data")
+```
+
+Seven steps, each with a hand-off to the next.
+
+1. **Evidence of effects.** What each action would cause.
+2. **Inputs with their uncertainty.** One number per planning unit and action, in the right units, with plausible alternatives kept.
+3. **The decision model.** Decisions, aims and limits, written so that a solver can prove its answer, and checked by a second way of scoring.
+4. **Testing rules in a simulated world.** The whole way of managing, run many times in plausible worlds with real frictions.
+5. **Explaining the decision.** Why the plan is what it is, and what every good plan agrees on.
+6. **Building it with the people who act.** Framing, tool design, testing and handover, done with them.
+7. **Governing it responsibly.** A record of purpose, assumptions, tests, failures and who answers, kept current.
+
+Two things run along the whole chain: software that someone else can rerun ([module E2](e02-research-software.qmd)), and the machine learning and language models that now appear at several steps ([module E3](e03-ai-in-the-pipeline.qmd)).
+
+## See it in a figure
+
+::: {.mip-widget data-widget="pipeline-map" data-source="pipeline-map-data"}
+An interactive row of the seven steps of a decision pipeline. Selecting a step shows what happens there, what tends to break at its hand-off to the next step, the course modules that teach it, and an example of the same step from another field: fisheries, remote sensing, energy, forestry, operations research, agriculture, and AI engineering.
+:::
+
+## The same steps in other fields
+
+```{r}
+#| echo: false
+step_table <- data.frame(
+  Step = vapply(steps, function(s) s$name, character(1)),
+  `In this course` = vapply(steps, function(s) paste(toupper(s$modules), collapse = ", "), character(1)),
+  `In another field` = vapply(steps, function(s) sprintf("%s [%s](%s).", sub("\\.$", "", s$elsewhere), s$cite, s$link), character(1)),
+  check.names = FALSE)
+knitr::kable(step_table)
+```
+
+The examples come from sources this course has checked; each is in the [further reading](../06_shelf/02-further-reading.qmd). The fields differ in their materials: fish instead of forest, pipes instead of plots, wind instead of the borer. The structures recur.
+
+- **Choices with eligibility** (one option per unit, some options not allowed) are lab D3's actions for each coffee plot, and the routes and pipe sizes chosen for each possible edge of a district-heating network ([Lambert and colleagues, 2024](https://doi.org/10.1016/j.energy.2024.132885)).
+- **Spillover with a cap** (a benefit that reaches neighbours and levels off) is biocontrol from forest in lab D3, and pollination from forest into crops ([López-Cubillos and colleagues, 2023](https://doi.org/10.1371/journal.pbio.3002107), an older paper).
+- **Plans across scenarios** (module B13) are wind risk in forest plans ([Eyvindson and colleagues, 2024](https://doi.org/10.14214/sf.23044)) and wildfire risk to the supply of a bioenergy chain ([Gomes and colleagues, 2026](https://doi.org/10.1016/j.tfp.2026.101237)).
+- **Rules tested by simulation** (module C12) are harvest control rules in fisheries ([Spence, 2025](https://doi.org/10.1139/cjfas-2024-0191)) and re-planning triggers in restoration.
+- **Near-optimal alternatives** (module C10) came to this course from energy planning ([Esser and colleagues, 2025](https://doi.org/10.1016/j.apenergy.2025.126184)).
+
+What does not transfer is the evidence: the effects of actions, how people respond, and the institutions that decide. Each new field needs its own step 1 and its own step 6. That is why [module E7](e07-another-field.qmd) rebuilds one piece of the coffee pipeline for another field and records what had to change.
+
+## Where pipelines break
+
+A short list, one line for each hand-off, drawn from the earlier modules.
+
+| Hand-off | What breaks | Where the course deals with it |
+|---|---|---|
+| Evidence → inputs | Associations treated as effects | C13 |
+| Inputs → model | Units, rates summed as amounts, uncertainty dropped | C1, D4 |
+| Model → rules | A plan made for one forecast | B13, D7 |
+| Rules → explanation | A rule chosen without testing it | C12 |
+| Explanation → people | A map without reasons | E4, C10 |
+| People → governance | A tool nobody owns | C14, E5, E6 |
+
+```{r}
+#| include: false
+stopifnot(all(c("c13", "c1", "d4", "b13", "d7", "c12", "e4", "c10", "c14", "e5", "e6") %in% ids))
+```
+
+## Using the chain in a new field
+
+Before building anything in a field new to you, answer seven questions, one for each step.
+
+1. What evidence exists about what the actions cause, and of what kind?
+2. What units and planning units will the inputs need, and how uncertain are they?
+3. What is decided, what is aimed for, and what limits it?
+4. What happens after the plan is made: what is monitored, what goes wrong in practice, when would it be revised?
+5. What will people ask about why the plan is what it is?
+6. Who carries the plan out, and who decides what counts as a good plan?
+7. Who will answer for the model in five years?
+
+If one of the answers is "nobody knows", that step is where the work starts.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The model is the product."* The model is step 3 of 7. A model that is right and unused, or right and unexplained, achieves nothing.
+
+*"A method from another field is a different subject."* The steps recur; the materials differ. A fisheries harvest rule and a restoration trigger are tested the same way.
+
+*"Moving to another field means starting again."* It means starting again at steps 1 and 6, and reusing much of the rest.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A restoration plan is solved correctly, but the farmers asked to carry it out reject it because nobody can say why their plots were chosen. Which step failed?
+
+- [The decision model.]{.no why="The model was solved correctly; the failure was after it."}
+- [Explaining the decision, and building it with the people who act.]{.ok why="Steps 5 and 6. Module E4 covers explanations; C14 and E5 cover working with the people who act."}
+- [Evidence of effects.]{.no why="Nothing in the story says the effects were wrong."}
+:::
+
+::: {.quiz}
+What usually has to be rebuilt when the pipeline moves to a new field?
+
+- [The solver.]{.no why="The same solvers serve every field in this module's examples."}
+- [The evidence of effects and the work with the people who act.]{.ok why="Steps 1 and 6 are specific to each field; structures in steps 2 to 5 often transfer."}
+- [Nothing; the pipeline is the same.]{.no why="The steps are the same; their content differs."}
+:::
+
+::: {.onebreath}
+**In one breath.** A decision pipeline runs from evidence of effects, through inputs with their uncertainty, a decision model, rules tested in a simulated world, and explanations, to a tool built with the people who act and a record that says who answers for it. Failures cluster at the hand-offs. The same steps, and many of the same structures, appear in forestry, fisheries and energy, so skills move between fields; what has to be rebuilt each time is the evidence and the work with the people involved.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Ulvdal and colleagues (2026), [*Enabling stochastic programming for improved forest planning under uncertainty: moving from theory to practice*](https://doi.org/10.1080/02827581.2026.2672350). A whole pipeline step, from theory into a working decision support system, with its users.
+- Sorel, Zabel, Murdoch and Converse (2026), [*Management strategy evaluation for salmon habitat restoration and hatchery supplementation*](https://doi.org/10.1111/csp2.70309). Step 4 in fisheries.
+- Lambert, Ceruti and Spliethoff (2024), [*Benchmark of mixed-integer linear programming formulations for district heating network design*](https://doi.org/10.1016/j.energy.2024.132885). Step 3 in energy: the formulation decides what can be solved.
+- Lu, Zhu, Xu, Whittle, Zowghi and Jacquet (2024), [*Responsible AI Pattern Catalogue: A Collection of Best Practices for AI Governance and Engineering*](https://doi.org/10.1145/3626234). Step 7 as practices, not principles.
+
+**Training material**
+
+- Answer the seven questions of this page for a decision in your own work. Mark the step where the answer is weakest.
+- Read one of the publications above and label each of its parts with the step it belongs to.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

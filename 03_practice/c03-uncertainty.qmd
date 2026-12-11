@@ -1,0 +1,357 @@
+---
+title: "Carrying uncertainty through"
+subtitle: "Where uncertainty gets lost between the data and the plan, and four ways to keep it."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Where uncertainty goes missing
+
+A statistical model of yield, pest pressure or seedling survival produces a full picture of what it does not know: intervals, posterior draws, disagreement between models. By the time a plan is printed, that picture has usually vanished. The plan is one map, with no statement of how it might fail.
+
+It vanishes at three specific points.
+
+```{=html}
+<ol class="mip-flow" aria-label="Where uncertainty is lost" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+  <li><strong>1. Model to map</strong><span>A distribution for every cell is reduced to its mean</span></li>
+  <li><strong>2. Map to coefficient</strong><span>The mean map becomes one number per unit and action</span></li>
+  <li><strong>3. Coefficients to plan</strong><span>The optimiser returns one plan, as if the numbers were exact</span></li>
+</ol>
+```
+
+Each step is convenient, and each throws information away that no later step can recover. Keeping uncertainty is therefore mostly a matter of **not collapsing early**: pass the whole distribution down the chain, and reduce it to a decision only at the end.
+
+## Why the mean looks sufficient, and is not
+
+There is a real reason people stop at the mean, and it is worth understanding because it is half true.
+
+If uncertainty is only in the benefits, the objective is [linear]{.g}, and all you want is the best *average* outcome, then the mean map gives exactly the same plan as the full distribution would. The average of a sum is the sum of the averages:
+
+$$
+\text{average of } \sum_i b_i x_i \;=\; \sum_i (\text{average of } b_i)\, x_i
+$$
+
+::: {.aloud}
+**Say it aloud.** [The average of the sum over i of b i x i equals the sum over i of the average of b i, times x i.]{.say}
+:::
+
+So for that one narrow question, carrying the uncertainty changes nothing. People notice this, and conclude that uncertainty does not matter to optimisation. It matters as soon as any of the following is true, and at least one of them nearly always is.
+
+- **You care about bad outcomes, not only the average.** A farmer who cannot survive one terrible year is [risk-averse]{.g k="risk-averse"}.
+- **A target must be met.** "At least 30 per cent of each habitat" is a constraint on an uncertain quantity. Meeting it on average means missing it half the time.
+- **The optimiser selects for your errors.** It picks the sites whose benefit you happened to overestimate. The plan then under-delivers. This is the optimiser's curse of [module A2](../01_orientation/a02-pros-and-cons.qmd), described by [Smith and Winkler (2006)](https://doi.org/10.1287/mnsc.1050.0451).
+- **Something is not linear.** Thresholds and saturation, as in [module C1](c01-model-inputs.qmd), break the rule above.
+- **You can decide again later.** Then what you might learn has value ([module C4](c04-reoptimising.qmd) and [module C5](c05-value-of-information.qmd)).
+
+## The one thing that must not be lost: which errors move together
+
+Suppose you do carry uncertainty forward, but as a mean map and a standard-error map. That feels complete. It leaves out the most important part.
+
+A standard-error map says how wrong each cell might be. It does not say whether cells are wrong *together*. If your yield model is too optimistic about drought response, it is too optimistic in every lowland cell at once. Errors of that kind do not cancel when you add cells up. Errors that are independent from cell to cell mostly do.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that invents the landscape and its 300 possible futures"
+make_uncertain <- function(seed = 11, n_side = 8, S = 300) {
+  set.seed(seed)
+  g <- expand.grid(col = seq_len(n_side), row = seq_len(n_side))
+  g$id     <- seq_len(nrow(g))
+  g$region <- ifelse(g$col <= n_side / 2, "lowland", "upland")
+  # lowland sites promise more on average ...
+  g$mean_benefit <- round(ifelse(g$region == "lowland", runif(nrow(g), 6, 10), runif(nrow(g), 4.5, 7.5)), 1)
+  g$cost   <- round(runif(nrow(g), 1, 3), 1)
+  # ... but share one large unknown (a climate response, say). Upland sites share a small one.
+  shock_low <- rnorm(S, 0, 0.45)
+  shock_up  <- rnorm(S, 0, 0.10)
+  shared <- ifelse(matrix(g$region == "lowland", nrow(g), S),
+                   matrix(shock_low, nrow(g), S, byrow = TRUE), matrix(shock_up, nrow(g), S, byrow = TRUE))
+  local  <- matrix(rnorm(nrow(g) * S, 0, 0.25), nrow(g), S)     # error particular to each site
+  b <- pmax(g$mean_benefit * (1 + shared) * (1 + local), 0)     # sites (rows) by scenarios (columns)
+  list(sites = g, b = b, S = S)
+}
+land   <- make_uncertain()
+budget <- round(0.3 * sum(land$sites$cost))
+```
+
+The example landscape has 64 candidate sites in two regions. Lowland sites promise more benefit on average, but all of them depend on one shared unknown. The benefit of each site is given as 300 [scenarios]{.g k="scenario"}: 300 complete, equally credible maps. Together they are an [ensemble]{.g}.
+
+First, the plan that looks only at the mean map.
+
+```{r}
+mean_map  <- rowMeans(land$b)                     # collapse 300 maps into one
+mean_plan <- solve_model(mean_map, matrix(land$sites$cost, nrow = 1), lhs = -Inf, rhs = budget,
+                         maximum = TRUE, types = "I")$x > 0.5
+
+outcomes <- function(plan, b = land$b) colSums(b[plan, , drop = FALSE])   # total benefit in each scenario
+table(land$sites$region[mean_plan])
+```
+
+Now score that plan across the 300 scenarios in two ways. The first keeps each scenario intact, so sites that fail together fail together. The second shuffles each site's 300 values independently. Every site keeps exactly the same mean and the same spread, so a mean map and a standard-error map could not tell the two apart.
+
+```{r}
+set.seed(1)
+shuffled <- t(apply(land$b, 1, sample))           # same values for each site, no longer aligned
+
+together    <- outcomes(mean_plan)
+independent <- outcomes(mean_plan, shuffled)
+rbind(errors_move_together = quantile(together,    c(0.05, 0.5, 0.95)),
+      errors_independent   = quantile(independent, c(0.05, 0.5, 0.95)))
+```
+
+```{r}
+#| label: fig-illusion
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.4
+#| fig-cap: "The same plan, the same uncertainty at every site, two very different pictures of risk. Treating site errors as independent makes the plan look far safer than it is."
+#| fig-alt: "Two overlaid distribution curves of total benefit. One is narrow and tall, centred near 189. The other is wide and flat, stretching from about 50 to over 300."
+dd <- rbind(data.frame(total = together, kind = "Errors that move together (the truth here)"),
+            data.frame(total = independent, kind = "Errors treated as independent"))
+stopifnot(sd(together) > 2 * sd(independent))
+ggplot(dd, aes(total, colour = kind)) +
+  geom_density(linewidth = 1.1, key_glyph = "path") +
+  scale_colour_manual(values = c("Errors that move together (the truth here)" = course_cols$goal,
+                                 "Errors treated as independent" = course_cols$region), name = NULL) +
+  labs(x = "Total benefit of the plan", y = "How often") +
+  theme(axis.text.y = element_blank(), legend.direction = "vertical")
+```
+
+The middle is nearly the same. The spread is not: with independent errors the plan appears to deliver between `r round(quantile(independent, 0.05))` and `r round(quantile(independent, 0.95))` nine times in ten. In truth the range is `r round(quantile(together, 0.05))` to `r round(quantile(together, 0.95))`.
+
+**This is the commonest way uncertainty is lost while appearing to be kept.** For a producer of layers the rule is: deliver joint draws, whole maps at a time, from the model. A mean and a standard error for each cell are not enough.
+
+## Four ways to use an ensemble
+
+Once the scenarios reach the optimiser, there are four things to do with them, in increasing order of effort.
+
+| Approach | What it does | What it costs |
+|---|---|---|
+| **Stress-test** | Optimise on the mean, then score the plan in every scenario | Almost nothing. Always do this |
+| **Optimise the average over scenarios** ([stochastic programming]{.g k="stochastic-programming"}) | Finds the plan with the best [expected value]{.g k="expected-value"}, including decisions that can wait | A model that grows with the number of scenarios |
+| **Optimise against bad outcomes** (a risk measure such as [CVaR]{.g k="cvar"}) | Gives up some average for a better worst case | A few extra variables per scenario |
+| **Require success in most or all scenarios** ([chance constraints]{.g k="chance-constraint"}, [robust optimisation]{.g k="robust-optimisation"}) | A target holds in, say, 9 scenarios of 10, or in all of them | Yes-or-no variables per scenario, which can be slow |
+
+## Worked example: buying protection against the bad years
+
+The mean plan put `r sum(mean_plan & land$sites$region == "lowland")` of its `r sum(mean_plan)` sites in the lowlands, where benefits are highest on average and all share one risk. Now ask the optimiser to care about the bad scenarios too.
+
+The measure used here is conditional value at risk, CVaR. For a plan, take its total benefit in each scenario, sort them, and average the worst 10 per cent. That number answers "how do we do in a bad year?".
+
+$$
+\text{maximise}\quad (1 - \lambda)\,\big(\text{average benefit}\big) \;+\; \lambda\,\big(\text{average benefit in the worst 10 per cent of scenarios}\big)
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise one minus lambda, times the average benefit, plus lambda times the average benefit in the worst ten per cent of scenarios.]{.say} $\lambda$, "lambda", is a number from 0 to 1 that says how much weight bad years get.
+:::
+
+With $\lambda = 0$ this is the mean plan. With $\lambda = 1$ only the bad years count. [Rockafellar and Uryasev (2000)](https://doi.org/10.21314/JOR.2000.038) showed that "the average of the worst 10 per cent" can be written with linear constraints, using one helper variable per scenario, so the whole thing stays a MIP.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the model"
+# variables: x (one per site), eta (a level), short (one per scenario: how far that scenario falls below eta)
+# the average of the worst alpha share of scenarios equals the largest possible value of
+#     eta - sum(short) / (alpha * S)     with   short_w >= eta - benefit_w,  short_w >= 0
+plan_for <- function(lambda, alpha = 0.1) {
+  n <- nrow(land$sites)
+  S <- land$S
+  obj <- c((1 - lambda) * rowMeans(land$b), lambda, rep(-lambda / (alpha * S), S))
+  A <- rbind(cbind(-t(land$b), rep(1, S), -diag(S)),            # eta - benefit_w - short_w <= 0
+             c(land$sites$cost, 0, rep(0, S)))                  # budget
+  r <- solve_model(obj, A, lhs = rep(-Inf, S + 1), rhs = c(rep(0, S), budget), maximum = TRUE,
+                   types = c(rep("I", n), rep("C", S + 1)),
+                   lower = c(rep(0, n), -1e6, rep(0, S)), upper = c(rep(1, n), 1e6, rep(1e6, S)))
+  list(plan = r$x[seq_len(n)] > 0.5, status = r$status,
+       model_cvar = r$x[n + 1] - sum(r$x[(n + 2):(n + 1 + S)]) / (alpha * S))
+}
+worst_tenth <- function(v) mean(sort(v)[seq_len(round(0.1 * length(v)))])
+```
+
+```{r}
+lambdas <- c(0, 0.25, 0.5, 0.75, 1)
+fits    <- lapply(lambdas, plan_for)
+
+frontier <- do.call(rbind, lapply(seq_along(lambdas), function(k) {
+  v <- outcomes(fits[[k]]$plan)
+  data.frame(lambda = lambdas[k], sites = sum(fits[[k]]$plan),
+             in_lowland = sum(fits[[k]]$plan & land$sites$region == "lowland"),
+             average = round(mean(v), 1), worst_tenth = round(worst_tenth(v), 1), worst_single = round(min(v), 1))
+}))
+frontier
+```
+
+```{r}
+#| include: false
+# the model's own CVaR must equal the average of the worst tenth, computed directly
+for (k in 2:length(lambdas)) stopifnot(isTRUE(all.equal(fits[[k]]$model_cvar, worst_tenth(outcomes(fits[[k]]$plan)), tolerance = 1e-6)))
+stopifnot(all(vapply(fits, function(f) f$status == "Optimal", logical(1))), all(diff(frontier$worst_tenth) >= -1e-6),
+          all(diff(frontier$average) <= 1e-6), identical(fits[[1]]$plan, mean_plan) || abs(frontier$average[1] - mean(together)) < 1e-6)
+half <- frontier[frontier$lambda == 0.5, ]
+base <- frontier[frontier$lambda == 0, ]
+```
+
+Read down the table. As $\lambda$ rises the plan moves out of the lowlands. The average falls and the bad-year outcome rises.
+
+```{r}
+#| label: fig-frontier
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.9
+#| fig-cap: "The trade-off between the average outcome and the outcome in bad years. Each point is one plan. Moving right buys protection; moving down is what it costs."
+#| fig-alt: "A curve of five points. From the top left, average 189 with worst-tenth 87, the points move right and down to average 154 with worst-tenth 118. The first steps to the right cost very little average."
+ggplot(frontier, aes(worst_tenth, average)) +
+  geom_line(colour = course_cols$ink2, linewidth = 0.8) +
+  geom_point(size = 3.4, shape = 21, fill = course_cols$goal, colour = course_cols$ink, stroke = 0.4) +
+  geom_text(aes(label = paste0("lambda = ", lambda)), hjust = -0.18, vjust = 0.4, size = 3.5, colour = course_cols$ink2, family = course_font()) +
+  expand_limits(x = max(frontier$worst_tenth) * 1.12, y = c(min(frontier$average) * 0.97, max(frontier$average) * 1.02)) +
+  labs(x = "Average benefit in the worst 10 per cent of scenarios", y = "Average benefit over all scenarios")
+```
+
+The shape of that curve is the finding. At $\lambda = 0.5$ the plan gives up `r round(100 * (base$average - half$average) / base$average)` per cent of the average benefit and gains `r round(100 * (half$worst_tenth - base$worst_tenth) / base$worst_tenth)` per cent in the bad years. Protection is cheap at first and dear at the end. Nobody could have seen that from the mean map, and the choice of where to sit on the curve belongs to the people who bear the risk, not to the modeller.
+
+```{r}
+#| label: fig-dist
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.4
+#| fig-cap: "How each plan performs across the 300 scenarios. The cautious plan has a lower peak outcome and a much shorter left tail."
+#| fig-alt: "Two overlaid distribution curves. The mean plan's curve is wide, reaching down to about 50. The cautious plan's curve is narrower and sits mostly between 100 and 260."
+dd2 <- rbind(data.frame(total = outcomes(fits[[1]]$plan), kind = "Plan for the average (lambda = 0)"),
+             data.frame(total = outcomes(fits[[3]]$plan), kind = "Cautious plan (lambda = 0.5)"))
+ggplot(dd2, aes(total, colour = kind)) +
+  geom_density(linewidth = 1.1, key_glyph = "path") +
+  scale_colour_manual(values = c("Plan for the average (lambda = 0)" = course_cols$goal, "Cautious plan (lambda = 0.5)" = course_cols$region), name = NULL) +
+  labs(x = "Total benefit of the plan", y = "How often") +
+  theme(axis.text.y = element_blank(), legend.direction = "vertical")
+```
+
+### Turn the dial yourself
+
+```{r}
+#| echo: false
+#| results: asis
+dial_lambdas <- seq(0, 1, by = 0.1)
+dial_fits    <- lapply(dial_lambdas, plan_for)
+dial_out     <- lapply(dial_fits, function(f) outcomes(f$plan))
+dial_worst   <- vapply(dial_out, worst_tenth, numeric(1))
+dial_mean    <- vapply(dial_out, mean, numeric(1))
+stopifnot(all(vapply(dial_fits, function(f) f$status == "Optimal", logical(1))),
+          all(diff(dial_worst) >= -1e-6), all(diff(dial_mean) <= 1e-6))
+lo     <- floor(min(unlist(dial_out)) / 10) * 10
+hi     <- ceiling(max(unlist(dial_out)) / 10) * 10
+breaks <- seq(lo, hi, length.out = 25)                      # 24 bars, the same for every plan
+embed_json(list(
+  n_side = 8, n_scenarios = land$S, bins = list(lo = lo, hi = hi, n = 24),
+  sites = lapply(seq_len(nrow(land$sites)), function(i) {
+    list(id = i, col = land$sites$col[i], row = land$sites$row[i], region = land$sites$region[i])
+  }),
+  plans = lapply(seq_along(dial_lambdas), function(k) {
+    chosen <- dial_fits[[k]]$plan
+    list(lambda = dial_lambdas[k], chosen = I(which(chosen)), n = sum(chosen),
+         lowland = sum(chosen & land$sites$region == "lowland"),
+         average = dial_mean[k], worst_tenth = dial_worst[k],
+         counts = as.integer(table(cut(dial_out[[k]], breaks, include.lowest = TRUE))))
+  })), "risk-dial-data")
+```
+
+::: {.mip-widget data-widget="risk-dial" data-source="risk-dial-data"}
+An interactive figure: a slider sets the weight on bad years from 0 to 1. A map shows which sites are in the plan, and a bar chart shows how the plan performs across the 300 futures. At a weight of 0 the plan has `r sum(dial_fits[[1]]$plan & land$sites$region == "lowland")` lowland sites, averages `r round(dial_mean[1], 1)` and delivers `r round(dial_worst[1], 1)` in the worst tenth of futures. At a weight of 1 it has `r sum(dial_fits[[11]]$plan & land$sites$region == "lowland")` lowland sites, averages `r round(dial_mean[11], 1)` and delivers `r round(dial_worst[11], 1)` in the worst tenth.
+:::
+
+Watch three things as you move the slider.
+
+1. **Sites leave the lowland**, a few at a time. The plan is spreading its bets across places that do not fail together.
+2. **The left tail of the bars pulls in.** The dashed line, the average of the worst tenth, moves a long way to the right in the first few steps.
+3. **The solid line, the average, hardly moves at first and then slides.** That is the curve of the figure above, seen as it happens.
+
+## What to weigh up
+
+**Challenges**
+
+- **Getting joint draws.** Many spatial models are run and stored as means. Producing whole-map draws means keeping posterior samples, bootstrap replicates or a model ensemble, and storing them.
+- **Model size.** Each scenario adds rows and helper variables. Three hundred scenarios were instant here. On a real landscape they are not, which is one of the multiplications in [module B8](../02_theory/b08-bottleneck.qmd). Reducing an ensemble to a few dozen representative scenarios is a subject in itself.
+- **Probabilities you do not have.** Some unknowns, such as a policy change, have no defensible probability. Averages and CVaR need probabilities. Robust methods and regret do not.
+- **Uncertainty about the model itself.** Draws from one model show its parameter uncertainty and nothing about whether its form is right. An ensemble of different models is the only remedy.
+- **Counting it twice.** If the scenarios already include price swings, do not also add a safety margin to prices.
+
+**Opportunities**
+
+- **Cheap insurance.** As above, the first units of protection often cost very little average.
+- **Plans that say how they could fail.** A plan with a stated bad-year outcome is easier to trust and to fund than a bare map.
+- **Diversification is found for you.** The optimiser spreads investment across places that do not fail together, without being told to.
+- **An honest basis for the next two modules.** You cannot ask when to re-plan, or what data to buy, without a description of what is uncertain.
+
+**Considerations**
+
+- Start with the stress-test. It needs no new model and often changes the conversation by itself.
+- Report at least three numbers for any plan: the average, a bad-case figure, and how often a target is missed.
+- Check that the plan stops changing as scenarios are added. If it still moves at 300, 300 is not enough.
+- Decide in advance, with the people affected, what counts as a bad outcome.
+
+## How others have done it
+
+- **Wetlands under climate change.** [Ando and Mallory (2012)](https://doi.org/10.1073/pnas.1114653109) allocated conservation across subregions of the Prairie Pothole Region using portfolio theory from finance. Their portfolios achieved 15 per cent more of the conservation objective per dollar at the same level of risk than simple diversification.
+- **Coastal reserves under sea-level rise.** [Runting and colleagues (2018)](https://doi.org/10.1111/1365-2664.13190) extended the portfolio approach to choosing individual sites with connectivity. They found that planning for the worst-case rise while ignoring uncertainty was still a high-risk strategy, and that diversified plans reduced the risk of failure across all scenarios.
+- **How much error can a plan tolerate?** [Regan and colleagues (2005)](https://doi.org/10.1890/03-5419) turned the question around for a decision about the Sumatran rhino: rather than specifying the uncertainty, they asked how wrong the estimates could be before the preferred action changed. [Moilanen and colleagues (2006)](https://doi.org/10.1016/j.ecolmodel.2006.07.004) applied the same idea to reserve networks.
+- **The price of robustness.** [Bertsimas and Sim (2004)](https://doi.org/10.1287/opre.1030.0065) gave the standard way to protect a linear model against the worst case without becoming absurdly pessimistic, by limiting how many numbers can go wrong at once.
+
+::: {.misread}
+**Common misreadings.**
+
+*"We ran the optimisation on the lower confidence bound, so it is conservative."* Using every cell's lower bound assumes everything goes wrong everywhere at once. That is usually more pessimistic than any future you actually believe in, and it distorts where the plan goes.
+
+*"Uncertainty analysis means running the model a few times with different inputs."* That is sensitivity analysis. It shows how the plan changes. It does not produce a plan that performs well *across* the possibilities.
+
+*"The plan was similar across scenarios, so uncertainty does not matter."* Similar plans can have very different outcomes. Look at the spread of outcomes, not only at the maps.
+:::
+
+## Check yourself
+
+::: {.quiz}
+You hold a mean map and a standard-error map of restoration benefit. What can you not work out from them?
+
+- [The expected benefit of a plan.]{.no why="That needs only the means."}
+- [How uncertain the total benefit of a plan is.]{.ok why="That depends on whether the errors in different cells move together, which the two maps do not record."}
+- [Which cell has the widest interval.]{.no why="The standard-error map shows exactly that."}
+:::
+
+::: {.quiz}
+The objective is linear and uncertainty is only in the benefits. When does the full ensemble give a different plan from the mean map?
+
+- [Never.]{.no why="It gives the same plan only if all you want is the best average."}
+- [When you care about bad outcomes, must meet a target, or can decide again later.]{.ok why="For the pure average, the mean is enough. Each of these breaks that."}
+- [Always, because more data are better.]{.no why="For the risk-neutral average with a linear objective, the plans are identical."}
+:::
+
+::: {.quiz}
+In the worked example, what did moving from $\lambda = 0$ to $\lambda = 0.5$ do?
+
+- [Raised both the average and the bad-year outcome.]{.no why="There is a trade-off. The average fell a little."}
+- [Cut the average a little and raised the bad-year outcome a lot.]{.ok why="The first part of the curve is nearly flat: protection is cheap at first."}
+- [Left the plan unchanged.]{.no why="The plan moved sites from the lowlands to the uplands."}
+:::
+
+::: {.onebreath}
+**In one breath.** Uncertainty is lost when a distribution is collapsed to a mean before the decision is made. Carry whole-map draws down the chain, because what matters most is which errors move together. Then use them: stress-test every plan, and where bad outcomes matter, let the optimiser trade a little average for a lot of protection and show people the curve.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Polasky, Carpenter, Folke and Keeler (2011), [*Decision-making under great uncertainty: environmental management in an era of global change*](https://doi.org/10.1016/j.tree.2011.04.007). A readable map of the approaches, and when each applies.
+- Rockafellar and Uryasev (2000), [*Optimization of conditional value-at-risk*](https://doi.org/10.21314/JOR.2000.038). The source of the CVaR formulation used above.
+- Birge and Louveaux (2011), [*Introduction to Stochastic Programming*](https://doi.org/10.1007/978-1-4614-0237-4), chapter 1, which opens with "A Farming Example and the News Vendor Problem".
+- Smith and Winkler (2006), [*The optimizer's curse*](https://doi.org/10.1287/mnsc.1050.0451). Why chosen options disappoint, and what to do about it.
+- [Runting and colleagues (2018)](https://doi.org/10.1111/1365-2664.13190) and [Ando and Mallory (2012)](https://doi.org/10.1073/pnas.1114653109), cited above, for worked conservation cases.
+
+**Training material**
+
+- Work the farming example in section 1.1 of [Birge and Louveaux](https://doi.org/10.1007/978-1-4614-0237-4) by hand, then in R with [HiGHS](https://highs.dev/). It is small enough to check on paper.
+- The planned R lab on scenarios and CVaR in this course ([roadmap](../06_shelf/03-roadmap.qmd)) will build the model above step by step.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

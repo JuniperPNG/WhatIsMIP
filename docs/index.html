@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>WhatIsMIP: mixed integer programming for landscapes – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./01_orientation/a01-predicting-vs-deciding.html" rel="next">
+<link href="./90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="./90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Mixed integer programming for landscapes</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="mip-hero">
+<div class="mip-hero-text">
+<p><span class="mip-hero-lede">A visual course, in R, for people who already model space and now need to decide with it: where to restore, what to protect, which land use goes where, and how to show that a plan is the best the budget allows.</span></p>
+<div class="mip-hero-actions">
+<p><a href="./01_orientation/a01-predicting-vs-deciding.html" class="mip-btn is-primary mip-next-link">Start with A1: Predicting versus deciding</a></p>
+</div>
+<div class="mip-progress">
+<p><span class="mip-progress-label">54 modules available now, more on the way</span></p>
+<div class="mip-progress-track" role="progressbar" aria-label="Modules done" aria-valuemin="0" aria-valuenow="0" aria-valuemax="12"><div class="mip-progress-fill"></div></div>
+</div>
+</div>
+<div class="mip-widget is-wide" data-widget="hero-map" data-source="hero-data">
+<p>A map of 64 sites and 20 species. For each budget, the solver picks the set of sites that protects the most species. With a budget of 12 the best plan protects 17 species, while taking the richest sites first protects 14.</p>
+</div>
+</div>
+<script type="application/json" id="hero-data">{"n_side":8,"n_species":20,"sites":[{"col":1,"row":1,"id":1,"cost":4,"richness":1},{"col":2,"row":1,"id":2,"cost":4,"richness":4},{"col":3,"row":1,"id":3,"cost":4,"richness":2},{"col":4,"row":1,"id":4,"cost":4,"richness":2},{"col":5,"row":1,"id":5,"cost":4,"richness":4},{"col":6,"row":1,"id":6,"cost":3,"richness":1},{"col":7,"row":1,"id":7,"cost":4,"richness":2},{"col":8,"row":1,"id":8,"cost":3,"richness":2},{"col":1,"row":2,"id":9,"cost":5,"richness":4},{"col":2,"row":2,"id":10,"cost":4,"richness":5},{"col":3,"row":2,"id":11,"cost":5,"richness":4},{"col":4,"row":2,"id":12,"cost":4,"richness":7},{"col":5,"row":2,"id":13,"cost":4,"richness":8},{"col":6,"row":2,"id":14,"cost":3,"richness":7},{"col":7,"row":2,"id":15,"cost":4,"richness":4},{"col":8,"row":2,"id":16,"cost":2,"richness":3},{"col":1,"row":3,"id":17,"cost":4,"richness":5},{"col":2,"row":3,"id":18,"cost":2,"richness":3},{"col":3,"row":3,"id":19,"cost":5,"richness":4},{"col":4,"row":3,"id":20,"cost":3,"richness":6},{"col":5,"row":3,"id":21,"cost":5,"richness":6},{"col":6,"row":3,"id":22,"cost":3,"richness":3},{"col":7,"row":3,"id":23,"cost":3,"richness":6},{"col":8,"row":3,"id":24,"cost":3,"richness":3},{"col":1,"row":4,"id":25,"cost":4,"richness":3},{"col":2,"row":4,"id":26,"cost":5,"richness":6},{"col":3,"row":4,"id":27,"cost":4,"richness":6},{"col":4,"row":4,"id":28,"cost":3,"richness":6},{"col":5,"row":4,"id":29,"cost":4,"richness":5},{"col":6,"row":4,"id":30,"cost":3,"richness":5},{"col":7,"row":4,"id":31,"cost":2,"richness":5},{"col":8,"row":4,"id":32,"cost":2,"richness":3},{"col":1,"row":5,"id":33,"cost":4,"richness":4},{"col":2,"row":5,"id":34,"cost":4,"richness":3},{"col":3,"row":5,"id":35,"cost":4,"richness":4},{"col":4,"row":5,"id":36,"cost":3,"richness":7},{"col":5,"row":5,"id":37,"cost":3,"richness":6},{"col":6,"row":5,"id":38,"cost":2,"richness":3},{"col":7,"row":5,"id":39,"cost":3,"richness":4},{"col":8,"row":5,"id":40,"cost":2,"richness":4},{"col":1,"row":6,"id":41,"cost":3,"richness":4},{"col":2,"row":6,"id":42,"cost":2,"richness":5},{"col":3,"row":6,"id":43,"cost":3,"richness":4},{"col":4,"row":6,"id":44,"cost":3,"richness":4},{"col":5,"row":6,"id":45,"cost":4,"richness":5},{"col":6,"row":6,"id":46,"cost":3,"richness":7},{"col":7,"row":6,"id":47,"cost":2,"richness":3},{"col":8,"row":6,"id":48,"cost":1,"richness":3},{"col":1,"row":7,"id":49,"cost":2,"richness":1},{"col":2,"row":7,"id":50,"cost":3,"richness":3},{"col":3,"row":7,"id":51,"cost":4,"richness":1},{"col":4,"row":7,"id":52,"cost":2,"richness":4},{"col":5,"row":7,"id":53,"cost":2,"richness":4},{"col":6,"row":7,"id":54,"cost":3,"richness":2},{"col":7,"row":7,"id":55,"cost":2,"richness":5},{"col":8,"row":7,"id":56,"cost":1,"richness":3},{"col":1,"row":8,"id":57,"cost":3,"richness":2},{"col":2,"row":8,"id":58,"cost":3,"richness":1},{"col":3,"row":8,"id":59,"cost":4,"richness":2},{"col":4,"row":8,"id":60,"cost":3,"richness":3},{"col":5,"row":8,"id":61,"cost":3,"richness":3},{"col":6,"row":8,"id":62,"cost":1,"richness":1},{"col":7,"row":8,"id":63,"cost":2,"richness":2},{"col":8,"row":8,"id":64,"cost":2,"richness":1}],"plans":[{"budget":2,"best":55,"best_covered":5,"best_cost":2,"ranked":31,"ranked_covered":5,"ranked_cost":2},{"budget":4,"best":[14,56],"best_covered":10,"best_cost":4,"ranked":13,"ranked_covered":8,"ranked_cost":4},{"budget":6,"best":[28,46],"best_covered":12,"best_cost":6,"ranked":[13,31],"ranked_covered":9,"ranked_cost":6},{"budget":8,"best":[13,36,56],"best_covered":15,"best_cost":8,"ranked":[13,14,48],"ranked_covered":11,"ranked_cost":8},{"budget":10,"best":[14,28,37,56],"best_covered":16,"best_cost":10,"ranked":[13,14,36],"ranked_covered":13,"ranked_cost":10},{"budget":12,"best":[14,28,45,56],"best_covered":17,"best_cost":11,"ranked":[13,14,31,36],"ranked_covered":14,"ranked_cost":12},{"budget":14,"best":[13,35,46,52,56],"best_covered":18,"best_cost":14,"ranked":[13,14,36,46,48],"ranked_covered":16,"ranked_cost":14},{"budget":16,"best":[13,17,43,45,48],"best_covered":19,"best_cost":16,"ranked":[13,14,20,36,46],"ranked_covered":15,"ranked_cost":16},{"budget":18,"best":[13,35,41,45,56],"best_covered":19,"best_cost":16,"ranked":[12,13,14,36,46,48],"ranked_covered":16,"ranked_cost":18},{"budget":20,"best":[13,35,41,43,45,56],"best_covered":20,"best_cost":19,"ranked":[12,13,14,20,36,46],"ranked_covered":15,"ranked_cost":20},{"budget":22,"best":[13,35,41,43,45,56],"best_covered":20,"best_cost":19,"ranked":[12,13,14,20,31,36,46],"ranked_covered":15,"ranked_cost":22},{"budget":24,"best":[13,35,41,43,45,56],"best_covered":20,"best_cost":19,"ranked":[12,13,14,20,23,36,46,48],"ranked_covered":16,"ranked_cost":24}],"start":12}</script>
+<div class="mip-index">
+<section class="mip-part" aria-labelledby="part-a"><h2 id="part-a" class="anchored"><span class="mip-part-letter">A</span>Orientation</h2><p class="mip-part-blurb">Where optimisation sits, and the maths you need to read it.</p><ol class="mip-rows"><li class="mip-row is-ready" data-module="a1"><a class="mip-row-inner" href="01_orientation/a01-predicting-vs-deciding.html"><span class="mip-row-code">A1</span><span class="mip-row-title">Predicting versus deciding</span><span class="mip-row-meta">30 minutes</span></a></li><li class="mip-row is-ready" data-module="a2"><a class="mip-row-inner" href="01_orientation/a02-pros-and-cons.html"><span class="mip-row-code">A2</span><span class="mip-row-title">Pros, cons, and when not to use it</span><span class="mip-row-meta">25 minutes</span></a></li><li class="mip-row is-ready" data-module="a3"><a class="mip-row-inner" href="01_orientation/a03-maths-symbols.html"><span class="mip-row-code">A3</span><span class="mip-row-title">Maths toolkit 1: symbols, sums and sets</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="a4"><a class="mip-row-inner" href="01_orientation/a04-maths-matrices.html"><span class="mip-row-code">A4</span><span class="mip-row-title">Maths toolkit 2: vectors and matrices</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="a5"><a class="mip-row-inner" href="01_orientation/a05-saying-it-aloud.html"><span class="mip-row-code">A5</span><span class="mip-row-title">Saying it aloud</span><span class="mip-row-meta">30 minutes</span></a></li></ol></section>
+<section class="mip-part" aria-labelledby="part-b"><h2 id="part-b" class="anchored"><span class="mip-part-letter">B</span>Theory</h2><p class="mip-part-blurb">How the mathematics works, one picture at a time.</p><ol class="mip-rows"><li class="mip-row is-ready" data-module="b1"><a class="mip-row-inner" href="02_theory/b01-anatomy.html"><span class="mip-row-code">B1</span><span class="mip-row-title">Anatomy of a model</span><span class="mip-row-meta">30 minutes</span></a></li><li class="mip-row is-ready" data-module="b2"><a class="mip-row-inner" href="02_theory/b02-lp-geometry.html"><span class="mip-row-code">B2</span><span class="mip-row-title">The geometry of linear programming</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="b3"><a class="mip-row-inner" href="02_theory/b03-shadow-prices.html"><span class="mip-row-code">B3</span><span class="mip-row-title">Shadow prices</span><span class="mip-row-meta">35 minutes</span></a></li><li class="mip-row is-ready" data-module="b4"><a class="mip-row-inner" href="02_theory/b04-integers.html"><span class="mip-row-code">B4</span><span class="mip-row-title">Why integers change everything</span><span class="mip-row-meta">35 minutes</span></a></li><li class="mip-row is-ready" data-module="b5"><a class="mip-row-inner" href="02_theory/b05-branch-and-bound.html"><span class="mip-row-code">B5</span><span class="mip-row-title">Branch-and-bound</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b6"><a class="mip-row-inner" href="02_theory/b06-solvers-and-logs.html"><span class="mip-row-code">B6</span><span class="mip-row-title">Cuts, presolve, and reading a solver log</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="b7"><a class="mip-row-inner" href="02_theory/b07-formulation.html"><span class="mip-row-code">B7</span><span class="mip-row-title">Formulation</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b8"><a class="mip-row-inner" href="02_theory/b08-bottleneck.html"><span class="mip-row-code">B8</span><span class="mip-row-title">Why optimisation becomes the bottleneck</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="b9"><a class="mip-row-inner" href="02_theory/b09-quadratic.html"><span class="mip-row-code">B9</span><span class="mip-row-title">Quadratic programming</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b10"><a class="mip-row-inner" href="02_theory/b10-portfolio.html"><span class="mip-row-code">B10</span><span class="mip-row-title">Portfolio theory</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b11"><a class="mip-row-inner" href="02_theory/b11-minlp.html"><span class="mip-row-code">B11</span><span class="mip-row-title">Mixed integer nonlinear programming</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b12"><a class="mip-row-inner" href="02_theory/b12-bayesian-optimisation.html"><span class="mip-row-code">B12</span><span class="mip-row-title">Bayesian optimisation</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="b13"><a class="mip-row-inner" href="02_theory/b13-stochastic-programming.html"><span class="mip-row-code">B13</span><span class="mip-row-title">Stochastic programming</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="b14"><a class="mip-row-inner" href="02_theory/b14-markov-decision-processes.html"><span class="mip-row-code">B14</span><span class="mip-row-title">Markov decision processes</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="b15"><a class="mip-row-inner" href="02_theory/b15-pomdps.html"><span class="mip-row-code">B15</span><span class="mip-row-title">Partially observable Markov decision processes</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="b16"><a class="mip-row-inner" href="02_theory/b16-reinforcement-learning.html"><span class="mip-row-code">B16</span><span class="mip-row-title">Reinforcement learning</span><span class="mip-row-meta">60 minutes</span></a></li></ol></section>
+<section class="mip-part" aria-labelledby="part-c"><h2 id="part-c" class="anchored"><span class="mip-part-letter">C</span>Practice</h2><p class="mip-part-blurb">Data in, uncertainty through, plans that adapt, and real use cases.</p><ol class="mip-rows"><li class="mip-row is-ready" data-module="c0"><a class="mip-row-inner" href="03_practice/c00-gallery.html"><span class="mip-row-code">C0</span><span class="mip-row-title">Use-case gallery</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="c1"><a class="mip-row-inner" href="03_practice/c01-model-inputs.html"><span class="mip-row-code">C1</span><span class="mip-row-title">From spatial layers to model inputs</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c2"><a class="mip-row-inner" href="03_practice/c02-reserve-selection.html"><span class="mip-row-code">C2</span><span class="mip-row-title">Reserve selection</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="c3"><a class="mip-row-inner" href="03_practice/c03-uncertainty.html"><span class="mip-row-code">C3</span><span class="mip-row-title">Carrying uncertainty through</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c4"><a class="mip-row-inner" href="03_practice/c04-reoptimising.html"><span class="mip-row-code">C4</span><span class="mip-row-title">Re-optimising through time</span><span class="mip-row-meta">75 minutes</span></a></li><li class="mip-row is-ready" data-module="c5"><a class="mip-row-inner" href="03_practice/c05-value-of-information.html"><span class="mip-row-code">C5</span><span class="mip-row-title">Value of information</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="c6"><a class="mip-row-inner" href="03_practice/c06-benefit-numbers.html"><span class="mip-row-code">C6</span><span class="mip-row-title">Where benefit numbers come from</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c7"><a class="mip-row-inner" href="03_practice/c07-spatial-structure.html"><span class="mip-row-code">C7</span><span class="mip-row-title">Spatial structure</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c8"><a class="mip-row-inner" href="03_practice/c08-land-use.html"><span class="mip-row-code">C8</span><span class="mip-row-title">Land-use allocation and restoration</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c9"><a class="mip-row-inner" href="03_practice/c09-trade-offs.html"><span class="mip-row-code">C9</span><span class="mip-row-title">Trade-offs</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="c10"><a class="mip-row-inner" href="03_practice/c10-near-optimal.html"><span class="mip-row-code">C10</span><span class="mip-row-title">Near-optimal alternatives</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="c11"><a class="mip-row-inner" href="03_practice/c11-beyond-mip.html"><span class="mip-row-code">C11</span><span class="mip-row-title">Beyond MIP</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="c12"><a class="mip-row-inner" href="03_practice/c12-testing-rules.html"><span class="mip-row-code">C12</span><span class="mip-row-title">Testing re-planning rules</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c13"><a class="mip-row-inner" href="03_practice/c13-effects-of-actions.html"><span class="mip-row-code">C13</span><span class="mip-row-title">Effects of actions</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c14"><a class="mip-row-inner" href="03_practice/c14-who-decides.html"><span class="mip-row-code">C14</span><span class="mip-row-title">Who decides</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="c15"><a class="mip-row-inner" href="03_practice/c15-choosing-a-model.html"><span class="mip-row-code">C15</span><span class="mip-row-title">Which model should I build?</span><span class="mip-row-meta">60 minutes</span></a></li></ol></section>
+<section class="mip-part" aria-labelledby="part-d"><h2 id="part-d" class="anchored"><span class="mip-part-letter">D</span>R labs</h2><p class="mip-part-blurb">Hands on the keyboard, from a first model to a full sweep.</p><ol class="mip-rows"><li class="mip-row is-ready" data-module="d1"><a class="mip-row-inner" href="04_labs/d01-three-ways.html"><span class="mip-row-code">D1</span><span class="mip-row-title">A first LP and MIP, three ways</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="d2"><a class="mip-row-inner" href="04_labs/d02-prioritizr.html"><span class="mip-row-code">D2</span><span class="mip-row-title">Reserve selection with prioritizr</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="d3"><a class="mip-row-inner" href="04_labs/d03-coffee-landscape.html"><span class="mip-row-code">D3</span><span class="mip-row-title">A toy coffee landscape, from scratch</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="d4"><a class="mip-row-inner" href="04_labs/d04-input-layers.html"><span class="mip-row-code">D4</span><span class="mip-row-title">Building input layers</span><span class="mip-row-meta">60 minutes</span></a></li><li class="mip-row is-ready" data-module="d5"><a class="mip-row-inner" href="04_labs/d05-logs-gaps-time.html"><span class="mip-row-code">D5</span><span class="mip-row-title">Logs, gaps and time limits</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="d6"><a class="mip-row-inner" href="04_labs/d06-sweeps.html"><span class="mip-row-code">D6</span><span class="mip-row-title">Sensitivity sweeps that finish</span><span class="mip-row-meta">55 minutes</span></a></li><li class="mip-row is-ready" data-module="d7"><a class="mip-row-inner" href="04_labs/d07-scenarios-cvar.html"><span class="mip-row-code">D7</span><span class="mip-row-title">Scenarios and CVaR</span><span class="mip-row-meta">55 minutes</span></a></li><li class="mip-row is-ready" data-module="d8"><a class="mip-row-inner" href="04_labs/d08-rolling.html"><span class="mip-row-code">D8</span><span class="mip-row-title">Rolling re-optimisation</span><span class="mip-row-meta">55 minutes</span></a></li><li class="mip-row is-ready" data-module="d9"><a class="mip-row-inner" href="04_labs/d09-scaling-up.html"><span class="mip-row-code">D9</span><span class="mip-row-title">Scaling up</span><span class="mip-row-meta">50 minutes</span></a></li><li class="mip-row is-ready" data-module="d10"><a class="mip-row-inner" href="04_labs/d10-decision-loops.html"><span class="mip-row-code">D10</span><span class="mip-row-title">Three decision loops</span><span class="mip-row-meta">75 minutes</span></a></li></ol></section>
+<section class="mip-part" aria-labelledby="part-e"><h2 id="part-e" class="anchored"><span class="mip-part-letter">E</span>Responsible pipelines</h2><p class="mip-part-blurb">Plans that other people can explain, rerun, use and hold to account.</p><ol class="mip-rows"><li class="mip-row is-ready" data-module="e1"><a class="mip-row-inner" href="05_pipelines/e01-one-pipeline.html"><span class="mip-row-code">E1</span><span class="mip-row-title">One pipeline, many fields</span><span class="mip-row-meta">30 minutes</span></a></li><li class="mip-row is-ready" data-module="e2"><a class="mip-row-inner" href="05_pipelines/e02-research-software.html"><span class="mip-row-code">E2</span><span class="mip-row-title">Research software others can rerun</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="e3"><a class="mip-row-inner" href="05_pipelines/e03-ai-in-the-pipeline.html"><span class="mip-row-code">E3</span><span class="mip-row-title">AI in the pipeline</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="e4"><a class="mip-row-inner" href="05_pipelines/e04-explaining-a-plan.html"><span class="mip-row-code">E4</span><span class="mip-row-title">Explaining a plan</span><span class="mip-row-meta">45 minutes</span></a></li><li class="mip-row is-ready" data-module="e5"><a class="mip-row-inner" href="05_pipelines/e05-tools-with-users.html"><span class="mip-row-code">E5</span><span class="mip-row-title">Tools built with their users</span><span class="mip-row-meta">40 minutes</span></a></li><li class="mip-row is-ready" data-module="e6"><a class="mip-row-inner" href="05_pipelines/e06-accountable-models.html"><span class="mip-row-code">E6</span><span class="mip-row-title">Accountable models</span><span class="mip-row-meta">35 minutes</span></a></li><li class="mip-row is-ready" data-module="e7"><a class="mip-row-inner" href="05_pipelines/e07-another-field.html"><span class="mip-row-code">E7</span><span class="mip-row-title">Taking it to another field</span><span class="mip-row-meta">45 minutes</span></a></li></ol></section>
+</div>
+<div class="mip-howto">
+<section id="how-a-module-works" class="level3">
+<h3 class="anchored" data-anchor-id="how-a-module-works">How a module works</h3>
+<p>Each one opens with a decision, explains the idea in plain words, lets you handle it in a figure, then shows the algebra and a few lines of R. A short self-check closes it. Allow 30 to 45 minutes.</p>
+</section>
+<section id="jargon" class="level3">
+<h3 class="anchored" data-anchor-id="jargon">Jargon</h3>
+<p>Words with a dotted underline open a definition when you point at them, tab to them, or tap them. Every one of them is also in the <a href="./06_shelf/01-glossary.html">glossary</a>.</p>
+</section>
+<section id="your-progress" class="level3">
+<h3 class="anchored" data-anchor-id="your-progress">Your progress</h3>
+<p>Marking a module as done is saved in this browser only. There is no account and nothing is sent anywhere.</p>
+</section>
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-page">
+  <div class="nav-page nav-page-previous">
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./01_orientation/a01-predicting-vs-deciding.html" class="pagination-link" aria-label="Predicting versus deciding">
+        <span class="nav-page-text">Predicting versus deciding</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

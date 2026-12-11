@@ -1,0 +1,124 @@
+---
+title: "Pros, cons, and when not to use it"
+subtitle: "What mixed integer programming is good at, where it hurts, and how to tell which situation you are in."
+---
+
+## An honest ledger
+
+[Mixed integer programming]{.g k="mip"} is the workhorse of spatial planning. It is also oversold, usually by people who have just watched a [solver]{.g} do something impressive. This module sets out both columns of the ledger before you invest months in the method.
+
+Keep one sentence in mind throughout: **a solver finds the best plan for the model you wrote, and nothing more.** Every strength and every weakness below follows from it.
+
+## What it is good at
+
+**It tells you how good the plan is.** An [exact method]{.g k="exact-method"} returns the best plan together with a proof that nothing better exists. If you stop it early, it reports a [gap]{.g}: "this plan is within 2 per cent of the best possible". No ranking, greedy rule or random search can say that. Module B5 shows where the proof comes from.
+
+**It obeys hard rules exactly.** Budgets, legal minimums, "at least 30 per cent of every habitat type", "no farm loses more than a fifth of its income", "restore here only if the nursery has been built". Each is a [constraint]{.g}, and a [feasible]{.g} plan obeys all of them at once. Scoring methods can only reward or penalise; they cannot guarantee.
+
+**It is open to inspection.** The whole model fits on a page of algebra. Every assumption is a number that someone can question, change and re-run. When a landholder asks "why is my paddock in the plan?", there is a traceable answer.
+
+**One method covers many problems.** Choosing reserves, zoning land uses, scheduling restoration over years, laying out corridors and allocating a budget across projects are all written with the same three ingredients and handed to the same solver. Part C is a gallery of them.
+
+**The tools are mature.** Solvers have improved enormously. [Koch and colleagues (2022)](https://doi.org/10.1016/j.ejco.2022.100031) compared solver software from 2001 with that of 2020 and estimated that algorithms alone made mixed integer programmes about 50 times faster to solve, on top of a roughly 20-fold gain from hardware. Free, open-source solvers such as [HiGHS]{.g k="highs"} now handle many real planning problems, and commercial ones such as [Gurobi]{.g k="gurobi"} are free for academic use.
+
+**Trade-offs become explicit.** Because the model is cheap to re-solve with a different goal or limit, you can trace how much of one thing must be given up for more of another, and show people the whole curve. That curve is called a [Pareto frontier]{.g k="pareto"}.
+
+## Where it hurts
+
+**Everything must be linear, or be made linear.** The objective and every constraint must be [linear]{.g}: sums of variables times fixed numbers. Ecology is full of thresholds, interactions and diminishing returns. Some can be rewritten in linear form with tricks (module B7). Others cannot, and must be approximated or handled with a different method.
+
+**Solve time can explode, and is hard to predict.** The number of possible plans grows multiplicatively with the number of decisions (module B4). Solvers are clever at avoiding most of them, but there is no guarantee. Two models of the same size can take two seconds and two days. A small change to the data can move a model from one to the other.
+
+**It optimises exactly what you wrote.** If a cost is missing, the plan ignores it. Worse, if your benefit estimates contain random error, as all estimates do, the optimiser will tend to choose the places whose benefit you happened to overestimate, because those look best. The plan then delivers less than the model promised. This is known as the optimiser's curse, and it applies to anything chosen as "the top" of a noisy estimate, rankings included.
+
+**One answer hides many good ones.** The solver returns a single best plan. There are often thousands of plans within a per cent of it that look very different on a map. People negotiating a plan need to see those alternatives. You have to ask for them on purpose (a [solution pool]{.g k="solution-pool"}); they do not appear by default.
+
+**Time and uncertainty multiply the size.** A plan for 10,000 sites is one problem. The same plan across 20 years and 50 future [scenarios]{.g k="scenario"} can be a thousand times larger. Methods such as [stochastic programming]{.g k="stochastic-programming"} and [robust optimisation]{.g k="robust-optimisation"} deal with uncertainty properly, and they are expensive.
+
+**Formulation is a craft.** Two correct ways of writing the same problem can differ a thousandfold in solving time (module B7). The skill is learnable, but it is a skill, and it is where most of the months go.
+
+**What is not in the model is not in the plan.** Politics, fairness, a neighbour's willingness to take part: unless you write them down as numbers, the solver cannot see them. A plan from a solver is an input to a decision made by people. It is not the decision.
+
+## When not to use it
+
+Once optimisation is the right tool, which kind of model to build is mapped question by question in [module C15](../03_practice/c15-choosing-a-model.qmd).
+
+| Your situation | Use this first |
+|---|---|
+| The question is "what is there?" or "what will happen?" | A [predictive model]{.g k="predictive-model"}. There is no decision yet. |
+| There are only a handful of candidate plans | Compare them directly, by simulation if needed. A solver adds nothing. |
+| Nobody can yet say what the goal is, or what the limits are | Work on framing the problem with the people involved. A model cannot fix an undefined question. |
+| One site or one population, managed year after year as you learn | [Dynamic programming]{.g k="dynamic-programming"}. |
+| The process is strongly non-linear and cannot be simplified, such as fire spread | Simulation, with a [heuristic]{.g} search over plans, or optimise a simplified model and then test the plan by simulation. |
+| You need a priority ranking of a whole continent at fine resolution | A ranking method such as [Zonation]{.g k="zonation"}, which is built for that scale. |
+| The data are so rough that any plan in the right region would do | A simple rule. Spend the effort on better data. |
+
+For most questions of the form "which of these many places should get which action, given limits?", mixed integer programming is the right first choice. That is the ground this course covers. [Module C11](../03_practice/c11-beyond-mip.qmd) takes this table further: the other families of method, what each gives up, recent examples, and a figure that suggests which to use for a decision of your own.
+
+## Five questions before you start
+
+Ask these of any planning problem. If you can answer all five, you can write a model.
+
+1. **Who decides, and what can they actually do?** The answer gives you the [decision variables]{.g k="decision-variable"}.
+2. **What would a better outcome look like, in one number?** That number is the [objective]{.g}. If there are several, you will trade them off.
+3. **What must be true of any acceptable plan?** These are the constraints.
+4. **What does each action cost and deliver in each place?** These are the data, and usually they come from your predictive models.
+5. **How sure are you about question 4?** That decides how much effort to spend on uncertainty.
+
+Most failed optimisation projects fail at question 1 or 2, long before any mathematics.
+
+## Claims you will hear, and the careful version
+
+| The claim | The careful version |
+|---|---|
+| "The model found the optimal plan." | The solver found the best plan *for this model*, within a stated gap. |
+| "Optimisation is objective." | The solving is. The objective, the constraints and the data are choices made by people. |
+| "Exact solvers are too slow for real problems." | Often untrue now. It depends far more on how the model is written than on its size. |
+| "A heuristic is good enough." | Sometimes. But without a [bound]{.g} you cannot know whether it was. |
+| "More detail makes a better model." | More detail makes a bigger model. A plan you can solve, explain and re-run usually beats one you cannot. |
+
+## Check yourself
+
+::: {.quiz}
+A report says a restoration plan is "optimal to within a 1 per cent gap". What does that tell you?
+
+- [The plan is at most 1 per cent worse than the best possible plan for that model.]{.ok why="The gap compares the plan found with a proven limit on what any plan could achieve."}
+- [The input data are accurate to within 1 per cent.]{.no why="The gap says nothing about the data. It only describes how thoroughly the model was solved."}
+- [There is a 1 per cent chance the plan is wrong.]{.no why="The gap is not a probability. It is a distance between the plan found and a proven limit."}
+:::
+
+::: {.quiz}
+Your benefit map comes from a statistical model with wide prediction intervals. You optimise on the mean prediction. What should you expect when the plan is carried out?
+
+- [Benefits close to what the model reported.]{.no why="The optimiser favours sites that looked best, and some of those looked best only because of estimation error."}
+- [Benefits somewhat lower than the model reported.]{.ok why="This is the optimiser's curse. Choosing the apparent best from noisy estimates selects for overestimates."}
+- [Benefits higher than the model reported.]{.no why="Selection works the other way. Sites that were underestimated are the ones left out."}
+:::
+
+::: {.quiz}
+Which problem is the poorest fit for mixed integer programming?
+
+- [Choosing which 200 of 5,000 parcels to restore under a budget.]{.no why="Many places, yes-or-no choices and a limit. This is the classic fit."}
+- [Deciding each year whether to cull, translocate or leave one managed population, as monitoring data arrive.]{.ok why="One system, sequential decisions and learning. Dynamic programming is built for this."}
+- [Allocating three land uses across a catchment to meet water-quality rules at least cost.]{.no why="Several possible actions per place and hard rules. Another classic fit."}
+:::
+
+::: {.onebreath}
+**In one breath.** Mixed integer programming gives you the best plan for the model you wrote, a statement of how good it is, and exact obedience to your rules. It pays for that with a demand for linearity, unpredictable solving time, and complete literalness about what you left out.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Rodrigues and Gaston (2002), [*Optimisation in reserve selection procedures: why not?*](https://doi.org/10.1016/S0006-3207%2802%2900042-3) The argument for exact methods, made when they were still unusual in conservation.
+- Koch and colleagues (2022), [*Progress in mathematical programming solvers from 2001 to 2020*](https://doi.org/10.1016/j.ejco.2022.100031), for how much faster solvers have become.
+- Smith and Winkler (2006), [*The optimizer's curse: skepticism and postdecision surprise in decision analysis*](https://doi.org/10.1287/mnsc.1050.0451). Why whatever is chosen as best tends to disappoint.
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapters 1 to 3: what a model is, how models are solved, and how to build a good linear programming model.
+
+**Training material**
+
+- Game, Kareiva and Possingham (2013), [*Six common mistakes in conservation priority setting*](https://doi.org/10.1111/cobi.12051), used as a checklist. Take a plan you know and go through the six mistakes one by one.
+- The [use-case gallery](../03_practice/c00-gallery.qmd) of this course, read with one question in mind for each case: was optimisation the right tool here, and what would have been lost without it?
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

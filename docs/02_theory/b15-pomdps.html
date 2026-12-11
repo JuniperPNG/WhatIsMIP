@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Partially observable Markov decision processes – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../02_theory/b16-reinforcement-learning.html" rel="next">
+<link href="../02_theory/b14-markov-decision-processes.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../02_theory/b01-anatomy.html">B. Theory</a></li><li class="breadcrumb-item"><a href="../02_theory/b15-pomdps.html">Partially observable Markov decision processes</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#why-this-matters-for-a-landscape-decision" id="toc-why-this-matters-for-a-landscape-decision" class="nav-link active" data-scroll-target="#why-this-matters-for-a-landscape-decision">Why this matters for a landscape decision</a></li>
+  <li><a href="#the-idea-in-plain-words" id="toc-the-idea-in-plain-words" class="nav-link" data-scroll-target="#the-idea-in-plain-words">The idea in plain words</a></li>
+  <li><a href="#see-it-in-a-figure" id="toc-see-it-in-a-figure" class="nav-link" data-scroll-target="#see-it-in-a-figure">See it in a figure</a></li>
+  <li><a href="#the-same-thing-in-algebra" id="toc-the-same-thing-in-algebra" class="nav-link" data-scroll-target="#the-same-thing-in-algebra">The same thing in algebra</a></li>
+  <li><a href="#see-it-in-r" id="toc-see-it-in-r" class="nav-link" data-scroll-target="#see-it-in-r">See it in R</a></li>
+  <li><a href="#what-not-seeing-costs-and-what-a-survey-is-worth" id="toc-what-not-seeing-costs-and-what-a-survey-is-worth" class="nav-link" data-scroll-target="#what-not-seeing-costs-and-what-a-survey-is-worth">What not seeing costs, and what a survey is worth</a></li>
+  <li><a href="#two-kinds-of-not-knowing" id="toc-two-kinds-of-not-knowing" class="nav-link" data-scroll-target="#two-kinds-of-not-knowing">Two kinds of not knowing</a></li>
+  <li><a href="#how-big-it-gets" id="toc-how-big-it-gets" class="nav-link" data-scroll-target="#how-big-it-gets">How big it gets</a></li>
+  <li><a href="#how-others-have-done-it" id="toc-how-others-have-done-it" class="nav-link" data-scroll-target="#how-others-have-done-it">How others have done it</a></li>
+  <li><a href="#what-to-weigh-up" id="toc-what-to-weigh-up" class="nav-link" data-scroll-target="#what-to-weigh-up">What to weigh up</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../02_theory/b01-anatomy.html">B. Theory</a></li><li class="breadcrumb-item"><a href="../02_theory/b15-pomdps.html">Partially observable Markov decision processes</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Partially observable Markov decision processes</h1>
+<p class="subtitle lead">How do you decide when you cannot see the state, only clues to it, and when is finding out worth what it costs?</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="why-this-matters-for-a-landscape-decision" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters-for-a-landscape-decision">Why this matters for a landscape decision</h2>
+<p>A year after planting, the seedlings are hidden in grass. From the track the site looks the same whether they are alive or dead; only a survey on foot can tell, and even a survey misses some. Should the crew replant, keep weeding, or pay for a survey first? The answer depends on how sure they are that the seedlings survived, and every year’s news changes that.</p>
+<p>Conservation is full of decisions like this. A threatened species may still be present but unseen: <a href="https://doi.org/10.1073/pnas.0805265105">Chadès and colleagues (2008, older)</a> asked when to stop managing or surveying such a species. An invasive species may survive control below the level of detection: <a href="https://doi.org/10.1111/2041-210x.14374">Waring and colleagues (2024)</a> chose between monitoring and controlling an invasive ant, each decision resting on the estimate of abundance and its uncertainty. A <span class="g" data-k="pomdp">partially observable Markov decision process</span> (POMDP) is the model for all of them: the <a href="../02_theory/b14-markov-decision-processes.html">MDP of module B14</a>, with the state hidden behind imperfect clues.</p>
+</section>
+<section id="the-idea-in-plain-words" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea-in-plain-words">The idea in plain words</h2>
+<p><strong>The hidden site.</strong> The site of module B14, with one change: nobody can tell a young planting (Y) from a dead one (D) without a survey. The canopy (E), once it closes, is plain to see. While there is no canopy the crew can:</p>
+<ul>
+<li><strong>wait</strong>, at no cost;</li>
+<li><strong>maintain</strong>, weeding and guarding, cost 1, which helps only if the seedlings are alive;</li>
+<li><strong>replant</strong>, cost 3, which gives a dead site the usual 0.6 chance but wastes the money if the seedlings are alive;</li>
+<li><strong>survey</strong>, cost 0.3, which finds living seedlings with chance 0.8 and never reports a dead planting as alive; the year is otherwise a year left alone.</li>
+</ul>
+<p><strong>What is seen.</strong> Each year brings news: whether a canopy has closed and, after a survey, whether seedlings were found. How likely each piece of news is in each true state is the <span class="g" data-k="observation-model">observation model</span>.</p>
+<p><strong>The belief.</strong> Everything the crew knows is summed up in one number, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, the chance that the seedlings are alive. This is the <span class="g" data-k="belief-state">belief state</span>. A fresh planting starts at 0.6.</p>
+<p><strong>News moves the belief, by <span class="g" data-k="bayes-rule">Bayes’ rule</span>.</strong> Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p = 0.5</annotation></semantics></math> and leave the site for a year. A dead planting stays dead with chance 0.95 (it regrows naturally with chance 0.05); live seedlings die back with chance 0.4, stay young with 0.4 and close into a canopy with 0.2. So next year the site is dead with chance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>×</mo><mn>0.95</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>0.4</mn><mo>=</mo><mn>0.675</mn></mrow><annotation encoding="application/x-tex">0.5 \times 0.95 + 0.5 \times 0.4 = 0.675</annotation></semantics></math>, young with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>×</mo><mn>0.05</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>0.4</mn><mo>=</mo><mn>0.225</mn></mrow><annotation encoding="application/x-tex">0.5 \times 0.05 + 0.5 \times 0.4 = 0.225</annotation></semantics></math>, and a canopy with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>.</p>
+<ul>
+<li>No canopy is seen, so the canopy is ruled out: the belief becomes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.225</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>0.675</mn><mo>+</mo><mn>0.225</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">0.225 / (0.675 + 0.225) =</annotation></semantics></math> 0.25.</li>
+<li>Had the crew surveyed instead and found nothing, young seedlings would have had to be missed (chance 0.2): the belief becomes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.225</mn><mo>×</mo><mn>0.2</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>0.675</mn><mo>+</mo><mn>0.225</mn><mo>×</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">0.225 \times 0.2 / (0.675 + 0.225 \times 0.2) =</annotation></semantics></math> 0.0625.</li>
+<li>Had the survey found seedlings, the belief becomes 1: a survey never finds seedlings on a dead site.</li>
+</ul>
+<p><strong>Deciding on a belief.</strong> Treat the belief as the state, and the problem is an MDP again, the <em>belief MDP</em>, whose state is a number between 0 and 1. Its value has a special shape: it is the upper edge of a set of straight lines, so it is piecewise linear and convex. Each line is an <span class="g" data-k="alpha-vector">alpha vector</span>: the value, as a function of the belief, of one way of carrying on (do this now, then that depending on the news). The best action at a belief is the one that starts the line on top there.</p>
+</section>
+<section id="see-it-in-a-figure" class="level2">
+<h2 class="anchored" data-anchor-id="see-it-in-a-figure">See it in a figure</h2>
+<script type="application/json" id="b15-site">{"site":{"states":["D","Y","E"],"actions":{"D":["wait","plant"],"Y":["wait","maintain"],"E":"wait"},"P":{"wait":[[0.95,0.05,0],[0.4,0.4,0.2],[0.02,0,0.98]],"plant":[[0.4,0.6,0],[0.4,0.4,0.2],[0.02,0,0.98]],"maintain":[[0.95,0.05,0],[0.1,0.55,0.35],[0.02,0,0.98]]},"benefit":{"D":0,"Y":0.5,"E":3},"cost":{"wait":0,"plant":3,"maintain":1},"gamma":0.95},"hidden":{"actions":["wait","maintain","replant","survey"],"T":{"wait":[[0.95,0.05,0],[0.4,0.4,0.2]],"maintain":[[0.95,0.05,0],[0.1,0.55,0.35]],"replant":[[0.4,0.6,0],[0.4,0.4,0.2]],"survey":[[0.95,0.05,0],[0.4,0.4,0.2]]},"cost":{"wait":0,"maintain":1,"replant":3,"survey":0.3},"detect":0.8,"canopy_stays":0.98}}</script>
+<div class="mip-widget" data-widget="belief-alphas" data-source="b15-site">
+<p>An interactive figure. Across: the belief that the seedlings are alive, from 0 to 1. Up: the value of the hidden site. Thin straight lines are the alpha vectors; the thick upper edge is the value, coloured by the action it starts with: replant at low beliefs, survey in the middle, maintain at high beliefs. Sliders set the survey’s cost and its chance of finding living seedlings; buttons apply a year’s news to a marked belief by Bayes’ rule.</p>
+</div>
+<p>With the survey as described, the best policy is to <strong>replant</strong> below a belief of 0.23, <strong>survey</strong> from 0.23 to 0.43, and <strong>maintain</strong> above 0.43. Try the buttons from 0.6, a fresh planting: a year left alone with no canopy lowers the belief, because live seedlings can die unseen. Then make the survey better or dearer and watch the middle band widen or close.</p>
+</section>
+<section id="the-same-thing-in-algebra" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-thing-in-algebra">The same thing in algebra</h2>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(s)</annotation></semantics></math> be the belief, the chance of each hidden state <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math> an observation, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msup><mi>s</mi><mo>′</mo></msup><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(o \mid s', a)</annotation></semantics></math> the chance of seeing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math> when the state after action <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mo>′</mo></msup><annotation encoding="application/x-tex">s'</annotation></semantics></math>. The rest is as in module B14.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msup><mi>s</mi><mo>′</mo></msup><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∑</mo><mi>s</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo>∣</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+b'(s') \;=\; \frac{O(o \mid s', a) \displaystyle\sum_{s} P(s' \mid s, a)\, b(s)}{\Pr(o \mid b, a)}
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">b prime of s prime equals O of o given s prime and a, times the sum over s of P of s prime given s and a times b of s, all divided by the probability of o given b and a.</span> The sum moves the belief forward one year; multiplying by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math> weighs each state by how well it explains what was seen; dividing makes the new beliefs add up to 1. The worked example above is this formula with the canopy ruled out.</p>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><munder><mi mathvariant="normal">max</mi><mi>a</mi></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><munder><mo>∑</mo><mi>s</mi></munder><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mi>γ</mi><munder><mo>∑</mo><mi>o</mi></munder><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>V</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>b</mi><mrow><mi>a</mi><mo>,</mo><mi>o</mi></mrow><mo>′</mo></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><munder><mi mathvariant="normal">max</mi><mrow><mi>α</mi><mo>∈</mo><mi mathvariant="normal">Γ</mi></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mi>s</mi></munder><mi>α</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+V(b) \;=\; \max_{a} \Big[\, \sum_{s} b(s)\, r(s, a) \;+\; \gamma \sum_{o} \Pr(o \mid b, a)\, V\big(b'_{a, o}\big) \,\Big]
+\;=\; \max_{\alpha \in \Gamma}\; \sum_{s} \alpha(s)\, b(s)
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">V of b equals the maximum over a of: the sum over s of b of s times r of s and a, plus gamma times the sum over o of the probability of o given b and a times V of b prime a o. That equals the maximum, over alpha in the set Gamma, of the sum over s of alpha of s times b of s.</span> The first form is the Bellman equation over beliefs. The second says the value is the upper edge of the alpha vectors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math>: each <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> assigns a value to each hidden state, and its value at a belief is their average weighted by the belief. With two hidden states, alive and dead, each <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is a straight line over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p>
+</div>
+<p><strong>Exact value iteration</strong> builds the next set of alpha vectors from the current one: for each action and each way of answering the possible observations with a current vector, one new vector, and then discards every vector that is not on top anywhere. In general that makes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Γ</mi><msup><mo stretchy="false" form="prefix">|</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>O</mi><mo stretchy="false" form="prefix">|</mo></mrow></msup></mrow><annotation encoding="application/x-tex">|A|\,|\Gamma|^{|O|}</annotation></semantics></math> candidates a sweep before pruning, which is why exact methods only reach small problems. Here only one piece of news leaves the belief uncertain (a survey that finds nothing, or a year with no canopy); a survey that finds seedlings sends the belief to 1, so each sweep makes only <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Γ</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|A|\,|\Gamma|</annotation></semantics></math> candidates. The canopy, being seen, needs no belief at all: once it closes the site is a known canopy, and its value is computed alongside.</p>
+</section>
+<section id="see-it-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="see-it-in-r">See it in R</h2>
+<p><code>90_support/R/site.R</code> (shown in <a href="../02_theory/b14-markov-decision-processes.html">module B14</a>) holds <code>hidden_site()</code>, <code>belief_update()</code> and <code>pomdp_alpha()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>hp <span class="ot">&lt;-</span> <span class="fu">hidden_site</span>(prob)                      <span class="co"># survey cost 0.3, finds living seedlings with chance 0.8</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">belief_update</span>(hp, <span class="fl">0.5</span>, <span class="st">"survey"</span>, <span class="st">"not found"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.0625</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>al <span class="ot">&lt;-</span> <span class="fu">pomdp_alpha</span>(hp)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>al<span class="sc">$</span>regions</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     action     from       to</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  replant 0.000000 0.227716</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2   survey 0.227716 0.425156</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 maintain 0.425156 1.000000</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">action =</span> al<span class="sc">$</span>alphas<span class="sc">$</span>action, <span class="at">aD =</span> <span class="fu">round</span>(al<span class="sc">$</span>alphas<span class="sc">$</span>aD, <span class="dv">2</span>), <span class="at">aY =</span> <span class="fu">round</span>(al<span class="sc">$</span>alphas<span class="sc">$</span>aY, <span class="dv">2</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     action    aD    aY</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  replant 27.17 30.14</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2   survey 25.97 34.20</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 maintain 24.06 36.78</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 maintain 22.46 37.95</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 maintain 21.07 38.41</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 maintain 19.84 38.51</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The value is the upper edge of 6 alpha vectors. As a check, the same problem solved on a fine grid of beliefs, with no alpha vectors, agrees to within 0.00000000000001 everywhere.</p>
+</section>
+<section id="what-not-seeing-costs-and-what-a-survey-is-worth" class="level2">
+<h2 class="anchored" data-anchor-id="what-not-seeing-costs-and-what-a-survey-is-worth">What not seeing costs, and what a survey is worth</h2>
+<p>If the crew knows the planting is dead (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math>), the hidden site is worth 27.17; the same degraded site in <a href="../02_theory/b14-markov-decision-processes.html">module B14</a>, where every later condition can be seen, is worth 34.38. The difference, 7.22 points, is what not seeing the seedlings costs over the long run: money spent on surveys, weeding of dead plantings, replanting of live ones. For a fresh planting (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">p = 0.6</annotation></semantics></math>) the hidden site is worth 31.75, against 39.35 if its state could be seen from then on.</p>
+<p>A survey is a purchase of information, valued as in <a href="../03_practice/c05-value-of-information.html">module C5</a>: it is chosen exactly where what it is expected to change is worth more than it costs. That happens in the middle, where the crew is least sure. Near 0 the crew replants whatever a survey might say; near 1 it keeps weeding. A better survey (finding seedlings with chance 0.95) widens the band to 0.21 to 0.45; a dearer one (0.6) narrows it to 0.28 to 0.40; a survey that cannot find seedlings is never bought, and the policy is to replant below 0.31 and maintain above.</p>
+</section>
+<section id="two-kinds-of-not-knowing" class="level2">
+<h2 class="anchored" data-anchor-id="two-kinds-of-not-knowing">Two kinds of not knowing</h2>
+<p><strong>A hidden state.</strong> The seedlings are alive or dead, and the truth changes from year to year; surveys see it imperfectly. This is imperfect detection, as for cryptic species and invasive ants.</p>
+<p><strong>Unknown dynamics.</strong> In <a href="../04_labs/d10-decision-loops.html">lab D10</a> nothing about the farm was hidden except one number, the chance that a planting takes. A number that never changes can be treated as a hidden state that stays put: the belief about it (there, a count of successes and failures) is updated by each outcome, and the same machinery applies. <a href="https://doi.org/10.1287/mnsc.2023.01753">Wang and colleagues (2025)</a> handled both at once for threatened species: a POMDP with unknown parameters that sets survey and protection effort together, reduced to a belief of a few numbers, with a near-optimal policy that carries a performance guarantee, applied to the Hainan gibbon.</p>
+<p><strong>Passive and active learning.</strong> A policy that learns only as a side effect of managing is passive <span class="g" data-k="adaptive-management">adaptive management</span>; one that chooses actions partly for what they will teach is active (<a href="https://doi.org/10.1111/j.1523-1739.2007.00677.x">McCarthy and Possingham 2007, older</a>). An exact POMDP policy is active by construction, because the value of every action includes what its news is worth later: the <span class="g" data-k="dual-control">dual-control</span> idea of acting both to manage and to learn. On D10’s farm planning to learn added nothing; here the survey is pure learning, bought only when it pays.</p>
+<p><strong>Seen and unseen together.</strong> On this site the canopy is seen and the seedlings are not. Problems in which part of the state is observed and part hidden have <span class="g" data-k="mixed-observability">mixed observability</span> (<a href="https://doi.org/10.1177/0278364910369861">Ong and colleagues 2010, older</a>); keeping the seen part out of the belief, as this module does with the canopy, makes them much smaller.</p>
+</section>
+<section id="how-big-it-gets" class="level2">
+<h2 class="anchored" data-anchor-id="how-big-it-gets">How big it gets</h2>
+<p>The belief has one number for each hidden state, less one: with two hidden states it is a point on a line, with three a point in a triangle, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> a point in an <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n - 1)</annotation></semantics></math>-dimensional simplex. Exact methods soon become impractical as the states, actions and observations multiply. <span class="g" data-k="point-based-solver">Point-based solvers</span> back up the value only at a set of beliefs the policy is likely to reach; SARSOP (<a href="https://doi.org/10.15607/RSS.2008.IV.009">Kurniawati and colleagues 2008, older</a>) is one, bound for R in the <a href="https://cran.r-project.org/package=sarsop">sarsop</a> package, and <a href="https://cran.r-project.org/package=pomdp">pomdp</a> offers several solvers behind one interface. For the standard introduction from artificial intelligence, see <a href="https://doi.org/10.1016/S0004-3702(98)00023-X">Kaelbling and colleagues (1998, older)</a>.</p>
+</section>
+<section id="how-others-have-done-it" class="level2">
+<h2 class="anchored" data-anchor-id="how-others-have-done-it">How others have done it</h2>
+<p><a href="https://doi.org/10.1111/2041-210X.13692">Chadès and colleagues (2021, older)</a> wrote a primer for ecologists covering both kinds of not knowing, with a repository of problems, and <a href="https://doi.org/10.1002/ece3.9197">Williams and Brown (2022, older)</a> reviewed decisions under partial observability for practising ecologists. <a href="https://doi.org/10.1002/ajae.70095">Cho and colleagues (2026)</a> modelled a farm’s phosphorus decisions with the soil’s legacy stock only partly observed, and worked out the value of testing. <a href="https://doi.org/10.64898/2026.01.19.699800">Pascal and colleagues (2026)</a>, a preprint, use the value of information to decide when a changing system must be modelled as changing. <a href="https://doi.org/10.1111/2041-210x.13501">Pascal and colleagues (2020, older)</a> put the manage, survey or stop problem into an R app.</p>
+</section>
+<section id="what-to-weigh-up" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-weigh-up">What to weigh up</h2>
+<ul>
+<li><strong>The belief needs an observation model.</strong> How often a survey finds what is there must come from data; a wrong detection rate gives a confident wrong belief.</li>
+<li><strong>Thresholds are easy to explain.</strong> “Survey when you are between 23 and 43 per cent sure” is a rule a crew can follow, and it shows exactly where better data would change the action.</li>
+<li><strong>Exact only for small problems.</strong> Two or three hidden states and a handful of actions are fine; beyond that, point-based solvers, or a simpler loop that re-estimates each year, as in <a href="../04_labs/d10-decision-loops.html">lab D10</a>.</li>
+<li><strong>Seeing has a value, and so does not seeing.</strong> Report what perfect observation would add: here 7.22 points from a known dead planting, an upper limit on what any monitoring could be worth.</li>
+</ul>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><p>In the figure, set the survey’s chance of finding seedlings to 0.95, then its cost to 0.6. Describe what happens to the survey band, and say why in terms of what a survey buys.</p></li>
+<li><p>Start at 0.6, a fresh planting, and press “Survey finds none” twice. Where is the belief, and what does the policy say now?</p></li>
+<li><p>Make the survey free in R. Is it then worth surveying at every belief? Why not?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>free <span class="ot">&lt;-</span> <span class="fu">hidden_site</span>(prob, <span class="at">survey_cost =</span> <span class="dv">0</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pomdp_alpha</span>(free)<span class="sc">$</span>regions</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Write the belief update for a survey that sometimes reports seedlings on a dead site, with chance 0.05. What does “found” now do to the belief?</p></li>
+</ol>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>A survey of the hidden site finds nothing. What happens to the belief that the seedlings are alive?</p>
+<ul>
+<li><span class="ok" data-why="From 0.5 it falls to 0.0625: missed seedlings are still possible.">It falls, but not to zero, because a survey misses living seedlings one time in five.</span></li>
+<li><span class="no" data-why="Only a survey that never misses could rule them out.">It falls to zero.</span></li>
+<li><span class="no" data-why="Imperfect news still moves the belief; it just moves it less.">It does not change, because surveys are imperfect.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Why is surveying chosen only for beliefs in the middle?</p>
+<ul>
+<li><span class="ok" data-why="Near 0 the crew replants and near 1 it maintains whatever the survey says.">Because only there can the result change the action enough to repay its cost.</span></li>
+<li><span class="no" data-why="The cost is the same at every belief.">Because surveys are cheaper in the middle.</span></li>
+<li><span class="no" data-why="Every action is allowed at every belief; surveying is simply not the best there.">Because the model forbids surveying near 0 and 1.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>What is an alpha vector?</p>
+<ul>
+<li><span class="ok" data-why="The value function is the upper edge of these, so it is piecewise linear and convex.">The value, for each hidden state, of one way of carrying on; at a belief, its value is the belief-weighted average.</span></li>
+<li><span class="no" data-why="That is the observation model.">The probability of each observation.</span></li>
+<li><span class="no" data-why="The best action is read off the alpha vector on top, but the vector itself holds values.">The best action at each belief.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>D10’s farm did not know the chance that a planting takes, but could see everything else. How does a POMDP treat that?</p>
+<ul>
+<li><span class="ok" data-why="Unknown dynamics become a hidden constant; the belief (a count of successes and failures) is the state.">As a hidden state that never changes, whose belief is updated by every planting’s outcome.</span></li>
+<li><span class="no" data-why="A constant is a special case of a hidden state.">It cannot: POMDPs need a state that changes.</span></li>
+<li><span class="no" data-why="That is certainty-equivalent planning, which ignores the value of learning.">By guessing the rate and treating it as known.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> When the state is hidden, a POMDP decides on the belief, the chance of each state, which Bayes’ rule moves with every piece of news; its value is the upper edge of straight lines called alpha vectors, so the best action changes at a few thresholds: on the hidden site, replant below 0.23, survey up to 0.43, maintain above; exact methods suit small problems, point-based solvers larger ones, and the same machinery handles a hidden constant, such as D10’s unknown rate, as well as a hidden state.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Waring and colleagues (2024), <a href="https://doi.org/10.1111/2041-210x.14374"><em>When to monitor or control: informed invasive species management using a partially observable Markov decision process (POMDP) framework</em></a>. Monitoring or controlling an invasive ant on a belief.</li>
+<li>Wang and colleagues (2025), <a href="https://doi.org/10.1287/mnsc.2023.01753"><em>Optimal learning and management of threatened species</em></a>. Surveys and protection planned together for the Hainan gibbon.</li>
+<li>Cho and colleagues (2026), <a href="https://doi.org/10.1002/ajae.70095"><em>Evaluating optimal farm management of phosphorus fertilizer inputs with partial observability of legacy soil stocks</em></a>. A farm decision with a partly seen soil.</li>
+<li>Chadès and colleagues (2021, older), <a href="https://doi.org/10.1111/2041-210X.13692"><em>A primer on partially observable Markov decision processes (POMDPs)</em></a>. The ecologist’s introduction.</li>
+<li>Chadès and colleagues (2008, older), <a href="https://doi.org/10.1073/pnas.0805265105"><em>When to stop managing or surveying cryptic threatened species</em></a>. The question this module’s hidden site echoes.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>Pascal and colleagues (2020, older), <a href="https://doi.org/10.1111/2041-210x.13501"><em>A Shiny R app to solve the problem of when to stop managing or surveying species under imperfect detection</em></a>.</li>
+<li>The CRAN pages of <a href="https://cran.r-project.org/package=sarsop">sarsop</a> and <a href="https://cran.r-project.org/package=pomdp">pomdp</a>: write the hidden site in either and compare its policy with the thresholds above.</li>
+<li>Next: <a href="../02_theory/b16-reinforcement-learning.html">module B16</a> learns a policy without being given the chances at all.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../02_theory/b14-markov-decision-processes.html" class="pagination-link" aria-label="Markov decision processes">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Markov decision processes</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../02_theory/b16-reinforcement-learning.html" class="pagination-link" aria-label="Reinforcement learning">
+        <span class="nav-page-text">Reinforcement learning</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

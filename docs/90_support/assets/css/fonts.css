@@ -1,0 +1,15 @@
+/* =================================================================================================
+   fonts.css — the one font the site ships
+   =================================================================================================
+   Noto Sans Math, for formulas, so that the maths is sans-serif like the text around it.
+   Licence: SIL Open Font License 1.1 (90_support/assets/fonts/OFL-NotoSansMath.txt). Source:
+   notofonts/math. This is a plain stylesheet, not part of the theme, because the address below is
+   relative to THIS file: that works on any web address and when the pages are opened straight from
+   a folder. Text is set in Aptos where a reader has it (it is a Microsoft font and is not shipped
+   here).
+   ================================================================================================= */
+@font-face {
+  font-family: "Noto Sans Math";
+  src: url("../fonts/NotoSansMath-Regular.woff2") format("woff2");
+  font-display: swap;
+}

@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Sensitivity sweeps that finish – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../04_labs/d07-scenarios-cvar.html" rel="next">
+<link href="../04_labs/d05-logs-gaps-time.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../04_labs/d01-three-ways.html">D. R labs</a></li><li class="breadcrumb-item"><a href="../04_labs/d06-sweeps.html">Sensitivity sweeps that finish</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#what-this-lab-is-for" id="toc-what-this-lab-is-for" class="nav-link active" data-scroll-target="#what-this-lab-is-for">What this lab is for</a></li>
+  <li><a href="#step-1.-one-input-at-a-time" id="toc-step-1.-one-input-at-a-time" class="nav-link" data-scroll-target="#step-1.-one-input-at-a-time">Step 1. One input at a time</a></li>
+  <li><a href="#step-2.-make-sweeps-finish" id="toc-step-2.-make-sweeps-finish" class="nav-link" data-scroll-target="#step-2.-make-sweeps-finish">Step 2. Make sweeps finish</a></li>
+  <li><a href="#step-3.-all-inputs-at-once" id="toc-step-3.-all-inputs-at-once" class="nav-link" data-scroll-target="#step-3.-all-inputs-at-once">Step 3. All inputs at once</a></li>
+  <li><a href="#step-4.-choose-what-deserves-better-data" id="toc-step-4.-choose-what-deserves-better-data" class="nav-link" data-scroll-target="#step-4.-choose-what-deserves-better-data">Step 4. Choose what deserves better data</a></li>
+  <li><a href="#things-that-bite" id="toc-things-that-bite" class="nav-link" data-scroll-target="#things-that-bite">Things that bite</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../04_labs/d01-three-ways.html">D. R labs</a></li><li class="breadcrumb-item"><a href="../04_labs/d06-sweeps.html">Sensitivity sweeps that finish</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Sensitivity sweeps that finish</h1>
+<p class="subtitle lead">How do you sweep a model’s inputs without waiting all week, and how do you find which inputs matter when they all move at once?</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="what-this-lab-is-for" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-lab-is-for">What this lab is for</h2>
+<p>Every number in lab D3’s coffee model is uncertain: how strongly forest suppresses the borer, how far the effect reaches, where it levels off, what shade trees cost in coffee. <a href="../02_theory/b08-bottleneck.html">Module B8</a> showed that sweeping inputs multiplies solves, and that the bill arrives fast. This lab does two things. It makes sweeps finish, with three habits: sweep only what matters, never solve the same thing twice, and use the computer’s other cores. And it asks which inputs matter when all of them are uncertain at once, which a sweep of one input at a time cannot answer.</p>
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. One at a time</strong><span>The usual sweep</span></li>
+  <li><strong>2. Finish</strong><span>Cache, and use every core</span></li>
+  <li><strong>3. All at once</strong><span>Global sensitivity, checked</span></li>
+  <li><strong>4. Choose</strong><span>What deserves better data</span></li>
+</ol>
+</section>
+<section id="step-1.-one-input-at-a-time" class="level2">
+<h2 class="anchored" data-anchor-id="step-1.-one-input-at-a-time">Step 1. One input at a time</h2>
+<p>Four inputs of the coffee model, each with a plausible range around its value in lab D3.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/coffee.R"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>land <span class="ot">&lt;-</span> <span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">3</span>, <span class="at">n_side =</span> <span class="dv">10</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>budget <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>default <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, budget)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>ranges <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">input =</span> <span class="fu">c</span>(<span class="st">"e0"</span>, <span class="st">"phi"</span>, <span class="st">"cap"</span>, <span class="st">"shade_loss"</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                     <span class="at">meaning =</span> <span class="fu">c</span>(<span class="st">"borer loss removed beside forest"</span>, <span class="st">"reach of the effect, in plots"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"most loss that can be removed"</span>, <span class="st">"yearly toll of shade trees"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">low =</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="fl">1.0</span>, <span class="fl">0.35</span>, <span class="fl">0.05</span>), <span class="at">usual =</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">1.5</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>), <span class="at">high =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">2.0</span>, <span class="fl">0.65</span>, <span class="fl">0.15</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ranges</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        input                          meaning  low usual high</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1         e0 borer loss removed beside forest 0.20  0.35 0.50</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2        phi    reach of the effect, in plots 1.00  1.50 2.00</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3        cap    most loss that can be removed 0.35  0.50 0.65</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 shade_loss       yearly toll of shade trees 0.05  0.10 0.15</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Sweep each one across its range while the others stay at their usual values: five values each, twenty solves.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>one_at_a_time <span class="ot">&lt;-</span> <span class="cf">function</span>(input, value) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  rules <span class="ot">&lt;-</span> coffee_rules</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  rules[[input]] <span class="ot">&lt;-</span> value</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, budget, <span class="at">rules =</span> rules)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">best =</span> r<span class="sc">$</span>value, <span class="at">plots_changed =</span> <span class="fu">sum</span>(r<span class="sc">$</span>plan <span class="sc">!=</span> default<span class="sc">$</span>plan))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>sweep <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(ranges)), <span class="cf">function</span>(i) {</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  values <span class="ot">&lt;-</span> <span class="fu">seq</span>(ranges<span class="sc">$</span>low[i], ranges<span class="sc">$</span>high[i], <span class="at">length.out =</span> <span class="dv">5</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(values, <span class="cf">function</span>(v) <span class="fu">one_at_a_time</span>(ranges<span class="sc">$</span>input[i], v)))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">input =</span> ranges<span class="sc">$</span>input[i], <span class="at">value =</span> values, out)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>sweep</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;         input value    best plots_changed</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1          e0 0.200 349.201             5</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2          e0 0.275 354.756             7</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3          e0 0.350 360.127             0</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4          e0 0.425 363.723             4</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5          e0 0.500 366.602             9</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6         phi 1.000 349.749             7</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7         phi 1.250 355.490             9</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8         phi 1.500 360.127             0</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9         phi 1.750 363.247             9</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10        phi 2.000 365.837             7</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11        cap 0.350 356.359             9</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12        cap 0.425 358.546             9</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 13        cap 0.500 360.127             0</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 14        cap 0.575 360.836             7</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 15        cap 0.650 361.140             9</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 16 shade_loss 0.050 364.016            10</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 17 shade_loss 0.075 361.515             5</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 18 shade_loss 0.100 360.127             0</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 19 shade_loss 0.125 359.292             5</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 20 shade_loss 0.150 358.703             4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code that draws this figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sweep<span class="sc">$</span>input <span class="ot">&lt;-</span> <span class="fu">factor</span>(sweep<span class="sc">$</span>input, <span class="at">levels =</span> ranges<span class="sc">$</span>input)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sweep, <span class="fu">aes</span>(value, best)) <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> course_cols<span class="sc">$</span>goal, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="fl">2.2</span>, <span class="at">fill =</span> course_cols<span class="sc">$</span>whole, <span class="at">colour =</span> course_cols<span class="sc">$</span>ink) <span class="sc">+</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>input, <span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">scales =</span> <span class="st">"free_x"</span>) <span class="sc">+</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Input value"</span>, <span class="at">y =</span> <span class="st">"Best income ($1,000 a year)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-oat" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Four small line charts, one per input, each rising or falling across the input's range. The line for the strength of the effect beside forest changes most; the line for the reach of the effect changes next most; the cap and the toll of shade trees move the best income less.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-oat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="d06-sweeps_files/figure-html/fig-oat-1.png" class="img-fluid figure-img" alt="Four small line charts, one per input, each rising or falling across the input's range. The line for the strength of the effect beside forest changes most; the line for the reach of the effect changes next most; the cap and the toll of shade trees move the best income less." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-oat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Best income as each input moves across its range with the others held at their usual values. The line’s height is how much that input alone can move the answer.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The input that moves the best income most on its own is e0, and the one that moves it least is cap. A sweep like this is cheap and easy to read. It cannot say what happens when two inputs are wrong together, and it says nothing about inputs whose effect depends on the others.</p>
+</section>
+<section id="step-2.-make-sweeps-finish" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-make-sweeps-finish">Step 2. Make sweeps finish</h2>
+<section id="never-solve-the-same-thing-twice" class="level3">
+<h3 class="anchored" data-anchor-id="never-solve-the-same-thing-twice">Never solve the same thing twice</h3>
+<p>A sweep is often rerun: after a bug fix in a figure, a new chart, a change to one range. Keep every result, keyed by its exact inputs, and look it up before solving.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cache <span class="ot">&lt;-</span> <span class="fu">new.env</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>solve_cached <span class="ot">&lt;-</span> <span class="cf">function</span>(input, value) {</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  key <span class="ot">&lt;-</span> <span class="fu">paste</span>(input, <span class="fu">sprintf</span>(<span class="st">"%.10f"</span>, value))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(cache[[key]])) <span class="fu">return</span>(cache[[key]])</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  cache[[key]] <span class="ot">&lt;-</span> <span class="fu">one_at_a_time</span>(input, value)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>t1 <span class="ot">&lt;-</span> <span class="fu">system.time</span>(first  <span class="ot">&lt;-</span> <span class="fu">solve_cached</span>(<span class="st">"e0"</span>, <span class="fl">0.42</span>))[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>t2 <span class="ot">&lt;-</span> <span class="fu">system.time</span>(second <span class="ot">&lt;-</span> <span class="fu">solve_cached</span>(<span class="st">"e0"</span>, <span class="fl">0.42</span>))[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">first_call_seconds =</span> t1, <span class="at">second_call_seconds =</span> t2, <span class="at">same_answer =</span> <span class="fu">identical</span>(first, second))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  first_call_seconds second_call_seconds         same_answer </span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                1.71                0.02                1.00</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The second call returns at once. The script behind step 3 does the same on disk: every solve it has done is a row of <code>90_support/data/sim/d6_runs.csv</code>, 576 rows now, and running it again repeats none of them. A cache must be keyed by <em>everything</em> that can change the answer, the landscape and the budget included; a key that leaves something out returns a wrong answer quickly.</p>
+</section>
+<section id="use-the-other-cores" class="level3">
+<h3 class="anchored" data-anchor-id="use-the-other-cores">Use the other cores</h3>
+<p>The twenty solves of step 1 do not depend on each other, so several can run at once. On Windows, R’s <code>parallel</code> package starts a few separate R sessions, workers, and hands each a share of the list.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(parallel)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>cores <span class="ot">&lt;-</span> <span class="fu">detectCores</span>(<span class="at">logical =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>workers <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">min</span>(<span class="dv">4</span>, cores <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>cl <span class="ot">&lt;-</span> <span class="fu">makeCluster</span>(workers)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">clusterEvalQ</span>(cl, { <span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>); <span class="fu">source</span>(<span class="st">"90_support/R/coffee.R"</span>); <span class="cn">NULL</span> }))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">clusterExport</span>(cl, <span class="fu">c</span>(<span class="st">"land"</span>, <span class="st">"budget"</span>, <span class="st">"default"</span>, <span class="st">"one_at_a_time"</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>jobs <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(ranges)), <span class="cf">function</span>(i)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">input =</span> ranges<span class="sc">$</span>input[i], <span class="at">value =</span> <span class="fu">seq</span>(ranges<span class="sc">$</span>low[i], ranges<span class="sc">$</span>high[i], <span class="at">length.out =</span> <span class="dv">5</span>))))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>t_serial   <span class="ot">&lt;-</span> <span class="fu">system.time</span>(serial   <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(jobs)), <span class="cf">function</span>(j) <span class="fu">one_at_a_time</span>(jobs<span class="sc">$</span>input[j], jobs<span class="sc">$</span>value[j])))[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>t_parallel <span class="ot">&lt;-</span> <span class="fu">system.time</span>(parallel_out <span class="ot">&lt;-</span> <span class="fu">parLapply</span>(cl, <span class="fu">seq_len</span>(<span class="fu">nrow</span>(jobs)), <span class="cf">function</span>(j, jobs) <span class="fu">one_at_a_time</span>(jobs<span class="sc">$</span>input[j], jobs<span class="sc">$</span>value[j]), jobs))[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopCluster</span>(cl)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">workers =</span> workers, <span class="at">serial_seconds =</span> <span class="fu">round</span>(t_serial, <span class="dv">1</span>), <span class="at">parallel_seconds =</span> <span class="fu">round</span>(t_parallel, <span class="dv">1</span>),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">same_answers =</span> <span class="fu">identical</span>(serial, parallel_out))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;          workers   serial_seconds parallel_seconds     same_answers </span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;              4.0              7.1              2.6              1.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>On the computer that built this page, with other programs running, 4 workers took 2.6 seconds against 7.1 one after another. Two things keep the gain below the number of workers: starting the workers and loading the course files into each takes time, and a solver given one thread per worker competes with the others for memory. Check that parallel answers equal serial ones, as here, before trusting them; a worker that loaded a different version of a file gives different answers silently.</p>
+<p>Lab D8 showed a third habit, for sweeps in which only some numbers change: keep the model in the solver and change those numbers, instead of building it again.</p>
+</section>
+</section>
+<section id="step-3.-all-inputs-at-once" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-all-inputs-at-once">Step 3. All inputs at once</h2>
+<p>When every input is uncertain at the same time, the question becomes: of all the variation in the answer, how much is due to each input, alone and through its interactions with the others? <span class="g" data-k="sobol-indices">Sobol indices</span> answer it.</p>
+<ul>
+<li>The <strong>first-order index</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math> is the share of the answer’s variance caused by input <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> alone.</li>
+<li>The <strong>total index</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">S_{Ti}</annotation></semantics></math> is the share caused by input <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> alone <em>plus</em> every interaction it takes part in. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">S_{Ti}</annotation></semantics></math> is near zero, the input can be fixed anywhere in its range without changing the answer.</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>Y</mi><mo>∣</mo><msub><mi>X</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mrow><mi>T</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>Y</mi><mo>∣</mo><msub><mi>X</mi><mrow><mo>∼</mo><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+S_i = \frac{\operatorname{Var}\big(\operatorname{E}[\,Y \mid X_i\,]\big)}{\operatorname{Var}(Y)}, \qquad
+S_{Ti} = 1 - \frac{\operatorname{Var}\big(\operatorname{E}[\,Y \mid X_{\sim i}\,]\big)}{\operatorname{Var}(Y)}
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">S i equals the variance of the expected value of Y given X i, divided by the variance of Y. S T i equals one minus the variance of the expected value of Y given every input except X i, divided by the variance of Y.</span> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> is the answer and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> an input; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mo>∼</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">X_{\sim i}</annotation></semantics></math> is read “X without i”.</p>
+</div>
+<p>They are estimated by a <span class="g" data-k="pick-and-freeze">pick-and-freeze</span> design: two independent samples of all inputs, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>, and for each input a third sample <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>B</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">AB_i</annotation></semantics></math> that is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> with input <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> taken from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>. Comparing the answers on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>B</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">AB_i</annotation></semantics></math> isolates input <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> rows and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> inputs the model runs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N(k + 2)</annotation></semantics></math> times. The code is short and is in <code>90_support/R/sensitivity.R</code>.</p>
+<details class="code-fold">
+<summary>
+Show the Sobol estimators, 90_support/R/sensitivity.R
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sensitivity.R — global sensitivity analysis by hand: Sobol indices from a pick-and-freeze design</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    source("90_support/R/sensitivity.R")</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># CONTENTS sobol_design(): the two base samples A and B, and the mixed matrices AB_i</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#          sobol_indices(): first-order and total indices from the model's outputs</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          ishigami(): a test function whose indices are known exactly, used to check the code</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># METHOD   Inputs are drawn independently and uniformly between their limits. For input i, AB_i is</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">#          A with column i taken from B. With N rows and k inputs the model runs N (k + 2) times.</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          First-order index (Saltelli's estimator): mean(f(B) (f(AB_i) - f(A))) / V.</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          Total index (Jansen's estimator): mean((f(A) - f(AB_i))^2) / (2 V).</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#          V is the variance of all outputs of A and B together. Outputs are first centred on their mean:</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">#          the indices are unchanged in theory, and the first-order estimates become far steadier when</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">#          the output is large and varies little, as an income does.</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># RULE     As for 90_support/R/coffee.R: never change a function in place once a page uses it.</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co">#' Two independent uniform samples within the limits, and the k mixed matrices.</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co">#' lower, upper: named vectors of input limits. Returns list(A, B, AB) with AB a list of matrices.</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>sobol_design <span class="ot">&lt;-</span> <span class="cf">function</span>(n, lower, upper, <span class="at">seed =</span> <span class="dv">1</span>) {</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">length</span>(lower)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">&lt;-</span> <span class="fu">matrix</span>(stats<span class="sc">::</span><span class="fu">runif</span>(n <span class="sc">*</span> k), n, k)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sweep</span>(<span class="fu">sweep</span>(u, <span class="dv">2</span>, upper <span class="sc">-</span> lower, <span class="st">"*"</span>), <span class="dv">2</span>, lower, <span class="st">"+"</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">draw</span>(); B <span class="ot">&lt;-</span> <span class="fu">draw</span>()</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(A) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(B) <span class="ot">&lt;-</span> <span class="fu">names</span>(lower)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  AB <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(k), <span class="cf">function</span>(i) { M <span class="ot">&lt;-</span> A; M[, i] <span class="ot">&lt;-</span> B[, i]; M })</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(AB) <span class="ot">&lt;-</span> <span class="fu">names</span>(lower)</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">A =</span> A, <span class="at">B =</span> B, <span class="at">AB =</span> AB)</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="co">#' Sobol indices from outputs: fA and fB (length N), fAB (N by k matrix, column i for AB_i).</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>sobol_indices <span class="ot">&lt;-</span> <span class="cf">function</span>(fA, fB, fAB) {</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>  centre <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(fA, fB))                  <span class="co"># centring changes no index, and steadies the estimates</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  fA <span class="ot">&lt;-</span> fA <span class="sc">-</span> centre; fB <span class="ot">&lt;-</span> fB <span class="sc">-</span> centre; fAB <span class="ot">&lt;-</span> fAB <span class="sc">-</span> centre</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">var</span>(<span class="fu">c</span>(fA, fB))</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (V <span class="sc">&lt;=</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">"FAIL-FAST: the output does not vary, so there is nothing to apportion."</span>, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  first <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(fB <span class="sc">*</span> (fAB <span class="sc">-</span> fA)) <span class="sc">/</span> V</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">colMeans</span>((fA <span class="sc">-</span> fAB)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> V)</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">input =</span> <span class="fu">colnames</span>(fAB), <span class="at">first =</span> first, <span class="at">total =</span> total, <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="co">#' The Ishigami test function and its exact indices (a = 7, b = 0.1, inputs uniform on -pi to pi).</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>ishigami <span class="ot">&lt;-</span> <span class="cf">function</span>(X, <span class="at">a =</span> <span class="dv">7</span>, <span class="at">b =</span> <span class="fl">0.1</span>) <span class="fu">sin</span>(X[, <span class="dv">1</span>]) <span class="sc">+</span> a <span class="sc">*</span> <span class="fu">sin</span>(X[, <span class="dv">2</span>])<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> b <span class="sc">*</span> X[, <span class="dv">3</span>]<span class="sc">^</span><span class="dv">4</span> <span class="sc">*</span> <span class="fu">sin</span>(X[, <span class="dv">1</span>])</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>ishigami_exact <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">a =</span> <span class="dv">7</span>, <span class="at">b =</span> <span class="fl">0.1</span>) {</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>  V  <span class="ot">&lt;-</span> a<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">8</span> <span class="sc">+</span> b <span class="sc">*</span> pi<span class="sc">^</span><span class="dv">4</span> <span class="sc">/</span> <span class="dv">5</span> <span class="sc">+</span> b<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> pi<span class="sc">^</span><span class="dv">8</span> <span class="sc">/</span> <span class="dv">18</span> <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>  V1 <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> b <span class="sc">*</span> pi<span class="sc">^</span><span class="dv">4</span> <span class="sc">/</span> <span class="dv">5</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>  V2 <span class="ot">&lt;-</span> a<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">8</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>  V13 <span class="ot">&lt;-</span> b<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> pi<span class="sc">^</span><span class="dv">8</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> <span class="dv">18</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">50</span>)</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">input =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>), <span class="at">first =</span> <span class="fu">c</span>(V1, V2, <span class="dv">0</span>) <span class="sc">/</span> V, <span class="at">total =</span> <span class="fu">c</span>(V1 <span class="sc">+</span> V13, V2, V13) <span class="sc">/</span> V)</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<section id="check-the-code-on-a-known-answer" class="level3">
+<h3 class="anchored" data-anchor-id="check-the-code-on-a-known-answer">Check the code on a known answer</h3>
+<p>Hand-written statistics need a test with a known answer. The <a href="https://www.sfu.ca/~ssurjano/ishigami.html">Ishigami function</a> is a standard test for sensitivity analysis, with three inputs whose indices are known exactly. Its third input has no effect on its own but a large one through its interaction with the first.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/sensitivity.R"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>lim <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">x1 =</span> pi, <span class="at">x2 =</span> pi, <span class="at">x3 =</span> pi)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">sobol_design</span>(<span class="at">n =</span> <span class="dv">20000</span>, <span class="at">lower =</span> <span class="sc">-</span>lim, <span class="at">upper =</span> lim, <span class="at">seed =</span> <span class="dv">2</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">sobol_indices</span>(<span class="fu">ishigami</span>(d<span class="sc">$</span>A), <span class="fu">ishigami</span>(d<span class="sc">$</span>B), <span class="fu">sapply</span>(d<span class="sc">$</span>AB, ishigami))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(est[, <span class="fu">c</span>(<span class="st">"input"</span>, <span class="st">"first"</span>, <span class="st">"total"</span>)], <span class="at">exact_first =</span> <span class="fu">ishigami_exact</span>()<span class="sc">$</span>first, <span class="at">exact_total =</span> <span class="fu">ishigami_exact</span>()<span class="sc">$</span>total) <span class="sc">|&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transform</span>(<span class="at">first =</span> <span class="fu">round</span>(first, <span class="dv">3</span>), <span class="at">total =</span> <span class="fu">round</span>(total, <span class="dv">3</span>), <span class="at">exact_first =</span> <span class="fu">round</span>(exact_first, <span class="dv">3</span>), <span class="at">exact_total =</span> <span class="fu">round</span>(exact_total, <span class="dv">3</span>))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   input first total exact_first exact_total</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    x1 0.313 0.568       0.314       0.558</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2    x2 0.433 0.443       0.442       0.442</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    x3 0.010 0.248       0.000       0.244</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The estimates are within 0.03 of the exact values. Note the third input: first-order index near zero, total index about a quarter. A sweep of one input at a time would have called it unimportant.</p>
+</section>
+<section id="the-coffee-model" class="level3">
+<h3 class="anchored" data-anchor-id="the-coffee-model">The coffee model</h3>
+<p>The script <code>90_support/R/simulations/d6_sobol.R</code> varied the four inputs of step 1 together, uniformly across their ranges, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">N = 96</annotation></semantics></math>: 576 model runs, each a full solve. It recorded two answers: the best income, and the <strong>regret</strong> of the plan chosen with the usual inputs, how far it falls short of the best plan for the inputs that turned out true.</p>
+<details class="code-fold">
+<summary>
+Show the global sensitivity study, 90_support/R/simulations/d6_sobol.R
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># d6_sobol.R — which inputs of lab D3's coffee model matter, all varied at once</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ROLE     Lab D6's global sensitivity analysis. Four inputs of the coffee model are varied together</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          over plausible ranges: the kernel's strength (e0), how far it reaches (phi), the cap, and</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#          the yearly toll of shade trees. Two outputs are recorded for every combination:</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#            best     the best income the model can reach with those inputs (re-solved each time)</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#            regret   how much the plan chosen with the default inputs falls short of that best</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#          Sobol indices for both are computed with 90_support/R/sensitivity.R. The runs are cached in</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          90_support/data/sim/d6_runs.csv, so a second run of this script re-uses every solve</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          already done.</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    Rscript 90_support/R/simulations/d6_sobol.R        (from the course folder; about 5 minutes)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># OUTPUT   90_support/data/sim/d6_runs.csv (one row per input combination) and</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">#          90_support/data/sim/d6_sobol.csv</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/coffee.R"</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/sensitivity.R"</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>land    <span class="ot">&lt;-</span> <span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">3</span>, <span class="at">n_side =</span> <span class="dv">10</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>budget  <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>default <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, budget)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>lower   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e0 =</span> <span class="fl">0.2</span>, <span class="at">phi =</span> <span class="fl">1.0</span>, <span class="at">cap =</span> <span class="fl">0.35</span>, <span class="at">shade_loss =</span> <span class="fl">0.05</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>upper   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e0 =</span> <span class="fl">0.5</span>, <span class="at">phi =</span> <span class="fl">2.0</span>, <span class="at">cap =</span> <span class="fl">0.65</span>, <span class="at">shade_loss =</span> <span class="fl">0.15</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>design  <span class="ot">&lt;-</span> <span class="fu">sobol_design</span>(<span class="at">n =</span> <span class="dv">96</span>, lower, upper, <span class="at">seed =</span> <span class="dv">6</span>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>cache_file <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>, <span class="st">"d6_runs.csv"</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>cache <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">file.exists</span>(cache_file)) utils<span class="sc">::</span><span class="fu">read.csv</span>(cache_file) <span class="cf">else</span> <span class="cn">NULL</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>from_cache <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.null</span>(cache)) <span class="dv">0</span> <span class="cf">else</span> <span class="fu">nrow</span>(cache)</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>key_of <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">"%.10f"</span>, x), <span class="at">collapse =</span> <span class="st">"|"</span>)</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>evaluate <span class="ot">&lt;-</span> <span class="cf">function</span>(X) {</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t</span>(<span class="fu">apply</span>(X, <span class="dv">1</span>, <span class="cf">function</span>(x) {</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    key <span class="ot">&lt;-</span> <span class="fu">key_of</span>(x)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(cache) <span class="sc">&amp;&amp;</span> key <span class="sc">%in%</span> cache<span class="sc">$</span>key) {</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>      hit <span class="ot">&lt;-</span> cache[<span class="fu">match</span>(key, cache<span class="sc">$</span>key), ]</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">best =</span> hit<span class="sc">$</span>best, <span class="at">regret =</span> hit<span class="sc">$</span>regret))</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    rules <span class="ot">&lt;-</span> coffee_rules</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>    rules[<span class="fu">names</span>(x)] <span class="ot">&lt;-</span> <span class="fu">as.list</span>(x)</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>    r <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, budget, <span class="at">rules =</span> rules)</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (r<span class="sc">$</span>status <span class="sc">!=</span> <span class="st">"Optimal"</span>) <span class="fu">stop</span>(<span class="st">"FAIL-FAST: a combination did not solve: "</span>, r<span class="sc">$</span>status, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    regret <span class="ot">&lt;-</span> r<span class="sc">$</span>value <span class="sc">-</span> <span class="fu">coffee_score</span>(land, default<span class="sc">$</span>plan, rules)<span class="sc">$</span>income</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    cache <span class="ot">&lt;&lt;-</span> <span class="fu">rbind</span>(cache, <span class="fu">data.frame</span>(<span class="at">key =</span> key, <span class="at">e0 =</span> x[[<span class="st">"e0"</span>]], <span class="at">phi =</span> x[[<span class="st">"phi"</span>]], <span class="at">cap =</span> x[[<span class="st">"cap"</span>]],</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">shade_loss =</span> x[[<span class="st">"shade_loss"</span>]], <span class="at">best =</span> r<span class="sc">$</span>value, <span class="at">regret =</span> regret))</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">best =</span> r<span class="sc">$</span>value, <span class="at">regret =</span> regret)</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>fA <span class="ot">&lt;-</span> <span class="fu">evaluate</span>(design<span class="sc">$</span>A); fB <span class="ot">&lt;-</span> <span class="fu">evaluate</span>(design<span class="sc">$</span>B)</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>fAB <span class="ot">&lt;-</span> <span class="fu">lapply</span>(design<span class="sc">$</span>AB, evaluate)</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">write.csv</span>(cache, cache_file, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(<span class="at">output =</span> <span class="st">"best"</span>, <span class="fu">sobol_indices</span>(fA[, <span class="st">"best"</span>], fB[, <span class="st">"best"</span>], <span class="fu">sapply</span>(fAB, <span class="cf">function</span>(m) m[, <span class="st">"best"</span>]))),</span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>             <span class="fu">cbind</span>(<span class="at">output =</span> <span class="st">"regret"</span>, <span class="fu">sobol_indices</span>(fA[, <span class="st">"regret"</span>], fB[, <span class="st">"regret"</span>], <span class="fu">sapply</span>(fAB, <span class="cf">function</span>(m) m[, <span class="st">"regret"</span>]))))</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">write.csv</span>(out, <span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>, <span class="st">"d6_sobol.csv"</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"[d6] %d model runs in the cache (%d new) in %.0f s</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">nrow</span>(cache), <span class="fu">nrow</span>(cache) <span class="sc">-</span> from_cache, <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0))</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code that draws this figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">data.frame</span>(<span class="at">output =</span> sobol<span class="sc">$</span>output, <span class="at">input =</span> sobol<span class="sc">$</span>input, <span class="at">kind =</span> <span class="st">"First-order"</span>, <span class="at">value =</span> sobol<span class="sc">$</span>first),</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>              <span class="fu">data.frame</span>(<span class="at">output =</span> sobol<span class="sc">$</span>output, <span class="at">input =</span> sobol<span class="sc">$</span>input, <span class="at">kind =</span> <span class="st">"Total"</span>, <span class="at">value =</span> sobol<span class="sc">$</span>total))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>output <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(long<span class="sc">$</span>output <span class="sc">==</span> <span class="st">"best"</span>, <span class="st">"Best income"</span>, <span class="st">"Regret of the usual plan"</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Best income"</span>, <span class="st">"Regret of the usual plan"</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>input <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>input, <span class="at">levels =</span> ranges<span class="sc">$</span>input)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(long, <span class="fu">aes</span>(input, <span class="fu">pmax</span>(value, <span class="dv">0</span>), <span class="at">fill =</span> kind)) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.75</span>), <span class="at">width =</span> <span class="fl">0.7</span>, <span class="at">colour =</span> course_cols<span class="sc">$</span>ink, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"First-order"</span> <span class="ot">=</span> course_cols<span class="sc">$</span>goal, <span class="st">"Total"</span> <span class="ot">=</span> course_cols<span class="sc">$</span>whole), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>output, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.05</span>), <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Share of variance"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-sobol" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Two bar charts, one per answer, with a pair of bars for each of the four inputs. For the best income, the strength and the reach of the effect have the largest bars, and the cap and the toll of shade trees small ones. For the regret, the bars are spread more evenly and the gaps between first-order and total bars are much larger, above all for the strength of the effect.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sobol-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="d06-sweeps_files/figure-html/fig-sobol-1.png" class="img-fluid figure-img" alt="Two bar charts, one per answer, with a pair of bars for each of the four inputs. For the best income, the strength and the reach of the effect have the largest bars, and the cap and the toll of shade trees small ones. For the regret, the bars are spread more evenly and the gaps between first-order and total bars are much larger, above all for the strength of the effect." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sobol-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Sobol indices for the coffee model’s four uncertain inputs. Left: for the best income the model can reach. Right: for the regret of the plan chosen with the usual inputs. Dark bars are first-order indices, light bars total indices; the gap between them is what an input does through interactions.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>For the best income, the strength of the effect (<code>e0</code>, total index 0.59) and its reach (<code>phi</code>, 0.41) matter most, and mostly on their own. An input with a total index below 0.05 (shade_loss) could be fixed at its usual value without changing the best income much. For the regret of the usual plan, which is the more useful answer for a decision, the picture changes. The toll of shade trees now acts strongly on its own (first-order 0.3, total 0.51), and the strength of the effect acts almost entirely through interactions (first-order 0.05, total 0.55): the usual plan goes wrong when the effect’s strength is wrong <em>together with</em> something else. The total indices for regret add up to 1.57, far more than the first-order indices’ 0.5. Which inputs make the plan wrong is not the same question as which inputs move the income, and the second answer is the one to act on.</p>
+<p>These estimates come from 576 solves and carry sampling error of a few hundredths; a larger <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> would sharpen them, at a proportional cost. That is the point of steps 1 and 2: a global analysis is only affordable when every solve is cheap, cached, and spread across cores.</p>
+</section>
+</section>
+<section id="step-4.-choose-what-deserves-better-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-4.-choose-what-deserves-better-data">Step 4. Choose what deserves better data</h2>
+<p>Global sensitivity analysis earns its place by changing what you do next.</p>
+<ul>
+<li><strong>Inputs with a small total index</strong> can be fixed. Stop sweeping them.</li>
+<li><strong>Inputs with a large total index for regret</strong> are where better data would change the plan. <a href="../03_practice/c05-value-of-information.html">Module C5</a> asks how much that data is worth.</li>
+<li><strong>A large gap between total and first-order indices</strong> means the input matters through others. Measure such inputs together, not one at a time.</li>
+</ul>
+<p><a href="https://doi.org/10.1177/03611981251378491">Atolagbe and McNeil (2026)</a> ran both kinds of analysis on a decision support tool for maintaining highway infrastructure. Locally, the policy chosen with default parameters stayed close to optimal when any single parameter changed. Globally, Sobol indices ranked all the parameters and showed that alternative inputs, such as the network’s congestion, needed exploring; the paper ends with a guide for using sensitivity analysis in practice. <a href="https://doi.org/10.1111/ddi.13823">Rullens and colleagues (2024)</a> carried uncertainty in marine ecosystem-service models into spatial prioritisation: the top 30 per cent of areas was robust, while the top 5 and 10 per cent shifted. Which answer is robust depends on which part of the answer you use.</p>
+</section>
+<section id="things-that-bite" class="level2">
+<h2 class="anchored" data-anchor-id="things-that-bite">Things that bite</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>Why</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A sweep that takes all week</td>
+<td>Every value of every input, every time</td>
+<td>Sweep fewer inputs, cache, and run in parallel</td>
+</tr>
+<tr class="even">
+<td>A cached answer that is wrong</td>
+<td>The key left out something that changes the answer</td>
+<td>Key by everything: inputs, landscape, budget, code version</td>
+</tr>
+<tr class="odd">
+<td>Parallel results differ from serial ones</td>
+<td>Workers loaded different files or settings</td>
+<td>Load the same files in every worker; compare once</td>
+</tr>
+<tr class="even">
+<td>An input “does nothing” in a one-at-a-time sweep</td>
+<td>It acts through interactions</td>
+<td>Look at its total index</td>
+</tr>
+<tr class="odd">
+<td>Sobol indices above 1 or below 0</td>
+<td>Sampling error with a small <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td>Treat them as estimates; increase <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<p><strong>1. A fifth input.</strong> Add the budget as an uncertain input, from $10,000 to $20,000, and predict its total index for the best income before running anything.</p>
+<details class="code-fold">
+<summary>
+Show an answer
+</summary>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>lower <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e0 =</span> <span class="fl">0.2</span>, <span class="at">phi =</span> <span class="fl">1.0</span>, <span class="at">cap =</span> <span class="fl">0.35</span>, <span class="at">shade_loss =</span> <span class="fl">0.05</span>, <span class="at">budget =</span> <span class="dv">10</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>upper <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e0 =</span> <span class="fl">0.5</span>, <span class="at">phi =</span> <span class="fl">2.0</span>, <span class="at">cap =</span> <span class="fl">0.65</span>, <span class="at">shade_loss =</span> <span class="fl">0.15</span>, <span class="at">budget =</span> <span class="dv">20</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>d5 <span class="ot">&lt;-</span> <span class="fu">sobol_design</span>(<span class="at">n =</span> <span class="dv">96</span>, lower, upper, <span class="at">seed =</span> <span class="dv">6</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>best_at <span class="ot">&lt;-</span> <span class="cf">function</span>(x) { rules <span class="ot">&lt;-</span> coffee_rules; rules[<span class="fu">names</span>(x)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]] <span class="ot">&lt;-</span> <span class="fu">as.list</span>(x[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]); <span class="fu">solve_coffee</span>(land, x[[<span class="st">"budget"</span>]], <span class="at">rules =</span> rules)<span class="sc">$</span>value }</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fA <span class="ot">&lt;-</span> <span class="fu">apply</span>(d5<span class="sc">$</span>A, <span class="dv">1</span>, best_at); fB <span class="ot">&lt;-</span> <span class="fu">apply</span>(d5<span class="sc">$</span>B, <span class="dv">1</span>, best_at); fAB <span class="ot">&lt;-</span> <span class="fu">sapply</span>(d5<span class="sc">$</span>AB, <span class="cf">function</span>(M) <span class="fu">apply</span>(M, <span class="dv">1</span>, best_at))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sobol_indices</span>(fA, fB, fAB)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Money is usually among the largest drivers of what a plan can achieve, and it interacts with the effect’s strength: more money is worth more when habitat does more. Compare with your prediction.</p>
+</details>
+<p><strong>2. How big must N be?</strong> Rerun the Ishigami check with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">N = 500</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>5</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 5{,}000</annotation></semantics></math>. How far are the estimates from the exact values each time?</p>
+<details class="code-fold">
+<summary>
+Show an answer
+</summary>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="dv">5000</span>)) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  dd <span class="ot">&lt;-</span> <span class="fu">sobol_design</span>(<span class="at">n =</span> n, <span class="at">lower =</span> <span class="sc">-</span>lim, <span class="at">upper =</span> lim, <span class="at">seed =</span> <span class="dv">3</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">sobol_indices</span>(<span class="fu">ishigami</span>(dd<span class="sc">$</span>A), <span class="fu">ishigami</span>(dd<span class="sc">$</span>B), <span class="fu">sapply</span>(dd<span class="sc">$</span>AB, ishigami))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(n, <span class="st">"rows: largest error"</span>, <span class="fu">round</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">c</span>(e<span class="sc">$</span>first <span class="sc">-</span> ex<span class="sc">$</span>first, e<span class="sc">$</span>total <span class="sc">-</span> ex<span class="sc">$</span>total))), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 500 rows: largest error 0.04 </span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5000 rows: largest error 0.013</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The error shrinks roughly with the square root of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>: ten times the rows gives about a third of the error. On a model that takes seconds per solve, that is the trade.</p>
+</details>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“An input that does little alone does little.”</em> The Ishigami function’s third input did nothing alone and a quarter of everything through an interaction.</p>
+<p><em>“Sensitivity of the answer is sensitivity of the plan.”</em> Which inputs move the income and which make the plan wrong are different questions. Ask the second.</p>
+<p><em>“Parallel means as many times faster as there are workers.”</em> Starting workers and sharing memory cost time. Measure it.</p>
+<p><em>“Global sensitivity analysis gives exact numbers.”</em> It gives estimates with sampling error, smaller as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> grows.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>An input has a first-order index of 0.02 and a total index of 0.30. What does that mean?</p>
+<ul>
+<li><span class="no" data-why="Alone it hardly matters; through interactions it accounts for nearly a third of the variance.">It hardly matters.</span></li>
+<li><span class="ok" data-why="The gap between total and first-order indices is the interaction share.">It matters mostly through its interactions with other inputs.</span></li>
+<li><span class="no" data-why="It can: the Ishigami function's third input does exactly this.">The estimate is wrong, because the total cannot exceed the first-order index by that much.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Why key a cache by every input, the landscape and the budget?</p>
+<ul>
+<li><span class="no" data-why="It makes it larger, if anything.">To make the cache smaller.</span></li>
+<li><span class="ok" data-why="A key that leaves something out returns wrong answers, quickly.">So that a lookup never returns an answer to a different question.</span></li>
+<li><span class="no" data-why="R would accept any key; the danger is a key that is too short.">Because R requires it.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Which answer should guide where to collect better data: the sensitivity of the best income, or of the regret of the usual plan?</p>
+<ul>
+<li><span class="no" data-why="It may vary a lot with an input without the plan ever changing.">The best income, because it is what the landscape earns.</span></li>
+<li><span class="ok" data-why="Data are worth collecting where they would change the decision.">The regret, because it measures when the plan itself becomes wrong.</span></li>
+<li><span class="no" data-why="It points to the inputs whose uncertainty changes decisions, which module C5 then prices.">Neither; sensitivity analysis cannot guide data collection.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> Sweeps finish when they sweep only what matters, never solve the same thing twice, and use the other cores, with answers checked against serial runs. Sweeping one input at a time misses interactions; Sobol indices from a pick-and-freeze design apportion the answer’s variance among all inputs at once, first-order for an input alone and total for it with its interactions, and hand-written estimators should be checked on a function with known indices. Ask which inputs make the plan wrong, not only which move its value, and collect better data there.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Atolagbe and McNeil (2026, online 2025), <a href="https://doi.org/10.1177/03611981251378491"><em>What Do Local and Global Sensitivity Analyses Tell Agencies about Asset Management Decision Support Tools?</em></a>. Local and Sobol analysis of a decision support tool, with a guide for practice.</li>
+<li>Rullens and colleagues (2024), <a href="https://doi.org/10.1111/ddi.13823"><em>Accounting for uncertainty in marine ecosystem service predictions for spatial prioritisation</em></a>. Uncertainty carried into prioritisation: a robust top 30 per cent, a shifting top 5 and 10 per cent.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>The <a href="https://www.sfu.ca/~ssurjano/ishigami.html">Ishigami function’s page</a> in Simon Fraser University’s library of test functions, with its formula and exact indices.</li>
+<li>Rerun <code>90_support/R/simulations/d6_sobol.R</code> as it is: its cache holds every solve, so it repeats none. Then change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> to 192 and see how the indices move.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../04_labs/d05-logs-gaps-time.html" class="pagination-link" aria-label="Logs, gaps and time limits">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Logs, gaps and time limits</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../04_labs/d07-scenarios-cvar.html" class="pagination-link" aria-label="Scenarios and CVaR">
+        <span class="nav-page-text">Scenarios and CVaR</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

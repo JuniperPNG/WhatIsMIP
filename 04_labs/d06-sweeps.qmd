@@ -1,0 +1,343 @@
+---
+title: "Sensitivity sweeps that finish"
+subtitle: "How do you sweep a model's inputs without waiting all week, and how do you find which inputs matter when they all move at once?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+source("90_support/R/sensitivity.R")
+suppressPackageStartupMessages(library(patchwork))
+sobol <- utils::read.csv(file.path("90_support", "data", "sim", "d6_sobol.csv"))
+cached_runs <- utils::read.csv(file.path("90_support", "data", "sim", "d6_runs.csv"))
+```
+
+## What this lab is for
+
+Every number in lab D3's coffee model is uncertain: how strongly forest suppresses the borer, how far the effect reaches, where it levels off, what shade trees cost in coffee. [Module B8](../02_theory/b08-bottleneck.qmd) showed that sweeping inputs multiplies solves, and that the bill arrives fast. This lab does two things. It makes sweeps finish, with three habits: sweep only what matters, never solve the same thing twice, and use the computer's other cores. And it asks which inputs matter when all of them are uncertain at once, which a sweep of one input at a time cannot answer.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. One at a time</strong><span>The usual sweep</span></li>
+  <li><strong>2. Finish</strong><span>Cache, and use every core</span></li>
+  <li><strong>3. All at once</strong><span>Global sensitivity, checked</span></li>
+  <li><strong>4. Choose</strong><span>What deserves better data</span></li>
+</ol>
+```
+
+## Step 1. One input at a time
+
+Four inputs of the coffee model, each with a plausible range around its value in lab D3.
+
+```{r}
+source("90_support/R/course_helpers.R")
+source("90_support/R/coffee.R")
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+budget <- 15
+default <- solve_coffee(land, budget)
+
+ranges <- data.frame(input = c("e0", "phi", "cap", "shade_loss"),
+                     meaning = c("borer loss removed beside forest", "reach of the effect, in plots",
+                                 "most loss that can be removed", "yearly toll of shade trees"),
+                     low = c(0.2, 1.0, 0.35, 0.05), usual = c(0.35, 1.5, 0.5, 0.1), high = c(0.5, 2.0, 0.65, 0.15))
+ranges
+```
+
+Sweep each one across its range while the others stay at their usual values: five values each, twenty solves.
+
+```{r}
+one_at_a_time <- function(input, value) {
+  rules <- coffee_rules
+  rules[[input]] <- value
+  r <- solve_coffee(land, budget, rules = rules)
+  c(best = r$value, plots_changed = sum(r$plan != default$plan))
+}
+sweep <- do.call(rbind, lapply(seq_len(nrow(ranges)), function(i) {
+  values <- seq(ranges$low[i], ranges$high[i], length.out = 5)
+  out <- t(sapply(values, function(v) one_at_a_time(ranges$input[i], v)))
+  data.frame(input = ranges$input[i], value = values, out)
+}))
+sweep
+```
+
+```{r}
+#| include: false
+spread <- aggregate(best ~ input, sweep, function(b) diff(range(b)))
+widest <- spread$input[which.max(spread$best)]; narrowest <- spread$input[which.min(spread$best)]
+stopifnot(nrow(sweep) == 20, all(sweep$best > 330), any(sweep$plots_changed > 0))
+```
+
+```{r}
+#| label: fig-oat
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 3.2
+#| fig-cap: "Best income as each input moves across its range with the others held at their usual values. The line's height is how much that input alone can move the answer."
+#| fig-alt: "Four small line charts, one per input, each rising or falling across the input's range. The line for the strength of the effect beside forest changes most; the line for the reach of the effect changes next most; the cap and the toll of shade trees move the best income less."
+sweep$input <- factor(sweep$input, levels = ranges$input)
+ggplot(sweep, aes(value, best)) +
+  geom_line(colour = course_cols$goal, linewidth = 1) +
+  geom_point(shape = 21, size = 2.2, fill = course_cols$whole, colour = course_cols$ink) +
+  facet_wrap(~input, nrow = 1, scales = "free_x") +
+  labs(x = "Input value", y = "Best income ($1,000 a year)")
+```
+
+The input that moves the best income most on its own is `r widest`, and the one that moves it least is `r narrowest`. A sweep like this is cheap and easy to read. It cannot say what happens when two inputs are wrong together, and it says nothing about inputs whose effect depends on the others.
+
+## Step 2. Make sweeps finish
+
+### Never solve the same thing twice
+
+A sweep is often rerun: after a bug fix in a figure, a new chart, a change to one range. Keep every result, keyed by its exact inputs, and look it up before solving.
+
+```{r}
+cache <- new.env()
+solve_cached <- function(input, value) {
+  key <- paste(input, sprintf("%.10f", value))
+  if (!is.null(cache[[key]])) return(cache[[key]])
+  cache[[key]] <- one_at_a_time(input, value)
+}
+t1 <- system.time(first  <- solve_cached("e0", 0.42))[["elapsed"]]
+t2 <- system.time(second <- solve_cached("e0", 0.42))[["elapsed"]]
+c(first_call_seconds = t1, second_call_seconds = t2, same_answer = identical(first, second))
+```
+
+```{r}
+#| include: false
+stopifnot(identical(first, second), t2 <= t1)
+```
+
+The second call returns at once. The script behind step 3 does the same on disk: every solve it has done is a row of `90_support/data/sim/d6_runs.csv`, `r nrow(cached_runs)` rows now, and running it again repeats none of them. A cache must be keyed by *everything* that can change the answer, the landscape and the budget included; a key that leaves something out returns a wrong answer quickly.
+
+### Use the other cores
+
+The twenty solves of step 1 do not depend on each other, so several can run at once. On Windows, R's `parallel` package starts a few separate R sessions, workers, and hands each a share of the list.
+
+```{r}
+library(parallel)
+cores <- detectCores(logical = FALSE)
+workers <- max(1, min(4, cores - 1))
+cl <- makeCluster(workers)
+invisible(clusterEvalQ(cl, { source("90_support/R/course_helpers.R"); source("90_support/R/coffee.R"); NULL }))
+clusterExport(cl, c("land", "budget", "default", "one_at_a_time"))
+jobs <- do.call(rbind, lapply(seq_len(nrow(ranges)), function(i)
+  data.frame(input = ranges$input[i], value = seq(ranges$low[i], ranges$high[i], length.out = 5))))
+t_serial   <- system.time(serial   <- lapply(seq_len(nrow(jobs)), function(j) one_at_a_time(jobs$input[j], jobs$value[j])))[["elapsed"]]
+t_parallel <- system.time(parallel_out <- parLapply(cl, seq_len(nrow(jobs)), function(j, jobs) one_at_a_time(jobs$input[j], jobs$value[j]), jobs))[["elapsed"]]
+stopCluster(cl)
+c(workers = workers, serial_seconds = round(t_serial, 1), parallel_seconds = round(t_parallel, 1),
+  same_answers = identical(serial, parallel_out))
+```
+
+```{r}
+#| include: false
+stopifnot(identical(serial, parallel_out))
+```
+
+On the computer that built this page, with other programs running, `r workers` workers took `r round(t_parallel, 1)` seconds against `r round(t_serial, 1)` one after another. Two things keep the gain below the number of workers: starting the workers and loading the course files into each takes time, and a solver given one thread per worker competes with the others for memory. Check that parallel answers equal serial ones, as here, before trusting them; a worker that loaded a different version of a file gives different answers silently.
+
+Lab D8 showed a third habit, for sweeps in which only some numbers change: keep the model in the solver and change those numbers, instead of building it again.
+
+## Step 3. All inputs at once
+
+When every input is uncertain at the same time, the question becomes: of all the variation in the answer, how much is due to each input, alone and through its interactions with the others? [Sobol indices]{.g k="sobol-indices"} answer it.
+
+- The **first-order index** $S_i$ is the share of the answer's variance caused by input $i$ alone.
+- The **total index** $S_{Ti}$ is the share caused by input $i$ alone *plus* every interaction it takes part in. If $S_{Ti}$ is near zero, the input can be fixed anywhere in its range without changing the answer.
+
+$$
+S_i = \frac{\operatorname{Var}\big(\operatorname{E}[\,Y \mid X_i\,]\big)}{\operatorname{Var}(Y)}, \qquad
+S_{Ti} = 1 - \frac{\operatorname{Var}\big(\operatorname{E}[\,Y \mid X_{\sim i}\,]\big)}{\operatorname{Var}(Y)}
+$$
+
+::: {.aloud}
+**Say it aloud.** [S i equals the variance of the expected value of Y given X i, divided by the variance of Y. S T i equals one minus the variance of the expected value of Y given every input except X i, divided by the variance of Y.]{.say} $Y$ is the answer and $X_i$ an input; $X_{\sim i}$ is read "X without i".
+:::
+
+They are estimated by a [pick-and-freeze]{.g k="pick-and-freeze"} design: two independent samples of all inputs, $A$ and $B$, and for each input a third sample $AB_i$ that is $A$ with input $i$ taken from $B$. Comparing the answers on $A$, $B$ and $AB_i$ isolates input $i$. With $N$ rows and $k$ inputs the model runs $N(k + 2)$ times. The code is short and is in `90_support/R/sensitivity.R`.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/sensitivity.R", "Show the Sobol estimators, 90_support/R/sensitivity.R")
+```
+
+### Check the code on a known answer
+
+Hand-written statistics need a test with a known answer. The [Ishigami function](https://www.sfu.ca/~ssurjano/ishigami.html) is a standard test for sensitivity analysis, with three inputs whose indices are known exactly. Its third input has no effect on its own but a large one through its interaction with the first.
+
+```{r}
+source("90_support/R/sensitivity.R")
+lim <- c(x1 = pi, x2 = pi, x3 = pi)
+d <- sobol_design(n = 20000, lower = -lim, upper = lim, seed = 2)
+est <- sobol_indices(ishigami(d$A), ishigami(d$B), sapply(d$AB, ishigami))
+cbind(est[, c("input", "first", "total")], exact_first = ishigami_exact()$first, exact_total = ishigami_exact()$total) |>
+  transform(first = round(first, 3), total = round(total, 3), exact_first = round(exact_first, 3), exact_total = round(exact_total, 3))
+```
+
+```{r}
+#| include: false
+ex <- ishigami_exact()
+stopifnot(all(abs(est$first - ex$first) < 0.03), all(abs(est$total - ex$total) < 0.03), abs(est$first[3]) < 0.03, est$total[3] > 0.2)
+```
+
+The estimates are within 0.03 of the exact values. Note the third input: first-order index near zero, total index about a quarter. A sweep of one input at a time would have called it unimportant.
+
+### The coffee model
+
+The script `90_support/R/simulations/d6_sobol.R` varied the four inputs of step 1 together, uniformly across their ranges, with $N = 96$: `r 96 * (4 + 2)` model runs, each a full solve. It recorded two answers: the best income, and the **regret** of the plan chosen with the usual inputs, how far it falls short of the best plan for the inputs that turned out true.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/d6_sobol.R", "Show the global sensitivity study, 90_support/R/simulations/d6_sobol.R")
+```
+
+```{r}
+#| label: fig-sobol
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 3.2
+#| fig-cap: "Sobol indices for the coffee model's four uncertain inputs. Left: for the best income the model can reach. Right: for the regret of the plan chosen with the usual inputs. Dark bars are first-order indices, light bars total indices; the gap between them is what an input does through interactions."
+#| fig-alt: "Two bar charts, one per answer, with a pair of bars for each of the four inputs. For the best income, the strength and the reach of the effect have the largest bars, and the cap and the toll of shade trees small ones. For the regret, the bars are spread more evenly and the gaps between first-order and total bars are much larger, above all for the strength of the effect."
+long <- rbind(data.frame(output = sobol$output, input = sobol$input, kind = "First-order", value = sobol$first),
+              data.frame(output = sobol$output, input = sobol$input, kind = "Total", value = sobol$total))
+long$output <- factor(ifelse(long$output == "best", "Best income", "Regret of the usual plan"), levels = c("Best income", "Regret of the usual plan"))
+long$input <- factor(long$input, levels = ranges$input)
+ggplot(long, aes(input, pmax(value, 0), fill = kind)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7, colour = course_cols$ink, linewidth = 0.3) +
+  scale_fill_manual(values = c("First-order" = course_cols$goal, "Total" = course_cols$whole), name = NULL) +
+  facet_wrap(~output, nrow = 1) + scale_y_continuous(limits = c(0, 1.05), expand = c(0, 0)) +
+  labs(x = NULL, y = "Share of variance")
+```
+
+```{r}
+#| include: false
+b <- sobol[sobol$output == "best", ]; g <- sobol[sobol$output == "regret", ]
+top_best <- b$input[which.max(b$total)]; top_regret <- g$input[which.max(g$total)]
+small_best <- b$input[b$total < 0.05]
+stopifnot(nrow(sobol) == 8, all(b$total >= b$first - 0.1), top_best == "e0", all(b$total[b$input %in% c("e0", "phi")] > 0.3),
+          g$first[g$input == "e0"] < 0.1, g$total[g$input == "e0"] > 0.4, g$first[g$input == "shade_loss"] > 0.2, sum(g$total) > 1.5 * sum(g$first))
+interact_regret <- sum(g$total) - sum(g$first)
+```
+
+For the best income, the strength of the effect (`e0`, total index `r round(b$total[b$input == "e0"], 2)`) and its reach (`phi`, `r round(b$total[b$input == "phi"], 2)`) matter most, and mostly on their own. `r if (length(small_best)) paste0("An input with a total index below 0.05 (", paste(small_best, collapse = ", "), ") could be fixed at its usual value without changing the best income much.") else "No input has a total index below 0.05."` For the regret of the usual plan, which is the more useful answer for a decision, the picture changes. The toll of shade trees now acts strongly on its own (first-order `r round(g$first[g$input == "shade_loss"], 2)`, total `r round(g$total[g$input == "shade_loss"], 2)`), and the strength of the effect acts almost entirely through interactions (first-order `r round(g$first[g$input == "e0"], 2)`, total `r round(g$total[g$input == "e0"], 2)`): the usual plan goes wrong when the effect's strength is wrong *together with* something else. The total indices for regret add up to `r round(sum(g$total), 2)`, far more than the first-order indices' `r round(sum(g$first), 2)`. Which inputs make the plan wrong is not the same question as which inputs move the income, and the second answer is the one to act on.
+
+These estimates come from `r 96 * 6` solves and carry sampling error of a few hundredths; a larger $N$ would sharpen them, at a proportional cost. That is the point of steps 1 and 2: a global analysis is only affordable when every solve is cheap, cached, and spread across cores.
+
+## Step 4. Choose what deserves better data
+
+Global sensitivity analysis earns its place by changing what you do next.
+
+- **Inputs with a small total index** can be fixed. Stop sweeping them.
+- **Inputs with a large total index for regret** are where better data would change the plan. [Module C5](../03_practice/c05-value-of-information.qmd) asks how much that data is worth.
+- **A large gap between total and first-order indices** means the input matters through others. Measure such inputs together, not one at a time.
+
+[Atolagbe and McNeil (2026)](https://doi.org/10.1177/03611981251378491) ran both kinds of analysis on a decision support tool for maintaining highway infrastructure. Locally, the policy chosen with default parameters stayed close to optimal when any single parameter changed. Globally, Sobol indices ranked all the parameters and showed that alternative inputs, such as the network's congestion, needed exploring; the paper ends with a guide for using sensitivity analysis in practice. [Rullens and colleagues (2024)](https://doi.org/10.1111/ddi.13823) carried uncertainty in marine ecosystem-service models into spatial prioritisation: the top 30 per cent of areas was robust, while the top 5 and 10 per cent shifted. Which answer is robust depends on which part of the answer you use.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| A sweep that takes all week | Every value of every input, every time | Sweep fewer inputs, cache, and run in parallel |
+| A cached answer that is wrong | The key left out something that changes the answer | Key by everything: inputs, landscape, budget, code version |
+| Parallel results differ from serial ones | Workers loaded different files or settings | Load the same files in every worker; compare once |
+| An input "does nothing" in a one-at-a-time sweep | It acts through interactions | Look at its total index |
+| Sobol indices above 1 or below 0 | Sampling error with a small $N$ | Treat them as estimates; increase $N$ |
+
+## Exercises
+
+**1. A fifth input.** Add the budget as an uncertain input, from $10,000 to $20,000, and predict its total index for the best income before running anything.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+#| eval: false
+lower <- c(e0 = 0.2, phi = 1.0, cap = 0.35, shade_loss = 0.05, budget = 10)
+upper <- c(e0 = 0.5, phi = 2.0, cap = 0.65, shade_loss = 0.15, budget = 20)
+d5 <- sobol_design(n = 96, lower, upper, seed = 6)
+best_at <- function(x) { rules <- coffee_rules; rules[names(x)[1:4]] <- as.list(x[1:4]); solve_coffee(land, x[["budget"]], rules = rules)$value }
+fA <- apply(d5$A, 1, best_at); fB <- apply(d5$B, 1, best_at); fAB <- sapply(d5$AB, function(M) apply(M, 1, best_at))
+sobol_indices(fA, fB, fAB)
+```
+
+Money is usually among the largest drivers of what a plan can achieve, and it interacts with the effect's strength: more money is worth more when habitat does more. Compare with your prediction.
+
+</details>
+
+**2. How big must N be?** Rerun the Ishigami check with $N = 500$ and $N = 5{,}000$. How far are the estimates from the exact values each time?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+for (n in c(500, 5000)) {
+  dd <- sobol_design(n = n, lower = -lim, upper = lim, seed = 3)
+  e <- sobol_indices(ishigami(dd$A), ishigami(dd$B), sapply(dd$AB, ishigami))
+  cat(n, "rows: largest error", round(max(abs(c(e$first - ex$first, e$total - ex$total))), 3), "\n")
+}
+```
+
+The error shrinks roughly with the square root of $N$: ten times the rows gives about a third of the error. On a model that takes seconds per solve, that is the trade.
+
+</details>
+
+::: {.misread}
+**Common misreadings.**
+
+*"An input that does little alone does little."* The Ishigami function's third input did nothing alone and a quarter of everything through an interaction.
+
+*"Sensitivity of the answer is sensitivity of the plan."* Which inputs move the income and which make the plan wrong are different questions. Ask the second.
+
+*"Parallel means as many times faster as there are workers."* Starting workers and sharing memory cost time. Measure it.
+
+*"Global sensitivity analysis gives exact numbers."* It gives estimates with sampling error, smaller as $N$ grows.
+:::
+
+## Check yourself
+
+::: {.quiz}
+An input has a first-order index of 0.02 and a total index of 0.30. What does that mean?
+
+- [It hardly matters.]{.no why="Alone it hardly matters; through interactions it accounts for nearly a third of the variance."}
+- [It matters mostly through its interactions with other inputs.]{.ok why="The gap between total and first-order indices is the interaction share."}
+- [The estimate is wrong, because the total cannot exceed the first-order index by that much.]{.no why="It can: the Ishigami function's third input does exactly this."}
+:::
+
+::: {.quiz}
+Why key a cache by every input, the landscape and the budget?
+
+- [To make the cache smaller.]{.no why="It makes it larger, if anything."}
+- [So that a lookup never returns an answer to a different question.]{.ok why="A key that leaves something out returns wrong answers, quickly."}
+- [Because R requires it.]{.no why="R would accept any key; the danger is a key that is too short."}
+:::
+
+::: {.quiz}
+Which answer should guide where to collect better data: the sensitivity of the best income, or of the regret of the usual plan?
+
+- [The best income, because it is what the landscape earns.]{.no why="It may vary a lot with an input without the plan ever changing."}
+- [The regret, because it measures when the plan itself becomes wrong.]{.ok why="Data are worth collecting where they would change the decision."}
+- [Neither; sensitivity analysis cannot guide data collection.]{.no why="It points to the inputs whose uncertainty changes decisions, which module C5 then prices."}
+:::
+
+::: {.onebreath}
+**In one breath.** Sweeps finish when they sweep only what matters, never solve the same thing twice, and use the other cores, with answers checked against serial runs. Sweeping one input at a time misses interactions; Sobol indices from a pick-and-freeze design apportion the answer's variance among all inputs at once, first-order for an input alone and total for it with its interactions, and hand-written estimators should be checked on a function with known indices. Ask which inputs make the plan wrong, not only which move its value, and collect better data there.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Atolagbe and McNeil (2026, online 2025), [*What Do Local and Global Sensitivity Analyses Tell Agencies about Asset Management Decision Support Tools?*](https://doi.org/10.1177/03611981251378491). Local and Sobol analysis of a decision support tool, with a guide for practice.
+- Rullens and colleagues (2024), [*Accounting for uncertainty in marine ecosystem service predictions for spatial prioritisation*](https://doi.org/10.1111/ddi.13823). Uncertainty carried into prioritisation: a robust top 30 per cent, a shifting top 5 and 10 per cent.
+
+**Training material**
+
+- The [Ishigami function's page](https://www.sfu.ca/~ssurjano/ishigami.html) in Simon Fraser University's library of test functions, with its formula and exact indices.
+- Rerun `90_support/R/simulations/d6_sobol.R` as it is: its cache holds every solve, so it repeats none. Then change $N$ to 192 and see how the indices move.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

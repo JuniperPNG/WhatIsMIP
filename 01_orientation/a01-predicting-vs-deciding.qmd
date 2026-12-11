@@ -1,0 +1,259 @@
+---
+title: "Predicting versus deciding"
+subtitle: "How an optimisation model differs from the predictive and scoring models you already build."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## The question a map cannot answer
+
+You have a good map. Perhaps it is a [species distribution model]{.g k="sdm"}, a habitat suitability layer, or a surface showing where pollination is likely to be strongest. It tells you, cell by cell, what is there or what is likely to be there.
+
+Then someone asks: *we have $12,000 this year, so which sites should we buy?*
+
+The map does not answer that. It was built to describe the landscape, and the question is about a choice: a set of sites, bought together, inside a budget. Answering it needs three things the map does not contain.
+
+- A statement of what "good" means. Protect the most species? Earn the most? Some of each?
+- The list of things you could do, place by place.
+- The limits you must stay inside: money, labour, land, law.
+
+A model built from those three parts is an [optimisation]{.g} model. This course is about one family of them, the [mixed integer programme]{.g k="mip"}, which is the family you need when decisions are yes-or-no: buy this site or not, restore this parcel or not.
+
+::: {.jargon}
+**Jargon.** A model that estimates what is there, or what will happen, is a [predictive model]{.g k="predictive-model"}. A model that recommends what to do is a [prescriptive model]{.g k="prescriptive-model"}. Optimisation models are prescriptive. They do not replace your predictive models. They sit downstream of them and use their outputs as inputs.
+:::
+
+The whole chain looks like this:
+
+```{=html}
+<ol class="mip-flow" aria-label="From data to a plan">
+  <li><strong>Data</strong><span>Field records, remote sensing, prices</span></li>
+  <li><strong>Predictive models</strong><span>What is there, and what would happen</span></li>
+  <li><strong>Decision layers</strong><span>The benefit and cost of each action in each place</span></li>
+  <li class="is-here"><strong>Optimisation</strong><span>The best allowed combination of actions</span></li>
+  <li><strong>A plan</strong><span>With a statement of how good it is</span></li>
+</ol>
+```
+
+Your spatial modelling skills cover the first three boxes. This course covers the fourth, and how to read the fifth.
+
+## One landscape, three ways to choose
+
+Here is a toy landscape of 64 [sites]{.g k="planning-unit"} and 20 species. The data are invented. Each site has a price between $1,000 and $5,000, and holds some of the species. A species counts as protected if at least one of the sites we buy holds it. We have $12,000 and want to protect as many species as we can.
+
+There are three natural ways to choose.
+
+1. **Rank and take from the top.** Score each site by how many species it holds. Buy the highest-scoring site, then the next, until the money runs out. This is what a [weighted overlay]{.g k="weighted-overlay"} or a hotspot map leads to.
+2. **Be greedy.** Buy the site that adds the most *new* species per dollar. Then repeat, counting only the species not yet protected.
+3. **Optimise.** Write the problem as a mixed integer programme and let a [solver]{.g} find the best set of sites.
+
+```{r}
+land   <- make_landscape(seed = 9, n_side = 8, n_species = 20)  # invented data
+budget <- 12                                                     # in $1000
+
+ranked    <- plan_by_ranking(land, budget)      # 1. highest-scoring sites first
+greedy    <- plan_by_greedy(land, budget)       # 2. most new species per dollar, one site at a time
+optimised <- plan_by_optimising(land, budget)   # 3. a mixed integer programme, solved by HiGHS
+
+results <- data.frame(
+  method  = c("Rank and take from the top", "Greedy", "Optimised"),
+  sites   = c(length(ranked), length(greedy), length(optimised$selected)),
+  cost    = c(plan_cost(land, ranked), plan_cost(land, greedy), optimised$cost),
+  species = c(species_covered(land, ranked), species_covered(land, greedy), optimised$covered)
+)
+results
+```
+
+```{r}
+#| include: false
+# The claims made in the text below, checked every time the page is rendered.
+stopifnot(optimised$status == "Optimal",
+          results$species[3] >= results$species[2], results$species[3] > results$species[1],
+          all(results$cost <= budget))
+```
+
+```{r}
+#| label: fig-three-ways
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.3
+#| fig-cap: "The same landscape and the same $12,000, chosen three ways. Darker cells hold more species. Outlined cells are bought."
+#| fig-alt: "Three maps of an eight by eight grid of sites. In each map a handful of cells are outlined as bought. The first map outlines only dark cells. The other two include paler cells spread more widely across the grid."
+plans <- list("Rank and take from the top" = ranked, "Greedy" = greedy, "Optimised" = optimised$selected)
+df <- do.call(rbind, lapply(names(plans), function(nm) {
+  d <- land$sites
+  d$chosen <- d$id %in% plans[[nm]]
+  d$panel <- sprintf("%s\n%d of %d species, $%d,000", nm, species_covered(land, plans[[nm]]),
+                     land$n_species, plan_cost(land, plans[[nm]]))
+  d
+}))
+df$panel <- factor(df$panel, levels = unique(df$panel))
+ggplot(df, aes(col, row)) +
+  geom_tile(aes(fill = richness), width = 0.94, height = 0.94) +
+  geom_tile(data = subset(df, chosen), fill = NA, colour = course_cols$surface, linewidth = 2.2, width = 0.78, height = 0.78) +
+  geom_tile(data = subset(df, chosen), fill = NA, colour = course_cols$ink, linewidth = 1.0, width = 0.78, height = 0.78) +
+  scale_fill_gradientn(colours = course_seq, name = "Species at a site", limits = c(0, NA),
+                       guide = guide_colourbar(barwidth = 9, barheight = 0.5, title.vjust = 0.9)) +
+  facet_wrap(~panel, nrow = 1) +
+  coord_equal(expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank(), strip.text = element_text(size = 10.5, lineheight = 1.15),
+        panel.spacing = unit(1.1, "lines"))
+```
+
+The three plans spend about the same money and protect very different numbers of species: `r results$species[1]`, `r results$species[2]` and `r results$species[3]`.
+
+**Why ranking does worst.** The top-ranked sites hold many of the same widespread species. The `r length(ranked)` sites it bought hold `r sum(land$sites$richness[ranked])` species records between them, but only `r results$species[1]` different species. The rest are repeats. A score belongs to one site, but the worth of a site depends on which other sites are bought with it. Planners call this [complementarity]{.g}. Ranking also ignores price. Most of all, ranking never looks at a *combination*, and a plan is a combination.
+
+**Why greedy does better, but not best.** Greedy counts only new species and divides by price, so it handles both problems above. But it decides one site at a time and never goes back. An early bargain can block a better pair later. It also gives no sign of whether a better plan exists.
+
+**What optimisation adds.** The solver considers the sites as a set. It also returns something the other two cannot: a proof. No way of spending $12,000 on this landscape protects more than `r results$species[3]` species.
+
+```{r}
+#| label: fig-by-budget
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.9
+#| fig-cap: "Species protected at every budget from $2,000 to $24,000, for the three ways of choosing."
+#| fig-alt: "Line chart. The optimised line is highest at every budget and reaches all twenty species first. The greedy line runs just below it. The ranking line is lowest and flattens out well short of twenty."
+budgets <- seq(2, 24, by = 2)
+sweep <- do.call(rbind, lapply(budgets, function(b) {
+  data.frame(budget = b,
+             method = c("Rank and take from the top", "Greedy", "Optimised"),
+             species = c(species_covered(land, plan_by_ranking(land, b)),
+                         species_covered(land, plan_by_greedy(land, b)),
+                         plan_by_optimising(land, b)$covered))
+}))
+sweep$method <- factor(sweep$method, levels = c("Rank and take from the top", "Greedy", "Optimised"))
+wide <- reshape(sweep, idvar = "budget", timevar = "method", direction = "wide")
+stopifnot(all(wide[["species.Optimised"]] >= wide[["species.Greedy"]]),
+          all(wide[["species.Optimised"]] >= wide[["species.Rank and take from the top"]]))
+ends <- subset(sweep, budget == max(budget))
+ends$y <- ends$species + c(-2, -1.6, 0.9)    # the lower two labels sit under their lines, the top one above
+ggplot(sweep, aes(budget, species, colour = method)) +
+  geom_line(linewidth = 1) +
+  geom_point(aes(fill = method), size = 2.6, shape = 21, colour = course_cols$ink, stroke = 0.4) +
+  geom_text(data = ends, aes(y = y, label = method), colour = course_cols$ink2, hjust = 1, size = 3.5,
+            family = course_font()) +
+  scale_colour_manual(values = c("Rank and take from the top" = course_lines[3], "Greedy" = course_lines[2],
+                                 "Optimised" = course_lines[1]), name = NULL, aesthetics = c("colour", "fill")) +
+  scale_x_continuous(breaks = budgets, labels = function(b) paste0("$", b, "k")) +
+  scale_y_continuous(limits = c(0, 21.5), breaks = seq(0, 20, 5)) +
+  labs(x = "Budget", y = "Species protected (of 20)")
+```
+
+```{r}
+#| echo: false
+first_all <- min(wide$budget[wide[["species.Optimised"]] == land$n_species])
+rank_best <- max(wide[["species.Rank and take from the top"]])
+greedy_short <- sum(wide[["species.Greedy"]] < wide[["species.Optimised"]])
+```
+
+The pattern holds at every budget. The optimised plans protect all `r land$n_species` species once the budget reaches $`r first_all`,000. Ranking never gets past `r rank_best`, even with twice that money. Greedy is close behind the optimum, but falls short at `r greedy_short` of the `r length(budgets)` budgets, and nothing in the greedy method would have told you so.
+
+::: {.callout-note collapse="true"}
+## The model behind the optimised map
+
+You do not need to read this yet. By the end of Part B you will be able to read it line by line.
+
+Let $x_i$ be 1 if site $i$ is bought and 0 if not. Let $z_s$ be 1 if species $s$ is protected and 0 if not. Site $i$ costs $c_i$, the budget is $B$, and $N_s$ is the set of sites that hold species $s$.
+
+$$
+\begin{aligned}
+\text{maximise}\quad & \displaystyle\sum_{s} z_s && \text{(the number of species protected)}\\
+\text{subject to}\quad & z_s \le \displaystyle\sum_{i \in N_s} x_i \quad \text{for every species } s && \text{(a species counts only if we buy a site that holds it)}\\
+& \displaystyle\sum_{i} c_i\, x_i \le B && \text{(stay inside the budget)}\\
+& x_i \in \{0, 1\},\quad z_s \in \{0, 1\} && \text{(every decision is yes or no)}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over s of z s. Subject to: z s is at most the sum, over the sites i in N s, of x i, for every species s. The sum over i of c i x i is at most B. And x i and z s are zero or one.]{.say} [Module A5](a05-saying-it-aloud.qmd) explains how each piece is read.
+:::
+
+That is the entire model: 84 yes-or-no variables and 21 constraints. [HiGHS](https://highs.dev/) solves it in a fraction of a second.
+:::
+
+## Where mixed integer programming sits among its neighbours
+
+You will meet all of these approaches in the conservation and land-use literature. They answer different questions.
+
+| Approach | Typical examples | What you get | Looks at combinations of choices? | Can prove how good the plan is? |
+|---|---|---|---|---|
+| Predictive models | Species distribution models, GAMs, machine-learning classifiers | A map of what is or will be | No choice is made | Not applicable |
+| Simulation | Process models, state-and-transition models, agent-based models | The consequences of a plan that *you* propose | Only the plans you think to try | No |
+| Scoring and overlay | Weighted overlay, multi-criteria analysis, hotspot ranking | A ranking of sites | No. Each site is scored alone | No |
+| Stepwise [heuristics]{.g k="heuristic"} | Greedy richness or rarity rules. [Zonation]{.g}'s ranking | A plan or ranking built one step at a time | Partly | No |
+| Random-search heuristics | [Simulated annealing]{.g k="simulated-annealing"} as in [Marxan]{.g}. Genetic algorithms | Many good plans | Yes | No |
+| [Exact optimisation]{.g k="exact-method"} | Linear and mixed integer programming, for example with [prioritizr]{.g} or [ompr](https://dirkschumacher.github.io/ompr/) | The best plan for the model as written | Yes, all of them | Yes, or a stated gap |
+| [Dynamic programming]{.g k="dynamic-programming"} | Stochastic dynamic programming, Markov decision processes | The best action for every situation over time | Yes, for small problems | Yes |
+
+Four notes on the table, each with a place to read more.
+
+**Scoring is the most common and the weakest.** A weighted overlay is easy to make and easy to explain, which is why it is everywhere. But the weights are usually arbitrary, costs are often left out, and the result is a ranking of places and not a set of actions. [Game, Kareiva and Possingham (2013)](https://doi.org/10.1111/cobi.12051) list arbitrariness and not prioritising actions among six common mistakes in conservation priority setting.
+
+**Heuristics are not bad, only unguaranteed.** [Marxan](https://marxansolutions.org/) has supported real decisions for decades, and producing many good plans quickly is useful when people need options to discuss. The cost is that you never learn how far a plan is from the best. When [Schuster and colleagues (2020)](https://doi.org/10.7717/peerj.9258) compared Marxan's simulated annealing with exact solvers on a case study in British Columbia, the exact plans were 12 to 30 per cent cheaper, and the fastest exact solver was on average about a thousand times quicker. [Hanson and colleagues (2019)](https://doi.org/10.1111/2041-210X.13264) found the same kind of loss when conservation projects were chosen by ranking them on cost-effectiveness.
+
+**Simulation and optimisation are partners.** A simulation can represent processes far too rich for a linear model, such as fire spread or animal movement. It tests a plan; it does not find one. A common pattern is to optimise with a simplified model, then test the resulting plan in a simulation.
+
+**Dynamic programming answers a different question.** It finds the best next action for every state a system could be in, year after year, which suits managing one population or one site through time ([Marescot and colleagues, 2013](https://doi.org/10.1111/2041-210X.12082)). It becomes unworkable when there are many places, because the number of possible states multiplies. Mixed integer programming is the usual tool when the question is *where* and *what*, across many places at once.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Optimal means best in the real world."* It means best for the model as written. Leave out a cost or a constraint and the plan can be optimal and wrong. Module A2 comes back to this.
+
+*"Optimisation needs perfect data."* Every method in the table uses the same imperfect layers. Optimisation does not make the data worse. It does make your assumptions visible, because each one has to be written down as a number.
+
+*"A site with a high score is a high priority."* Only until you choose its neighbour. Priority belongs to a site within a plan.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A colleague shows you a habitat suitability map and says the darkest 10 per cent of cells are "the optimal areas to restore". What is missing?
+
+- [Nothing. The darkest cells are where restoration works best.]{.no why="Suitability says where restoration would succeed. It does not say which set of cells is the best use of a limited budget."}
+- [An objective, the available actions and the limits. The map only predicts.]{.ok why="A plan needs a goal, choices and constraints. The suitability map is one input to that, and an important one."}
+- [A finer spatial resolution.]{.no why="Resolution does not turn a prediction into a decision."}
+:::
+
+::: {.quiz}
+In the toy landscape, why did buying the highest-scoring sites protect the fewest species?
+
+- [The scores were calculated wrongly.]{.no why="The scores were right. Each one was simply the number of species at that site."}
+- [The highest-scoring sites held many of the same species, and the ranking ignored price.]{.ok why="This is complementarity. What a site adds depends on what is already in the plan."}
+- [There was not enough money to buy any good sites.]{.no why="The other two methods spent the same money and did much better."}
+:::
+
+::: {.quiz}
+Greedy came close to the optimised plan. What did the optimiser give you that greedy could not?
+
+- [A plan that is always much better.]{.no why="Often the two are close, as they were here. Sometimes greedy even finds the best plan."}
+- [A faster answer.]{.no why="Greedy is usually the faster of the two."}
+- [A proof that no better plan exists, or a measure of how far from best the plan could be.]{.ok why="Without that, a near-best plan and a poor plan look exactly the same from the inside."}
+:::
+
+::: {.onebreath}
+**In one breath.** Predictive models describe the landscape. An optimisation model chooses a combination of actions that is best for a stated goal within stated limits, and tells you how good that choice is. Ranking sites by a score is not optimisation, because the value of a site depends on what else is chosen.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Game, Kareiva and Possingham (2013), [*Six common mistakes in conservation priority setting*](https://doi.org/10.1111/cobi.12051). Short, readable, and the best first paper to read.
+- Schuster and colleagues (2020), [*Exact integer linear programming solvers outperform simulated annealing for solving conservation planning problems*](https://doi.org/10.7717/peerj.9258).
+- Marescot and colleagues (2013), [*Complex decisions made simple: a primer on stochastic dynamic programming*](https://doi.org/10.1111/2041-210X.12082), for the sequential-decision alternative.
+- Malczewski (2006), [*GIS-based multicriteria decision analysis: a survey of the literature*](https://doi.org/10.1080/13658810600661508), for the weighted-overlay tradition that this module compares against.
+- Moilanen and colleagues (2005), [*Prioritizing multiple-use landscapes for conservation: methods for large multi-species planning problems*](https://doi.org/10.1098/rspb.2005.3164), and Moilanen and colleagues (2022), [*Novel methods for spatial prioritization with applications in conservation, land use planning and ecological impact avoidance*](https://doi.org/10.1111/2041-210X.13819), for [Zonation](https://zonationteam.github.io/Zonation5/), the ranking approach in the table above.
+
+**Training material**
+
+- Hemming and colleagues (2022), [*An introduction to decision science for conservation*](https://doi.org/10.1111/cobi.13868). A broad primer that places optimisation among the other tools for deciding.
+- Re-run the code on this page with a different `seed` or `budget`. See how often ranking, greedy and the optimiser agree, and by how much they differ when they do not.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

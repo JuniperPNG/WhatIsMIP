@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Further reading – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../06_shelf/03-roadmap.html" rel="next">
+<link href="../06_shelf/01-glossary.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Shelf</a></li><li class="breadcrumb-item"><a href="../06_shelf/02-further-reading.html">Further reading</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#start-here" id="toc-start-here" class="nav-link active" data-scroll-target="#start-here">Start here</a></li>
+  <li><a href="#textbooks" id="toc-textbooks" class="nav-link" data-scroll-target="#textbooks">Textbooks</a></li>
+  <li><a href="#how-solvers-work-and-how-they-got-fast" id="toc-how-solvers-work-and-how-they-got-fast" class="nav-link" data-scroll-target="#how-solvers-work-and-how-they-got-fast">How solvers work, and how they got fast</a></li>
+  <li><a href="#writing-models-well" id="toc-writing-models-well" class="nav-link" data-scroll-target="#writing-models-well">Writing models well</a></li>
+  <li><a href="#conservation-planning" id="toc-conservation-planning" class="nav-link" data-scroll-target="#conservation-planning">Conservation planning</a></li>
+  <li><a href="#land-use-restoration-and-ecosystem-services" id="toc-land-use-restoration-and-ecosystem-services" class="nav-link" data-scroll-target="#land-use-restoration-and-ecosystem-services">Land use, restoration and ecosystem services</a></li>
+  <li><a href="#uncertainty-re-planning-and-value-of-information" id="toc-uncertainty-re-planning-and-value-of-information" class="nav-link" data-scroll-target="#uncertainty-re-planning-and-value-of-information">Uncertainty, re-planning and value of information</a></li>
+  <li><a href="#maths-notation-and-reading-it-aloud" id="toc-maths-notation-and-reading-it-aloud" class="nav-link" data-scroll-target="#maths-notation-and-reading-it-aloud">Maths, notation and reading it aloud</a></li>
+  <li><a href="#courses-tutorials-and-software" id="toc-courses-tutorials-and-software" class="nav-link" data-scroll-target="#courses-tutorials-and-software">Courses, tutorials and software</a></li>
+  <li><a href="#choosing-a-model-module-c15" id="toc-choosing-a-model-module-c15" class="nav-link" data-scroll-target="#choosing-a-model-module-c15">Choosing a model (module C15)</a></li>
+  <li><a href="#what-is-not-here-and-why" id="toc-what-is-not-here-and-why" class="nav-link" data-scroll-target="#what-is-not-here-and-why">What is not here, and why</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../06_shelf/01-glossary.html">Shelf</a></li><li class="breadcrumb-item"><a href="../06_shelf/02-further-reading.html">Further reading</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Further reading</h1>
+<p class="subtitle lead">Every reference the course recommends, with a link to it and a line on what it is good for.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page lists 250 references in 10 groups. Each module’s own reading section points here for the full details.</p>
+<p>Four things to know about the list.</p>
+<ul>
+<li><strong>Every title is a link</strong> to the paper, the book’s own page or the course.</li>
+<li><strong>Only checked references are listed.</strong> For most, the title and the DOI were matched against the open bibliographic database <a href="https://openalex.org/">OpenAlex</a> on 23 November 2026. How each one was checked is recorded in <code>90_support/data/readings.yml</code>.</li>
+<li><strong>Volume and page numbers are left out.</strong> They were not checked, and the DOI link finds the paper without them.</li>
+<li><strong>Years are those of the journal issue</strong>, as the papers are usually cited. About fifteen of them appeared online the year before, and OpenAlex records that earlier year. The issue years were not checked against a second source.</li>
+</ul>
+<section id="start-here" class="level2">
+<h2 class="anchored" data-anchor-id="start-here">Start here</h2>
+<p>Seven pieces that give the most for the least effort. Read these before anything else on the page.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Margules CR, Pressey RL (2000). <a href="https://doi.org/10.1038/35012251"><em>Systematic conservation planning</em></a>. Nature.</span><span class="mip-why">The paper that set optimisation inside a planning process. Read it before any of the methods papers. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Beyer HL, Dujardin Y, Watts ME, Possingham HP (2016). <a href="https://doi.org/10.1016/j.ecolmodel.2016.02.005"><em>Solving conservation planning problems with integer linear programming</em></a>. Ecological Modelling.</span><span class="mip-why">Shows how the standard planning problems are written for an exact solver, in notation close to this course's. Cited in <a href="../02_theory/b01-anatomy.html" title="Anatomy of a model">B1</a>, <a href="../02_theory/b07-formulation.html" title="Formulation">B7</a>, <a href="../02_theory/b09-quadratic.html" title="Quadratic programming">B9</a>, <a href="../02_theory/b11-minlp.html" title="Mixed integer nonlinear programming">B11</a>, <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Hanson JO, Schuster R, Strimas-Mackey M, Morrell N, Edwards BPM, Arcese P, Bennett JR, Possingham HP (2025). <a href="https://doi.org/10.1111/cobi.14376"><em>Systematic conservation prioritization with the prioritizr R package</em></a>. Conservation Biology.</span><span class="mip-why">The tool you are most likely to use, described by its authors, with a worked case and solver benchmarks. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Williams HP (2013). <a href="https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330"><em>Model Building in Mathematical Programming, fifth edition</em></a>. Wiley, ISBN 978-1-118-44333-0.</span><span class="mip-why">The best book on turning a description into a model. Its worked problems teach formulation by example. Cited in <a href="../01_orientation/a02-pros-and-cons.html" title="Pros, cons, and when not to use it">A2</a>, <a href="../01_orientation/a03-maths-symbols.html" title="Maths toolkit 1: symbols, sums and sets">A3</a>, <a href="../02_theory/b01-anatomy.html" title="Anatomy of a model">B1</a>, <a href="../02_theory/b03-shadow-prices.html" title="Shadow prices">B3</a>, <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>, <a href="../02_theory/b07-formulation.html" title="Formulation">B7</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>.</span></li>
+<li><span class="mip-ref">Polasky S, Carpenter SR, Folke C, Keeler B (2011). <a href="https://doi.org/10.1016/j.tree.2011.04.007"><em>Decision-making under great uncertainty: environmental management in an era of global change</em></a>. Trends in Ecology &amp; Evolution.</span><span class="mip-why">A readable map of the ways to decide under uncertainty, and of when each one applies. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>.</span></li>
+<li><span class="mip-ref">Canessa S, Guillera-Arroita G, Lahoz-Monfort JJ, Southwell DM, Armstrong DP, Chadès I, Lacy RC, Converse SJ (2015). <a href="https://doi.org/10.1111/2041-210X.12423"><em>When do we need more data? A primer on calculating the value of information for applied ecologists</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">Value of information from first principles, with two worked cases. Written for people who have not met the notation. Cited in <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Hemming V and colleagues (2022). <a href="https://doi.org/10.1111/cobi.13868"><em>An introduction to decision science for conservation</em></a>. Conservation Biology.</span><span class="mip-why">Places optimisation, adaptive management and value of information on one map of the field. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>.</span></li>
+</ul>
+</section>
+<section id="textbooks" class="level2">
+<h2 class="anchored" data-anchor-id="textbooks">Textbooks</h2>
+<p>For when a module leaves you wanting the full argument.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Matoušek J, Gärtner B (2007). <a href="https://doi.org/10.1007/978-3-540-30717-4"><em>Understanding and Using Linear Programming</em></a>. Springer.</span><span class="mip-why">A concise introductory textbook with complete proofs, written mainly for students of computer science and mathematics. Cited in <a href="../01_orientation/a04-maths-matrices.html" title="Maths toolkit 2: vectors and matrices">A4</a>, <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>.</span></li>
+<li><span class="mip-ref">Rasmussen CE, Williams CKI (2006). <a href="https://gaussianprocess.org/gpml/"><em>Gaussian Processes for Machine Learning</em></a>. The MIT Press.</span><span class="mip-why">The standard book on Gaussian processes, free to download from its website. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>.</span></li>
+<li><span class="mip-ref">Garnett R (2023). <a href="https://bayesoptbook.com/"><em>Bayesian Optimization</em></a>. Cambridge University Press.</span><span class="mip-why">A book on the whole method, kept free to read on its website for personal use. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>.</span></li>
+<li><span class="mip-ref">Boyd S, Vandenberghe L (2004). <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>. Cambridge University Press.</span><span class="mip-why">The standard text on convex optimisation, which its authors keep free to read online. Section 4.4 covers quadratic optimisation problems. Cited in <a href="../02_theory/b09-quadratic.html" title="Quadratic programming">B9</a>, <a href="../02_theory/b10-portfolio.html" title="Portfolio theory">B10</a>, <a href="../02_theory/b11-minlp.html" title="Mixed integer nonlinear programming">B11</a>.</span></li>
+<li><span class="mip-ref">Vanderbei RJ (2020). <a href="https://doi.org/10.1007/978-3-030-39415-8"><em>Linear Programming: Foundations and Extensions, fifth edition</em></a>. Springer.</span><span class="mip-why">A fuller treatment of the simplex method, duality and interior-point methods, with worked numbers. Cited in <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>, <a href="../02_theory/b03-shadow-prices.html" title="Shadow prices">B3</a>.</span></li>
+<li><span class="mip-ref">Bertsimas D, Tsitsiklis JN (1997). <a href="http://athenasc.com/linoptbook.html"><em>Introduction to Linear Optimization</em></a>. Athena Scientific, ISBN 1-886529-19-1.</span><span class="mip-why">The standard graduate text. Reach for it when you want a proof. Cited in <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>.</span></li>
+<li><span class="mip-ref">Wolsey LA (2020). <a href="https://doi.org/10.1002/9781119606475"><em>Integer Programming, second edition</em></a>. Wiley.</span><span class="mip-why">The standard text on integer programming: relaxations, branch-and-bound, cuts and strong formulations. Cited in <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>, <a href="../02_theory/b05-branch-and-bound.html" title="Branch-and-bound">B5</a>.</span></li>
+<li><span class="mip-ref">Conforti M, Cornuéjols G, Zambelli G (2014). <a href="https://doi.org/10.1007/978-3-319-11008-0"><em>Integer Programming</em></a>. Springer, Graduate Texts in Mathematics 271.</span><span class="mip-why">The mathematical side of integer programming, for when Wolsey leaves you wanting the theory. Cited in <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>, <a href="../02_theory/b05-branch-and-bound.html" title="Branch-and-bound">B5</a>, <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Birge JR, Louveaux F (2011). <a href="https://doi.org/10.1007/978-1-4614-0237-4"><em>Introduction to Stochastic Programming, second edition</em></a>. Springer.</span><span class="mip-why">Optimisation when some of the numbers are uncertain. Chapter 1 opens with 'A Farming Example and the News Vendor Problem'. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Moilanen A, Wilson KA, Possingham HP (editors) (2009). <a href="https://academic.oup.com/book/53408"><em>Spatial Conservation Prioritization: Quantitative Methods and Computational Tools</em></a>. Oxford University Press.</span><span class="mip-why">Leading scientists on the concepts and methods of quantitative spatial conservation planning, in the words of the publisher. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Powell WB (2022). <a href="https://doi.org/10.1002/9781119815068"><em>Reinforcement Learning and Stochastic Optimization: A Unified Framework for Sequential Decisions</em></a>. Wiley.</span><span class="mip-why">One framework, with five parts, for every problem of the form decision, information, decision, information. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Puterman ML (1994). <a href="https://doi.org/10.1002/9780470316887"><em>Markov Decision Processes</em></a>. Wiley.</span><span class="mip-why">An older book, kept because it is the standard reference for Markov decision processes: value and policy iteration, linear programming, and their proofs. Cited in <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>.</span></li>
+<li><span class="mip-ref">Altman E (2021). <a href="https://doi.org/10.1201/9781315140223"><em>Constrained Markov Decision Processes</em></a>. Routledge (first published by Chapman and Hall/CRC in 1999).</span><span class="mip-why">An older book, kept because module B14 points to it for the theory behind its budget: occupation measures, the primal and dual linear programmes, the Lagrangian approach and the number of randomisations (from its table of contents). Cited in <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>.</span></li>
+<li><span class="mip-ref">Sutton RS, Barto AG (2018). <a href="http://incompleteideas.net/book/the-book-2nd.html"><em>Reinforcement Learning: An Introduction (second edition)</em></a>. MIT Press.</span><span class="mip-why">An older book, kept because it is the standard introduction to reinforcement learning, free to read from the authors' page.</span></li>
+</ul>
+</section>
+<section id="how-solvers-work-and-how-they-got-fast" class="level2">
+<h2 class="anchored" data-anchor-id="how-solvers-work-and-how-they-got-fast">How solvers work, and how they got fast</h2>
+<p>The founding papers are short and worth seeing once. The later ones measure what has changed.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Frazier PI (2018). <a href="https://arxiv.org/abs/1807.02811"><em>A Tutorial on Bayesian Optimization</em></a>. arXiv:1807.02811.</span><span class="mip-why">Gaussian process regression and three acquisition functions, including expected improvement, then noise, parallel runs and software. Free. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>.</span></li>
+<li><span class="mip-ref">Shahriari B, Swersky K, Wang Z, Adams RP, de Freitas N (2016). <a href="https://doi.org/10.1109/JPROC.2015.2494218"><em>Taking the Human Out of the Loop: A Review of Bayesian Optimization</em></a>. Proceedings of the IEEE.</span><span class="mip-why">An introduction to Bayesian optimisation and its methodological questions, with a wide range of applications. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>.</span></li>
+<li><span class="mip-ref">Jones DR, Schonlau M, Welch WJ (1998). <a href="https://doi.org/10.1023/A:1008306431147"><em>Efficient Global Optimization of Expensive Black-Box Functions</em></a>. Journal of Global Optimization.</span><span class="mip-why">Fits a response surface to a few costly evaluations and builds from it an efficient global optimization algorithm with a credible stopping rule, balancing sampling where the surface is best against sampling where its prediction error may be high. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>.</span></li>
+<li><span class="mip-ref">Belotti P, Kirches C, Leyffer S, Linderoth J, Luedtke J, Mahajan A (2013). <a href="https://doi.org/10.1017/S0962492913000032"><em>Mixed-integer nonlinear optimization</em></a>. Acta Numerica.</span><span class="mip-why">A long survey of models, applications, methods and software for whole numbers combined with curves, convex and non-convex. Cited in <a href="../02_theory/b11-minlp.html" title="Mixed integer nonlinear programming">B11</a>.</span></li>
+<li><span class="mip-ref">Land AH, Doig AG (1960). <a href="https://doi.org/10.2307/1910129"><em>An automatic method of solving discrete programming problems</em></a>. Econometrica.</span><span class="mip-why">The paper that introduced branch-and-bound. Cited in <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>, <a href="../02_theory/b05-branch-and-bound.html" title="Branch-and-bound">B5</a>.</span></li>
+<li><span class="mip-ref">Gomory RE (1958). <a href="https://doi.org/10.1090/S0002-9904-1958-10224-4"><em>Outline of an algorithm for integer solutions to linear programs</em></a>. Bulletin of the American Mathematical Society.</span><span class="mip-why">The first cutting planes, in four pages. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Karmarkar N (1984). <a href="https://doi.org/10.1007/BF02579150"><em>A new polynomial-time algorithm for linear programming</em></a>. Combinatorica.</span><span class="mip-why">The paper that started interior-point methods. Cited for the history; a textbook explains the method better. Cited in <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>.</span></li>
+<li><span class="mip-ref">Karp RM (1972). <a href="https://doi.org/10.1007/978-1-4684-2001-2_9"><em>Reducibility among combinatorial problems</em></a>. In: Complexity of Computer Computations, Springer.</span><span class="mip-why">Where set covering and integer programming were shown to be among the hard problems. Cited in <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>.</span></li>
+<li><span class="mip-ref">Kirkpatrick S, Gelatt CD, Vecchi MP (1983). <a href="https://doi.org/10.1126/science.220.4598.671"><em>Optimization by simulated annealing</em></a>. Science.</span><span class="mip-why">The origin of the heuristic behind Marxan. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Bixby RE (2012). <a href="https://doi.org/10.4171/dms/6/16"><em>A brief history of linear and mixed-integer programming computation</em></a>. Documenta Mathematica, extra volume Optimization Stories.</span><span class="mip-why">How solvers improved, told by one of the people who built them. Cited in <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>.</span></li>
+<li><span class="mip-ref">Koch T, Berthold T, Pedersen J, Vanaret C (2022). <a href="https://doi.org/10.1016/j.ejco.2022.100031"><em>Progress in mathematical programming solvers from 2001 to 2020</em></a>. EURO Journal on Computational Optimization.</span><span class="mip-why">Measures how much of the speed-up over twenty years came from hardware and how much from better algorithms. Cited in <a href="../01_orientation/a02-pros-and-cons.html" title="Pros, cons, and when not to use it">A2</a>, <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>, <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Achterberg T, Wunderling R (2013). <a href="https://doi.org/10.1007/978-3-642-38189-8_18"><em>Mixed integer programming: analyzing 12 years of progress</em></a>. In: Facets of Combinatorial Optimization, Springer.</span><span class="mip-why">Which solver components matter most, measured by switching them off one at a time. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Achterberg T, Bixby RE, Gu Z, Rothberg E, Weninger D (2020). <a href="https://doi.org/10.1287/ijoc.2018.0857"><em>Presolve reductions in mixed integer programming</em></a>. INFORMS Journal on Computing.</span><span class="mip-why">What presolve does to a model before the search begins. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Huangfu Q, Hall JAJ (2018). <a href="https://doi.org/10.1007/s12532-017-0130-5"><em>Parallelizing the dual revised simplex method</em></a>. Mathematical Programming Computation.</span><span class="mip-why">The paper behind the simplex code in HiGHS, the solver used throughout this course. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>.</span></li>
+<li><span class="mip-ref">Gleixner A and colleagues (2021). <a href="https://doi.org/10.1007/s12532-020-00194-3"><em>MIPLIB 2017: data-driven compilation of the 6th mixed-integer programming library</em></a>. Mathematical Programming Computation.</span><span class="mip-why">The benchmark set on which solvers are compared. Useful for understanding what a 'hard' model looks like. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Jünger M and colleagues (editors) (2010). <a href="https://doi.org/10.1007/978-3-540-68279-0"><em>50 Years of Integer Programming 1958–2008: From the Early Years to the State-of-the-Art</em></a>. Springer.</span><span class="mip-why">Reprints of key historical papers, followed by surveys of six topics of the modern field. Cited in <a href="../02_theory/b05-branch-and-bound.html" title="Branch-and-bound">B5</a>.</span></li>
+<li><span class="mip-ref">Otto D, Kurtz J, Birbil SI (2027). <a href="https://doi.org/10.1016/j.orl.2026.107549"><em>Coherent local explanations for mathematical optimization</em></a>. Operations Research Letters.</span><span class="mip-why">Why general explanation tools such as LIME can be unreliable for optimisation models, and a method that explains objective values and decisions consistently with the problem's structure. Cited in <a href="../05_pipelines/e04-explaining-a-plan.html" title="Explaining a plan">E4</a>.</span></li>
+<li><span class="mip-ref">Carrizosa E, Ramírez-Ayerbe J, Romero Morales D (2024). <a href="https://doi.org/10.1016/j.ejor.2024.01.002"><em>Mathematical optimization modelling for group counterfactual explanations</em></a>. European Journal of Operational Research.</span><span class="mip-why">Optimisation models that find counterfactual explanations for groups of cases at once, from a stakeholder's perspective, with open challenges for operations research. Cited in <a href="../05_pipelines/e04-explaining-a-plan.html" title="Explaining a plan">E4</a>.</span></li>
+</ul>
+</section>
+<section id="writing-models-well" class="level2">
+<h2 class="anchored" data-anchor-id="writing-models-well">Writing models well</h2>
+<p>Formulation is the skill that most decides whether a model solves.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Vielma JP (2015). <a href="https://doi.org/10.1137/130915303"><em>Mixed integer linear programming formulation techniques</em></a>. SIAM Review.</span><span class="mip-why">A survey of advanced formulation techniques that make models stronger or smaller. Cited in <a href="../02_theory/b07-formulation.html" title="Formulation">B7</a>.</span></li>
+<li><span class="mip-ref">Geoffrion AM, Nauss R (1977). <a href="https://doi.org/10.1287/mnsc.23.5.453"><em>Parametric and postoptimality analysis in integer linear programming</em></a>. Management Science.</span><span class="mip-why">Why sensitivity analysis is harder with whole numbers than in linear programming. Cited in <a href="../02_theory/b03-shadow-prices.html" title="Shadow prices">B3</a>, <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Mavrotas G (2009). <a href="https://doi.org/10.1016/j.amc.2009.03.037"><em>Effective implementation of the ε-constraint method in multi-objective mathematical programming problems</em></a>. Applied Mathematics and Computation.</span><span class="mip-why">The practical recipe for tracing a trade-off curve between objectives. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Brill ED, Chang S-Y, Hopkins LD (1982). <a href="https://doi.org/10.1287/mnsc.28.3.221"><em>Modeling to generate alternatives: the HSJ approach and an illustration using a problem in land use planning</em></a>. Management Science.</span><span class="mip-why">The classic argument for producing several good plans that differ, not one best plan. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Billionnet A (2013). <a href="https://doi.org/10.1016/j.ejor.2013.03.025"><em>Mathematical optimization ideas for biodiversity conservation</em></a>. European Journal of Operational Research.</span><span class="mip-why">A survey of optimisation models for biodiversity protection: reserve selection, corridors, forestry, invasive species and genetic diversity. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>.</span></li>
+<li><span class="mip-ref">Esser K, Finke J, Bertsch V, Löschel A (2025). <a href="https://doi.org/10.1016/j.apenergy.2025.126184"><em>Participatory modelling to generate alternatives to support decision-makers with near-optimal decarbonisation options</em></a>. Applied Energy.</span><span class="mip-why">Near-optimal alternatives generated with a campus's decision-makers: the cheapest plan sat on a very flat optimum, with wide choice 1 per cent above the least cost. Cited in <a href="../03_practice/c10-near-optimal.html" title="Near-optimal alternatives">C10</a>.</span></li>
+<li><span class="mip-ref">Lau M, Patankar N, Jenkins JD (2024). <a href="https://doi.org/10.1088/2753-3751/ad7d10"><em>Measuring exploration: evaluation of modelling to generate alternatives methods in capacity expansion models</em></a>. Environmental Research Energy.</span><span class="mip-why">Four ways of generating near-optimal alternatives compared by how widely they explore, with random directions broadest and a combined method proposed. Cited in <a href="../03_practice/c10-near-optimal.html" title="Near-optimal alternatives">C10</a>.</span></li>
+<li><span class="mip-ref">de Tomás-Pascual A and colleagues (2025). <a href="https://doi.org/10.1016/j.apenergy.2025.126487"><em>The optimal is not always the best: Life cycle impacts of near-optimal energy systems</em></a>. Applied Energy.</span><span class="mip-why">260 near-optimal energy-system designs for Portugal, where designs within 10 per cent of the cheapest had up to 50 per cent lower environmental impacts. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c10-near-optimal.html" title="Near-optimal alternatives">C10</a>, <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>, <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Lambert J, Ceruti A, Spliethoff H (2024). <a href="https://doi.org/10.1016/j.energy.2024.132885"><em>Benchmark of mixed-integer linear programming formulations for district heating network design</em></a>. Energy.</span><span class="mip-why">Four formulations of one design problem compared: fewer integer variables did not necessarily mean faster solves, and redundant binary variables that add symmetry slowed them. Cited in <a href="../03_practice/c15-choosing-a-model.html" title="Which model should I build?">C15</a>, <a href="../04_labs/d05-logs-gaps-time.html" title="Logs, gaps and time limits">D5</a>, <a href="../04_labs/d09-scaling-up.html" title="Scaling up">D9</a>, <a href="../05_pipelines/e01-one-pipeline.html" title="One pipeline, many fields">E1</a>, <a href="../05_pipelines/e07-another-field.html" title="Taking it to another field">E7</a>.</span></li>
+<li><span class="mip-ref">Lambert J, Spliethoff H (2024). <a href="https://doi.org/10.1016/j.energy.2024.131843"><em>A two-phase nonlinear optimization method for routing and sizing district heating systems</em></a>. Energy.</span><span class="mip-why">Routes found by a mixed integer linear programme with linearised physics and continuous pipe diameters, then sized by nonlinear optimisation; a town of 400 consumers in about four minutes. Cited in <a href="../03_practice/c15-choosing-a-model.html" title="Which model should I build?">C15</a>, <a href="../04_labs/d05-logs-gaps-time.html" title="Logs, gaps and time limits">D5</a>, <a href="../04_labs/d09-scaling-up.html" title="Scaling up">D9</a>, <a href="../05_pipelines/e01-one-pipeline.html" title="One pipeline, many fields">E1</a>, <a href="../05_pipelines/e07-another-field.html" title="Taking it to another field">E7</a>.</span></li>
+<li><span class="mip-ref">Ferdous J, Bensebaa F, Milani AS, Hewage K, Bhowmik P, Pelletier N (2024). <a href="https://doi.org/10.3390/su16072684"><em>Development of a generic decision tree for the integration of multi-criteria decision-making (MCDM) and multi-objective optimization (MOO) methods under uncertainty to facilitate sustainability assessment: a methodical review</em></a>. Sustainability.</span><span class="mip-why">A decision tree for combining multi-objective optimisation with multi-criteria ranking under uncertainty; TOPSIS and PROMETHEE II were the most used ranking methods, evolutionary algorithms the most used way to approximate a frontier. Cited in <a href="../03_practice/c15-choosing-a-model.html" title="Which model should I build?">C15</a>.</span></li>
+<li><span class="mip-ref">Turner I, Bamber N, Andrews J, Pelletier N (2025). <a href="https://doi.org/10.1016/j.rser.2024.115058"><em>Systematic review of the life cycle optimization literature, and recommendations for performance of life cycle optimization studies</em></a>. Renewable and Sustainable Energy Reviews.</span><span class="mip-why">A review of 301 life cycle optimisation studies: a shift towards evolutionary methods, and a decision tree for trading accuracy against efficiency. Cited in <a href="../03_practice/c15-choosing-a-model.html" title="Which model should I build?">C15</a>.</span></li>
+</ul>
+</section>
+<section id="conservation-planning" class="level2">
+<h2 class="anchored" data-anchor-id="conservation-planning">Conservation planning</h2>
+<p>In order of publication, so the list can be read as a history.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Kirkpatrick JB (1983). <a href="https://doi.org/10.1016/0006-3207(83)90056-3"><em>An iterative method for establishing priorities for the selection of nature reserves: an example from Tasmania</em></a>. Biological Conservation.</span><span class="mip-why">The first step-by-step, complementarity-based selection of reserves. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Cocks KD, Baird IA (1989). <a href="https://doi.org/10.1016/0006-3207(89)90083-9"><em>Using mathematical programming to address the multiple reserve selection problem: an example from the Eyre Peninsula, South Australia</em></a>. Biological Conservation.</span><span class="mip-why">An early formulation of reserve selection as a mathematical programme: integer goal programming. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Vane-Wright RI, Humphries CJ, Williams PH (1991). <a href="https://doi.org/10.1016/0006-3207(91)90030-D"><em>What to protect? Systematics and the agony of choice</em></a>. Biological Conservation.</span><span class="mip-why">Where the idea of complementarity was named. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Underhill LG (1994). <a href="https://doi.org/10.1016/0006-3207(94)90302-6"><em>Optimal and suboptimal reserve selection algorithms</em></a>. Biological Conservation.</span><span class="mip-why">Three pages pointing out that step-by-step selection is not guaranteed to be best, and integer programming is. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Camm JD, Polasky S, Solow A, Csuti B (1996). <a href="https://doi.org/10.1016/0006-3207(95)00132-8"><em>A note on optimal algorithms for reserve site selection</em></a>. Biological Conservation.</span><span class="mip-why">A short companion to Underhill, with the integer programme written out. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Church RL, Stoms DM, Davis FW (1996). <a href="https://doi.org/10.1016/0006-3207(95)00102-6"><em>Reserve selection as a maximal covering location problem</em></a>. Biological Conservation.</span><span class="mip-why">Connects the fixed-budget version of reserve selection to a problem long studied in location science. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Pressey RL, Possingham HP, Day JR (1997). <a href="https://doi.org/10.1016/S0006-3207(96)00045-6"><em>Effectiveness of alternative heuristic algorithms for identifying indicative minimum requirements for conservation reserves</em></a>. Biological Conservation.</span><span class="mip-why">A careful comparison of rules of thumb against the optimum, from the years when solvers were slow. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Ando A, Camm J, Polasky S, Solow A (1998). <a href="https://doi.org/10.1126/science.279.5359.2126"><em>Species distributions, land values, and efficient conservation</em></a>. Science.</span><span class="mip-why">Shows how much the answer changes once the cost of land is in the model. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Rodrigues ASL, Gaston KJ (2002). <a href="https://doi.org/10.1016/S0006-3207(02)00042-3"><em>Optimisation in reserve selection procedures: why not?</em></a> Biological Conservation.</span><span class="mip-why">A short argument that the objections to exact methods had already been answered. Cited in <a href="../01_orientation/a02-pros-and-cons.html" title="Pros, cons, and when not to use it">A2</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Fernandes L and colleagues (2005). <a href="https://doi.org/10.1111/j.1523-1739.2005.00302.x"><em>Establishing representative no-take areas in the Great Barrier Reef: large-scale implementation of theory on marine protected areas</em></a>. Conservation Biology.</span><span class="mip-why">Systematic planning carried through to a real, very large decision, with the process described.</span></li>
+<li><span class="mip-ref">Moilanen A, Franco AMA, Early RI, Fox R, Wintle B, Thomas CD (2005). <a href="https://doi.org/10.1098/rspb.2005.3164"><em>Prioritizing multiple-use landscapes for conservation: methods for large multi-species planning problems</em></a>. Proceedings of the Royal Society B.</span><span class="mip-why">The method behind Zonation, which ranks a whole landscape instead of selecting a set. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>.</span></li>
+<li><span class="mip-ref">Önal H, Briers RA (2006). <a href="https://doi.org/10.1287/opre.1060.0272"><em>Optimal selection of a connected reserve network</em></a>. Operations Research.</span><span class="mip-why">How to require that the chosen sites form one connected piece, written with linear constraints. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Watts ME, Ball IR, Stewart RS, Klein CJ, Wilson K, Steinback C, Lourival R, Kircher L, Possingham HP (2009). <a href="https://doi.org/10.1016/j.envsoft.2009.06.005"><em>Marxan with Zones: software for optimal conservation based land- and sea-use zoning</em></a>. Environmental Modelling &amp; Software.</span><span class="mip-why">Extends 'protect or not' to several possible uses for each place.</span></li>
+<li><span class="mip-ref">Kukkala AS, Moilanen A (2013). <a href="https://doi.org/10.1111/brv.12008"><em>Core concepts of spatial prioritisation in systematic conservation planning</em></a>. Biological Reviews.</span><span class="mip-why">Twelve terms of the field, including complementarity and irreplaceability, each with its history and its competing definitions. Cited in <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Game ET, Kareiva P, Possingham HP (2013). <a href="https://doi.org/10.1111/cobi.12051"><em>Six common mistakes in conservation priority setting</em></a>. Conservation Biology.</span><span class="mip-why">What goes wrong around the model: ill-defined problems, hidden value judgements, ignored risk of failure. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../01_orientation/a02-pros-and-cons.html" title="Pros, cons, and when not to use it">A2</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>.</span></li>
+<li><span class="mip-ref">Wang Y, Önal H (2016). <a href="https://doi.org/10.1111/cobi.12629"><em>Optimal design of compact and connected nature reserves for multiple species</em></a>. Conservation Biology.</span><span class="mip-why">Compactness and connectivity together, in one integer programme. Cited in <a href="../02_theory/b12-bayesian-optimisation.html" title="Bayesian optimisation">B12</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>.</span></li>
+<li><span class="mip-ref">Dilkina B, Houtman R, Gomes CP, Montgomery CA, McKelvey KS, Kendall K, Graves TA, Bernstein R, Schwartz MK (2017). <a href="https://doi.org/10.1111/cobi.12814"><em>Trade-offs and efficiencies in optimal budget-constrained multispecies corridor networks</em></a>. Conservation Biology.</span><span class="mip-why">Corridors for two species under one budget, with the savings measured. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>.</span></li>
+<li><span class="mip-ref">Hanson JO, Schuster R, Strimas-Mackey M, Bennett JR (2019). <a href="https://doi.org/10.1111/2041-210X.13264"><em>Optimality in prioritizing conservation projects</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">Exact optimisation against cost-effectiveness ranking for funding species recovery projects. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Schuster R, Hanson JO, Strimas-Mackey M, Bennett JR (2020). <a href="https://doi.org/10.7717/peerj.9258"><em>Exact integer linear programming solvers outperform simulated annealing for solving conservation planning problems</em></a>. PeerJ.</span><span class="mip-why">The head-to-head comparison: cheaper plans, found far faster, with no tuning. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Moilanen A, Lehtinen P, Kohonen I, Jalkanen J, Virtanen EA, Kujala H (2022). <a href="https://doi.org/10.1111/2041-210X.13819"><em>Novel methods for spatial prioritization with applications in conservation, land use planning and ecological impact avoidance</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">The current generation of Zonation, for comparison with the optimisation approach. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Giakoumi S and colleagues (2025). <a href="https://doi.org/10.1016/j.tree.2024.12.002"><em>Advances in systematic conservation planning to meet global biodiversity goals</em></a>. Trends in Ecology &amp; Evolution.</span><span class="mip-why">Recent advances in systematic conservation planning, and ways to close the gap between its science and practice. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Alagador D, Cerdeira JO (2022). <a href="https://doi.org/10.1016/j.jenvman.2022.115172"><em>Operations research applicability in spatial conservation planning</em></a>. Journal of Environmental Management.</span><span class="mip-why">The past, present and future challenges of operations-research models in spatial conservation planning. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Norris EBB, Scheele BC, Cardillo M (2026). <a href="https://doi.org/10.1111/cobi.70143"><em>Land tenure contributions to protected area growth under alternative conservation targets in the Australian monsoon tropics</em></a>. Conservation Biology.</span><span class="mip-why">Planned protected-area growth for mammals of the Australian monsoon tropics relied heavily on Indigenous lands in every scenario. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Cavalcante T, Kujala H, Virtanen E, O'Connor LMJ, Lehtinen P, Moilanen A (2025). <a href="https://doi.org/10.1016/j.biocon.2025.111368"><em>Evaluating trade-offs between species targets and average coverage in spatial conservation planning</em></a>. Biological Conservation.</span><span class="mip-why">Target-based planning against balanced ranking on five datasets: guaranteed targets against higher average coverage. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Brunel A, Omer J, Gicquel A, Bertrand S (2024). <a href="https://doi.org/10.1016/j.apm.2024.06.001"><em>Designing compact, connected and gap-free reserves with systematic reserve site selection models</em></a>. Applied Mathematical Modelling.</span><span class="mip-why">A mixed-integer linear programme for reserves that are connected, compact and free of gaps all at once. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">van Mantgem ES, Hillebrand J, Rose L, Klau GW (2023). <a href="https://doi.org/10.3389/fevo.2023.1149571"><em>Coco: conservation design for optimal ecological connectivity</em></a>. Frontiers in Ecology and Evolution.</span><span class="mip-why">An open-source integer linear programming tool that optimises connectivity directly, compared with Marxan Connect. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Hudgins EJ and colleagues (2024). <a href="https://doi.org/10.1111/csp2.13087"><em>Spread management priorities to limit emerald ash borer (Agrilus planipennis) impacts on United States street trees</em></a>. Conservation Science and Practice.</span><span class="mip-why">A pest dispersal model inside a mixed integer programme, which beat rules of thumb for managing emerald ash borer. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Salgado-Rojas J, Hermoso V, Álvarez-Miranda E (2025). <a href="https://doi.org/10.1111/2041-210x.70092"><em>Optimising management against dynamic threats: A spatially explicit approach based on integer programming</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">A mixed integer programme that schedules where and when to act against a spreading threat over several periods. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Camaclang AE and colleagues (2025). <a href="https://doi.org/10.1002/2688-8319.70143"><em>Nature requires investment: Applying priority threat management to support biodiversity and climate targets</em></a>. Ecological Solutions and Evidence.</span><span class="mip-why">Priority Threat Management for an Ontario ecoregion, showing what each level of investment would secure. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Ward M and colleagues (2022). <a href="https://doi.org/10.1111/cobi.13936"><em>How to prioritize species recovery after a megafire</em></a>. Conservation Biology.</span><span class="mip-why">Choosing recovery actions by complementarity after the 2019–2020 Australian megafires. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Esmail BA, Geneletti D (2018). <a href="https://doi.org/10.1111/2041-210x.12899"><em>Multi-criteria decision analysis for nature conservation: A review of 20 years of applications</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">What 86 multi-criteria applications in conservation did, how often they involved stakeholders and tested sensitivity, and how to do better. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Justeau-Allaire D, Vieilledent G, Rinck N, Vismara P, Lorca X, Birnbaum P (2021). <a href="https://doi.org/10.1111/1365-2664.13803"><em>Constrained optimization of landscape indices in conservation planning to support ecological restoration in New Caledonia</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Constraint programming that represents landscape indices exactly, with guarantees, for restoration in New Caledonia. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Equihua J, Beckmann M, Seppelt R (2024). <a href="https://doi.org/10.1111/2041-210x.14300"><em>Connectivity conservation planning through deep reinforcement learning</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">Deep reinforcement learning as a search method for a non-linear connectivity index on large raster maps. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Smith RJ and colleagues (2024). <a href="https://doi.org/10.32942/x2rw3j"><em>Comparing conservation land acquisition strategies using agent-based models</em></a>. EcoEvoRxiv (preprint, not peer reviewed).</span><span class="mip-why">A preprint using an agent-based model to compare buying and renting land for conservation, and how much owners' willingness matters. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Haight RG, Yemshanov D, Kao S-Y, Phelps NBD, Kinsley AC (2023). <a href="https://doi.org/10.1016/j.jenvman.2022.116855"><em>A bi-level model for state and county aquatic invasive species prevention decisions</em></a>. Journal of Environmental Management.</span><span class="mip-why">A state allocates inspection resources and counties then choose for themselves: a bilevel model on 9,182 Minnesota lakes. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Nguyen C, Latacz-Lohmann U (2025). <a href="https://doi.org/10.3368/le.101.1.032824-0031r"><em>Effect of Information Disclosure Policies in Conservation Auctions: Role of Landscape Configuration</em></a>. Land Economics.</span><span class="mip-why">Laboratory auctions showing when telling bidders the spatial scoring rule helps, and when it does not. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>, <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>.</span></li>
+<li><span class="mip-ref">Keshtkar H, Bagheri Bodaghabadi M, Rimal B, Izadi P (2026). <a href="https://doi.org/10.1038/s41598-026-67728-y"><em>An uncertainty-aware spatial overlay framework for prioritizing conservation planning</em></a>. Scientific Reports.</span><span class="mip-why">Disagreement among an ensemble of habitat models, mapped and used as a filter that keeps only places where suitability is high and the models agree. Cited in <a href="../04_labs/d04-input-layers.html" title="Building input layers">D4</a>.</span></li>
+<li><span class="mip-ref">Aldridge CA, Colvin ME (2024). <a href="https://doi.org/10.1002/2688-8319.12313"><em>Writing SMART objectives for natural resource and environmental management</em></a>. Ecological Solutions and Evidence.</span><span class="mip-why">A template for writing management objectives that are specific, measurable, achievable, relevant and time-bound, for use within structured decision making. Cited in <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>.</span></li>
+<li><span class="mip-ref">Parlato EH and colleagues (2025). <a href="https://doi.org/10.1111/acv.12969"><em>To translocate or not to translocate? Embedding population modelling in an inclusive structured decision-making process to overcome a conservation impasse</em></a>. Animal Conservation.</span><span class="mip-why">Structured decision making with population modelling, with Indigenous Peoples, a local community and government agencies, that ended a long impasse over a threatened bird. Cited in <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>.</span></li>
+</ul>
+</section>
+<section id="land-use-restoration-and-ecosystem-services" class="level2">
+<h2 class="anchored" data-anchor-id="land-use-restoration-and-ecosystem-services">Land use, restoration and ecosystem services</h2>
+<p>Worked applications. Most are cited in the use-case gallery.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Polasky S and colleagues (2008). <a href="https://doi.org/10.1016/j.biocon.2008.03.022"><em>Where to put things? Spatial land management to sustain biodiversity and economic returns</em></a>. Biological Conservation.</span><span class="mip-why">A classic land-use allocation study, and a clear example of a trade-off curve between nature and income. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">López-Cubillos S, McDonald-Madden E, Mayfield MM, Runting RK (2023). <a href="https://doi.org/10.1371/journal.pbio.3002107"><em>Optimal restoration for pollination services increases forest cover while doubling agricultural profits</em></a>. PLoS Biology.</span><span class="mip-why">Restoration in a coffee landscape with a benefit that flows to neighbouring crops and arrives over decades. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>, <a href="../03_practice/c08-land-use.html" title="Land-use allocation and restoration">C8</a>, <a href="../04_labs/d03-coffee-landscape.html" title="A toy coffee landscape, from scratch">D3</a>.</span></li>
+<li><span class="mip-ref">Strassburg BBN and colleagues (2019). <a href="https://doi.org/10.1038/s41559-018-0743-8"><em>Strategic approaches to restoring ecosystems can triple conservation gains and halve costs</em></a>. Nature Ecology &amp; Evolution.</span><span class="mip-why">What optimised placement of restoration can gain over unplanned placement, for the Atlantic Forest. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Strassburg BBN and colleagues (2020). <a href="https://doi.org/10.1038/s41586-020-2784-9"><em>Global priority areas for ecosystem restoration</em></a>. Nature.</span><span class="mip-why">The same approach at global scale, with several objectives traded off. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Gourevitch JD, Hawthorne PL, Keeler BL, Beatty CR, Greve M, Verdone MA (2016). <a href="https://doi.org/10.1088/1748-9326/11/11/114027"><em>Optimizing investments in national-scale forest landscape restoration in Uganda to maximize multiple benefits</em></a>. Environmental Research Letters.</span><span class="mip-why">A national restoration pledge turned into a spatial optimisation, with the trade-offs between services mapped. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Law EA, Bryan BA, Meijaard E, Mallawaarachchi T, Struebig MJ, Watts ME, Wilson KA (2017). <a href="https://doi.org/10.1111/1365-2664.12666"><em>Mixed policies give more options in multifunctional tropical forest landscapes</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Land sparing, land sharing and mixtures compared by optimisation in a contested landscape in Kalimantan. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Kennedy CM and colleagues (2016). <a href="https://doi.org/10.1016/j.biocon.2016.10.039"><em>Optimizing land use decision-making to sustain Brazilian agricultural profits, biodiversity and ecosystem services</em></a>. Biological Conservation.</span><span class="mip-why">Frontiers between farm profit, biodiversity and water quality, and the gain from planning at landscape scale. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Runting RK and colleagues (2019). <a href="https://doi.org/10.1038/s41893-018-0203-0"><em>Larger gains from improved management over sparing–sharing for tropical forests</em></a>. Nature Sustainability.</span><span class="mip-why">An optimisation that reframes the sparing-or-sharing debate around how the land is managed. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Bryan BA and colleagues (2014). <a href="https://doi.org/10.1016/j.gloenvcha.2014.06.013"><em>Supply of carbon sequestration and biodiversity services from Australia's agricultural land under global change</em></a>. Global Environmental Change.</span><span class="mip-why">Australia's farmland modelled to 2050 under four global outlooks, a carbon price and a biodiversity payment. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Connor JD and colleagues (2015). <a href="https://doi.org/10.1016/j.envsoft.2015.03.015"><em>Modelling Australian land use competition and ecosystem services with food price feedbacks at high spatial resolution</em></a>. Environmental Modelling &amp; Software.</span><span class="mip-why">A continental land-use model at the scale of single land parcels, with food-price feedbacks from competition for land. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Goycoolea M, Murray AT, Barahona F, Epstein R, Weintraub A (2005). <a href="https://doi.org/10.1287/opre.1040.0169"><em>Harvest scheduling subject to maximum area restrictions: exploring exact approaches</em></a>. Operations Research.</span><span class="mip-why">Adjacency rules in forestry, and how a stronger formulation makes the exact solution reachable. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Minas JP, Hearne JW, Martell DL (2014). <a href="https://doi.org/10.1016/j.ejor.2013.07.026"><em>A spatial optimisation model for multi-period landscape level fuel management to mitigate wildfire impacts</em></a>. European Journal of Operational Research.</span><span class="mip-why">A mixed integer programme for scheduling fuel treatments across a landscape over several periods. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Epanchin-Niell RS, Wilen JE (2012). <a href="https://doi.org/10.1016/j.jeem.2011.10.003"><em>Optimal spatial control of biological invasions</em></a>. Journal of Environmental Economics and Management.</span><span class="mip-why">Where and when to control a spreading invader, with spread modelled in discrete space and time. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Büyüktahtakın İE, Haight RG (2018). <a href="https://doi.org/10.1007/s10479-017-2670-5"><em>A review of operations research models in invasive species management: state of the art, challenges, and future directions</em></a>. Annals of Operations Research.</span><span class="mip-why">A review of operations research models for managing invasive species. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Malczewski J (2006). <a href="https://doi.org/10.1080/13658810600661508"><em>GIS-based multicriteria decision analysis: a survey of the literature</em></a>. International Journal of Geographical Information Science.</span><span class="mip-why">The weighted-overlay tradition that optimisation is most often compared with. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>.</span></li>
+<li><span class="mip-ref">Villarreal-Rosas J and colleagues (2020). <a href="https://doi.org/10.1016/j.tree.2020.08.016"><em>Advancing systematic conservation planning for ecosystem services</em></a>. Trends in Ecology &amp; Evolution.</span><span class="mip-why">Why a service has to be traced from where it is supplied to where it is used before it can be planned for. Cited in <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>.</span></li>
+<li><span class="mip-ref">Silva E and colleagues (2023). <a href="https://doi.org/10.1111/1365-2664.14395"><em>Prioritizing areas for ecological restoration: A participatory approach based on cost-effectiveness</em></a>. Journal of Applied Ecology.</span><span class="mip-why">A participatory ranking of restoration options by cost-effectiveness in semi-arid south-eastern Spain. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Fu F and colleagues (2025). <a href="https://doi.org/10.1038/s43247-025-02649-8"><em>Integrating hydrological impacts for cost-effective dryland ecological restoration</em></a>. Communications Earth &amp; Environment.</span><span class="mip-why">Counting the water that restored vegetation uses changed where restoration in China's drylands should go. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Torchio GM and colleagues (2024). <a href="https://doi.org/10.1007/s10980-024-01993-y"><em>From marginal croplands to natural habitats: A methodological framework for assessing the restoration potential to enhance wild-bee pollination in agricultural landscapes</em></a>. Landscape Ecology.</span><span class="mip-why">Whether restoring marginal farmland alone can give crop fields enough nearby habitat for wild bees. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Neyret M, Richards DR, Prima M-C, Etherington TR, Lavorel S (2025). <a href="https://doi.org/10.1016/j.biocon.2024.110946"><em>One cannot have it all: Trading-off ecosystem services and biodiversity bundles in landscape connectivity restoration</em></a>. Biological Conservation.</span><span class="mip-why">Aggregated restoration favoured biodiversity, while small dispersed patches favoured production and climate adaptation. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Wesemeyer M, Kamp J, Schmitz T, Müller D, Lakes T (2023). <a href="https://doi.org/10.1016/j.agee.2022.108316"><em>Multi-objective spatial optimization to balance trade-offs between farmland bird diversity and potential agricultural net returns</em></a>. Agriculture, Ecosystems &amp; Environment.</span><span class="mip-why">Placing woody features and resizing fields to raise both farmland bird numbers and farm net returns. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Bayer AD, Lautenbach S, Arneth A (2023). <a href="https://doi.org/10.1073/pnas.2220371120"><em>Benefits and trade-offs of optimizing global land use for food, water, and carbon</em></a>. Proceedings of the National Academy of Sciences.</span><span class="mip-why">Pareto-optimal global land use for crops, runoff and carbon under a changing climate. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Nguyen DT and colleagues (2024). <a href="https://doi.org/10.1371/journal.pone.0313591"><em>An optimization model to prioritize fuel treatments within a landscape fuel break network</em></a>. PLoS ONE.</span><span class="mip-why">A mixed integer programme for treating fuel breaks, scored against simulated wildfires in Southern California. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>.</span></li>
+<li><span class="mip-ref">Della Croce F, Ghirardi M, Scatamacchia R (2022). <a href="https://doi.org/10.1016/j.cie.2022.108139"><em>Improved solution of the Budget constrained Fuel Treatment Scheduling problem and extensions</em></a>. Computers &amp; Industrial Engineering.</span><span class="mip-why">Scheduling fuel treatments on a grid is strongly NP-complete, yet a stronger integer formulation solves sizeable cases. Cited in <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Başkent EZ, Borges JG, Kašpar J (2024). <a href="https://doi.org/10.1007/s40725-024-00222-8"><em>An Updated Review of Spatial Forest Planning: Approaches, Techniques, Challenges, and Future Directions</em></a>. Current Forestry Reports.</span><span class="mip-why">Where exact and heuristic methods for spatial forest planning stand, and the challenges that remain. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Vannier C, Dété M, Richards D, Heays AN, Lavorel S, Quénol H (2026). <a href="https://doi.org/10.1016/j.ecolmodel.2026.111731"><em>From rules to roles: A generative AI-driven agent-based model for land-use decisions</em></a>. Ecological Modelling.</span><span class="mip-why">Language-model agents in a land-use model: plausible reasoning, but over-optimistic about ecology and less varied than people. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Cardona Tejada DA, Parra JL, Grass I, Schurr FM (2026). <a href="https://doi.org/10.1016/j.baae.2025.11.002"><em>Coffee berry borer control, but not coffee yield, is mediated by non-additive interaction between birds and ants across different cultivation systems</em></a>. Basic and Applied Ecology.</span><span class="mip-why">A field experiment in Colombian coffee in which birds reduced berry borer infestation only where ants were present, and shade coffee had less infestation throughout. Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>, <a href="../04_labs/d03-coffee-landscape.html" title="A toy coffee landscape, from scratch">D3</a>.</span></li>
+<li><span class="mip-ref">Moreno-Ramírez N and colleagues (2026). <a href="https://doi.org/10.1016/j.agee.2025.109944"><em>Coffee berry borer infestations and natural enemy communities shaped by altitude, shade, and management practices</em></a>. Agriculture, Ecosystems &amp; Environment.</span><span class="mip-why">On 24 Colombian farms, berry borer infestation was not associated with shade trees, while the diversity of its natural enemies rose with shade and tree density. Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>, <a href="../04_labs/d03-coffee-landscape.html" title="A toy coffee landscape, from scratch">D3</a>, <a href="../04_labs/d04-input-layers.html" title="Building input layers">D4</a>.</span></li>
+<li><span class="mip-ref">Moreno-Ramírez N and colleagues (2027). <a href="https://doi.org/10.1016/j.agee.2026.110784"><em>Insecticide use and shade management shape scale-dependent effects of landscape composition on coffee berry borer and its natural enemies</em></a>. Agriculture, Ecosystems &amp; Environment.</span><span class="mip-why">Less berry borer infestation where forest and open vegetation lay within 100 to 250 metres, with a weaker link on sun-coffee farms that used insecticides. Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>, <a href="../04_labs/d03-coffee-landscape.html" title="A toy coffee landscape, from scratch">D3</a>.</span></li>
+<li><span class="mip-ref">Abdel Moniem HE and colleagues (2026). <a href="https://doi.org/10.1111/2041-210x.70226"><em>Thresholding species distribution models: Simple approaches for land-use planning in multifunctional landscapes</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">For 103 boreal bird species, how the threshold that turns predictions into habitat maps changes the map, and why a simple threshold at the mean served land-use planning as well as complex ones. Cited in <a href="../04_labs/d04-input-layers.html" title="Building input layers">D4</a>.</span></li>
+<li><span class="mip-ref">Augustiny E, Frehner A, Green A, Mathys A, Rosa F, Pfister S, Muller A (2025). <a href="https://doi.org/10.1093/pnasnexus/pgaf251"><em>Empirical evidence supports neither land sparing nor land sharing as the main strategy to manage agriculture–biodiversity tradeoffs</em></a>. PNAS Nexus.</span><span class="mip-why">A systematic review in which context-specific combinations of sparing and sharing did best in about half of the comparisons, on an evidence base too sparse to favour either strategy in general. Cited in <a href="../03_practice/c08-land-use.html" title="Land-use allocation and restoration">C8</a>.</span></li>
+<li><span class="mip-ref">Li S, Yang P, Zhou Z, Ban Z (2026). <a href="https://doi.org/10.1016/j.ecolind.2026.114936"><em>Quantifying time lags and landscape thresholds in ecological restoration: a karst habitat quality perspective</em></a>. Ecological Indicators.</span><span class="mip-why">How long different kinds of ecological engineering in karst regions took to reach their peak benefit for habitat quality, from about 6 to about 18 years. Cited in <a href="../03_practice/c08-land-use.html" title="Land-use allocation and restoration">C8</a>, <a href="../05_pipelines/e03-ai-in-the-pipeline.html" title="AI in the pipeline">E3</a>.</span></li>
+<li><span class="mip-ref">Green RE, Cornell SJ, Scharlemann JPW, Balmford A (2005). <a href="https://doi.org/10.1126/science.1106049"><em>Farming and the Fate of Wild Nature</em></a>. Science.</span><span class="mip-why">An older paper, kept because module C8's sparing line comes from it: the best kind of farming depends on demand and on how each species responds to yield. Cited in <a href="../03_practice/c08-land-use.html" title="Land-use allocation and restoration">C8</a>.</span></li>
+<li><span class="mip-ref">Do H, Whitney C, Storm H, Nguyen HTX, La N, Luedeling E (2025). <a href="https://doi.org/10.1007/s10457-025-01199-4"><em>Markets and incentives strongly drive agroforestry adoption: insights from ethnic minority smallholders in Son La, Vietnam</em></a>. Agroforestry Systems.</span><span class="mip-why">From 124 farmer interviews and workshops, agroforestry adoption as a multi-stage, non-linear process that needs coordinated, sustained support. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>.</span></li>
+<li><span class="mip-ref">Moreno-Faguett M and colleagues (2026). <a href="https://doi.org/10.1016/j.jenvman.2026.131246"><em>Balancing ecological benefits and feasibility in large-scale restoration planning: A multi-objective optimization decision-support framework</em></a>. Journal of Environmental Management.</span><span class="mip-why">Restoration across continental Chile as a mixed integer linear programme with four aims, single-objective benchmarks and normalised goal programming for compromise portfolios. Cited in <a href="../03_practice/c09-trade-offs.html" title="Trade-offs">C9</a>, <a href="../04_labs/d09-scaling-up.html" title="Scaling up">D9</a>.</span></li>
+<li><span class="mip-ref">Zellner ML (2024). <a href="https://doi.org/10.1016/j.landurbplan.2024.105063"><em>Participatory modeling for collaborative landscape and environmental planning: From potential to realization</em></a>. Landscape and Urban Planning.</span><span class="mip-why">Why participatory modelling is not yet mainstream in landscape planning (it is hard to standardise and onerous), and a research agenda that includes interface design, model biases, value elicitation, inclusion and facilitation. Cited in <a href="../05_pipelines/e05-tools-with-users.html" title="Tools built with their users">E5</a>.</span></li>
+<li><span class="mip-ref">Jaffray R, Coupland K, Paradis G (2026). <a href="https://doi.org/10.1080/14942119.2026.2662184"><em>Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems</em></a>. International Journal of Forest Engineering.</span><span class="mip-why">Twenty-three studies of operational harvest planning: mixed integer programming and GIS were the most common tools, often hard-coded to one site and rarely open source. Cited in <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+</ul>
+</section>
+<section id="uncertainty-re-planning-and-value-of-information" class="level2">
+<h2 class="anchored" data-anchor-id="uncertainty-re-planning-and-value-of-information">Uncertainty, re-planning and value of information</h2>
+<p>The reading behind modules C3, C4 and C5.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Rockafellar RT, Uryasev S (2000). <a href="https://doi.org/10.21314/JOR.2000.038"><em>Optimization of conditional value-at-risk</em></a>. Journal of Risk.</span><span class="mip-why">The source of the linear formulation of 'average of the worst cases' used in module C3. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>, <a href="../04_labs/d07-scenarios-cvar.html" title="Scenarios and CVaR">D7</a>.</span></li>
+<li><span class="mip-ref">Bertsimas D, Sim M (2004). <a href="https://doi.org/10.1287/opre.1030.0065"><em>The price of robustness</em></a>. Operations Research.</span><span class="mip-why">Protection against the worst case without assuming that everything goes wrong at once. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>.</span></li>
+<li><span class="mip-ref">Smith JE, Winkler RL (2006). <a href="https://doi.org/10.1287/mnsc.1050.0451"><em>The optimizer's curse: skepticism and postdecision surprise in decision analysis</em></a>. Management Science.</span><span class="mip-why">Why the option an optimiser picks tends to disappoint, and how to correct for it. Cited in <a href="../01_orientation/a02-pros-and-cons.html" title="Pros, cons, and when not to use it">A2</a>, <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>, <a href="../03_practice/c06-benefit-numbers.html" title="Where benefit numbers come from">C6</a>.</span></li>
+<li><span class="mip-ref">Regan HM, Ben-Haim Y, Langford B, Wilson WG, Lundberg P, Andelman SJ, Burgman MA (2005). <a href="https://doi.org/10.1890/03-5419"><em>Robust decision-making under severe uncertainty for conservation management</em></a>. Ecological Applications.</span><span class="mip-why">Asks how wrong the numbers can be before the preferred action changes, for a rhino management decision. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>.</span></li>
+<li><span class="mip-ref">Moilanen A, Runge MC, Elith J, Tyre A, Carmel Y, Fegraus E, Wintle BA, Burgman M, Ben-Haim Y (2006). <a href="https://doi.org/10.1016/j.ecolmodel.2006.07.004"><em>Planning for robust reserve networks using uncertainty analysis</em></a>. Ecological Modelling.</span><span class="mip-why">The same robustness question asked of a reserve network built from uncertain species models. Cited in <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>, <a href="../03_practice/c06-benefit-numbers.html" title="Where benefit numbers come from">C6</a>.</span></li>
+<li><span class="mip-ref">Elmachtoub AN, Grigas P (2022). <a href="https://doi.org/10.1287/mnsc.2020.3922"><em>Smart "Predict, then Optimize"</em></a>. Management Science.</span><span class="mip-why">Training prediction models on the quality of the decisions they lead to; works with mixed-integer problems that have a linear objective. Cited in <a href="../03_practice/c06-benefit-numbers.html" title="Where benefit numbers come from">C6</a>.</span></li>
+<li><span class="mip-ref">Markowitz HM (1952). <a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x"><em>Portfolio Selection</em></a>. The Journal of Finance.</span><span class="mip-why">The 1952 article on portfolio selection that module B10 builds on. B10 links a published summary of what it showed. Cited in <a href="../02_theory/b10-portfolio.html" title="Portfolio theory">B10</a>.</span></li>
+<li><span class="mip-ref">Ando AW, Mallory ML (2012). <a href="https://doi.org/10.1073/pnas.1114653109"><em>Optimal portfolio design to reduce climate-related conservation uncertainty in the Prairie Pothole Region</em></a>. Proceedings of the National Academy of Sciences.</span><span class="mip-why">Portfolio theory from finance applied to where to conserve wetlands under an uncertain climate. Cited in <a href="../02_theory/b09-quadratic.html" title="Quadratic programming">B9</a>, <a href="../02_theory/b10-portfolio.html" title="Portfolio theory">B10</a>, <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>.</span></li>
+<li><span class="mip-ref">Runting RK, Beyer HL, Dujardin Y, Lovelock CE, Bryan BA, Rhodes JR (2018). <a href="https://doi.org/10.1111/1365-2664.13190"><em>Reducing risk in reserve selection using Modern Portfolio Theory: coastal planning under sea-level rise</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Risk-sensitive selection of individual sites, with connectivity, solved as an optimisation. Cited in <a href="../02_theory/b09-quadratic.html" title="Quadratic programming">B9</a>, <a href="../02_theory/b10-portfolio.html" title="Portfolio theory">B10</a>, <a href="../03_practice/c03-uncertainty.html" title="Carrying uncertainty through">C3</a>.</span></li>
+<li><span class="mip-ref">Sethi S, Sorger G (1991). <a href="https://doi.org/10.1007/BF02283607"><em>A theory of rolling horizon decision making</em></a>. Annals of Operations Research.</span><span class="mip-why">The formal account of planning ahead, acting on the first step, and planning again. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">McCarthy MA, Possingham HP (2007). <a href="https://doi.org/10.1111/j.1523-1739.2007.00677.x"><em>Active adaptive management for conservation</em></a>. Conservation Biology.</span><span class="mip-why">Planning to learn, on a two-option problem close to the one in module C4, applied to revegetation in Melbourne. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Wilson KA, McBride MF, Bode M, Possingham HP (2006). <a href="https://doi.org/10.1038/nature04366"><em>Prioritizing global conservation efforts</em></a>. Nature.</span><span class="mip-why">Conservation spending treated as a sequence of decisions through time. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Rist L, Campbell BM, Frost P (2013). <a href="https://doi.org/10.1017/S0376892912000240"><em>Adaptive management: where are we now?</em></a> Environmental Conservation.</span><span class="mip-why">A sober review of what adaptive management has, and has not, been shown to deliver. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Cook CN, de Bie K, Keith DA, Addison PFE (2016). <a href="https://doi.org/10.1016/j.biocon.2015.12.024"><em>Decision triggers are a critical part of evidence-based conservation</em></a>. Biological Conservation.</span><span class="mip-why">Thresholds that trigger action when crossed, as the link between monitoring evidence and management decisions. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Marescot L, Chapron G, Chadès I, Fackler PL, Duchamp C, Marboutin E, Gimenez O (2013). <a href="https://doi.org/10.1111/2041-210X.12082"><em>Complex decisions made simple: a primer on stochastic dynamic programming</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">How to compute the best action for every situation in advance, taught from the beginning. Cited in <a href="../01_orientation/a01-predicting-vs-deciding.html" title="Predicting versus deciding">A1</a>, <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Runge MC, Converse SJ, Lyons JE (2011). <a href="https://doi.org/10.1016/j.biocon.2010.12.020"><em>Which uncertainty? Using expert elicitation and expected value of information to design an adaptive program</em></a>. Biological Conservation.</span><span class="mip-why">Ranks uncertainties by what resolving each would be worth, to design an adaptive programme for whooping cranes. Cited in <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>.</span></li>
+<li><span class="mip-ref">Moore JL, Runge MC (2012). <a href="https://doi.org/10.1111/j.1523-1739.2012.01907.x"><em>Combining structured decision making and value-of-information analyses to identify robust management strategies</em></a>. Conservation Biology.</span><span class="mip-why">A case where resolving the uncertainty would not have changed the decision, from alpine Victoria. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>.</span></li>
+<li><span class="mip-ref">Maxwell SL, Rhodes JR, Runge MC, Possingham HP, Ng CF, McDonald-Madden E (2015). <a href="https://doi.org/10.1111/1365-2664.12373"><em>How much is new information worth? Evaluating the financial benefit of resolving management uncertainty</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Value of information expressed as a share of the management budget. Cited in <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>.</span></li>
+<li><span class="mip-ref">Bolam FC, Grainger MJ, Mengersen KL, Stewart GB, Sutherland WJ, Runge MC, McGowan PJK (2019). <a href="https://doi.org/10.1111/brv.12471"><em>Using the value of information to improve conservation decision making</em></a>. Biological Reviews.</span><span class="mip-why">A review of how the method has been used in conservation, with proposed reporting standards. Cited in <a href="../03_practice/c05-value-of-information.html" title="Value of information">C5</a>.</span></li>
+<li><span class="mip-ref">Rhodes JR and colleagues (2022). <a href="https://doi.org/10.1016/j.oneear.2022.05.010"><em>Flexible conservation decisions for climate adaptation</em></a>. One Earth.</span><span class="mip-why">Three types of flexibility to build into conservation plans, procedural, resource and action, linked to climate risks and to the steps of decision-making. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Williams BK, Brown ED (2022). <a href="https://doi.org/10.1002/ece3.9197"><em>Partial observability and management of ecological systems</em></a>. Ecology and Evolution.</span><span class="mip-why">A review, for practising ecologists, of decisions taken when the state of a system is seen only through imperfect monitoring. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Lapeyrolerie M, Chapman M, Norman K, Boettiger C (2022). <a href="https://doi.org/10.1111/2041-210x.13954"><em>Deep reinforcement learning for conservation decisions</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">Deep reinforcement learning tried on fishing quotas and an ecological tipping point, with annotated code and a frank account of what it costs. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Chapman M, Xu L, Lapeyrolerie M, Boettiger C (2023). <a href="https://doi.org/10.1098/rstb.2022.0195"><em>Bridging adaptive management and reinforcement learning for more robust decisions</em></a>. Philosophical Transactions of the Royal Society B.</span><span class="mip-why">Where reinforcement learning could improve adaptive-management decisions, and the technical and social issues it raises. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Cho FHT, Williams BA, Archibald CL, Brazill-Boast J, Drielsma M, Lunney D, Rhodes JR (2025). <a href="https://doi.org/10.1111/conl.13084"><em>Flexible Climate Adaptation Can Substantially Reduce Conservation Costs and Mitigate Risk</em></a>. Conservation Letters.</span><span class="mip-why">Valuing the option to delay investment in koala habitat: strategic delays lowered climate risk without raising the cost. Cited in <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Bach A, Minderman J, Bunnefeld N, Mill AC, Duthie AB (2022). <a href="https://doi.org/10.5751/es-13341-270303"><em>Intervene or wait? A model evaluating the timing of intervention in conservation conflicts adaptive management under uncertainty</em></a>. Ecology and Society.</span><span class="mip-why">Intervening only when monitoring predicted it was needed did at least as well as intervening at every opportunity, and saved resources. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Vogelsang L, Weikard H-P, van Loon-Steensma JM, Bednar-Friedl B (2023). <a href="https://doi.org/10.1016/j.wre.2023.100224"><em>Assessing the cost-effectiveness of Nature-based Solutions under climate change uncertainty and learning</em></a>. Water Resources and Economics.</span><span class="mip-why">A real options model of when to invest while learning about climate change, in which flexibility pays most when damages are low and learning is quick. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Waring T, Somers VLJ, McCarthy MA, Baker CM (2024). <a href="https://doi.org/10.1111/2041-210x.14374"><em>When to monitor or control: Informed invasive species management using a partially observable Markov decision process (POMDP) framework</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">Choosing between monitoring and controlling an invasive ant, with each decision resting on the estimate of abundance and its uncertainty. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Liberati MR, Rittenhouse CD, Vokoun JC (2024). <a href="https://doi.org/10.1002/jwmg.22582"><em>Making decisions under demographic, management, and monitoring uncertainty with value of information</em></a>. Journal of Wildlife Management.</span><span class="mip-why">Value of information for New England cottontail management, including the parameter thresholds at which the best decision would change. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Pascal LV, Chadès I, Adams MP, Helmstedt KJ (2026). <a href="https://doi.org/10.64898/2026.01.19.699800"><em>When should we use non-stationary adaptive management? A value of information analysis</em></a>. bioRxiv (preprint, not peer reviewed).</span><span class="mip-why">A preprint that uses value of information to decide when a changing system must be modelled as changing and when a simpler model will do. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>, <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Hilton M, Walsh JC, Maloney RF, Hansen NA, Cook CN (2023). <a href="https://doi.org/10.1111/1365-2664.14477"><em>The value of capturing diverse perspectives when setting decision triggers for threatened species management</em></a>. Journal of Applied Ecology.</span><span class="mip-why">A structured, Delphi-style way for a management team to set decision triggers together. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Willacy RJ, Legge S, McDonald-Madden E (2025). <a href="https://doi.org/10.1111/1365-2664.14878"><em>Act for the best, prepare for the worst—Defining strategic mesopredator triggers that safeguard apex predator eradication benefits</em></a>. Journal of Applied Ecology.</span><span class="mip-why">A decision trigger set from population viability analysis: the level of rat nest predation at which a seabird would decline. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>.</span></li>
+<li><span class="mip-ref">Leys J, McDonald SE, Murphy SR, Turnbull GL, Harden S (2026). <a href="https://doi.org/10.1071/rj25051"><em>Land degradation decision trigger points to minimise soil erosion in rangelands</em></a>. The Rangeland Journal.</span><span class="mip-why">Trigger points that warn four to eight months ahead that ground cover will fall below its benchmark. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>.</span></li>
+<li><span class="mip-ref">Mayfield HJ and colleagues (2026). <a href="https://doi.org/10.1111/cobi.70348"><em>Evaluating a structured expert elicitation approach for adaptive conservation management based on lessons from five years in practice</em></a>. Conservation Biology.</span><span class="mip-why">Six species plans compared with what happened five years later, a rare check of predictions against outcomes. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>, <a href="../05_pipelines/e06-accountable-models.html" title="Accountable models">E6</a>.</span></li>
+<li><span class="mip-ref">Dai X, Webb JA, Horne A, Rumpff L, Palmer MA (2025). <a href="https://doi.org/10.1016/j.jenvman.2024.123694"><em>Linking the multiple types of monitoring to the adaptive management cycle to support environmental flows</em></a>. Journal of Environmental Management.</span><span class="mip-why">A double-loop framework for moving monitoring effort on as questions are answered, shown for golden perch and environmental flows. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Post van der Burg M, Colvin ME (2024). <a href="https://doi.org/10.3133/ofr20241020"><em>Using structured decision making to assess management alternatives to inform the 2024 update of the Minnesota Invasive Carp Action Plan</em></a>. U.S. Geological Survey Open-File Report.</span><span class="mip-why">The structured decision process behind the update of a state's invasive species plan. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Luhede A, Verma P, Upmann T (2025). <a href="https://doi.org/10.1016/j.envsci.2025.104164"><em>Value of Information analysis for marine conservation decision making</em></a>. Environmental Science &amp; Policy.</span><span class="mip-why">The first comprehensive review of value of information in marine conservation, with the gaps it found. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Botelho LL, Jeynes-Smith C, Vollert SA, Bode M (2025). <a href="https://doi.org/10.1111/ele.70034"><em>Calibrated Ecosystem Models Cannot Predict the Consequences of Conservation Management Decisions</em></a>. Ecology Letters.</span><span class="mip-why">Models that fitted 110 experimental ecosystems well still predicted the effects of management poorly. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>.</span></li>
+<li><span class="mip-ref">Beher J, Treml EA, Wintle BA (2024). <a href="https://doi.org/10.1111/csp2.13170"><em>10 years of decision-making for biodiversity conservation actions: A systematic literature review</em></a>. Conservation Science and Practice.</span><span class="mip-why">How often published conservation decisions from 2009 to 2018 used the five elements of good decision-making. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Miller BW, Eaton MJ, Symstad AJ, Schuurman GW, Rangwala I, Travis WR (2023). <a href="https://doi.org/10.1016/j.biocon.2023.110275"><em>Scenario-Based Decision Analysis: Integrated scenario planning and structured decision making for resource management under climate change</em></a>. Biological Conservation.</span><span class="mip-why">Joins scenario planning and structured decision making into one framework for decisions under climate change. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Rutschmann A and colleagues (2025). <a href="https://doi.org/10.1111/gcb.70293"><em>Robust Conservation Planning for Biodiversity Under Climate Change Uncertainty</em></a>. Global Change Biology.</span><span class="mip-why">A conceptual study bringing robust decision making to conservation: five strategies stress-tested across hundreds of futures. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Ben-Haim Y (2023). <a href="https://doi.org/10.1111/cobi.14164"><em>Managing uncertainty in decision-making for conservation science</em></a>. Conservation Biology.</span><span class="mip-why">Info-gap theory for conservation: make robustness the goal and ask only that the outcome be good enough. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Conradt J, Funk S, Sguotti C, Voss R, Blenckner T, Möllmann C (2024). <a href="https://doi.org/10.1038/s41598-024-68006-5"><em>Robust fisheries management strategies under deep uncertainty</em></a>. Scientific Reports.</span><span class="mip-why">Robust decision making for North Sea cod across 40,000 combinations of futures, finding no fully robust strategy. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Siegel K, Dee LE (2025). <a href="https://doi.org/10.1111/ele.70053"><em>Foundations and Future Directions for Causal Inference in Ecological Research</em></a>. Ecology Letters.</span><span class="mip-why">The frameworks of counterfactual causal inference introduced for ecologists, with designs, assumptions and the trade-off between internal and external validity. Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>.</span></li>
+<li><span class="mip-ref">Byrnes JEK, Dee LE (2025). <a href="https://doi.org/10.1111/ele.70023"><em>Causal Inference With Observational Data and Unobserved Confounding Variables</em></a>. Ecology Letters.</span><span class="mip-why">Causal diagrams with nested sampling and statistical designs to reduce omitted variable bias, with an example in which common mixed models gave incorrect inferences. Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>.</span></li>
+<li><span class="mip-ref">Van Cleemput E, Adler PB, Suding KN, Rebelo AJ, Poulter B, Dee LE (2025). <a href="https://doi.org/10.1016/j.tree.2024.09.006"><em>Scaling-up ecological understanding with remote sensing and causal inference</em></a>. Trends in Ecology &amp; Evolution.</span><span class="mip-why">Listed by its title: how remote sensing and causal inference together could take ecological understanding to larger scales (no abstract was available to check). Cited in <a href="../03_practice/c13-effects-of-actions.html" title="Effects of actions">C13</a>.</span></li>
+<li><span class="mip-ref">Ulvdal P, Rönnqvist M, Ståhl G, Eriksson LO, Sängstuvall L, Öhman K (2026). <a href="https://doi.org/10.1080/02827581.2026.2672350"><em>Enabling stochastic programming for improved forest planning under uncertainty: moving from theory to practice</em></a>. Scandinavian Journal of Forest Research.</span><span class="mip-why">Stochastic programming added to a forest decision support system: at least 2 per cent more expected net present value, and users who asked for simpler presentation of settings and results. Cited in <a href="../02_theory/b13-stochastic-programming.html" title="Stochastic programming">B13</a>, <a href="../04_labs/d08-rolling.html" title="Rolling re-optimisation">D8</a>, <a href="../05_pipelines/e01-one-pipeline.html" title="One pipeline, many fields">E1</a>, <a href="../05_pipelines/e05-tools-with-users.html" title="Tools built with their users">E5</a>.</span></li>
+<li><span class="mip-ref">Nahorna O, Noordermeer L, Gobakken T, Eyvindson K (2024). <a href="https://doi.org/10.1139/cjfr-2023-0218"><em>Assessing the importance of detailed forest inventory information using stochastic programming</em></a>. Canadian Journal of Forest Research.</span><span class="mip-why">The value of information of four airborne laser scanning inventories, measured with a stochastic programme that trades net present value against the risk of missing income targets. Cited in <a href="../02_theory/b13-stochastic-programming.html" title="Stochastic programming">B13</a>, <a href="../04_labs/d07-scenarios-cvar.html" title="Scenarios and CVaR">D7</a>.</span></li>
+<li><span class="mip-ref">Eyvindson K, Kangas A, Nahorna O, Hunault-Fontbonne J, Potterf M (2024). <a href="https://doi.org/10.14214/sf.23044"><em>Integrating wind disturbances into forest planning: a stochastic programming approach</em></a>. Silva Fennica.</span><span class="mip-why">Wind risk in stochastic forest planning: misjudging it mattered little for net present value and a great deal for an even flow of income. Cited in <a href="../02_theory/b13-stochastic-programming.html" title="Stochastic programming">B13</a>, <a href="../04_labs/d07-scenarios-cvar.html" title="Scenarios and CVaR">D7</a>.</span></li>
+<li><span class="mip-ref">Gomes RLPS, Neves-Moreira F, Soares RFF, Amorim PS, Homayouni SM (2026). <a href="https://doi.org/10.1016/j.tfp.2026.101237"><em>Risk-aware planning of forest-to-bioenergy supply chains under wildfire disturbance</em></a>. Trees, Forests and People.</span><span class="mip-why">Wildfire scenarios from a fire simulator, clustered, inside a two-stage stochastic model with CVaR that achieved the lowest total cost while processing all biomass in the most severe scenarios. Cited in <a href="../04_labs/d07-scenarios-cvar.html" title="Scenarios and CVaR">D7</a>.</span></li>
+<li><span class="mip-ref">Kaurila K, Kuningas S, Lappalainen A, Vanhatalo J (2026). <a href="https://doi.org/10.1002/ecog.08173"><em>Species distribution modeling with expert elicitation and Bayesian calibration</em></a>. Ecography.</span><span class="mip-why">Experts' maps treated as data in a Bayesian model that estimates each expert's reliability and bias; the experts helped, and their skill and bias varied considerably. Cited in <a href="../03_practice/c14-who-decides.html" title="Who decides">C14</a>.</span></li>
+<li><span class="mip-ref">Sorel MH, Zabel RW, Murdoch AR, Converse SJ (2026). <a href="https://doi.org/10.1111/csp2.70309"><em>Management strategy evaluation for salmon habitat restoration and hatchery supplementation</em></a>. Conservation Science and Practice.</span><span class="mip-why">Restoration and hatchery actions for endangered Chinook salmon compared by simulation against recovery objectives, with compounding benefits and a marginal benefit that falls. Cited in <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>, <a href="../05_pipelines/e01-one-pipeline.html" title="One pipeline, many fields">E1</a>.</span></li>
+<li><span class="mip-ref">Spence MA (2025). <a href="https://doi.org/10.1139/cjfas-2024-0191"><em>Using history matching to speed up management strategy evaluation grid searches</em></a>. Canadian Journal of Fisheries and Aquatic Sciences.</span><span class="mip-why">An emulator that rules out settings of a harvest control rule early, finding the best setting after evaluating about a tenth of the grid. Cited in <a href="../03_practice/c12-testing-rules.html" title="Testing re-planning rules">C12</a>.</span></li>
+<li><span class="mip-ref">Höhl A and colleagues (2024). <a href="https://doi.org/10.1109/mgrs.2024.3467001"><em>Opening the Black Box: A systematic review on explainable artificial intelligence in remote sensing</em></a>. IEEE Geoscience and Remote Sensing Magazine.</span><span class="mip-why">A systematic review of explainable-AI methods applied to the machine-learning models used in remote sensing, their findings, how they are evaluated, and the open challenges. Cited in <a href="../05_pipelines/e03-ai-in-the-pipeline.html" title="AI in the pipeline">E3</a>.</span></li>
+<li><span class="mip-ref">Atolagbe B, McNeil S (2026). <a href="https://doi.org/10.1177/03611981251378491"><em>What Do Local and Global Sensitivity Analyses Tell Agencies about Asset Management Decision Support Tools?</em></a> Transportation Research Record: Journal of the Transportation Research Board.</span><span class="mip-why">Local and Sobol sensitivity analysis of a highway maintenance decision support tool, with a guide for using sensitivity analysis in practice. Cited in <a href="../04_labs/d06-sweeps.html" title="Sensitivity sweeps that finish">D6</a>.</span></li>
+<li><span class="mip-ref">Rullens V and colleagues (2024). <a href="https://doi.org/10.1111/ddi.13823"><em>Accounting for uncertainty in marine ecosystem service predictions for spatial prioritisation</em></a>. Diversity and Distributions.</span><span class="mip-why">Uncertainty in marine ecosystem-service models carried into prioritisation with Zonation: a robust top 30 per cent of areas, with shifts in the top 5 and 10 per cent. Cited in <a href="../04_labs/d06-sweeps.html" title="Sensitivity sweeps that finish">D6</a>.</span></li>
+<li><span class="mip-ref">Holdorf J, Roberts M, Diaz-Rainey I, Brown C (2026). <a href="https://doi.org/10.1111/rec.70261"><em>Adaptive temporal optimization of restoration investments with blue carbon returns and climate risks</em></a>. Restoration Ecology.</span><span class="mip-why">Value iteration for year-by-year investment in mangrove restoration over 25 years, with carbon-market returns and cyclones; investing adaptively beat investing everything up front. Cited in <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Cho C, Brown Z, Kling D, Gatiboni L, Baker J (2026). <a href="https://doi.org/10.1002/ajae.70095"><em>Evaluating optimal farm management of phosphorus fertilizer inputs with partial observability of legacy soil stocks</em></a>. American Journal of Agricultural Economics.</span><span class="mip-why">A partially observable Markov decision process for a farm's fertiliser and its costly soil tests, built from a decade of corn trials in North Carolina: testing was worth most when soil phosphorus was low. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Montealegre-Mora F, Boettiger C, Walters CJ, Cahill CL (2025). <a href="https://doi.org/10.1111/faf.70013"><em>Using Machine Learning to Inform Harvest Control Rule Design in Complex Fishery Settings</em></a>. Fish and Fisheries.</span><span class="mip-why">Reinforcement learning and Bayesian optimisation for walleye harvest rules in Alberta: optimised rules gained considerably, yet simple rules found by dynamic programming decades ago did as well as the complex learned ones. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Rubenstein M, Berl R, Chadès I, Epanchin-Niell R, Morelli T, Runge M (2026). <a href="https://doi.org/10.1111/cobi.70393"><em>Cognitive and institutional barriers to effective natural resource management under global change</em></a>. Conservation Biology.</span><span class="mip-why">Decisions whose best action depends on when they are made: in a land-acquisition model, time-dependent and non-stationary models raised conservation value, and more so the more the system changed. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Bwambale E and colleagues (2025). <a href="https://doi.org/10.1016/j.atech.2024.100716"><em>A review of model predictive control in precision agriculture</em></a>. Smart Agricultural Technology.</span><span class="mip-why">A review of model predictive control, the control-engineering name for a rolling horizon, in precision agriculture.</span></li>
+<li><span class="mip-ref">Balderas J, Chen D, Huang Y, Wang L, Li R (2025). <a href="https://doi.org/10.1016/j.atech.2025.100853"><em>A comparative study of deep reinforcement learning for crop production management</em></a>. Smart Agricultural Technology.</span><span class="mip-why">Two deep reinforcement-learning methods, with default settings, set against fixed schedules in a maize crop simulator: each beat the other on some tasks, and with fertiliser and water managed together a fixed schedule did best (figures from the preprint). Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Chadès I, Pascal L, Nicol S, Fletcher C, Ferrer-Mestres J (2021). <a href="https://doi.org/10.1111/2041-210X.13692"><em>A primer on partially observable Markov decision processes (POMDPs)</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">A primer for ecologists, for systems whose state is imperfectly detected and for systems whose dynamics are unknown, with a typology of cases and a repository of problems. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Watkins CJCH, Dayan P (1992). <a href="https://doi.org/10.1007/BF00992698"><em>Q-learning</em></a>. Machine Learning.</span><span class="mip-why">An older paper, kept because lab D10 relies on its result: tabular Q-learning reaches the optimal action values with probability 1 when every action is tried in every state infinitely often and the step sizes shrink in the right way. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>, <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Williams BK, Brown ED (2023). <a href="https://doi.org/10.1002/ece3.10052"><em>Four conservation challenges and a synthesis</em></a>. Ecology and Evolution.</span><span class="mip-why">One Markov framework, with its Bellman equations, for four conservation problems: predicting consequences, not knowing how the system works, not seeing its state, and a system that changes. Cited in <a href="../04_labs/d10-decision-loops.html" title="Three decision loops">D10</a>.</span></li>
+<li><span class="mip-ref">Wang J, Song X, Yousefi R, Jiang Z (2025). <a href="https://doi.org/10.1287/mnsc.2023.01753"><em>Optimal learning and management of threatened species</em></a>. Management Science.</span><span class="mip-why">A POMDP with unknown parameters that sets survey and protection effort together, reduced to a low-dimensional belief, with a near-optimal policy that carries a performance guarantee; applied to the Hainan gibbon. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>.</span></li>
+<li><span class="mip-ref">Wang Z, Xiao S, Li J, Wang J (2026). <a href="https://doi.org/10.1038/s41598-026-57117-w"><em>Learning-based agricultural management in partially observable environments subject to climate variability</em></a>. Scientific Reports.</span><span class="mip-why">Deep reinforcement learning with recurrent networks, trained in the Gym-DSSAT crop simulator to manage nitrogen for corn in Iowa, comparing partially and fully observed formulations. Cited in <a href="../02_theory/b16-reinforcement-learning.html" title="Reinforcement learning">B16</a>.</span></li>
+<li><span class="mip-ref">Manne AS (1960). <a href="https://doi.org/10.1287/mnsc.6.3.259"><em>Linear programming and sequential decisions</em></a>. Management Science.</span><span class="mip-why">An older paper, kept because module B14's linear programme of a Markov decision process goes back to it. Cited in <a href="../02_theory/b14-markov-decision-processes.html" title="Markov decision processes">B14</a>.</span></li>
+<li><span class="mip-ref">Chadès I, McDonald-Madden E, McCarthy MA, Wintle B, Linkie M, Possingham HP (2008). <a href="https://doi.org/10.1073/pnas.0805265105"><em>When to stop managing or surveying cryptic threatened species</em></a>. Proceedings of the National Academy of Sciences.</span><span class="mip-why">An older paper, kept because it posed the question module B15's hidden site echoes: whether to manage, survey or stop when a species may be present but unseen. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>.</span></li>
+<li><span class="mip-ref">Kurniawati H, Hsu D, Lee WS (2008). <a href="https://doi.org/10.15607/RSS.2008.IV.009"><em>SARSOP: efficient point-based POMDP planning by approximating optimally reachable belief spaces</em></a>. Robotics: Science and Systems IV.</span><span class="mip-why">An older paper, kept because it introduced SARSOP, the point-based POMDP solver that the R package sarsop binds.</span></li>
+<li><span class="mip-ref">Ong SCW, Png SW, Hsu D, Lee WS (2010). <a href="https://doi.org/10.1177/0278364910369861"><em>Planning under uncertainty for robotic tasks with mixed observability</em></a>. The International Journal of Robotics Research.</span><span class="mip-why">An older paper, kept because it named mixed observability: problems in which part of the state is seen and part is hidden.</span></li>
+<li><span class="mip-ref">Kaelbling LP, Littman ML, Cassandra AR (1998). <a href="https://doi.org/10.1016/S0004-3702(98)00023-X"><em>Planning and acting in partially observable stochastic domains</em></a>. Artificial Intelligence.</span><span class="mip-why">An older paper, kept because it is the standard introduction to POMDPs and their exact solution in artificial intelligence.</span></li>
+<li><span class="mip-ref">Mnih V and colleagues (2015). <a href="https://doi.org/10.1038/nature14236"><em>Human-level control through deep reinforcement learning</em></a>. Nature.</span><span class="mip-why">An older paper, kept because its deep Q-network started deep reinforcement learning as it is used today.</span></li>
+<li><span class="mip-ref">Sunkara SV, Herman JD, Giuliani M (2026). <a href="https://doi.org/10.1029/2025WR040531"><em>Adaptation Triggers and Indicator Interpretability for Dynamic Reoptimization of Reservoir Control Policies Under Climate Change</em></a>. Water Resources Research.</span><span class="mip-why">Re-optimising a reservoir's operating policy when observed indicators cross optimised thresholds, instead of on a fixed schedule, tested on climate and land-use futures held out from training. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Canessa S and colleagues (2025). <a href="https://doi.org/10.1111/conl.13095"><em>Simulating Demography, Monitoring, and Management Decisions to Evaluate Adaptive Management Strategies for Endangered Species</em></a>. Conservation Letters.</span><span class="mip-why">Seven adaptive strategies for recovering the hihi across 13 New Zealand sites, written as decision rules and compared by simulation over 20 years: riskier strategies that removed food to learn did not repay their short-term costs. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Vollset KW and colleagues (2026). <a href="https://doi.org/10.1111/1365-2664.70630"><em>Implementing an adaptive management system for aquaculture environment interactions: Salmon lice and wild Atlantic salmon</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Norway's Traffic Light System, which lets farmed salmon biomass in each of 13 production areas rise, hold or fall by 6 per cent according to the estimated lice-induced mortality of wild salmon, described in a perspective drawing on its expert group's work. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Roux DJ, Kingsford RT, Cockburn J (2025). <a href="https://doi.org/10.1007/s00267-025-02272-5"><em>Strategic Adaptive Management for Transparency, Accountability and Learning: Insights from More Than a Quarter Century of Practice</em></a>. Environmental Management.</span><span class="mip-why">A case study, by its practitioners, of more than 25 years of Strategic Adaptive Management in South Africa's national parks and beyond, with its strengths and what proved too much, such as decision thresholds for many objectives at once. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Christensen EM, McGowan CP, Lawson AJ (2026). <a href="https://doi.org/10.1111/csp2.70421"><em>Using value of information in recovery planning for imperiled species</em></a>. Conservation Science and Practice.</span><span class="mip-why">Value of information in a case study the authors call hypothetical, for the alligator snapping turtle: resolving wide expert uncertainty about threats would improve the outcome by at most 6 per cent, because the choice of strategy was robust to it. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Siddig M, Song Y, Khademi A (2026). <a href="https://doi.org/10.1007/s10479-026-07289-5"><em>On choosing the number of look-ahead stages in the rolling-horizon procedure for multistage stochastic programming</em></a>. Annals of Operations Research.</span><span class="mip-why">How many stages each rolling-horizon plan should look ahead: a bound from a discounted infinite-horizon model and a rule learnt from the system's state, tested on hydro-thermal power planning. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+</ul>
+</section>
+<section id="maths-notation-and-reading-it-aloud" class="level2">
+<h2 class="anchored" data-anchor-id="maths-notation-and-reading-it-aloud">Maths, notation and reading it aloud</h2>
+<p>Companions to the three maths modules.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Scheinerman ER (2011). <a href="https://www.ams.jhu.edu/ers/books/mathematical-notation/"><em>Mathematical Notation: A Guide for Engineers and Scientists</em></a>. published by the author.</span><span class="mip-why">A short dictionary of symbols. Useful to keep beside you. Cited in <a href="../01_orientation/a03-maths-symbols.html" title="Maths toolkit 1: symbols, sums and sets">A3</a>, <a href="../01_orientation/a05-saying-it-aloud.html" title="Saying it aloud">A5</a>.</span></li>
+<li><span class="mip-ref">Chang LA (1983). <a href="https://www.osti.gov/biblio/5792874"><em>Handbook for Spoken Mathematics (Larry's Speakeasy)</em></a>. Lawrence Livermore National Laboratory, technical report.</span><span class="mip-why">Standard spoken forms for written mathematical expressions. The OSTI record has no digital copy of the report. Cited in <a href="../01_orientation/a05-saying-it-aloud.html" title="Saying it aloud">A5</a>.</span></li>
+<li><span class="mip-ref">Strang G (2016). <a href="https://math.mit.edu/~gs/linearalgebra/ila5/indexila5.html"><em>Introduction to Linear Algebra, fifth edition</em></a>. Wellesley-Cambridge Press.</span><span class="mip-why">Strang's textbook. The free MIT lectures listed under courses below follow it. Cited in <a href="../01_orientation/a04-maths-matrices.html" title="Maths toolkit 2: vectors and matrices">A4</a>.</span></li>
+</ul>
+</section>
+<section id="courses-tutorials-and-software" class="level2">
+<h2 class="anchored" data-anchor-id="courses-tutorials-and-software">Courses, tutorials and software</h2>
+<p>Things to work through, not only to read.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">The prioritizr developers. <a href="https://prioritizr.net"><em>prioritizr documentation and tutorials</em></a>. package website.</span><span class="mip-why">Step-by-step tutorials for the package, including articles on solver benchmarks and on how the data are laid out. Cited in <a href="../02_theory/b01-anatomy.html" title="Anatomy of a model">B1</a>, <a href="../02_theory/b07-formulation.html" title="Formulation">B7</a>, <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>, <a href="../03_practice/c00-gallery.html" title="Use-case gallery">C0</a>, <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../03_practice/c07-spatial-structure.html" title="Spatial structure">C7</a>, <a href="../03_practice/c15-choosing-a-model.html" title="Which model should I build?">C15</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">The highs package authors. <a href="https://cran.r-project.org/package=highs"><em>highs: 'HiGHS' optimization solver (R package)</em></a>. CRAN.</span><span class="mip-why">The open-source solver interface used for every number in this course. Cited in <a href="../02_theory/b01-anatomy.html" title="Anatomy of a model">B1</a>, <a href="../02_theory/b03-shadow-prices.html" title="Shadow prices">B3</a>, <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d08-rolling.html" title="Rolling re-optimisation">D8</a>.</span></li>
+<li><span class="mip-ref">The ompr package author. <a href="https://dirkschumacher.github.io/ompr/"><em>ompr: Model and Solve Mixed Integer Linear Programs (R package documentation)</em></a>. package website.</span><span class="mip-why">An R package for writing a model as formulas. Its front page builds a knapsack and a bin-packing model. Used as the second route in lab D1. Cited in <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d03-coffee-landscape.html" title="A toy coffee landscape, from scratch">D3</a>.</span></li>
+<li><span class="mip-ref">Theußl S, Schwendinger F, Hornik K (2020). <a href="https://doi.org/10.18637/jss.v094.i15"><em>ROI: An Extensible R Optimization Infrastructure</em></a>. Journal of Statistical Software.</span><span class="mip-why">The common interface through which R packages such as ompr reach many different solvers, described by its authors. Cited in <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>.</span></li>
+<li><span class="mip-ref">The HiGHS developers. <a href="https://ergo-code.github.io/HiGHS/dev/"><em>HiGHS documentation</em></a>. documentation website, linked from highs.dev.</span><span class="mip-why">The solver's own documentation, including the full list of options. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>, <a href="../02_theory/b09-quadratic.html" title="Quadratic programming">B9</a>, <a href="../04_labs/d01-three-ways.html" title="A first LP and MIP, three ways">D1</a>, <a href="../04_labs/d05-logs-gaps-time.html" title="Logs, gaps and time limits">D5</a>.</span></li>
+<li><span class="mip-ref">Orlin J (2013). <a href="https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/pages/lecture-notes/"><em>15.053 Optimization Methods in Management Science (lecture notes)</em></a>. MIT OpenCourseWare.</span><span class="mip-why">Free lecture notes from an undergraduate course, five of them on integer programming: formulations, branch and bound, and cutting planes. Cited in <a href="../02_theory/b04-integers.html" title="Why integers change everything">B4</a>, <a href="../02_theory/b07-formulation.html" title="Formulation">B7</a>.</span></li>
+<li><span class="mip-ref">Strang G (2011). <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"><em>18.06SC Linear Algebra (recorded lectures and problem sets)</em></a>. MIT OpenCourseWare.</span><span class="mip-why">Free lecture videos by Gilbert Strang, with problem-solving videos and problem sets, designed for independent study. Useful listening practice for spoken mathematics. Cited in <a href="../01_orientation/a04-maths-matrices.html" title="Maths toolkit 2: vectors and matrices">A4</a>, <a href="../01_orientation/a05-saying-it-aloud.html" title="Saying it aloud">A5</a>, <a href="../02_theory/b02-lp-geometry.html" title="The geometry of linear programming">B2</a>.</span></li>
+<li><span class="mip-ref">Gurobi Optimization. <a href="https://www.gurobi.com/resources/faq/mixed-integer-programming-mip"><em>Mixed-Integer Programming (MIP): The Complete FAQ Guide</em></a>. company website.</span><span class="mip-why">A solver vendor's plain description of branch-and-bound, cutting planes, presolve and heuristics. Cited in <a href="../02_theory/b05-branch-and-bound.html" title="Branch-and-bound">B5</a>, <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Ardron JA, Possingham HP, Klein CJ (editors) (2010). <a href="https://espace.library.uq.edu.au/view/UQ:aeb96f4"><em>Marxan Good Practices Handbook, version 2</em></a>. Pacific Marine Analysis and Research Association.</span><span class="mip-why">Written for Marxan. The Marxan team's own pages on targets and on planning units send readers to it. The link is a library record; it has no copy of the book. Cited in <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>, <a href="../03_practice/c02-reserve-selection.html" title="Reserve selection">C2</a>, <a href="../04_labs/d02-prioritizr.html" title="Reserve selection with prioritizr">D2</a>.</span></li>
+<li><span class="mip-ref">Williams BK, Szaro RC, Shapiro CD (2009). <a href="https://pubs.usgs.gov/publication/70194537"><em>Adaptive Management: The U.S. Department of the Interior Technical Guide</em></a>. US Department of the Interior, 72 pages.</span><span class="mip-why">A practical, free guide to setting up adaptive management: when it applies, and the steps. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Lovelace R, Nowosad J, Muenchow J (2025). <a href="https://r.geocompx.org"><em>Geocomputation with R, second edition</em></a>. CRC Press, free to read online.</span><span class="mip-why">The spatial data handling in R that comes before any optimisation: rasters, vectors, and getting layers onto one grid. Cited in <a href="../03_practice/c01-model-inputs.html" title="From spatial layers to model inputs">C1</a>.</span></li>
+<li><span class="mip-ref">Khan Academy. <a href="https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/a/review-summation-notation"><em>Summation notation (article and practice exercise)</em></a>. Khan Academy, in its AP Calculus AB course.</span><span class="mip-why">A short, free explanation of the sigma sign with an exercise, for anyone who wants more practice than module A3 gives. Cited in <a href="../01_orientation/a03-maths-symbols.html" title="Maths toolkit 1: symbols, sums and sets">A3</a>, <a href="../01_orientation/a04-maths-matrices.html" title="Maths toolkit 2: vectors and matrices">A4</a>.</span></li>
+<li><span class="mip-ref">3Blue1Brown. <a href="https://www.3blue1brown.com/topics/linear-algebra"><em>Linear Algebra (video lessons)</em></a>. 3blue1brown.com.</span><span class="mip-why">Short video lessons that build the pictures behind vectors and matrices, from 'Vectors, what even are they?' to 'Dot products and duality' and beyond. Cited in <a href="../01_orientation/a04-maths-matrices.html" title="Maths toolkit 2: vectors and matrices">A4</a>.</span></li>
+<li><span class="mip-ref">Landau WM. <a href="https://books.ropensci.org/targets/"><em>The targets R package user manual</em></a>. rOpenSci.</span><span class="mip-why">How to store results so that a sweep never solves the same model twice. Cited in <a href="../02_theory/b08-bottleneck.html" title="Why optimisation becomes the bottleneck">B8</a>.</span></li>
+<li><span class="mip-ref">Gurobi Optimization. <a href="https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html"><em>MIP logging (a section of the Gurobi Optimizer reference manual)</em></a>. docs.gurobi.com.</span><span class="mip-why">The commercial solver's own guide to its log, for when you read Gurobi logs in earnest. Cited in <a href="../02_theory/b06-solvers-and-logs.html" title="Cuts, presolve, and reading a solver log">B6</a>.</span></li>
+<li><span class="mip-ref">Justeau-Allaire D, Hanson JO, Lannuzel G, Vismara P, Lorca X, Birnbaum P (2023). <a href="https://doi.org/10.1111/rec.13910"><em>restoptr: an R package for ecological restoration planning</em></a>. Restoration Ecology.</span><span class="mip-why">An R package that uses constraint programming to plan restoration for connectivity and less fragmentation; CRAN archived it in June 2026, and module C11 says how to install it. Cited in <a href="../03_practice/c11-beyond-mip.html" title="Beyond MIP">C11</a>.</span></li>
+<li><span class="mip-ref">Hijmans RJ. <a href="https://rspatial.github.io/terra/"><em>terra: Spatial Data Analysis (R package documentation)</em></a>. R package website.</span><span class="mip-why">The reference for rasters in R: reading, aligning, reprojecting and summarising layers, as in lab D4.</span></li>
+<li><span class="mip-ref">Baston D. <a href="https://isciences.gitlab.io/exactextractr/"><em>exactextractr: Fast Extraction from Raster Datasets using Polygons (R package documentation)</em></a>. R package website.</span><span class="mip-why">How exact_extract() weights cells at polygon edges, and how to pass a summary function of your own.</span></li>
+<li><span class="mip-ref">Lu Q, Zhu L, Xu X, Whittle J, Zowghi D, Jacquet A (2024). <a href="https://doi.org/10.1145/3626234"><em>Responsible AI Pattern Catalogue: A Collection of Best Practices for AI Governance and Engineering</em></a>. ACM Computing Surveys.</span><span class="mip-why">Responsible-AI practices as patterns a team can adopt, grouped into governance, process and product patterns across the whole life cycle of a system. Cited in <a href="../05_pipelines/e01-one-pipeline.html" title="One pipeline, many fields">E1</a>, <a href="../05_pipelines/e06-accountable-models.html" title="Accountable models">E6</a>.</span></li>
+<li><span class="mip-ref">Iakovidis D, Gadanakis Y, Campos-Gonzalez J, Park J (2025). <a href="https://doi.org/10.1007/s10668-024-04743-x"><em>Optimising decision support tools for the agricultural sector</em></a>. Environment, Development and Sustainability.</span><span class="mip-why">What 29 farmers, advisors, officials and industry representatives asked of decision support tools: user-friendly interfaces, accurate and reliable data, flexibility, and training and support. Cited in <a href="../05_pipelines/e05-tools-with-users.html" title="Tools built with their users">E5</a>.</span></li>
+<li><span class="mip-ref">Surjanovic S, Bingham D. <a href="https://www.sfu.ca/~ssurjano/ishigami.html"><em>Ishigami function (Virtual Library of Simulation Experiments)</em></a>. Simon Fraser University.</span><span class="mip-why">The test function lab D6 uses to check its Sobol estimators, with its formula and exact indices. Cited in <a href="../04_labs/d06-sweeps.html" title="Sensitivity sweeps that finish">D6</a>.</span></li>
+<li><span class="mip-ref">Davis AJS and colleagues (2024). <a href="https://doi.org/10.3389/fevo.2024.1148895"><em>Reproducible WiSDM: a workflow for reproducible invasive alien species risk maps under climate change scenarios using standardized open data</em></a>. Frontiers in Ecology and Evolution.</span><span class="mip-why">A semi-automated, reproducible modelling workflow that saves every step, parameter and output in an R Markdown notebook and is usable with basic R. Cited in <a href="../05_pipelines/e02-research-software.html" title="Research software others can rerun">E2</a>.</span></li>
+<li><span class="mip-ref">Malik MAI, Carver JC, Eisty NU (2026). <a href="https://doi.org/10.1007/s10664-025-10785-0"><em>Peer code review in research software development: The research software engineer perspective</em></a>. Empirical Software Engineering.</span><span class="mip-why">Listed by its title: peer code review in research software, from the perspective of research software engineers (no abstract was available to check). Cited in <a href="../05_pipelines/e02-research-software.html" title="Research software others can rerun">E2</a>.</span></li>
+<li><span class="mip-ref">Cooper N, Clark AT, Lecomte N, Qiao H, Ellison AM (2024). <a href="https://doi.org/10.1111/2041-210x.14325"><em>Harnessing large language models for coding, teaching and inclusion to empower research in ecology and evolution</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">What language models can do for coding in ecology, where their code fails, and the journal's expectation that their use is stated and owned by the authors. Cited in <a href="../05_pipelines/e03-ai-in-the-pipeline.html" title="AI in the pipeline">E3</a>, <a href="../05_pipelines/e06-accountable-models.html" title="Accountable models">E6</a>.</span></li>
+<li><span class="mip-ref">Nie Q, Liu T (2026). <a href="https://doi.org/10.1016/j.jenvman.2025.128417"><em>Large language models for environmental modeling: Framework, capabilities, constraints</em></a>. Journal of Environmental Management.</span><span class="mip-why">Listed by its title: a framework for language models in environmental modelling, with their capabilities and constraints (no abstract was available to check). Cited in <a href="../05_pipelines/e03-ai-in-the-pipeline.html" title="AI in the pipeline">E3</a>.</span></li>
+<li><span class="mip-ref">The r-lib developers. <a href="https://usethis.r-lib.org/"><em>usethis, devtools, roxygen2 and testthat (R package documentation)</em></a>. r-lib.org.</span><span class="mip-why">The tools module E2 uses to turn functions into a tested, documented R package.</span></li>
+<li><span class="mip-ref">Torresani M and colleagues (2026). <a href="https://doi.org/10.1093/biosci/biag147"><em>Opening ecological data to reduce bias and strengthen AI in ecology</em></a>. BioScience.</span><span class="mip-why">What ecological AI studies should document (training data, coverage, intended use, known limitations, with model cards and datasheets), and why data should be open where possible and protected where necessary. Cited in <a href="../05_pipelines/e06-accountable-models.html" title="Accountable models">E6</a>.</span></li>
+<li><span class="mip-ref">Posit. <a href="https://shiny.posit.co/"><em>Shiny (documentation)</em></a>. shiny.posit.co.</span><span class="mip-why">The documentation of Shiny, which builds interactive web apps in R; module E5 shows the smallest useful app for lab D3's model. Cited in <a href="../05_pipelines/e05-tools-with-users.html" title="Tools built with their users">E5</a>.</span></li>
+<li><span class="mip-ref">Pascal LV, Memarzadeh M, Boettiger C, Lloyd H, Chadès I (2020). <a href="https://doi.org/10.1111/2041-210x.13501"><em>A Shiny R app to solve the problem of when to stop managing or surveying species under imperfect detection</em></a>. Methods in Ecology and Evolution.</span><span class="mip-why">An older paper, kept because it gives the manage, survey or stop problem as an R app. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>.</span></li>
+</ul>
+</section>
+<section id="choosing-a-model-module-c15" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-a-model-module-c15">Choosing a model (module C15)</h2>
+<p>The studies behind the model-choice chart of module C15, each checked on its abstract or text when the chart was made and against its DOI record since.</p>
+<ul class="mip-reading">
+<li><span class="mip-ref">Accarino G and colleagues (2025). <a href="https://doi.org/10.1016/j.ecoinf.2025.103368"><em>Improving oil slick trajectory simulations with Bayesian optimization</em></a>. Ecological Informatics.</span><span class="mip-why">Bayesian optimisation tuned an oil-spill model's physical parameters, raising its skill score from 7.97 to 20.66 per cent on average.</span></li>
+<li><span class="mip-ref">Eyvindson K, Strîmbu VF, Romeiro J, Eid T, Kangas A (2026). <a href="https://doi.org/10.1016/j.tfp.2026.101415"><em>Planning for bark beetle disturbance in production forests: A regional forest optimization case study in Norway</em></a>. Trees, Forests and People.</span><span class="mip-why">Deterministic, robust and stochastic plans compared for bark-beetle risk: little gain when only net present value mattered, much more reliable timber supply under the stochastic plan.</span></li>
+<li><span class="mip-ref">Fan L, Karimi N, Feylizadeh MR, Khorshidnia M, Li Y (2025). <a href="https://doi.org/10.1109/access.2025.3560778"><em>Location-Allocation of a Biorefinery Based on Linguistic Mixed Integer Nonlinear Mathematical Modeling</em></a>. IEEE Access.</span><span class="mip-why">A mixed integer nonlinear programme for locating a biorefinery, solved with a firefly algorithm and piecewise linearisation.</span></li>
+<li><span class="mip-ref">Fu A, Narasimhan B, Boyd S (2020). <a href="https://doi.org/10.18637/jss.v094.i14"><em>CVXR : An R Package for Disciplined Convex Optimization</em></a>. Journal of Statistical Software.</span><span class="mip-why">CVXR, which writes convex problems in R, verifies their convexity and passes them to a conic solver.</span></li>
+<li><span class="mip-ref">Füllner C, Rebennack S (2025). <a href="https://doi.org/10.1137/23m1575093"><em>Stochastic Dual Dynamic Programming and Its Variants: A Review</em></a>. SIAM Review.</span><span class="mip-why">A tutorial review of stochastic dual dynamic programming and its variants for large multistage stochastic programmes.</span></li>
+<li><span class="mip-ref">Hildemann M, Pludow AB, Murray AT, Pebesma E, Verstegen JA (2025). <a href="https://doi.org/10.18174/sesmo.18725"><em>Robust strategies for forest wildfire mitigation under uncertainty</em></a>. Socio-Environmental Systems Modelling.</span><span class="mip-why">Robust wildfire treatment plans built from what the optima of different scenarios share: 8.9 per cent more robust on average.</span></li>
+<li><span class="mip-ref">Krityakierne T, Sinpayak P, Khiripet N (2025). <a href="https://doi.org/10.1016/j.inpa.2024.04.005"><em>GIS spatial optimization for agricultural crop allocation using NSGA-II</em></a>. Information Processing in Agriculture.</span><span class="mip-why">NSGA-II with adapted operators for allocating crops in Chiang Mai under a budget and minimum production requirements.</span></li>
+<li><span class="mip-ref">Li X, Chen D, Yang C, Cao J (2025). <a href="https://doi.org/10.1016/j.ecolind.2025.113379"><em>Optimization of ecosystem services trade-offs based on NSGA-III and TOPSIS: A case study of the Lower Yellow River Region, China</em></a>. Ecological Indicators.</span><span class="mip-why">NSGA-III to find land-use configurations that balance five ecosystem services, then TOPSIS to choose among them.</span></li>
+<li><span class="mip-ref">Liu Y, Wang P, Coupland GT, Thomas ML, Zheng D, McKirdy SJ (2024). <a href="https://doi.org/10.1111/1365-2664.14762"><em>Cost‐effective portfolio allocation across quarantine, surveillance and eradication using info‐gap theory</em></a>. Journal of Applied Ecology.</span><span class="mip-why">Info-gap theory used to split a biosecurity budget robustly across quarantine, surveillance and eradication.</span></li>
+<li><span class="mip-ref">Nobre SR, McDill ME, Rodriguez LCE, Diaz-Balteiro L (2024). <a href="https://doi.org/10.3390/f15122236"><em>Reframing Forest Harvest Scheduling Models for Ecosystem Services Management</em></a>. Forests.</span><span class="mip-why">Three classic ways of writing forest harvest scheduling as a linear programme compared as ecosystem services are added: Model II solved fastest, and Model III was quickest to formulate.</span></li>
+<li><span class="mip-ref">Song Y, Maravelias CT (2026). <a href="https://doi.org/10.1287/ijoc.2024.0909"><em>Constructing Optimal Piecewise Quadratic Approximations for Enhancing Deterministic Global Optimization</em></a>. INFORMS Journal on Computing.</span><span class="mip-why">Piecewise quadratic approximations as an alternative to piecewise linear ones, which enlarge the model. Cited in <a href="../03_practice/c04-reoptimising.html" title="Re-optimising through time">C4</a>.</span></li>
+<li><span class="mip-ref">Stewart O, Bode M (2025). <a href="https://doi.org/10.3354/meps14963"><em>Marine spatial management in the face of variable larval dispersal</em></a>. Marine Ecology Progress Series.</span><span class="mip-why">Portfolio theory adapted to marine reserves on the Great Barrier Reef: less variability in biomass without a proportional loss in its average.</span></li>
+<li><span class="mip-ref">Wang Z, Jiang S, Lin Y, Tao Y, Chen C (2025). <a href="https://doi.org/10.3934/jimo.2024147"><em>A review of algorithms for distributionally robust optimization using statistical distances</em></a>. Journal of Industrial and Management Optimization.</span><span class="mip-why">A review of algorithms for distributionally robust optimisation with divergence and Wasserstein distances. Cited in <a href="../02_theory/b15-pomdps.html" title="Partially observable Markov decision processes">B15</a>.</span></li>
+</ul>
+</section>
+<section id="what-is-not-here-and-why" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-not-here-and-why">What is not here, and why</h2>
+<p>A few works that are often recommended were left out because they could not be checked at the time of writing. If you add a reference, add it to <code>90_support/data/readings.yml</code> with its web address and a note on how you checked it. The page stops rendering if either is missing. Then run <code>python 90_support/tools/link_references.py --write</code>, which puts the link on every mention of it in the modules.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../06_shelf/01-glossary.html" class="pagination-link" aria-label="Glossary">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Glossary</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../06_shelf/03-roadmap.html" class="pagination-link" aria-label="Roadmap">
+        <span class="nav-page-text">Roadmap</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

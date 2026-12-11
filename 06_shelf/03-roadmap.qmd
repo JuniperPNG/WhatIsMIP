@@ -1,0 +1,118 @@
+---
+title: "Roadmap"
+subtitle: "What is built, a path through it, and how the course is meant to grow."
+execute:
+  freeze: false   # built from the YAML files in 90_support/data/, so it must re-run on every build
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R")
+esc     <- htmltools::htmlEscape
+reg     <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))
+modules <- reg$modules
+status  <- vapply(modules, function(m) m$status, character(1))
+part    <- vapply(modules, function(m) m$part, character(1))
+minutes <- vapply(modules, function(m) if (is.null(m$minutes)) 0 else as.numeric(m$minutes), numeric(1))
+stopifnot(all(status %in% c("ready", "coming")))
+```
+
+## Where the course stands
+
+`r if (all(status == "ready")) paste0("All ", length(status), " modules are written, about ", round(sum(minutes) / 60), " hours of reading and running code in all.") else paste0(sum(status == "ready"), " modules are written and ", sum(status == "coming"), " are planned.")`
+
+```{r}
+#| echo: false
+counts <- do.call(rbind, lapply(reg$parts, function(p) {
+  data.frame(part = paste0(toupper(p$id), ". ", p$title), written = sum(part == p$id & status == "ready"),
+             planned = sum(part == p$id & status == "coming"), hours = round(sum(minutes[part == p$id]) / 60, 1))
+}))
+if (all(status == "ready")) {
+  knitr::kable(counts[, c("part", "written", "hours")], col.names = c("Part", "Modules", "Hours"), align = "lrr", row.names = FALSE)
+} else {
+  knitr::kable(counts, col.names = c("Part", "Written", "Planned", "Hours"), align = "lrrr", row.names = FALSE)
+}
+```
+
+Part A sets out where optimisation sits and the mathematics needed to read it. Part B is the theory, from the anatomy of a model and the geometry of linear programming, through branch-and-bound, formulation and solver logs, to the methods beyond the linear model: quadratic programming, portfolio theory, mixed integer nonlinear programming, Bayesian optimisation and stochastic programming. Part C applies it to landscape decisions: inputs, reserve selection, uncertainty, re-planning, value of information, benefit numbers, spatial structure, land use and restoration, trade-offs and near-optimal alternatives, the other families of method, and the places where a model meets the world: testing re-planning rules, the effects of actions, and the people who carry out a plan. Part D is the hands-on labs, from one small model typed three ways to a model scaled up. Part E is about the work around a model, in any field: software that others can rerun, explanations of a plan, tools built with the people who use them, and records that say who answers for a model. The table shows how many modules each part has.
+
+## Planned modules
+
+```{r}
+#| echo: false
+#| results: asis
+if (all(status == "ready")) cat("Every module planned so far is written. New ones start as ideas, in the last section of this page.\n\n")
+for (p in reg$parts) {
+  todo <- modules[part == p$id & status == "coming"]
+  if (length(todo) == 0) next
+  cat("### ", toupper(p$id), ". ", p$title, "\n\n", sep = "")
+  for (m in todo) cat("- **", toupper(m$id), " ", m$title, ".** ", m$blurb, "\n", sep = "")
+  cat("\n")
+}
+```
+
+## A reading path
+
+The modules do not have to be read in their numbered order. Start with the core path, then follow the routes your work needs. The times are the estimates on each module's page, including running its code.
+
+```{r}
+#| echo: false
+#| results: asis
+ids <- vapply(modules, function(m) m$id, character(1))
+routes <- list(
+  list(name = "The core path", why = "what a model is, how it is solved, and one landscape model built from scratch",
+       ids = c("a1", "a3", "a5", "b1", "b2", "b3", "b4", "b5", "b7", "d1", "c1", "c2", "d2", "d3")),
+  list(name = "Your own landscape model", why = "from the effects of actions and real input layers to a plan that people can discuss",
+       ids = c("c13", "d4", "c6", "c7", "c8", "d6", "c9", "c10", "c14")),
+  list(name = "Uncertainty and time", why = "plans made across scenarios, re-planned as the world is watched, and tested before use",
+       ids = c("b13", "b14", "b15", "b16", "c3", "d7", "c4", "d8", "c5", "c12", "d10")),
+  list(name = "When solving hurts", why = "reading logs, choosing limits, and models that grow large",
+       ids = c("b6", "b8", "d5", "d9")),
+  list(name = "Beyond the linear model", why = "the methods that come after the course's main tools",
+       ids = c("b9", "b10", "b11", "b12", "c11", "c15")),
+  list(name = "Responsible pipelines", why = "best read alongside the rest, not after it",
+       ids = c("e1", "e2", "e3", "e4", "e5", "e6", "e7")))
+stopifnot(all(unlist(lapply(routes, `[[`, "ids")) %in% ids))
+for (r in routes) {
+  ms <- modules[match(r$ids, ids)]
+  hrs <- sum(vapply(ms, function(m) as.numeric(m$minutes), numeric(1))) / 60
+  steps <- vapply(ms, function(m) sprintf("[%s %s](../%s)", toupper(m$id), esc(m$title), m$href), character(1))
+  cat("**", r$name, "** (about ", round(hrs), if (round(hrs) == 1) " hour" else " hours", "): ", r$why, ".\n\n", sep = "")
+  cat(paste0(seq_along(steps), ". ", steps, collapse = "\n"), "\n\n", sep = "")
+}
+```
+
+Module C0, the use-case gallery, can be read at any point: it shows the questions the course's methods have answered elsewhere. Module A2 (pros, cons, and when not to use it) and A4 (vectors and matrices) fit wherever they are first needed. In Part E, module E2 (research software) pays off from the first script, E3 once a layer comes from machine learning, E4 once there is a plan to explain, E5 and E6 before a tool or a model reaches anyone outside the project, and E7 once one piece of the pipeline works well enough to move.
+
+## How a module is built
+
+Every module so far follows one pattern. Keeping to it is what lets the course grow without becoming uneven.
+
+- **One question** in the subtitle, answered by the end of the page.
+- **One picture that carries the idea**: an interactive figure where moving something teaches, and a static one where it does not.
+- **R code that runs when the page is built**, with a check after it (`stopifnot`) for every number the text quotes. If the code and the text ever disagree, the page refuses to build.
+- **Jargon marked once** with the `.g` tag, and defined in `90_support/data/glossary.yml`. A term that is used but not defined also stops the build.
+- **"Say it aloud"** under every formula.
+- **Challenges, opportunities and considerations** where the topic involves judgement, with published examples.
+- **Common misreadings, a short self-check, and a summary in one breath.**
+- **Recommended reading and training**, drawn only from references that have been checked.
+
+The steps for adding a module, a glossary term, a reference or an interactive figure are in the `README.md` file at the top of the course folder.
+
+## Ideas not yet scheduled
+
+These have come up while writing and have no module yet.
+
+- Several goals at once, with stakeholders' weights that are themselves uncertain.
+- Robust optimisation in more depth: protecting a plan when no probabilities can be defended.
+- Planning the learning itself: models in which a trial is one of the actions, following module C5.
+- Dynamics inside the model: pests that spread from plot to plot and trees that grow, building on lab D8's one copy of the landscape for each year.
+- A second field in depth: lab D3 rebuilt for a fishery, following module E7's transfer record.
+
+## Keeping it honest
+
+Three habits are worth keeping as the course grows.
+
+- **Synthetic data on public pages.** Every landscape in the course is invented, so the site can be published and anyone can run its code. Real study data and unpublished results stay out.
+- **The open-source solver as the default.** The models on these pages are solved with [HiGHS](https://highs.dev/), so anyone can reproduce the results. Only [lab D5](../04_labs/d05-logs-gaps-time.qmd) adds [GLPK](https://www.gnu.org/software/glpk/) and [Gurobi](https://www.gurobi.com/), to compare the three.
+- **Measure, do not assume.** Several statements in these pages changed when they were tested. The module on value of information was drafted with one claim about errors in input layers and published with a different one, because the simulation disagreed with the draft.

@@ -1,0 +1,302 @@
+---
+title: "Effects of actions"
+subtitle: "Why must every number in a plan say what an action would cause, and how do you find that out?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+suppressPackageStartupMessages(library(patchwork))
+```
+
+## Why this matters for a landscape decision
+
+Every coefficient in a plan is a promise. In [lab D3](../04_labs/d03-coffee-landscape.qmd) the model said that forest next to a coffee plot removes 18 per cent of the borer's loss there, and it spent money on the strength of that number. The number has to say what *would happen if* forest were planted. That is an [effect]{.g}.
+
+Most numbers that reach a model were not measured that way. They come from comparing places: farms with more forest nearby, and farms with less. Such a comparison is an association. When something else differs between the two groups of farms, the association mixes the effect of forest with the effect of that something else, and the plan buys forest for what forest does not do.
+
+This module is about telling the two apart. It is the step before the layers of [module C1](c01-model-inputs.qmd) and [lab D4](../04_labs/d04-input-layers.qmd): those make sure a number reaches the model in the right shape, and this one asks whether it is the right number.
+
+## The idea in plain words
+
+Picture one coffee plot twice: once with forest planted beside it, and once without, everything else the same. The difference in its borer loss between the two pictures is the effect of the forest on that plot. Only one of the two pictures ever happens. The other is the [counterfactual]{.g}, and every method in this module is a way of standing in for it.
+
+Comparing different plots stands in for the counterfactual only if the plots would have been alike without the forest. A [confounder]{.g} is a cause of both the action and the outcome that breaks this. In the invented example of this page, elevation is one. Farms higher up kept more forest when the valleys were cleared, and the borer does worse higher up: on Colombian farms, [Moreno-Ramírez and colleagues (2026)](https://doi.org/10.1016/j.agee.2025.109944) found that infestation fell with altitude. So high farms have more forest *and* less borer, and a comparison of farms credits the forest with some of what the altitude does.
+
+A [causal diagram]{.g k="causal-diagram"} draws these ideas as arrows. Each arrow says "this changes that". Nothing else does.
+
+```{r}
+#| label: fig-dag
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.3
+#| fig-cap: "A causal diagram of the worked example. Arrows are causes. Elevation sends arrows to both forest and infestation, so it confounds the comparison. How carefully a farm is managed does the same, and nobody measured it (dashed). The question is the arrow from forest, through natural enemies, to infestation."
+#| fig-alt: "A diagram with five boxes. Forest nearby points to natural enemies, which points to borer infestation. Elevation, at the top, points to both forest nearby and borer infestation. Farm care, at the bottom with a dashed outline, also points to both forest nearby and borer infestation."
+nodes <- data.frame(name = c("Forest nearby", "Natural enemies", "Borer infestation", "Elevation", "Farm care\n(not measured)"),
+                    x = c(1, 3, 5, 3, 3), y = c(1, 1, 1, 2.3, -0.3), measured = c(TRUE, TRUE, TRUE, TRUE, FALSE))
+edges <- data.frame(from = c(1, 2, 4, 4, 5, 5), to = c(2, 3, 1, 3, 1, 3), key = c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
+box_w <- 1.5; box_h <- 0.62; gap <- 0.06
+seg <- do.call(rbind, lapply(seq_len(nrow(edges)), function(i) {
+  a <- nodes[edges$from[i], ]; b <- nodes[edges$to[i], ]
+  dx <- b$x - a$x; dy <- b$y - a$y; len <- sqrt(dx^2 + dy^2); ux <- dx / len; uy <- dy / len
+  out <- min(if (abs(ux) > 1e-9) (box_w / 2) / abs(ux) else Inf, if (abs(uy) > 1e-9) (box_h / 2) / abs(uy) else Inf) + gap
+  data.frame(x = a$x + out * ux, y = a$y + out * uy, xend = b$x - out * ux, yend = b$y - out * uy,
+             key = edges$key[i], dashed = !nodes$measured[edges$from[i]])
+}))
+ggplot() +
+  geom_segment(data = seg, aes(x, y, xend = xend, yend = yend, linetype = dashed, colour = key),
+               linewidth = 0.9, arrow = arrow(length = unit(2.6, "mm"), type = "closed")) +
+  geom_tile(data = nodes, aes(x, y, linetype = !measured), width = box_w, height = box_h,
+            fill = course_cols$surface, colour = course_cols$ink, linewidth = 0.6) +
+  geom_text(data = nodes, aes(x, y, label = name), size = 3.6, family = course_font(), colour = course_cols$ink, lineheight = 0.95) +
+  scale_colour_manual(values = c(`TRUE` = course_cols$goal, `FALSE` = course_cols$ink2), guide = "none") +
+  scale_linetype_manual(values = c(`TRUE` = "22", `FALSE` = "solid"), guide = "none") +
+  coord_cartesian(xlim = c(0.2, 5.8), ylim = c(-0.7, 2.7)) + theme_void()
+```
+
+Read it as a list of claims, made for this example. Forest works through natural enemies. Elevation changes how much forest a farm has and, separately, how badly the borer does. Farm care, such as gathering fallen berries, changes both too. Every path from forest to infestation that starts with an arrow *into* forest is a back door, and an honest comparison has to close them all. The path through natural enemies is the one the plan needs.
+
+## See it in a figure
+
+The figure uses the same world as the R example below. The true effect of forest is fixed: a farm surrounded by forest has 15 percentage points less infestation than the same farm with none. The sliders set how strongly elevation ties forest and infestation together.
+
+```{r}
+#| echo: false
+#| results: asis
+dial <- list(b = -0.15, a = 0.10, g = -0.05, s = 0.15)
+embed_json(dial, "confounding-dial-data")
+naive_formula <- with(dial, b + g * a / (a^2 + s^2))
+stopifnot(abs(naive_formula - (-0.30385)) < 1e-4)
+```
+
+::: {.mip-widget data-widget="confounding-dial" data-source="confounding-dial-data"}
+An interactive comparison of two bars: the true effect of forest on borer infestation, 15 percentage points, and the effect an estimate reports. With the starting settings, comparing farms without regard to elevation reports `r round(-100 * naive_formula, 1)` points, about twice the truth. Comparing farms at the same elevation, or running an experiment, reports the true 15.
+:::
+
+Three things to try.
+
+1. **Set either slider to zero.** If elevation does not change forest cover, or does not change infestation, it is not a confounder, and the plain comparison is right. A confounder needs both arrows.
+2. **Choose "Compare, with elevation".** Comparing farms at the same height closes the back door through elevation. It cannot close a door nobody measured, like farm care.
+3. **Choose "Experiment".** When forest is assigned at random, nothing else can line up with it. That is why an experiment needs no list of confounders at all.
+
+## The same thing in algebra
+
+Write the worked example as three lines, one for each variable that something causes. For farm $i$: $z_i$ is its elevation (in steps of one standard deviation), $x_i$ its share of forest nearby, $y_i$ its share of berries infested.
+
+$$
+\begin{aligned}
+x_i &= a\, z_i + u_i && \text{(higher farms keep more forest)}\\
+y_i &= b\, x_i + g\, z_i + e_i && \text{(forest and elevation both act on the borer)}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [x i equals a times z i, plus u i. y i equals b times x i, plus g times z i, plus e i.]{.say} The letters $u_i$ and $e_i$ are everything else, unrelated to elevation.
+:::
+
+The effect of forest is $b$. The slope you get by comparing farms, without elevation, is something else:
+
+$$
+\text{slope from comparing farms} \;=\; b \;+\; g\,\frac{a}{a^2 + s^2}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The slope from comparing farms equals b, plus g times a over, a squared plus s squared.]{.say} Here $s$ is the spread of $u_i$: how much forest cover varies for reasons other than elevation.
+:::
+
+The second term is the [omitted variable bias]{.g k="omitted-variable-bias"}. It is zero when $a$ or $g$ is zero, which is the first thing the figure let you try. It is large when elevation explains much of the forest ($a$ large against $s$). With $b = -0.15$, $a = 0.10$, $g = -0.05$ and $s = 0.15$, the slope is $-0.15 - 0.05 \times 0.10 / 0.0325 = `r round(naive_formula, 3)`$.
+
+## See it in R
+
+Invent 20,000 farms by those three lines, so that the truth is known, and fit the comparisons.
+
+```{r}
+set.seed(13)
+n <- 20000
+elevation <- rnorm(n)                                        # z, in standard deviations
+forest    <- 0.30 + 0.10 * elevation + rnorm(n, 0, 0.15)     # x = a z + u
+infested  <- 0.30 - 0.15 * forest - 0.05 * elevation + rnorm(n, 0, 0.03)   # y = b x + g z + e
+farms <- data.frame(elevation, forest, infested)
+
+c(compare_farms   = unname(coef(lm(infested ~ forest, data = farms))["forest"]),
+  with_elevation  = unname(coef(lm(infested ~ forest + elevation, data = farms))["forest"]),
+  truth           = -0.15)
+```
+
+```{r}
+#| include: false
+plain <- unname(coef(lm(infested ~ forest, data = farms))["forest"])
+adjusted <- unname(coef(lm(infested ~ forest + elevation, data = farms))["forest"])
+stopifnot(abs(plain - naive_formula) < 0.01, abs(adjusted + 0.15) < 0.005)
+```
+
+The plain comparison reports `r round(plain, 3)`, as the formula said; adding elevation to the model brings back `r round(adjusted, 3)`. Now add the confounder nobody measured. Careful farms keep more trees and also gather fallen berries, which removes borers.
+
+```{r}
+care <- rnorm(n)                                             # not in any data set
+forest2   <- 0.30 + 0.10 * elevation + 0.06 * care + rnorm(n, 0, 0.14)
+infested2 <- 0.30 - 0.15 * forest2 - 0.05 * elevation - 0.03 * care + rnorm(n, 0, 0.03)
+measured  <- data.frame(elevation, forest = forest2, infested = infested2)   # care is missing
+
+c(with_elevation = unname(coef(lm(infested ~ forest + elevation, data = measured))["forest"]), truth = -0.15)
+```
+
+```{r}
+#| include: false
+still <- unname(coef(lm(infested ~ forest + elevation, data = measured))["forest"])
+stopifnot(still < -0.2, abs(still + 0.15) > 0.05)
+```
+
+Adjusting for elevation is no longer enough: `r round(still, 3)`. No model fitted to these data can fix this, because the variable that would fix it is not in them. Only a design can: assign forest at random, so that care cannot line up with it.
+
+```{r}
+set.seed(14)
+assigned <- runif(n, 0, 0.6)                                 # forest set by a coin, not by the farm
+infested3 <- 0.30 - 0.15 * assigned - 0.05 * elevation - 0.03 * care + rnorm(n, 0, 0.03)
+c(experiment = unname(coef(lm(infested3 ~ assigned))["assigned"]), truth = -0.15)
+```
+
+```{r}
+#| include: false
+exper <- unname(coef(lm(infested3 ~ assigned))["assigned"])
+stopifnot(abs(exper + 0.15) < 0.005)
+```
+
+The experiment reports `r round(exper, 3)` without knowing anything about elevation or care. That is the whole case for experiments in one line: they need no list of confounders, because chance has broken every back door at once.
+
+## What a biased coefficient does to a plan
+
+Put the plain comparison into lab D3's model. Its kernel says how much of a coffee plot's borer loss nearby forest removes; an analyst who estimated that strength by comparing farms would have overstated it by the same factor as the slope.
+
+```{r}
+land  <- make_coffee_landscape(seed = 3, n_side = 10)
+ratio <- plain / -0.15                                       # how much the comparison overstates
+believed <- coffee_rules
+believed$e0 <- coffee_rules$e0 * ratio                       # the kernel the analyst would use
+
+plan_biased <- solve_coffee(land, budget = 15, rules = believed)
+plan_true   <- solve_coffee(land, budget = 15)
+
+c(promised   = plan_biased$value,
+  delivered  = coffee_score(land, plan_biased$plan)$income,   # scored with the true kernel
+  best       = plan_true$value)
+c(forest_biased = sum(plan_biased$plan == "forest"), forest_true = sum(plan_true$plan == "forest"),
+  shade_biased  = sum(plan_biased$plan == "shade"),  shade_true  = sum(plan_true$plan == "shade"))
+```
+
+```{r}
+#| include: false
+nothing_done <- coffee_score(land, rep("keep", 100))$income
+delivered_b  <- coffee_score(land, plan_biased$plan)$income
+promised_gain  <- plan_biased$value - nothing_done
+delivered_gain <- delivered_b - nothing_done
+lost_b <- plan_true$value - delivered_b
+stopifnot(plan_biased$status == "Optimal", ratio > 1.9, ratio < 2.2, promised_gain > 1.4 * delivered_gain, any(plan_biased$plan != plan_true$plan), sum(plan_biased$plan == "shade") > sum(plan_true$plan == "shade"), sum(plan_biased$plan == "forest") < sum(plan_true$plan == "forest"),
+          lost_b > 0, delivered_b < plan_true$value)
+```
+
+The plan built on the comparison promises $`r format(round(1000 * promised_gain), big.mark = ",")` a year more than doing nothing, and delivers $`r format(round(1000 * delivered_gain), big.mark = ",")`. It also delivers $`r format(round(1000 * lost_b), big.mark = ",")` a year less than the plan the true effect would have chosen, because it changed the mix: believing every patch of habitat twice as strong as it is, it buys `r sum(plan_biased$plan == "shade")` plots of shade trees, the cheap kind of habitat, and only `r sum(plan_biased$plan == "forest")` of forest. Both failures are silent: the solver proved the biased plan best, for the world the comparison described. This is the [optimizer's curse]{.g k="optimizers-curse"} of [module C6](c06-benefit-numbers.qmd) with a different cause: there the numbers were noisy, here they are systematically wrong, and more data of the same kind would not help.
+
+## Designs that settle it
+
+[Siegel and Dee (2025)](https://doi.org/10.1111/ele.70053) set out the frameworks of counterfactual causal inference for ecologists, and the trade-off running through all of them: designs that protect the comparison inside a study (its [internal validity]{.g k="internal-validity"}) usually say less about places outside it. The table orders the main designs from the most protected to the least.
+
+| Design | What it does | What it protects against | What it cannot do |
+|---|---|---|---|
+| Randomised experiment | Assigns the action by chance | Every confounder, measured or not | Run at the scale and for the length of real plans, often |
+| Exclusion experiment | Removes one mechanism at random, such as birds or ants | Confounders of that mechanism | Say what the whole action does |
+| Before and after, with controls | Compares the change where the action happened with the change where it did not | Fixed differences between places | Differences in how places would have changed anyway |
+| Repeated measures of the same places | Compares each place with itself over time | Anything about a place that does not change | Causes that change at the same time as the action |
+| Adjusting for measured confounders | Compares like with like on what was measured | The confounders in the data | The ones that are not |
+| Plain comparison | Compares places with and without the action | Nothing | Tell an effect from an association |
+
+Two recent papers carry this into ecology. [Byrnes and Dee (2025)](https://doi.org/10.1111/ele.70023) show how a causal diagram finds the confounders, and how nested sampling and statistical designs can reduce the bias from confounders nobody measured. In their example, estimating the effect of warming on snails, the mixed models ecologists commonly use gave incorrect answers. [Van Cleemput and colleagues (2025)](https://doi.org/10.1016/j.tree.2024.09.006) write about scaling up ecological understanding with remote sensing and causal inference together.
+
+For coffee, the exclusion experiment of [Cardona Tejada and colleagues (2026)](https://doi.org/10.1016/j.baae.2025.11.002) is the clearest kind of evidence. In 49 blocks across sun, coffee-plantain and shade coffee in Colombia, birds and ants were kept out or let in, in every combination. Keeping birds out raised infestation by 36 per cent where ants were present, and birds made little difference where ants were absent.
+
+## Effects differ from place to place
+
+That last result matters for a plan as much as the size of the effect does. Birds helped only where ants were present: the effect of birds depends on what else is there. [Moreno-Ramírez and colleagues (2027 volume, online 2026)](https://doi.org/10.1016/j.agee.2026.110784) found infestation lower where forest and open vegetation lay within 100 to 250 metres, with a weaker link on sun-coffee farms that used insecticides.
+
+A plan puts each action on a particular plot, so the coefficient it needs is the effect *on that plot*. An average over many farms is the right number only where the plot is like the average farm. When effects differ by shade, by ants, by management or by altitude, the coefficient should carry those differences, and the evidence behind it should come from places like the ones being planned. This is the question of external validity, and no single experiment answers it.
+
+## What to weigh up
+
+**Challenges**
+
+- Experiments at the scale of a landscape and the length of a plan are rare, slow and expensive.
+- A causal diagram is a set of claims. It can be wrong, and a missing arrow is the most dangerous error, because it hides a back door.
+- The best-protected designs often study one mechanism, such as birds, when the plan needs the whole action, such as forest.
+
+**Opportunities**
+
+- A plan can create its own evidence: carrying out an action on plots chosen at random among equally good candidates can cost little, and turns the programme into an experiment. Module C4 calls this learning while doing, and module C5 prices it.
+- Repeated satellite measures of the same places make before-and-after designs possible at scale.
+- Diagrams are cheap. Drawing one with field experts before fitting any model often finds the confounder.
+
+**Considerations**
+
+- Ask of every coefficient: was it measured by changing the action, or by comparing places that differ?
+- Record where each effect was measured, so that its use elsewhere is a visible choice.
+- When only associations exist, plan for the range of effects they allow, and treat the plan's promised benefit as an upper guess.
+
+::: {.misread}
+**Common misreadings.**
+
+*"With enough data the association becomes the effect."* More data make the estimate more precise, not less biased. In the R example the plain comparison used 20,000 farms and was still twice the truth.
+
+*"Adjusting for every variable we have removes the bias."* It removes the bias from confounders in the data. Farm care was not, and the adjusted slope stayed wrong. Adjusting for the wrong variable, one caused by the action, can even add bias.
+
+*"An experiment's effect holds everywhere."* It holds where the experiment was. Birds lowered infestation only where ants were present.
+
+*"The solver will notice a wrong coefficient."* It proves the best plan for the numbers it was given. A biased coefficient gives a proved-best plan for the wrong world.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Farms with more forest nearby have less borer. Which finding would show this is not all the effect of forest?
+
+- [That forest farms also have more natural enemies.]{.no why="That is the path by which forest is thought to work. It supports the effect rather than questioning it."}
+- [That forest farms also sit higher up, and that infestation falls with elevation among farms with the same forest.]{.ok why="Elevation then causes both, so part of the association is elevation's work."}
+- [That the association is statistically significant.]{.no why="Significance says the association is unlikely to be chance. It says nothing about whether it is an effect."}
+:::
+
+::: {.quiz}
+An analyst adjusts for elevation, rainfall and soil and reports the effect of forest. What can still be wrong?
+
+- [Nothing: three confounders have been removed.]{.no why="Only measured confounders are removed. Farm care was unmeasured in the example, and the estimate stayed biased."}
+- [A confounder that was not measured, such as how carefully farms are managed.]{.ok why="Adjustment closes only the back doors it can see. A design, such as random assignment, closes the rest."}
+- [The number of farms.]{.no why="More farms make a biased estimate more precise, not less biased."}
+:::
+
+::: {.quiz}
+A plan was optimised with an effect of forest that is twice the true one. What happens?
+
+- [The solver reports the problem as infeasible.]{.no why="The numbers are valid; they are just wrong. The solver finds the best plan for them."}
+- [The plan promises more than it delivers, and delivers less than the plan the true effect would choose.]{.ok why="Both happened in the worked example, without any warning."}
+- [Nothing, because the plan only depends on the ranking of plots.]{.no why="The size of the effect sets how much forest is worth against shade and against its cost, so the plan itself changed."}
+:::
+
+::: {.onebreath}
+**In one breath.** A coefficient in a plan must be an effect: what would change if the action were taken. Comparing places that do and do not have the action gives an association, which mixes in every confounder that causes both. A causal diagram finds the back doors; adjusting for measured confounders closes some of them; only a design such as random assignment closes those nobody measured. Effects also differ from place to place, so the coefficient for a plot should come from places like it. A biased coefficient gives a proved-best plan for the wrong world, which promises more than it delivers.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Siegel and Dee (2025), [*Foundations and Future Directions for Causal Inference in Ecological Research*](https://doi.org/10.1111/ele.70053). The frameworks of counterfactual causal inference introduced for ecologists, with experimental and quasi-experimental designs, their assumptions, and the trade-off between internal and external validity. Start here.
+- Byrnes and Dee (2025), [*Causal Inference With Observational Data and Unobserved Confounding Variables*](https://doi.org/10.1111/ele.70023). Causal diagrams with nested sampling and statistical designs to reduce omitted variable bias, and an example in which common mixed models gave incorrect answers.
+- Van Cleemput and colleagues (2025, online 2024), [*Scaling-up ecological understanding with remote sensing and causal inference*](https://doi.org/10.1016/j.tree.2024.09.006). Listed by its title: no abstract was available to check.
+- Cardona Tejada, Parra, Grass and Schurr (2026), [*Coffee berry borer control, but not coffee yield, is mediated by non-additive interaction between birds and ants across different cultivation systems*](https://doi.org/10.1016/j.baae.2025.11.002). An exclusion experiment, and effects that depend on each other.
+- Moreno-Ramírez and colleagues (2026, online 2025), [*Coffee berry borer infestations and natural enemy communities shaped by altitude, shade, and management practices*](https://doi.org/10.1016/j.agee.2025.109944). Field associations with altitude, shade and management, the raw material from which effects have to be separated.
+- Moreno-Ramírez and colleagues (2027 volume, online 2026), [*Insecticide use and shade management shape scale-dependent effects of landscape composition on coffee berry borer and its natural enemies*](https://doi.org/10.1016/j.agee.2026.110784). An association that changes with how farms are managed.
+
+**Training material**
+
+- Draw the causal diagram of one coefficient in your own model, with someone who knows the field. List every arrow into the action. For each, write down whether it was measured.
+- Rerun the R example of this page with farm care made stronger or weaker, and with fewer farms. Notice which changes make the estimate noisier and which make it wrong.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

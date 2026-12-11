@@ -1,0 +1,306 @@
+---
+title: "Logs, gaps and time limits"
+subtitle: "How do you run one model on three solvers, steer each one by its log, and compare them fairly when the same run takes different times on different tries?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+has_glpk <- requireNamespace("Rglpk", quietly = TRUE)
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+built_with <- paste(vapply(c("highs", if (has_glpk) "Rglpk"), version_of, character(1)), collapse = ", ")
+runs <- utils::read.csv(file.path("90_support", "data", "timings", "d5_runs.csv"))
+```
+
+## What this lab is for
+
+[Module B6](../02_theory/b06-solvers-and-logs.qmd) taught how to read one solver's log, and [module B8](../02_theory/b08-bottleneck.qmd) measured why solving becomes the bottleneck. This lab puts one model in front of three solvers: [HiGHS]{.g}, which this course uses throughout; [GLPK]{.g}, an older open-source solver; and [Gurobi]{.g}, a commercial one. It shows how the same model is handed to each, how to read and steer each by its log, and how to compare them without fooling yourself.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Interfaces</strong><span>One model, three ways in</span></li>
+  <li><strong>2. Logs</strong><span>The same numbers, differently printed</span></li>
+  <li><strong>3. Steer</strong><span>Gaps and time limits</span></li>
+  <li><strong>4. Compare</strong><span>Seeds, noise and fair summaries</span></li>
+</ol>
+```
+
+**Before you start.** You need `highs`, and for step 1 `Rglpk`. [Gurobi](https://www.gurobi.com/) needs a licence; its results here were run once and stored, so this page builds without it. The live chunks ran with `r built_with`.
+
+## Step 1. One model, three ways in
+
+The model is lab D3's coffee landscape at 14 by 14 plots, built by `coffee_model()`.
+
+```{r}
+source("90_support/R/course_helpers.R")
+source("90_support/R/coffee.R")
+m <- coffee_model(make_coffee_landscape(seed = 3, n_side = 14), budget = round(0.15 * 14^2))
+c(variables = ncol(m$A), constraints = nrow(m$A))
+```
+
+[HiGHS](https://highs.dev/) takes each constraint as a range, $l \le a^\top x \le u$, with $-\infty$ or $+\infty$ for a missing side. That is how the course writes models.
+
+```{r}
+r_highs <- highs::highs_solve(L = m$obj, lower = 0, upper = m$upper, A = m$A, lhs = m$lhs, rhs = m$rhs,
+                              types = m$types, maximum = TRUE,
+                              control = highs::highs_control(log_to_console = FALSE, threads = 1L, mip_rel_gap = 0))
+c(status = r_highs$status_message, value = round(r_highs$objective_value, 3))
+```
+
+[GLPK](https://www.gnu.org/software/glpk/) and Gurobi take each constraint as one side and a direction: $a^\top x \le b$, $\ge b$ or $= b$. A short function turns one form into the other; a row with two finite sides would have to become two rows, and the function refuses it rather than guess.
+
+```{r}
+as_rows <- function(m) {
+  eq <- is.finite(m$lhs) & is.finite(m$rhs) & m$lhs == m$rhs
+  le <- !eq & is.finite(m$rhs)
+  ge <- !eq & is.finite(m$lhs)
+  if (any(le & ge)) stop("FAIL-FAST: a row bounded on both sides; split it first.", call. = FALSE)
+  list(A = m$A, sense = ifelse(eq, "=", ifelse(le, "<", ">")), rhs = ifelse(eq | le, m$rhs, m$lhs))
+}
+rows <- as_rows(m)
+table(rows$sense)
+```
+
+```{r}
+#| eval: !expr has_glpk
+library(Rglpk)
+n <- length(m$obj)
+r_glpk <- Rglpk_solve_LP(m$obj, rows$A, c("=" = "==", "<" = "<=", ">" = ">=")[rows$sense], rows$rhs,
+                         types = ifelse(m$types == "I", "I", "C"), max = TRUE,
+                         bounds = list(lower = list(ind = 1:n, val = rep(0, n)), upper = list(ind = 1:n, val = m$upper)),
+                         control = list(tm_limit = 60000))
+c(status = r_glpk$status, value = round(r_glpk$optimum, 3))     # status 0 means solved to optimality
+```
+
+Gurobi's R interface takes a list. This chunk is shown as typed, not run: the stored results in step 4 came from it.
+
+```{r}
+#| eval: false
+model <- list(A = rows$A, obj = m$obj, modelsense = "max", rhs = rows$rhs, sense = rows$sense,
+              vtype = ifelse(m$types == "I", "B", "C"), lb = rep(0, length(m$obj)), ub = m$upper)
+r_gurobi <- gurobi::gurobi(model, list(Threads = 1, MIPGap = 0, TimeLimit = 60))
+c(status = r_gurobi$status, value = r_gurobi$objval)
+```
+
+```{r}
+#| include: false
+stored <- runs[runs$instance == 3, ]
+stopifnot(r_highs$status_message == "Optimal", abs(r_highs$objective_value - stored$value[stored$solver == "HiGHS"][1]) < 1e-6,
+          all(abs(stored$value - stored$value[1]) < 1e-6), all(table(rows$sense)[c("=", "<")] > 0))
+if (has_glpk) stopifnot(r_glpk$status == 0, abs(r_glpk$optimum - r_highs$objective_value) < 1e-6)
+```
+
+All three find the same best income, `r format(round(1000 * r_highs$objective_value), big.mark = ",")` dollars a year. Three interfaces, three ways of saying "at most", and one model. Write the model once, in one form, and convert it with a tested function; never retype it for each solver.
+
+Two names differ for the same idea, and they catch people out. GLPK reports success as status `0`; HiGHS says `"Optimal"`; Gurobi says `"OPTIMAL"`. Each also has its own name for the gap and the time limit: `mip_rel_gap` and `time_limit` in HiGHS, `MIPGap` and `TimeLimit` in Gurobi, and `tm_limit`, in milliseconds, in this GLPK interface.
+
+## Step 2. Read the same numbers in two logs
+
+Both logs below are from the same model and the same settings, run once and stored. Lines that would identify the licence holder or the computer's user were removed from Gurobi's log, as they should be from any log you share.
+
+```{r}
+#| echo: false
+#| results: asis
+hl <- readLines(file.path("90_support", "data", "logs", "d5_highs.log"), warn = FALSE)
+gl <- readLines(file.path("90_support", "data", "logs", "d5_gurobi.log"), warn = FALSE)
+stopifnot(length(hl) > 20, length(gl) > 20, !any(grepl("licen|@|Users|LogFile", gl, ignore.case = TRUE)),
+          any(grepl("BestSol", hl)), any(grepl("Primal bound", hl)), any(grepl("Incumbent", gl)), any(grepl("Optimal solution found", gl)), any(grepl("restarting", hl)))
+cat("<details class=\"code-fold\">\n<summary>Show the HiGHS log</summary>\n\n```\n", paste(hl, collapse = "\n"), "\n```\n\n</details>\n\n", sep = "")
+cat("<details class=\"code-fold\">\n<summary>Show the Gurobi log</summary>\n\n```\n", paste(gl, collapse = "\n"), "\n```\n\n</details>\n", sep = "")
+```
+
+The two logs print the same few quantities under different names.
+
+| What it is | HiGHS log | Gurobi log |
+|---|---|---|
+| Size before and after presolve | "MIP has … rows; … cols", then "Presolve reductions" | "Optimize a model with …", then "Presolved: …" |
+| Best plan found so far, the [incumbent]{.g} | column "BestSol"; at the end, "Primal bound" | column "Incumbent"; at the end, "Best objective" |
+| The proven limit on how good any plan can be | column "BestBound"; at the end, "Dual bound" | column "BestBd"; at the end, "best bound" |
+| The [gap]{.g} between them | column "Gap" | column "Gap" |
+| Work done | columns "Proc." (nodes) and "LpIters" | "Explored … nodes (… simplex iterations)" |
+| How it ended | "Solving report", "Status Optimal" | "Optimal solution found" |
+
+Read every log the same way: the size after presolve, how fast the incumbent and the bound close in on each other, and how it ended. Both logs also mark the plans their heuristics find, HiGHS with a letter in its "Src" column and Gurobi with an `H` at the start of the line, which shows how much of the speed comes from finding good plans early. HiGHS also restarts the search when presolve can remove many more columns, which it reports as "restarting".
+
+## Step 3. Steer by the gap and the clock
+
+The hardest of the three landscapes took HiGHS up to 46 seconds to prove its best plan. Give it five seconds.
+
+```{r}
+hard <- coffee_model(make_coffee_landscape(seed = 8, n_side = 14), budget = round(0.15 * 14^2))
+quick <- highs::highs_solve(L = hard$obj, lower = 0, upper = hard$upper, A = hard$A, lhs = hard$lhs, rhs = hard$rhs,
+                            types = hard$types, maximum = TRUE,
+                            control = highs::highs_control(log_to_console = FALSE, threads = 1L, time_limit = 5))
+c(status = quick$status_message, incumbent = round(quick$objective_value, 3),
+  bound = round(quick$info$mip_dual_bound, 3), gap_percent = round(100 * quick$info$mip_gap, 3))
+```
+
+```{r}
+#| include: false
+proven <- runs$value[runs$solver == "HiGHS" & runs$instance == 8][1]
+stopifnot(quick$status_message %in% c("Time limit reached", "Optimal"), quick$objective_value <= proven + 1e-6,
+          quick$info$mip_dual_bound >= proven - 1e-6)
+short_by <- proven - quick$objective_value
+```
+
+After five seconds HiGHS reports "`r quick$status_message`". It holds a plan earning $`r format(round(1000 * quick$objective_value), big.mark = ",")` a year, and it has proved that no plan earns more than $`r format(round(1000 * quick$info$mip_dual_bound), big.mark = ",")`. The proven best, from the stored runs, is $`r format(round(1000 * proven), big.mark = ",")`, so the quick plan is $`r format(round(1000 * short_by), big.mark = ",")` short. The bound told you, without knowing the answer, that it could be at most $`r format(round(1000 * (quick$info$mip_dual_bound - quick$objective_value)), big.mark = ",")` short.
+
+That is how to steer: decide how large a gap you can accept, and let the solver stop there. A gap of 0.1 per cent on an income of $777,000 is $777 a year, which is less than the uncertainty in almost any input. Proving the last 0.1 per cent can take most of the run.
+
+## Step 4. Compare fairly
+
+Every run of the stored benchmark used one thread, a time limit of 60 seconds and a gap of zero. HiGHS and Gurobi each ran five times on each landscape, with a different **random seed** each time. The seed changes nothing about the model; it only changes the order in which a solver makes some of its choices.
+
+```{r}
+#| label: fig-times
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.4
+#| fig-height: 3.6
+#| fig-cap: "Solve times for one model, three landscapes, three solvers. Each point is one run; HiGHS and Gurobi ran five times with different random seeds, GLPK twice. The time axis is logarithmic. Crosses are runs stopped by the 60-second limit."
+#| fig-alt: "A chart with three panels, one per landscape, each showing points for HiGHS, GLPK and Gurobi on a logarithmic time axis. Gurobi's points lie between about 0.7 and 5 seconds, HiGHS's between about 2 and 46 seconds, and GLPK's between about 5.6 seconds and the 60-second limit, which it hit twice on the third landscape."
+runs$stopped <- runs$seconds >= 59.9
+runs$solver <- factor(runs$solver, levels = c("Gurobi", "HiGHS", "GLPK"))
+runs$landscape <- factor(paste("Landscape", runs$instance), levels = paste("Landscape", c(3, 5, 8)))
+ggplot(runs, aes(seconds, solver)) +
+  geom_point(aes(shape = stopped), size = 2.6, colour = course_cols$goal, position = position_jitter(height = 0.12, width = 0, seed = 1)) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 4), guide = "none") +
+  scale_x_log10(breaks = c(1, 3, 10, 30, 60), labels = c("1", "3", "10", "30", "60")) +
+  facet_wrap(~landscape, nrow = 1) +
+  labs(x = "Seconds (log scale)", y = NULL)
+```
+
+```{r}
+#| include: false
+h8 <- runs$seconds[runs$solver == "HiGHS" & runs$instance == 8]
+g5 <- runs$seconds[runs$solver == "GLPK" & runs$instance == 5]
+sgm <- function(t, shift = 1) exp(mean(log(pmin(t, 60) + shift))) - shift
+summary_t <- aggregate(seconds ~ solver, runs, function(t) c(median = median(t), shifted_geomean = sgm(t)))
+summary_t <- data.frame(solver = summary_t$solver, median = summary_t$seconds[, "median"], shifted_geomean = summary_t$seconds[, "shifted_geomean"])
+gm <- setNames(summary_t$shifted_geomean, as.character(summary_t$solver))
+stopifnot(max(h8) / min(h8) > 2, abs(diff(g5)) > 10, gm[["Gurobi"]] < gm[["HiGHS"]], gm[["HiGHS"]] < gm[["GLPK"]],
+          sum(runs$stopped) == 2, all(runs$solver[runs$stopped] == "GLPK"))
+```
+
+Three things to notice.
+
+- **The same solver, the same model, different times.** On the third landscape HiGHS took from `r round(min(h8), 1)` to `r round(max(h8), 1)` seconds, only because the seed differed. This is [performance variability]{.g k="performance-variability"}, and it is normal: small changes steer the search down different branches. One run of each solver proves nothing.
+- **The machine adds its own noise.** GLPK has no random seed, so its two runs did exactly the same work; yet on the second landscape they took `r round(g5[1], 1)` and `r round(g5[2], 1)` seconds. Other programs were running on this computer during the benchmark. Timings are measurements of the machine as well as of the solver.
+- **Not finishing is a result.** GLPK hit the 60-second limit twice on the third landscape, with a plan just short of the best. A fair summary counts a stopped run at the limit and says how many there were.
+
+A fair summary over many runs and models is the [shifted geometric mean]{.g k="shifted-geometric-mean"}: the geometric mean of the times plus a small shift (here one second), minus the shift. The geometric mean stops one slow run from dominating, and the shift stops very fast runs from dominating instead.
+
+```{r}
+summary_t$median <- round(summary_t$median, 2); summary_t$shifted_geomean <- round(summary_t$shifted_geomean, 2)
+summary_t
+```
+
+On these runs Gurobi was the fastest, with a shifted geometric mean of `r round(gm[["Gurobi"]], 1)` seconds, then HiGHS at `r round(gm[["HiGHS"]], 1)`, then GLPK at `r round(gm[["GLPK"]], 1)`. Read that as a result about these models on this computer. A solver comparison holds for the kind of model it was run on; on another kind the order can change.
+
+How the model is written can matter as much as which solver reads it. Comparing four formulations of district-heating network design, [Lambert, Ceruti and Spliethoff (2024)](https://doi.org/10.1016/j.energy.2024.132885) found that fewer integer variables did not necessarily mean faster solves, and that redundant binary variables, which add symmetry, made solving slower. That is [module B7](../02_theory/b07-formulation.qmd)'s lesson, measured.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| A solver reports "success" with no plan in sight | Status words differ: `0`, `"Optimal"`, `"OPTIMAL"` | Read each interface's own status, as lab D1 did |
+| A model converted for another solver gives another answer | A row bounded on both sides was converted to one side | Convert with a tested function; compare the answers |
+| One solver looks twice as fast | One run each, and a different seed or a busy machine | Several seeds, same machine, same settings; report the spread |
+| A shared log names the licence holder | Gurobi's log prints the licence and the log file's path | Remove those lines before sharing |
+| A run "fails" at the time limit with a good plan | The limit stopped the proof, not the plan | Report the incumbent, the bound and the gap |
+
+## Exercises
+
+**1. Your own variability.** Solve the hard landscape five times with HiGHS, seeds 1 to 5, and a time limit of 60 seconds. How do your times compare with the stored ones?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+#| eval: false
+sapply(1:5, function(s) {
+  t0 <- proc.time()[["elapsed"]]
+  highs::highs_solve(L = hard$obj, lower = 0, upper = hard$upper, A = hard$A, lhs = hard$lhs, rhs = hard$rhs,
+                     types = hard$types, maximum = TRUE,
+                     control = highs::highs_control(log_to_console = FALSE, threads = 1L, time_limit = 60, random_seed = s))
+  proc.time()[["elapsed"]] - t0
+})
+```
+
+Your times will differ from the stored ones, and from each other. A different computer, a different load and a different version of HiGHS all move them. That is why a comparison needs several runs, taken under the same conditions, close together in time.
+
+</details>
+
+**2. Stop at a gap.** Solve the hard landscape with `mip_rel_gap = 0.001` instead of zero. How much faster is it, and how far from the proven best is the plan?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+#| eval: false
+t0 <- proc.time()[["elapsed"]]
+loose <- highs::highs_solve(L = hard$obj, lower = 0, upper = hard$upper, A = hard$A, lhs = hard$lhs, rhs = hard$rhs,
+                            types = hard$types, maximum = TRUE,
+                            control = highs::highs_control(log_to_console = FALSE, threads = 1L, mip_rel_gap = 0.001))
+c(seconds = proc.time()[["elapsed"]] - t0, short_of_best = proven - loose$objective_value)
+```
+
+The plan is at most 0.1 per cent short, often less, and usually found in a fraction of the time. Most of the run is spent proving the last fraction.
+
+</details>
+
+::: {.misread}
+**Common misreadings.**
+
+*"Solver A is faster than solver B."* On which models, on which machine, with how many runs? One run each says almost nothing.
+
+*"A run stopped by the clock failed."* It may hold an excellent plan. The incumbent and the bound say how good.
+
+*"The same settings give the same time."* Not even for a solver without randomness: the machine's own load moves the clock.
+
+*"A commercial solver makes formulation irrelevant."* A poor formulation slows every solver. The formulation is the cheapest speed-up there is.
+:::
+
+## Check yourself
+
+::: {.quiz}
+HiGHS solved the same model in 19 seconds with one seed and 46 with another. What does that show?
+
+- [That one of the runs was wrong.]{.no why="Both proved the same optimum. Only the path through the search differed."}
+- [That solve times vary from run to run, so comparisons need several runs.]{.ok why="Performance variability is normal for integer programming."}
+- [That the model was formulated badly.]{.no why="Variability appears in well-formulated models too."}
+:::
+
+::: {.quiz}
+After five seconds a solver holds a plan worth 777.4 and a bound of 778.1. What can you say?
+
+- [The plan is at most 0.7 short of the best possible, whatever the best is.]{.ok why="The bound is a proof that no plan does better than 778.1."}
+- [The plan is 0.7 short of the best.]{.no why="It is at most 0.7 short; it may be closer, or even best already."}
+- [Nothing, because the solver did not finish.]{.no why="The incumbent and the bound are both valid at any moment."}
+:::
+
+::: {.quiz}
+Why summarise solve times with a shifted geometric mean?
+
+- [It makes the faster solver look better.]{.no why="It is applied to every solver alike."}
+- [It stops one very slow or many very fast runs from dominating the summary.]{.ok why="The geometric mean tames slow outliers; the shift tames tiny times."}
+- [It removes the effect of random seeds.]{.no why="It summarises the variability; it does not remove it."}
+:::
+
+::: {.onebreath}
+**In one breath.** The same model reaches different solvers through different interfaces, so write it once and convert it with a tested function. Every log prints the same few numbers: the size after presolve, the incumbent, the bound, the gap and the work done; steer by stopping at a gap you can accept. Solve times vary with the random seed and with the machine's load, so compare solvers with several runs under the same conditions, count stopped runs at the limit, summarise with a shifted geometric mean, and remember that the result holds for the kind of model it was run on.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Lambert, Ceruti and Spliethoff (2024), [*Benchmark of mixed-integer linear programming formulations for district heating network design*](https://doi.org/10.1016/j.energy.2024.132885). Four formulations of one problem, and why fewer integer variables need not mean faster solving.
+
+**Training material**
+
+- The [HiGHS documentation](https://ergo-code.github.io/HiGHS/dev/), for the options used in this lab, among them `mip_rel_gap`, `time_limit`, `threads` and `random_seed`.
+- Run the benchmark script `90_support/R/benchmarks/d5_solvers.R` on your own computer, alone, and compare your shifted geometric means with the ones above.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

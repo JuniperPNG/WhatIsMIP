@@ -1,0 +1,386 @@
+---
+title: "Reserve selection"
+subtitle: "The founding problem of conservation planning, and a game you can lose to a solver."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## The problem that started a field
+
+Which sites should be protected so that every species is represented, for the least cost?
+
+For most of the twentieth century the question was answered one site at a time. Reserves went where the scenery was grand, where the land was unwanted, or where a survey had counted many species. The result protected some things many times over and others not at all.
+
+The modern answer arrived in steps, each of which this module uses.
+
+- **Count what a site adds, not what it holds.** [Kirkpatrick (1983)](https://doi.org/10.1016/0006-3207%2883%2990056-3), working in Tasmania, chose the site that added most to what was already protected, then repeated. [Vane-Wright and colleagues (1991)](https://doi.org/10.1016/0006-3207%2891%2990030-D) named the principle [complementarity]{.g}.
+- **Write it as an optimisation.** [Cocks and Baird (1989)](https://doi.org/10.1016/0006-3207%2889%2990083-9) set the problem out as a mathematical programme for the Eyre Peninsula in South Australia.
+- **Step-by-step is not best.** [Underhill (1994)](https://doi.org/10.1016/0006-3207%2894%2990302-6) and [Camm and colleagues (1996)](https://doi.org/10.1016/0006-3207%2895%2900132-8) pointed out that choosing one site at a time gives no guarantee of the best set, and that integer programming does.
+- **The budget version.** [Church and colleagues (1996)](https://doi.org/10.1016/0006-3207%2895%2900102-6) recognised the fixed-budget form as a problem already studied in location science: maximum coverage.
+- **Cost changes the answer.** [Ando and colleagues (1998)](https://doi.org/10.1126/science.279.5359.2126) showed with land prices across the United States that accounting for cost makes plans substantially more efficient.
+- **A process, not only a model.** [Margules and Pressey (2000)](https://doi.org/10.1038/35012251) set the optimisation inside [systematic conservation planning]{.g}: goals, data, review of what is already protected, selection, implementation, upkeep.
+
+This is still the most widely used model in the field, and almost everything in later modules is this model with something added.
+
+## Two ways to ask the question
+
+The ingredients are the same for both. There are sites $i$ and [features]{.g k="feature"} $j$ (here, species). The table $a_{ij}$ records how much of feature $j$ is at site $i$; in this module it is 1 if the species lives there and 0 if not. Each site has a cost $c_i$, and the decision is $x_i$: 1 to protect site $i$, 0 to leave it.
+
+**The [minimum set]{.g k="min-set"} problem** fixes what must be achieved and asks for the cheapest way.
+
+$$
+\begin{aligned}
+\text{minimise}\quad   & \displaystyle\sum_{i} c_i\, x_i && \text{(total cost)}\\
+\text{subject to}\quad & \displaystyle\sum_{i} a_{ij}\, x_i \ge t_j \quad \forall\, j && \text{(every feature reaches its target)}\\
+                       & x_i \in \{0, 1\}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Minimise the sum over i of c i x i. Subject to: the sum over i of a i j x i is at least t j, for all j. And x i is zero or one.]{.say} $t_j$ is the [target]{.g} for feature $j$: how much of it the plan must hold.
+:::
+
+**The [maximum coverage]{.g k="max-cover"} problem** fixes the money and asks how much it can achieve.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{j} z_j && \text{(features held)}\\
+\text{subject to}\quad & z_j \le \displaystyle\sum_{i} a_{ij}\, x_i \quad \forall\, j && \text{(a feature counts only if a chosen site holds it)}\\
+                       & \displaystyle\sum_{i} c_i\, x_i \le B && \text{(budget)}\\
+                       & x_i \in \{0, 1\},\quad z_j \in \{0, 1\}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over j of z j. Subject to: z j is at most the sum over i of a i j x i, for all j. The sum over i of c i x i is at most B. And x i and z j are zero or one.]{.say} $z_j$ is a helper variable that is 1 when feature $j$ is held. $B$ is the budget.
+:::
+
+The second constraint is a recipe from [module B7](../02_theory/b07-formulation.qmd). If no chosen site holds species $j$, the right-hand side is 0 and $z_j$ is forced to 0. The objective wants every $z_j$ to be 1, so each rises to 1 the moment it is allowed to.
+
+**Which one to use.** Use the minimum set when the targets are fixed, as in "30 per cent of every habitat". Use maximum coverage when the money is fixed. They are two cuts through one trade-off: solve maximum coverage across a range of budgets, as [module A1](../01_orientation/a01-predicting-vs-deciding.qmd) did, and the budget at which every feature is first held is the minimum-set answer.
+
+## The landscape, and its table
+
+This is the landscape of module A1: 64 sites, 20 species, invented.
+
+```{r}
+land <- make_landscape(seed = 9, n_side = 8, n_species = 20)
+dim(land$presence)             # sites by species: this is the table a_ij
+land$presence[1:6, 1:10]       # its top-left corner
+```
+
+Each row is a site and each column a species. Row sums are the number of species at a site, its richness. Column sums are how many sites hold a species: its range.
+
+```{r}
+sort(colSums(land$presence))   # range of each species, smallest first
+```
+
+A few species are everywhere and several live at only a handful of sites. That unevenness is what makes the problem interesting, and it is typical of real data.
+
+## Why the richest sites are the wrong place to start
+
+Take the five richest sites in order, and count what each one adds.
+
+```{r}
+richest <- order(-land$sites$richness, land$sites$cost, land$sites$id)[1:5]
+held    <- vapply(1:5, function(k) species_covered(land, richest[1:k]), numeric(1))
+data.frame(site = richest, species_at_site = land$sites$richness[richest],
+           new_species_it_adds = diff(c(0, held)), species_held_so_far = held)
+```
+
+```{r}
+#| include: false
+gain_map <- function(chosen) {
+  have <- if (length(chosen)) colSums(land$presence[chosen, , drop = FALSE]) > 0 else rep(FALSE, land$n_species)
+  as.numeric(land$presence[, !have, drop = FALSE] %*% rep(1, sum(!have)))
+}
+g0 <- gain_map(integer(0)); pick1 <- which.max(g0)
+g1 <- gain_map(pick1);      pick2 <- which.max(g1)
+g2 <- gain_map(c(pick1, pick2))
+stopifnot(held[5] < land$n_species, diff(c(0, held))[2] < land$sites$richness[richest[2]], sum(g2 == 0) > sum(g1 == 0))
+```
+
+The five sites hold `r sum(land$sites$richness[richest])` species records between them and only `r held[5]` different species. The second-richest site holds `r land$sites$richness[richest[2]]` species and adds `r diff(c(0, held))[2]`.
+
+A site's worth is not a property of the site. It depends on what else is protected, and it changes every time a site is chosen.
+
+```{r}
+#| label: fig-adds
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.4
+#| fig-cap: "What each site would add, before anything is protected and after one and two sites are chosen. Outlined sites are already protected. The map of 'value' changes with every decision."
+#| fig-alt: "Three maps of the eight by eight landscape. In the first, many sites are dark, each adding several species. In the second, with one site protected, most have paled. In the third, with two protected, more than half the sites are at the palest shade and would add nothing."
+panels <- list("Nothing protected yet" = list(g0, integer(0)), "One site protected" = list(g1, pick1), "Two sites protected" = list(g2, c(pick1, pick2)))
+df <- do.call(rbind, lapply(names(panels), function(nm) {
+  d <- land$sites
+  d$adds   <- panels[[nm]][[1]]
+  d$chosen <- d$id %in% panels[[nm]][[2]]
+  d$panel  <- sprintf("%s\n%d sites would add nothing", nm, sum(d$adds == 0 & !d$chosen))
+  d
+}))
+df$panel <- factor(df$panel, levels = unique(df$panel))
+ggplot(df, aes(col, row)) +
+  geom_tile(aes(fill = adds), width = 0.94, height = 0.94) +
+  geom_tile(data = subset(df, chosen), fill = NA, colour = course_cols$surface, linewidth = 2.2, width = 0.78, height = 0.78) +
+  geom_tile(data = subset(df, chosen), fill = NA, colour = course_cols$ink, linewidth = 1.0, width = 0.78, height = 0.78) +
+  scale_fill_gradientn(colours = course_seq, name = "New species the site would add", limits = c(0, NA),
+                       guide = guide_colourbar(barwidth = 9, barheight = 0.5, title.vjust = 0.9)) +
+  facet_wrap(~panel, nrow = 1) +
+  coord_equal(expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank(), strip.text = element_text(size = 10.5, lineheight = 1.15),
+        panel.spacing = unit(1.1, "lines"))
+```
+
+After two choices, `r sum(g2 == 0 & !(seq_along(g2) %in% c(pick1, pick2)))` of the 64 sites would add nothing at all. A layer of species richness, however carefully modelled, cannot show this, because it is a single fixed map. This is the same lesson as [module C1](c01-model-inputs.qmd): the optimiser needs the table, not a summary of it.
+
+## Play it
+
+```{r}
+#| include: false
+game_level <- function(name, seed, n_side, n_species, budget) {
+  g    <- make_landscape(seed = seed, n_side = n_side, n_species = n_species)
+  best <- plan_by_optimising(g, budget)
+  stopifnot(best$status == "Optimal")
+  describe <- function(sel) list(sites = I(as.integer(sel)), covered = species_covered(g, sel), cost = plan_cost(g, sel))
+  list(name = name, n_side = n_side, n_species = n_species, budget = budget,
+       sites = lapply(seq_len(nrow(g$sites)), function(i) {
+         list(id = i, col = g$sites$col[i], row = g$sites$row[i], cost = g$sites$cost[i],
+              species = I(as.integer(which(g$presence[i, ] == 1))))
+       }),
+       plans = list(ranking = describe(plan_by_ranking(g, budget)), greedy = describe(plan_by_greedy(g, budget)),
+                    optimal = describe(best$selected)),
+       picks = length(best$selected), ways = choose(nrow(g$sites), length(best$selected)))
+}
+game <- list(levels = list(game_level("Small landscape", seed = 2, n_side = 6, n_species = 14, budget = 9),
+                           game_level("Larger landscape", seed = 9, n_side = 8, n_species = 20, budget = 16)))
+scores <- do.call(rbind, lapply(game$levels, function(L) {
+  data.frame(landscape = L$name, sites = length(L$sites), species = L$n_species, budget = L$budget,
+             richest_first = L$plans$ranking$covered, greedy = L$plans$greedy$covered, solver = L$plans$optimal$covered)
+}))
+stopifnot(all(scores$richest_first < scores$greedy), all(scores$greedy < scores$solver), all(scores$solver < scores$species))
+```
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(game, "reserve-game-data")
+```
+
+::: {.mip-widget data-widget="reserve-game" data-source="reserve-game-data"}
+An interactive figure: a small landscape of sites, each showing how many species live there and its price. Selecting sites adds up the money spent and the species held, and the result can be compared with three other plans. On the larger landscape, choosing the richest sites first holds `r scores$richest_first[2]` of `r scores$species[2]` species, greedy holds `r scores$greedy[2]`, and the solver proves that `r scores$solver[2]` is the most the budget allows.
+:::
+
+Try three things.
+
+1. **Play the small landscape unaided.** Pick sites until the money runs out, then press *Reveal the scores*.
+2. **Switch on "Show what each site would add now".** The large numbers now change after every choice. That is complementarity, and it is the figure above brought to life. Select a species number to see where it lives: the species with small ranges decide the game.
+3. **Load the three plans in turn**, on the larger landscape. Look at where the richest-first plan spends its money.
+
+The scores in the figure come from this page's R code. [HiGHS](https://highs.dev/) solved the maximum coverage model for each landscape.
+
+```{r}
+#| echo: false
+print(scores, row.names = FALSE)
+```
+
+There are `r format(game$levels[[2]]$ways, big.mark = ",")` ways to choose `r game$levels[[2]]$picks` sites from 64. You searched a few dozen of them. The solver did not search them all either. It used the bounds of [module B5](../02_theory/b05-branch-and-bound.qmd) to prove that none of the rest could be better.
+
+## The other question: the cheapest complete set
+
+Now fix the goal: every species held at least once. What is the least it can cost?
+
+```{r}
+# 1. richest sites first, until every species is held
+by_rank <- order(-land$sites$richness, land$sites$cost, land$sites$id)
+by_rank <- by_rank[seq_len(which(vapply(seq_along(by_rank), function(k) species_covered(land, by_rank[1:k]), numeric(1)) == land$n_species)[1])]
+
+# 2. greedy: most new species per dollar, until every species is held
+by_greedy <- integer(0)
+while (species_covered(land, by_greedy) < land$n_species) {
+  have  <- if (length(by_greedy)) colSums(land$presence[by_greedy, , drop = FALSE]) > 0 else rep(FALSE, land$n_species)
+  ratio <- as.numeric(land$presence[, !have, drop = FALSE] %*% rep(1, sum(!have))) / land$sites$cost
+  ratio[by_greedy] <- -Inf
+  by_greedy <- c(by_greedy, which.max(ratio))
+}
+
+# 3. the minimum set model, solved by HiGHS
+by_solver <- plan_min_set(land, target = 1)
+
+data.frame(method = c("Richest sites first", "Greedy", "Minimum set (solver)"),
+           sites  = c(length(by_rank), length(by_greedy), length(by_solver$selected)),
+           cost   = c(plan_cost(land, by_rank), plan_cost(land, by_greedy), by_solver$cost))
+```
+
+```{r}
+#| include: false
+twice <- plan_min_set(land, target = 2)
+stopifnot(by_solver$status == "Optimal", twice$status == "Optimal", by_solver$cost < plan_cost(land, by_greedy),
+          plan_cost(land, by_greedy) < plan_cost(land, by_rank), twice$cost > by_solver$cost)
+extra_greedy <- round(100 * (plan_cost(land, by_greedy) / by_solver$cost - 1))
+times_rank   <- round(plan_cost(land, by_rank) / by_solver$cost, 1)
+```
+
+Richest-first needs `r length(by_rank)` sites and costs `r times_rank` times the minimum. Greedy does far better and still pays `r extra_greedy` per cent too much. Neither can tell you so. Only the third method knows how far the other two are from the best.
+
+**Targets drive the cost.** Ask for every species twice, for insurance, and the cheapest plan rises from `r by_solver$cost` to `r twice$cost`, with `r length(twice$selected)` sites instead of `r length(by_solver$selected)`. The target is the most influential number in the model, and it is a judgement, not a measurement.
+
+### How much does each site matter?
+
+A natural question in any negotiation: what if this site is not available? Take each site of the best plan in turn, forbid it, and solve again.
+
+```{r}
+without <- do.call(rbind, lapply(by_solver$selected, function(i) {
+  r <- solve_model(land$sites$cost, t(land$presence), lhs = rep(1, land$n_species), rhs = rep(Inf, land$n_species),
+                   maximum = FALSE, types = "I", upper = ifelse(land$sites$id == i, 0, 1))   # upper limit 0 = locked out
+  data.frame(site = i, its_cost = land$sites$cost[i], species_there = land$sites$richness[i],
+             cheapest_plan_without_it = r$value, extra_cost = r$value - by_solver$cost)
+}))
+without
+```
+
+```{r}
+#| include: false
+stopifnot(all(without$extra_cost >= 0), max(without$extra_cost) <= 3)
+```
+
+No site here is essential. The dearest to lose adds `r max(without$extra_cost)` to the cost, and `r sum(without$extra_cost == 0)` can be swapped for something else at no cost at all. The extra cost of doing without a site is one way to measure its [irreplaceability]{.g}. It is found by locking a variable at zero and re-solving, which is the "what carries over" of [module C4](c04-reoptimising.qmd) in its simplest form.
+
+It also says something about the plan: there are many nearly equal alternatives. That is good news for negotiation, and it is the subject of a later module on near-optimal plans.
+
+## The same problem in prioritizr
+
+In practice you will rarely write these matrices by hand. The R package [prioritizr]{.g} builds them from spatial data and hands them to a solver. Here is the minimum set problem again, and then maximum coverage, with HiGHS doing the solving.
+
+```{r}
+#| message: false
+#| warning: false
+suppressPackageStartupMessages(library(prioritizr))
+
+units    <- data.frame(id = land$sites$id, cost = land$sites$cost)                       # planning units
+features <- data.frame(id = seq_len(land$n_species), name = paste0("species_", seq_len(land$n_species)))
+where    <- which(land$presence == 1, arr.ind = TRUE)
+amounts  <- data.frame(pu = where[, 1], species = where[, 2], amount = 1)                # a_ij as a long table
+
+min_set <- problem(units, features, cost_column = "cost", rij = amounts) |>
+  add_min_set_objective() |>
+  add_absolute_targets(1) |>
+  add_binary_decisions() |>
+  add_highs_solver(gap = 0, verbose = FALSE)
+plan_a <- solve(min_set)
+
+max_cover <- problem(units, features, cost_column = "cost", rij = amounts) |>
+  add_max_cover_objective(budget = 16) |>
+  add_binary_decisions() |>
+  add_highs_solver(gap = 0, verbose = FALSE)
+plan_b <- solve(max_cover)
+
+c(min_set_cost = sum(units$cost[plan_a$solution_1 == 1]),
+  max_cover_species = species_covered(land, which(plan_b$solution_1 == 1)))
+```
+
+```{r}
+#| include: false
+stopifnot(sum(units$cost[plan_a$solution_1 == 1]) == by_solver$cost,
+          species_covered(land, which(plan_b$solution_1 == 1)) == scores$solver[2])
+```
+
+Both answers match the hand-built models above. Each line of the pipeline is one part of the anatomy of [module B1](../02_theory/b01-anatomy.qmd): `problem()` holds the data, the `add_..._objective()` line is the objective, targets become constraints, `add_binary_decisions()` makes the variables yes-or-no, and the last line chooses the solver. In real work `problem()` is given raster layers or polygons instead of tables. This page used [prioritizr](https://prioritizr.net/) `r as.character(packageVersion("prioritizr"))`.
+
+## Exact solvers and simulated annealing
+
+For twenty years this problem was mostly solved with [simulated annealing]{.g}, a general search method introduced by [Kirkpatrick, Gelatt and Vecchi (1983)](https://doi.org/10.1126/science.220.4598.671), and most famously used in the software [Marxan]{.g}. Annealing starts from a random plan and makes many small random changes, keeping the improvements and occasionally a worsening so that it does not get stuck. It was adopted because the integer programming solvers of the 1990s could not finish realistic problems in reasonable time.
+
+That reason has gone. Solvers improved enormously ([module B6](../02_theory/b06-solvers-and-logs.qmd)), and two papers settled the comparison for this class of problem.
+
+- **[Beyer and colleagues (2016)](https://doi.org/10.1016/j.ecolmodel.2016.02.005)** showed that standard conservation planning problems, including the compactness term, can be written as integer linear programmes and solved to proven quality.
+- **[Schuster and colleagues (2020)](https://doi.org/10.7717/peerj.9258)** compared the two on a real planning problem in British Columbia. Plans from exact solvers were 12 to 30 per cent cheaper than those from annealing, and the best solver was on average 1,071 times faster. Exact solvers also needed no calibration of search settings.
+
+| | Simulated annealing | Exact solver |
+|---|---|---|
+| **Returns** | A good plan | The best plan, or a plan with a stated [gap]{.g} |
+| **Knows how good it is** | No | Yes: the bound of module B5 |
+| **Settings to tune** | Number of iterations, cooling schedule, penalty factors | A gap and a time limit |
+| **Repeat runs** | Give different plans each time | Give the same plan |
+| **Can handle** | Any objective you can compute | What can be written with linear rows and whole numbers |
+
+The last row is why annealing has not disappeared. If the goal truly cannot be made linear, a [heuristic]{.g} may be the only option. The recipes of module B7 make that rarer than it used to be.
+
+One habit of the annealing era is worth keeping. Because every run gave a different plan, people counted how often each site was chosen across many runs and read that as a measure of importance. With an exact solver the same information has to be asked for on purpose, by generating several near-best plans, or by solving across scenarios as in [module C5](c05-value-of-information.qmd).
+
+## What the model leaves out
+
+The model above is the starting point. Each of its simplifications is a decision you should make knowingly.
+
+- **Targets are value judgements.** "At least once" and "30 per cent" come from policy or negotiation. [Game, Kareiva and Possingham (2013)](https://doi.org/10.1111/cobi.12051) list hidden value judgements among the commonest mistakes in priority setting.
+- **Presence is a prediction.** The table $a_{ij}$ usually comes from species distribution models, with error. That is [module C3](c03-uncertainty.qmd).
+- **Being held is not persisting.** One occurrence in a reserve does not secure a population. Larger targets, minimum areas and connected sites are ways to ask for persistence.
+- **Sites are treated as independent.** Real reserves work better in fewer, larger pieces. A [boundary penalty]{.g} or connectivity rules add this, at a cost in solve time.
+- **Protect or leave is not the only choice.** Sites can be restored, farmed in different ways, or managed. Several possible actions per site turn selection into zoning ([Watts and colleagues 2009](https://doi.org/10.1016/j.envsoft.2009.06.005)).
+- **Some decisions are already made.** Existing reserves are locked in and unavailable land is locked out, by fixing variables at 1 or 0 as in the table above.
+- **Cost is rarely one number.** Purchase price, management cost and income forgone ([opportunity cost]{.g}) can differ widely and point to different plans.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Protect the hotspots."* The richest sites hold the same common species again and again. On this landscape, taking them first cost `r times_rank` times the minimum.
+
+*"The optimal plan is the plan."* It is the best plan for the stated targets, costs and data. Change a target and it changes. Its real use is as a benchmark, and as the first of several plans to put in front of people.
+
+*"[Marxan](https://marxansolutions.org/) and prioritizr solve different problems."* They are two ways of solving the same model. One searches and one proves.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Why does choosing the richest sites first perform so poorly?
+
+- [Because rich sites are expensive.]{.no why="Sometimes, but the main reason holds even when every site costs the same."}
+- [Because rich sites tend to share the same widespread species, so later choices add little.]{.ok why="A site's worth depends on what is already protected. That is complementarity."}
+- [Because richness is hard to measure.]{.no why="Here it was known exactly, and ranking still failed."}
+:::
+
+::: {.quiz}
+In the maximum coverage model, what does the row "z j is at most the sum over i of a i j x i" do?
+
+- [It limits the budget.]{.no why="The budget is the row with the costs and B."}
+- [It lets a species count as held only if at least one chosen site contains it.]{.ok why="With no such site the sum is zero, which forces z j to zero."}
+- [It forces every species to be held.]{.no why="That is the minimum set model, where the sum must reach a target."}
+:::
+
+::: {.quiz}
+A greedy plan and a solver's plan hold the same number of species. What does the solver's plan still give you that the greedy plan does not?
+
+- [Nothing. They are equally good.]{.no why="They are equally good plans, but only one comes with knowledge of how good it is."}
+- [A proof that no better plan exists.]{.ok why="Greedy cannot tell you whether it found the best plan or merely a good one."}
+- [A lower cost.]{.no why="Not necessarily. The difference is in what is known about the plan."}
+:::
+
+::: {.onebreath}
+**In one breath.** Reserve selection chooses sites so that every feature reaches its target at least cost, or so that a budget holds as many features as possible. A site's worth depends on what else is chosen, so ranking sites by richness fails and choosing one at a time is only a rule of thumb. Written as an integer programme, the problem is solved to a proven best by tools such as prioritizr, usually faster and more cheaply than by annealing. The targets, the costs and the table of what is where remain yours to defend.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Margules and Pressey (2000), [*Systematic conservation planning*](https://doi.org/10.1038/35012251). The paper that set the model inside a planning process. Read it first.
+- Kukkala and Moilanen (2013), [*Core concepts of spatial prioritisation in systematic conservation planning*](https://doi.org/10.1111/brv.12008). Twelve terms, including complementarity and irreplaceability, with their histories.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). How the standard problems are written for an exact solver.
+- Schuster, Hanson, Strimas-Mackey and Bennett (2020), [*Exact integer linear programming solvers outperform simulated annealing for solving conservation planning problems*](https://doi.org/10.7717/peerj.9258).
+- Rodrigues and Gaston (2002), [*Optimisation in reserve selection procedures: why not?*](https://doi.org/10.1016/S0006-3207%2802%2900042-3) A short argument that the objections to exact methods had already been answered.
+- Pressey, Possingham and Day (1997), [*Effectiveness of alternative heuristic algorithms for identifying indicative minimum requirements for conservation reserves*](https://doi.org/10.1016/S0006-3207%2896%2900045-6). A careful test of rules of thumb against the optimum, from the years when solvers were slow.
+- Game, Kareiva and Possingham (2013), [*Six common mistakes in conservation priority setting*](https://doi.org/10.1111/cobi.12051). What goes wrong around the model.
+- Kirkpatrick, Gelatt and Vecchi (1983), [*Optimization by simulated annealing*](https://doi.org/10.1126/science.220.4598.671). The origin of the search method inside Marxan. This Kirkpatrick is a physicist, not the Tasmanian ecologist of the same year.
+
+**Training material**
+
+- Hanson and colleagues (2025), [*Systematic conservation prioritization with the prioritizr R package*](https://doi.org/10.1111/cobi.14376), and the package's own tutorials at prioritizr.net. Work the first tutorial with HiGHS as the solver.
+- The [Marxan Good Practices Handbook](https://espace.library.uq.edu.au/view/UQ:aeb96f4), edited by Ardron, Possingham and Klein (2010). Written for Marxan, the annealing software. The Marxan team's own pages on [targets](https://marxansolutions.org/targets-and-target-setting/) and on [planning units](https://marxansolutions.org/planning-units/) send readers to it. The link is a library record; it has no copy of the book.
+- Re-run the chunks on this page with `target = 2`, then with a different `seed` in `make_landscape()`. Watch which conclusions survive.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

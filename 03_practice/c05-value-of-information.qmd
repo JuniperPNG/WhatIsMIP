@@ -1,0 +1,529 @@
+---
+title: "Value of information"
+subtitle: "Which data are worth collecting before you decide, and how good an input layer needs to be."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/programme.R")
+library(patchwork)
+```
+
+## A sharper question than "is it uncertain?"
+
+Every proposal to collect data says it will reduce uncertainty. That is true of all of them, so it cannot be what separates a good proposal from a poor one.
+
+[Value of information]{.g} asks something sharper: **if we knew, would we do anything differently, and how much better would the result be?** Information earns its keep only through the decisions it changes. An input can be badly known and still not worth another day in the field. Another can be quite well known and worth a great deal, because the plan balances on it.
+
+This matters to anyone who produces input layers. It turns "how accurate should my layer be?" from a statistical question into a question about the decision the layer feeds.
+
+## A small example, by hand
+
+A manager must choose between restoring in the lowland or in the upland. The upland is reliable. The lowland could turn out well or badly, and the two are thought equally likely.
+
+| | Lowland turns out good (chance ½) | Lowland turns out poor (chance ½) | Average |
+|---|---|---|---|
+| **Restore the lowland** | 80 | 20 | 50 |
+| **Restore the upland** | 55 | 55 | 55 |
+
+**Deciding now.** Take the action with the best average: the upland, 55.
+
+**Finding out first.** If the lowland is good, restore it and get 80. If it is poor, go to the upland and get 55. Before the answer is in, that averages to ½ × 80 + ½ × 55 = 67.5.
+
+**The difference**, 67.5 − 55 = 12.5, is the most that finding out can be worth. It is called the expected value of perfect information, [EVPI]{.g}.
+
+```{r}
+payoff <- rbind(restore_lowland = c(good = 80, poor = 20),
+                restore_upland  = c(good = 55, poor = 55))
+chance <- c(good = 0.5, poor = 0.5)
+
+averages       <- drop(payoff %*% chance)               # each action's average: a matrix times a vector
+choose_now     <- max(averages)                         # the best of the averages
+find_out_first <- sum(chance * apply(payoff, 2, max))   # the average of the best
+c(choose_now = choose_now, find_out_first = find_out_first, EVPI = find_out_first - choose_now)
+```
+
+In symbols:
+
+$$
+\text{EVPI} \;=\; \mathrm{E}_s\Big[\max_a \, v(a, s)\Big] \;-\; \max_a \, \mathrm{E}_s\big[v(a, s)\big]
+$$
+
+::: {.aloud}
+**Say it aloud.** [E V P I equals the expected value, over s, of the maximum over a of v of a and s; minus the maximum over a of the expected value, over s, of v of a and s.]{.say} Nobody says that twice. The version to remember is: [the average of the best, minus the best of the averages.]{.say}
+
+- $a$ is an action, and $s$ is a *state*: one of the ways the world might turn out to be.
+- $v(a, s)$, "v of a and s", is the result of action $a$ if $s$ is the truth.
+- $\mathrm{E}_s[\,\cdot\,]$, "the expected value over s", is an average over the states, each weighted by its chance. It is the [expected value]{.g} of module C3.
+- $\max_a$, "the maximum over a", picks the best action.
+:::
+
+The average of the best can never be smaller than the best of the averages, so EVPI is never negative. Knowing more cannot hurt someone who is free to ignore it.
+
+Now change one number. Suppose the upland paid 85.
+
+```{r}
+payoff["restore_upland", ] <- 85
+c(choose_now = max(payoff %*% chance), find_out_first = sum(chance * apply(payoff, 2, max)))
+```
+
+The upland is now the better choice whether the lowland is good or poor. EVPI is zero. **The lowland is exactly as uncertain as it was before, and finding out about it is worth nothing**, because no answer would change the choice.
+
+### Move the numbers yourself
+
+::: {.mip-widget data-widget="voi-table"}
+An interactive figure: the table of two actions and two outcomes, with one slider for the chance that the lowland turns out well and one for what the upland pays. It shows the value of deciding now, the value of finding out first, and the difference between them. With a chance of one half and an upland payoff of 55, finding out is worth 12.5.
+:::
+
+Three things to try.
+
+1. **Slide the chance from 0 to 100 per cent.** The worth of finding out rises to a peak and falls back to zero at both ends. At the ends there is nothing left to learn.
+2. **Find the peak.** It sits where the two actions tie when you have to decide now. Information is worth most when the decision is closest.
+3. **Raise the upland's payoff to 80 or more.** The worth drops to zero and stays there whatever the chance, because one action now wins in both outcomes.
+
+## Three questions, three quantities
+
+| Quantity | The question it answers | What it is for |
+|---|---|---|
+| **EVPI**, perfect information | What would it be worth to remove *all* the uncertainty? | A ceiling. No study can be worth more. If the ceiling is low, stop here |
+| **Partial EVPI** | What would it be worth to know *this one input* exactly? | Ranking inputs. Which layer deserves more work? |
+| **[EVSI]{.g}**, sample information | What is *this particular study*, with this many samples, worth? | Designing a study, and choosing its size |
+
+All three are measured in the units of the goal: tonnes, dollars, species, benefit-years. To set one against the cost of a study, the cost has to be put in the same units.
+
+## When is information worth something?
+
+Four things must all be true.
+
+1. **Something is uncertain.**
+2. **The best action depends on it.** At least one possible answer would change what you do.
+3. **Choosing wrongly costs something that matters.**
+4. **The study can tell the answers apart**, in time for the decision, for less than the gain.
+
+Most arguments for more data rest on the first. The value comes from the other three.
+
+## Worked example: the restoration programme
+
+This is the six-year programme of [module C4](c04-reoptimising.qmd): 100 candidate sites, a yearly budget, and two establishment rates that are not known for certain. The upland record is 14 of 20. The lowland record is 2 of 4.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/programme.R", "Show the programme's code (the same as in module C4)")
+```
+
+```{r}
+prog     <- make_programme()
+sites    <- prog$sites
+horizon  <- prog$horizon
+budget   <- prog$budget
+belief   <- prog$prior
+rate_now <- believed_rate(belief)
+years    <- seq_len(horizon)
+
+# The best plan depends only on how the lowland rate compares with the upland rate. Double both
+# and every site is worth twice as much, so the same plan stays best. One sweep over that ratio
+# therefore gives the value of the best plan for ANY pair of rates.
+ratios <- sort(unique(c(seq(0, 1.6, by = 0.05), seq(1.8, 3, by = 0.2), rate_now[["lowland"]] / rate_now[["upland"]])))
+plans  <- lapply(ratios, function(r) plan_programme(sites, years, c(lowland = r, upland = 1), budget, horizon))
+curve  <- approxfun(ratios, vapply(plans, function(p) p$value, numeric(1)), rule = 2)
+best_value <- function(lowland, upland) upland * curve(lowland / upland)
+
+first     <- plan_programme(sites, years, rate_now, budget, horizon)     # the plan under today's beliefs
+value_now <- first$value
+value_now
+```
+
+```{r}
+#| include: false
+direct <- plan_programme(sites, years, c(lowland = 0.41, upland = 0.70), budget, horizon)$value
+stopifnot(abs(best_value(rate_now[["lowland"]], rate_now[["upland"]]) - value_now) < 1e-6 * value_now,
+          abs(best_value(0.41, 0.70) - direct) < 0.002 * direct)
+low <- belief$lowland
+up  <- belief$upland
+```
+
+`best_value()` is the programme's version of "the best": for any pair of rates, the value of the plan an optimiser would choose if it knew them.
+
+### The picture: value comes from the bend
+
+Hold the upland rate where it is believed to be, and let the lowland rate run from 0 to 1.
+
+```{r}
+#| label: fig-bend
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 5
+#| fig-cap: "Why knowing the lowland rate is worth something. Solid: the best plan for each rate. Dashed: today's plan, kept whatever the rate turns out to be. The shaded gap is what knowing would add. Below: how likely each rate is believed to be."
+#| fig-alt: "Upper chart: a straight dashed line rising from left to right, and a solid curve that touches it at a lowland rate of 0.5 and lifts above it on both sides, more so at the extremes. The gap between them is shaded. Lower chart: a low, wide hump centred on 0.5, the belief about the lowland rate."
+bend <- data.frame(lowland_rate = seq(0.02, 0.98, by = 0.01))
+bend$best <- best_value(bend$lowland_rate, rate_now[["upland"]])
+bend$keep <- vapply(bend$lowland_rate, function(p) {
+  plan_value(sites, first$year, c(lowland = p, upland = rate_now[["upland"]]), horizon)
+}, numeric(1))
+bend$belief <- dbeta(bend$lowland_rate, low[["success"]], low[["failure"]])
+stopifnot(all(bend$best >= bend$keep - 1e-6 * value_now))
+p_value <- ggplot(bend, aes(lowland_rate)) +
+  geom_ribbon(aes(ymin = keep, ymax = best), fill = course_cols$region, alpha = 0.3) +
+  geom_line(aes(y = keep), colour = course_cols$ink2, linewidth = 0.7, linetype = "dashed") +
+  geom_line(aes(y = best), colour = course_cols$goal, linewidth = 1.1) +
+  annotate("point", x = rate_now[["lowland"]], y = value_now, shape = 21, size = 3.4, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.5) +
+  annotate("text", x = 0.03, y = max(bend$best) * 0.985, label = "the best plan for each rate", hjust = 0, size = 3.5, colour = course_cols$goal, family = course_font()) +
+  annotate("text", x = 0.97, y = min(bend$keep) * 1.02, label = "today's plan, whatever the rate", hjust = 1, size = 3.5, colour = course_cols$ink2, family = course_font()) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = NULL, y = "Expected benefit-years")
+p_belief <- ggplot(bend, aes(lowland_rate, belief)) +
+  geom_area(fill = course_cols$ink2, alpha = 0.22) +
+  geom_line(colour = course_cols$ink2, linewidth = 0.6) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "Lowland establishment rate", y = "Belief") +
+  theme(axis.text.y = element_blank())
+p_value / p_belief + plot_layout(heights = c(3, 1))
+```
+
+The dashed line is today's plan. Its value rises with the lowland rate, because it contains lowland sites, but the plan itself is fixed, so the line is straight.
+
+The solid curve is the best plan for each rate. It bends upwards, because at every rate the optimiser is free to pick a different plan. The two touch where today's belief sits.
+
+**The value of knowing the lowland rate is the shaded gap, averaged over the belief in the lower panel.** No bend, no value: if one plan were best at every rate, the curve would be a straight line and lie on top of the dashed one.
+
+::: {.yourmodel}
+**The same curve, read two ways.** The shaded gap is the *shortfall* of [module C4](c04-reoptimising.qmd), in benefit-years rather than per cent. There it answered "how wrong may I be before the plan should change?". Here its average answers "what would I gain by knowing?". Thresholds and value of information come out of one calculation.
+:::
+
+### The ceiling, and which input holds it
+
+```{r}
+# 400 equally likely values of the lowland rate and 200 of the upland rate, taken from the beliefs
+lowland_values <- qbeta((seq_len(400) - 0.5) / 400, low[["success"]], low[["failure"]])
+upland_values  <- qbeta((seq_len(200) - 0.5) / 200, up[["success"]],  up[["failure"]])
+
+know_both    <- mean(outer(lowland_values, upland_values, best_value)) - value_now   # EVPI
+know_lowland <- mean(best_value(lowland_values, rate_now[["upland"]])) - value_now   # partial EVPI
+know_upland  <- mean(best_value(rate_now[["lowland"]], upland_values)) - value_now   # partial EVPI
+
+data.frame(if_we_knew = c("both rates", "the lowland rate only", "the upland rate only"),
+           worth_in_benefit_years = round(c(know_both, know_lowland, know_upland), 1),
+           share_of_plan_value = sprintf("%.1f%%", 100 * c(know_both, know_lowland, know_upland) / value_now))
+```
+
+```{r}
+#| include: false
+sim <- read.csv("90_support/data/sim/c4_replanning.csv")
+sim_evpi <- mean(sim$earned[sim$strategy == "clairvoyant"]) - mean(sim$earned[sim$strategy == "fixed"])
+# the share of the ceiling that yearly re-planning recovered in C4 ("about half", quoted further down)
+sim_recovered <- (mean(sim$earned[sim$strategy == "yearly"]) - mean(sim$earned[sim$strategy == "fixed"])) / sim_evpi
+stopifnot(know_both >= know_lowland, know_lowland > 4 * know_upland, know_upland >= 0, abs(sim_evpi - know_both) < 0.25 * know_both,
+          sim_recovered > 0.4, sim_recovered < 0.65)
+```
+
+Each line is "the average of the best, minus the best of the averages", with `best_value()` supplying the best.
+
+- **The ceiling is `r round(100 * know_both / value_now, 1)` per cent of the plan's value.** No amount of research into establishment rates can add more than that to this programme.
+- **Nearly all of it sits in the lowland rate.** Knowing it is worth `r round(know_lowland, 1)`. Knowing the upland rate is worth `r round(know_upland, 1)`. The upland is uncertain too, but its record of 14 of 20 leaves little room for an answer that would change the plan.
+- **A check from another direction.** In the 200 simulated worlds of module C4, a planner who knew both rates from the start earned `r round(sim_evpi, 1)` more than the fixed plan. That simulation was estimating this same quantity.
+
+::: {.jargon}
+**Why one rate can be held at its believed value.** For "the lowland rate only", the upland rate was simply fixed at 0.70. That is exact here, because the plan's value is a straight-line function of each rate, and the two rates are unrelated. Where an input enters through a threshold or a product, the other inputs have to be averaged over properly, which takes an inner loop of solves.
+:::
+
+### What is a pilot worth?
+
+Perfect knowledge is not for sale. A pilot is: before the programme starts, restore $n$ small lowland plots and count how many establish.
+
+Suppose 4 plots are tried and 3 establish. The lowland record goes from 2 of 4 to 5 of 8, and the believed rate from 0.50 to 0.63. The plan would then be re-made at 0.63. A pilot's value is the average of that improvement over every result it might give, each weighted by its chance as seen today.
+
+```{r}
+pilot_value <- function(n) {
+  k      <- 0:n                                                              # every possible result
+  chance <- choose(n, k) * beta(low[["success"]] + k, low[["failure"]] + n - k) /
+            beta(low[["success"]], low[["failure"]])                         # its chance, as seen today
+  after  <- (low[["success"]] + k) / (sum(low) + n)                          # the believed rate after it
+  sum(chance * best_value(after, rate_now[["upland"]])) - value_now
+}
+pilot <- data.frame(plots = 0:40)
+pilot$value <- vapply(pilot$plots, pilot_value, numeric(1))
+
+# what the pilot costs, in the same units: money taken from the first year's budget
+shrunk      <- plan_programme(sites, years, rate_now, c(budget - 2, rep(budget, horizon - 1)), horizon)$value
+money_worth <- (value_now - shrunk) / 2          # benefit-years lost per unit of money removed
+plot_cost   <- 0.1                               # a pilot plot costs a twentieth of a typical site
+pilot$cost  <- pilot$plots * plot_cost * money_worth
+pilot$net   <- pilot$value - pilot$cost
+
+best_pilot <- pilot[which.max(pilot$net), ]
+print(round(pilot[pilot$plots %in% c(1, 2, 4, 8, 16, 32), ], 1), row.names = FALSE)
+```
+
+```{r}
+#| include: false
+dear <- pilot$value - pilot$plots * 0.5 * money_worth
+best_dear <- pilot$plots[which.max(dear)]
+share_at <- function(n) round(100 * pilot$value[pilot$plots == n] / know_lowland)
+stopifnot(all(diff(pilot$value) > -1e-6), max(pilot$value) < know_lowland, best_pilot$plots > 1, best_pilot$plots < 20,
+          best_dear < best_pilot$plots, money_worth > 0)
+```
+
+```{r}
+#| label: fig-pilot
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4
+#| fig-cap: "What a lowland pilot is worth, by its size. The value climbs quickly and then flattens towards the ceiling. The cost climbs steadily. The best pilot is where the gap between them is widest."
+#| fig-alt: "Three lines against the number of pilot plots from 0 to 40. The value of the pilot rises steeply at first and flattens below a dashed ceiling. The cost is a straight rising line. The net value, value minus cost, rises to a peak at a small number of plots, marked with a point, then falls and turns negative."
+lab <- function(x, y, text, colour) annotate("text", x = x, y = y, label = text, hjust = 1, size = 3.5, colour = colour, family = course_font())
+ggplot(pilot, aes(plots)) +
+  geom_hline(yintercept = know_lowland, linetype = "dashed", colour = course_cols$ink2, linewidth = 0.4) +
+  geom_hline(yintercept = 0, colour = course_cols$axis, linewidth = 0.4) +
+  geom_line(aes(y = cost), colour = course_cols$ink2, linewidth = 0.8) +
+  geom_line(aes(y = value), colour = course_cols$goal, linewidth = 1.1) +
+  geom_line(aes(y = net), colour = course_cols$region, linewidth = 1.1) +
+  annotate("point", x = best_pilot$plots, y = best_pilot$net, shape = 21, size = 3.6, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.5) +
+  annotate("text", x = 0.4, y = know_lowland + 4.6, label = "ceiling: knowing the lowland rate exactly", hjust = 0, size = 3.5,
+           colour = course_cols$ink2, family = course_font()) +
+  lab(40, pilot$value[41] - 4.8, "what the pilot is worth", course_cols$goal) +
+  lab(34, pilot$cost[35] + 3.4, "what it costs", course_cols$ink2) +
+  lab(27, pilot$net[28] - 7, "worth minus cost", course_cols$forest) +
+  labs(x = "Lowland plots in the pilot", y = "Expected benefit-years")
+```
+
+Three things to take from the curve.
+
+- **The first few observations are worth the most.** Four plots deliver `r share_at(4)` per cent of what perfect knowledge would. It takes sixteen to reach `r share_at(16)` per cent. This flattening is general, and it is why "more data" is a weak argument on its own.
+- **There is a best size.** With plots at this price it is `r best_pilot$plots` plots, worth `r round(best_pilot$net, 1)` benefit-years after cost. Beyond that, each extra plot costs more than it tells you.
+- **The answer moves with the price of data.** If a plot cost five times as much, the best pilot would shrink to `r best_dear`.
+
+::: {.misread}
+**What this calculation leaves out.** It assumes the plan is made once, after the pilot. A programme that revises its plan as results come in (module C4) gets part of this information free, simply by restoring sites and watching. In C4's simulation that recovered about half of the ceiling. A pilot is then worth less than the curve says. What it still buys is knowledge *before* the money is committed, and protection against the unlucky start of C4's world C.
+:::
+
+### Where on the map does it matter?
+
+A partial EVPI ranks inputs. A map can show *where* the plan hangs on what is unknown. For each site, ask: across everything the two rates might be, how often is this site in the best plan?
+
+```{r}
+pairs   <- expand.grid(lowland = lowland_values, upland = upland_values)     # 80,000 equally likely pairs
+nearest <- findInterval(pairs$lowland / pairs$upland, (head(ratios, -1) + tail(ratios, -1)) / 2) + 1
+weight  <- tabulate(nearest, nbins = length(ratios)) / nrow(pairs)           # how likely each swept ratio is
+in_plan <- vapply(plans, function(p) !is.na(p$year), logical(nrow(sites)))   # sites (rows) by ratios (columns)
+
+sites$chosen <- as.numeric(in_plan %*% weight)
+sites$status <- cut(sites$chosen, c(-Inf, 0.05, 0.95, Inf), labels = c("never in the plan", "depends on the rates", "always in the plan"))
+table(sites$status, sites$region)
+```
+
+```{r}
+#| label: fig-where
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.6
+#| fig-cap: "How often each site is in the best plan, across everything the two rates might be. The darkest sites are chosen whatever happens, and the palest never. The sites in between are where the plan depends on what is not yet known."
+#| fig-alt: "A ten by ten grid of sites, lowland on the left half and upland on the right. A handful of sites are very dark, about a third are very pale, and most are in intermediate shades, scattered through both regions."
+stopifnot(abs(sum(weight) - 1) < 1e-9, all(sites$chosen >= 0 & sites$chosen <= 1))
+ggplot(sites, aes(col, row)) +
+  geom_tile(aes(fill = chosen), colour = course_cols$surface, linewidth = 0.8) +
+  annotate("segment", x = 5.5, xend = 5.5, y = 0.5, yend = 10.5, colour = course_cols$ink, linewidth = 0.7) +
+  annotate("text", x = 3, y = 11.05, label = "lowland", size = 3.6, colour = course_cols$ink2, family = course_font()) +
+  annotate("text", x = 8, y = 11.05, label = "upland", size = 3.6, colour = course_cols$ink2, family = course_font()) +
+  scale_fill_gradientn(colours = course_seq, limits = c(0, 1), breaks = c(0, 0.5, 1), labels = c("never", "half the time", "always"),
+                       name = "How often the site is in the best plan",
+                       guide = guide_colourbar(barwidth = 12, barheight = 0.45, title.position = "top")) +
+  coord_equal(xlim = c(0.5, 10.5), ylim = c(0.5, 11.4), expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(), panel.grid.major = element_blank())
+```
+
+```{r}
+#| include: false
+n_always  <- sum(sites$status == "always in the plan")
+n_never   <- sum(sites$status == "never in the plan")
+n_depends <- sum(sites$status == "depends on the rates")
+stopifnot(n_always + n_never + n_depends == nrow(sites), n_depends > n_always)
+```
+
+`r n_always` sites are in the best plan whatever the rates turn out to be, and `r n_never` are never in it. Better data cannot change the decision about either group. The other `r n_depends` are where knowledge and decision meet.
+
+This map is a quick indicator, not a value of information. It costs almost nothing once the plans exist, and it tells a field team where a visit could change something.
+
+## How good does an input layer need to be?
+
+The same reasoning applies to a covariate layer, and it gives an answer that no accuracy statistic can: **a layer is good enough when making it better would not change the plan enough to matter.**
+
+Some errors change nothing at all. Take the benefit layer of this programme and make it 30 per cent too high, everywhere.
+
+```{r}
+inflated <- sites
+inflated$benefit <- 1.3 * sites$benefit
+same_plan <- identical(plan_programme(inflated, years, rate_now, budget, horizon)$year, first$year)
+stopifnot(same_plan)        # the text and a self-check question below rely on this
+same_plan
+```
+
+The plan is identical. An error that every candidate shares does not alter the comparison between them, and a budget-limited plan is built from comparisons. (It would matter if the layer were set against a fixed target, or added to a second layer in different units.)
+
+Other errors change a great deal. To find out which, the layer was spoiled on purpose in two ways, at increasing sizes, 30 times each. Every spoiled layer was used to make a plan, and every plan was scored with the true layer.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c5_layer_error.R", "Show the script that spoiled the layer")
+```
+
+```{r}
+spoiled <- read.csv("90_support/data/sim/c5_layer_error.csv")
+typical <- aggregate(cbind(lost_percent, overclaim_percent, sites_moved) ~ kind + error_size, data = spoiled, FUN = mean)
+own     <- typical[typical$kind == "each site on its own", ]
+data.frame(typical_error = sprintf("%.0f%%", 100 * own$error_size), value_lost_percent = round(own$lost_percent, 1),
+           promised_beyond_delivered_percent = round(own$overclaim_percent, 1), sites_moved = round(own$sites_moved))
+```
+
+```{r}
+#| include: false
+tolerable <- function(kind, limit = 2) {
+  d <- typical[typical$kind == kind, ]
+  d <- d[order(d$error_size), ]
+  stats::approx(d$lost_percent, d$error_size, xout = limit, ties = "ordered")$y
+}
+tol_own    <- tolerable("each site on its own")
+tol_shared <- tolerable("shared within a region")
+at <- function(kind, size, column) typical[[column]][typical$kind == kind & abs(typical$error_size - size) < 1e-9]
+stopifnot(nrow(spoiled) == 540, tol_own > 0.05, tol_own < tol_shared,
+          at("each site on its own", 0.2, "lost_percent") > at("shared within a region", 0.2, "lost_percent"),
+          at("each site on its own", 0.2, "overclaim_percent") > 5)
+```
+
+```{r}
+#| label: fig-layer
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4
+#| fig-cap: "What an error in the benefit layer costs the plan. Lines are averages over 30 spoiled layers, and small points are the individual layers. Dashed: a tolerance of 2 per cent."
+#| fig-alt: "Two rising lines against the typical size of the error, from 0 to 40 per cent. The line for errors that differ from site to site rises steadily to about 12 per cent of value lost. The line for errors shared within a region stays lower until large errors, then climbs steeply. A dashed line marks 2 per cent."
+kinds <- c("each site on its own" = course_cols$goal, "shared within a region" = course_cols$region)
+ggplot(typical, aes(100 * error_size, lost_percent, colour = kind)) +
+  geom_point(data = spoiled, alpha = 0.22, size = 1.1, position = position_jitter(width = 0.5, height = 0, seed = 1)) +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = course_cols$ink2, linewidth = 0.4) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = kinds, labels = c("each site has its own error", "all sites in a region share one error"), name = NULL) +
+  labs(x = "Typical size of the error in the layer (%)", y = "Value of the plan lost (%)") +
+  guides(colour = guide_legend(override.aes = list(alpha = 1, size = 2))) +
+  theme(legend.direction = "vertical")
+```
+
+Read the table and figure for what a producer of layers needs to know.
+
+- **A required accuracy can be read off.** To keep this plan within 2 per cent of the best, errors that differ from site to site have to stay under about `r round(100 * tol_own)` per cent. That number comes from the decision, and you can compute its equivalent for your own layer and your own model.
+- **Site-by-site error does the most damage to the choice of sites.** At the same typical size it costs more than an error shared across a region, because it reshuffles the ranking of individual sites, and the ranking is what the optimiser acts on. A shared error can be tolerated up to about `r round(100 * tol_shared)` per cent on average, though its worst cases are severe.
+- **Noisy layers make plans that over-promise.** With a 20 per cent site-by-site error, the plan claims `r round(at("each site on its own", 0.2, "overclaim_percent"))` per cent more than it delivers. The optimiser picks the sites whose errors happened to be favourable. This is the optimiser's curse of [module A2](../01_orientation/a02-pros-and-cons.qmd), now with a size attached.
+
+::: {.yourmodel}
+**Two different jobs for two kinds of error.** This can look like the opposite of [module C3](c03-uncertainty.qmd), where shared errors were the dangerous ones. Both are true, about different things.
+
+- Errors that **differ between competing sites** decide whether the plan picks the *right sites*.
+- Errors that sites **share** decide whether you know *what the plan will deliver*.
+
+A layer for optimisation needs the first to be small and the second to be reported honestly.
+:::
+
+**A procedure you can follow for any layer**
+
+1. Write down the decision the layer feeds: the actions, the goal, the limits.
+2. Carry the layer's uncertainty as whole-map draws ([module C3](c03-uncertainty.qmd)).
+3. Solve across the draws. Map how often each unit is chosen, as above. The "sometimes" units are where the layer matters.
+4. Spoil the layer on purpose, as above, to find the size and kind of error the plan can tolerate.
+5. Rank the uncertain inputs by partial EVPI. Work on the one at the top.
+6. For the study you have in mind, work out its EVSI at a few sample sizes, and compare with its cost.
+7. Stop improving the layer when the next improvement is worth less than it costs. Record why.
+
+## What to weigh up
+
+**Challenges**
+
+- **It needs a decision.** Value of information is defined for a stated goal, a stated set of actions and stated beliefs. Leave out the action that new data would favour, and the data will look worthless.
+- **It needs beliefs you can defend.** The ceiling above rests on "2 of 4". Beliefs drawn from experts or thin data should be varied to see whether the ranking of inputs survives.
+- **The cost in solves.** Each value above is an average over many re-optimisations. With a slow model this is the bottleneck of [module B8](../02_theory/b08-bottleneck.qmd) again, and a study's EVSI adds another loop on top. The shortcuts used here (one sweep, then interpolation) depended on the structure of this problem.
+- **It values the average.** EVPI as defined here is for someone who cares only about expected results. Information that narrows the range of outcomes, without changing the average, is worth nothing to it and a good deal to a cautious manager ([module C3](c03-uncertainty.qmd)).
+- **Time.** Waiting for data delays action, and delay has a cost: benefit-years forgone, forest lost meanwhile. A fair comparison charges the study for the wait.
+- **Wider value is not counted.** A study may inform other programmes, or later decisions. This calculation sees only the one in front of it.
+
+**Opportunities**
+
+- **Fieldwork and modelling effort aimed where they change something.** For a thesis that produces input layers, this is a way to decide which layer to refine.
+- **A stopping rule.** "Good enough" becomes a number that can be defended to a supervisor or a funder.
+- **Often, good news.** Published cases repeatedly find that less new information is needed than assumed, which frees money for action.
+- **A defensible monitoring budget.** The ceiling says what monitoring could be worth, before anyone designs it.
+
+**Considerations**
+
+- Work out the ceiling first. It is the cheapest number here, and if it is small the rest is unnecessary.
+- Ask of every uncertain input: is there any value it could take that would change the plan?
+- Compare like with like. Put the study's cost and its delay in the units of the goal.
+- Report what the plan would lose if the layer were wrong, not only how wrong the layer might be.
+
+## How others have done it
+
+- **Koalas, and a low ceiling.** [Maxwell and colleagues (2015)](https://doi.org/10.1111/1365-2664.12373) asked what resolving uncertainty about a declining koala population would be worth. No more than 1.7 per cent of the management budget, they found, because the best actions did not depend on the uncertain rates. The value was up to forty times higher when the competing actions were similar in cost-efficiency. Both halves of that result are the bend in the curve above.
+- **The biggest driver is not always the one that matters.** [Moore and Runge (2012)](https://doi.org/10.1111/j.1523-1739.2012.01907.x) studied control of an invasive willow in alpine Victoria. Fire frequency drove the invasion most strongly. The uncertainty that mattered most for the decision was a different one: how far the seed disperses.
+- **Choosing what an adaptive programme should test.** [Runge, Converse and Lyons (2011)](https://doi.org/10.1016/j.biocon.2010.12.020) asked experts for competing explanations of breeding failure in reintroduced whooping cranes, and used the expected value of perfect information to find which uncertainties were most worth resolving.
+- **A primer with worked cases.** [Canessa and colleagues (2015)](https://doi.org/10.1111/2041-210X.12423) take the reader through EVPI and EVSI with two examples: testing for disease when managing a frog, and learning demographic rates before reintroducing a turtle.
+- **The state of the field.** [Bolam and colleagues (2019)](https://doi.org/10.1111/brv.12471) reviewed applications in conservation. They found use growing, reporting uneven, and room to apply the method to research priorities and to the design of protected areas.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The most uncertain input is the one to study."* Only if the decision depends on it. The upland rate above is uncertain, and knowing it is worth almost nothing.
+
+*"More data always improve the plan."* More data improve the estimate. The plan improves only when the estimate moves across a point where a different plan becomes best.
+
+*"The ceiling was low, so uncertainty does not matter."* It was low for the average result, for the actions you listed. It says nothing about the spread of outcomes, or about options you left out.
+
+*"That is just a sensitivity analysis."* A sensitivity analysis shows how far the answer moves. Value of information weights each movement by how likely it is and by what it would cost to be on the wrong side of it.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Two actions. Action A pays 70 or 30 depending on an unknown, each with chance one half. Action B pays 45 either way. What is the EVPI?
+
+- [5.]{.no why="That is the gap between the two averages, 50 and 45. EVPI compares finding out first with choosing now."}
+- [7.5.]{.ok why="Choosing now gives the best average, 50. Finding out first gives half of 70 plus half of 45, which is 57.5. The difference is 7.5."}
+- [20.]{.no why="That would be the gain in the good state alone, without weighting by its chance."}
+:::
+
+::: {.quiz}
+An input is very uncertain, but every plausible value of it leads to the same best plan. What is knowing it worth to this decision?
+
+- [A great deal, because it is very uncertain.]{.no why="Uncertainty alone is not enough. No answer would change the choice."}
+- [Nothing.]{.ok why="Information has value only through the decisions it changes."}
+- [It cannot be worked out.]{.no why="It can: the average of the best equals the best of the averages, so the difference is zero."}
+:::
+
+::: {.quiz}
+Your benefit layer may be 30 per cent too high in every cell. The plan maximises benefit within a budget. What does that error do to the plan?
+
+- [It makes the plan about 30 per cent worse.]{.no why="The plan is built from comparisons between cells, and a shared factor leaves every comparison unchanged."}
+- [Nothing. The same sites are chosen.]{.ok why="Only the reported total is wrong. The choice of sites is unaffected."}
+- [It moves the plan towards cheaper sites.]{.no why="Costs and benefits keep the same order of preference when every benefit is scaled alike."}
+:::
+
+::: {.onebreath}
+**In one breath.** Information is worth what it adds to the decision: the average of the best, minus the best of the averages. Work out the ceiling first, then which input holds most of it, then what a real study of a given size would capture, and set that against its cost. For a layer, find the error the plan can tolerate by spoiling the layer on purpose, and stop refining when the next improvement would not change the plan enough to matter.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Canessa and colleagues (2015), [*When do we need more data? A primer on calculating the value of information for applied ecologists*](https://doi.org/10.1111/2041-210X.12423). Start here. It is written for people who have not met the notation.
+- Runge, Converse and Lyons (2011), [*Which uncertainty? Using expert elicitation and expected value of information to design an adaptive program*](https://doi.org/10.1016/j.biocon.2010.12.020). Expected value of information used to decide what an adaptive programme for whooping cranes should test.
+- Maxwell and colleagues (2015), [*How much is new information worth? Evaluating the financial benefit of resolving management uncertainty*](https://doi.org/10.1111/1365-2664.12373). Value of information expressed as a share of a budget.
+- Moore and Runge (2012), [*Combining structured decision making and value-of-information analyses to identify robust management strategies*](https://doi.org/10.1111/j.1523-1739.2012.01907.x).
+- Bolam and colleagues (2019), [*Using the value of information to improve conservation decision making*](https://doi.org/10.1111/brv.12471). A review, with proposed reporting standards.
+
+**Training material**
+
+- Work the two examples in [Canessa and colleagues (2015)](https://doi.org/10.1111/2041-210X.12423) by hand, then reproduce them in R. The table at the top of this page is the same calculation at its smallest.
+- Hemming and colleagues (2022), [*An introduction to decision science for conservation*](https://doi.org/10.1111/cobi.13868), places value of information among the other tools of the field.
+- Re-run `90_support/R/simulations/c5_layer_error.R` after changing the budget share in `make_programme()`. A tighter budget makes the competition between sites fiercer. See what that does to the accuracy the layer needs.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

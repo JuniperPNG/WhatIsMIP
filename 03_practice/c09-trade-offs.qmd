@@ -1,0 +1,201 @@
+---
+title: "Trade-offs"
+subtitle: "When a plan has more than one aim, how do you find every best compromise, and why does the obvious method miss most of them?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+```
+
+## Why this matters for a landscape decision
+
+Most landscape plans serve more than one aim. The coffee landscape of [lab D3](../04_labs/d03-coffee-landscape.qmd) earns an income, and it could hold more habitat. Some habitat pays for itself, through the natural enemies it shelters. Beyond that point, each extra plot of forest costs coffee. A single "best plan" hides that choice inside a weight someone picked. A trade-off curve shows it, so that the people who must choose can see what each extra unit of habitat costs.
+
+[Module C8](c08-land-use.qmd) met one trade-off, food against wildlife, through a target. This module finds the whole curve.
+
+## The idea in plain words
+
+One plan **dominates** another if it is at least as good on every aim and better on at least one. Plans that no other plan dominates are [Pareto-optimal]{.g k="pareto"}, and together they form the **frontier**: the set of best compromises. Every other plan is beaten by some frontier plan on every aim, so only frontier plans are worth discussing.
+
+There are two common ways to find frontier plans with a solver.
+
+- **The weighted sum.** Add the aims together with weights, and maximise the total. Each weight gives one frontier plan.
+- **The [epsilon-constraint]{.g k="epsilon-constraint"} method.** Maximise one aim, and require at least some level of the other. Each level gives one frontier plan.
+
+With continuous decisions the two find the same plans. With yes-or-no decisions they do not: the weighted sum can only reach plans on the outer bend of the frontier, and misses every plan in a dent.
+
+## See it in a figure
+
+Every point is a plan for lab D3's 100 plots that no other plan beats on both income and habitat, with money no object. Habitat counts a forest plot as 1 and a shaded plot as a half.
+
+```{r}
+#| echo: false
+#| results: asis
+c9 <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "c9_frontier.json"))
+pts <- c9$points[order(c9$points$habitat), ]
+embed_json(list(points = pts), "frontier-data")
+stopifnot(nrow(pts) == 104, sum(pts$weighted) == 47, min(pts$habitat) == 48.5, max(pts$habitat) == 100, round(max(pts$income), 2) == 376.49)
+```
+
+::: {.mip-widget data-widget="frontier" data-source="frontier-data"}
+An interactive chart of `r nrow(pts)` plans, each with the most income possible for its amount of habitat, from `r min(pts$habitat)` units of habitat and $`r format(round(1000 * max(pts$income)), big.mark = ",")` a year down to 100 units and no income. `r sum(pts$weighted)` of them can be picked by a weighted sum of the two aims; the other `r sum(!pts$weighted)` can be picked only by setting a floor under habitat. Sliders pick a plan either way.
+:::
+
+Three things to try.
+
+1. **Sweep the weight from 0 to 100 per cent.** The picked plan jumps between the filled points and never lands on a hollow one.
+2. **Switch to the floor and sweep it.** Every plan can be reached, one step of habitat at a time.
+3. **Watch the slope.** At the left, habitat costs little income; at the right, each unit costs a lot. Where the curve bends is where a decision gets hard.
+
+## The same thing in algebra
+
+Write $f(x)$ for income and $g(x)$ for habitat, and $X$ for the set of allowed plans. The weighted sum, with both aims scaled by their ranges $r_f$ and $r_g$ on the frontier:
+
+$$
+\max_{x \in X} \;\; (1 - w)\,\frac{f(x)}{r_f} \;+\; w\,\frac{g(x)}{r_g}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The maximum over x in X of one minus w, times f of x over r f, plus w times g of x over r g.]{.say} Without scaling, the aim with bigger numbers would swamp the other, and the weight would mean nothing.
+:::
+
+The epsilon-constraint method:
+
+$$
+\max_{x \in X} \;\; f(x) \quad \text{subject to} \quad g(x) \ge \varepsilon
+$$
+
+::: {.aloud}
+**Say it aloud.** [The maximum over x in X of f of x, subject to g of x being at least epsilon.]{.say}
+:::
+
+Why the weighted sum misses plans: for a weight $w$, the plans with equal weighted total lie on a straight line in the figure. Raising the total slides the line outwards until it last touches the frontier, which it can only do at a point on the frontier's outer bend. A plan in a dent lies inside the straight line joining its neighbours, so some neighbour always has a higher total, whatever $w$ is. Such plans are called [unsupported]{.g k="unsupported"}.
+
+## See it in R
+
+The frontier was found by the epsilon-constraint method: maximise income with at least $\varepsilon$ habitat, then, at that income, take the plan with the most habitat, so that no point is beaten on habitat alone; then raise $\varepsilon$ by the smallest step habitat can take, a half, and repeat. The script stores every point.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c9_frontier.R", "Show the frontier, 90_support/R/simulations/c9_frontier.R")
+```
+
+Check three points again here, from scratch.
+
+```{r}
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+m <- coffee_model(land, budget = 400)                               # money no object
+habitat_row <- numeric(ncol(m$A))
+habitat_row[m$xi(1:100, "shade")]  <- 0.5
+habitat_row[m$xi(1:100, "forest")] <- 1
+
+most_income_with <- function(floor) {
+  solve_model(m$obj, rbind(m$A, habitat_row), c(m$lhs, floor), c(m$rhs, Inf), maximum = TRUE,
+              types = m$types, lower = 0, upper = m$upper, rel_gap = 0)$value
+}
+check_at <- c(60, 75, 90)
+cbind(floor = check_at, income_now = sapply(check_at, most_income_with),
+      stored = sapply(check_at, function(h) pts$income[pts$habitat == h]))
+```
+
+```{r}
+#| include: false
+again <- sapply(check_at, most_income_with)
+stopifnot(all(abs(again - sapply(check_at, function(h) pts$income[pts$habitat == h])) < 1e-6))
+cost_of_habitat <- -diff(pts$income) / diff(pts$habitat)                # $1,000 of income per unit of habitat
+first10 <- mean(cost_of_habitat[1:20]); middle <- mean(cost_of_habitat[41:60]); last10 <- mean(tail(cost_of_habitat, 20))
+stopifnot(first10 < 1, last10 > 15, middle > 4, all(diff(pts$income) <= 1e-9))
+```
+
+## Reading the frontier
+
+The slope of the frontier is the price of habitat in income. Over the first 10 units beyond the richest plan, each unit costs about $`r format(round(1000 * first10), big.mark = ",")` a year. In the middle it costs about $`r format(round(1000 * middle), big.mark = ",")`, and over the last 10 units about $`r format(round(1000 * last10), big.mark = ",")`. The first habitat comes from open land and cheap shade, which cost little coffee; the last comes from turning the most valuable coffee to forest.
+
+This is a [shadow price]{.g k="shadow-price"}, as in [module B3](../02_theory/b03-shadow-prices.qmd), read from the curve instead of from one solve: what one more unit of the constrained aim costs in the other. Showing people a handful of plans along the curve, with these prices, lets them choose where to stand without having to agree on a weight first. Agreeing on a weight is harder than it looks, because a weight is a price, and most people have never been asked what a unit of habitat is worth in coffee.
+
+## More than two aims
+
+With three aims the frontier is a surface, and with more it cannot be drawn. Two habits help.
+
+- **A payoff table.** Optimise each aim alone, and record what every aim achieves at each optimum. It shows the best and worst each aim can reach, and it gives the ranges for scaling.
+- **Normalise and compare compromises.** Scale every aim to a common range, then look for plans that do well on all of them.
+
+[Moreno-Faguett and colleagues (2026)](https://doi.org/10.1016/j.jenvman.2026.131246) did this for restoration across continental Chile, at 1 km² resolution with 812,910 planning units, as a mixed integer linear programme. Single-objective runs set the benchmark for each aim, and normalised goal programming found compromise portfolios within a budget. Adding ecological feasibility as an aim reallocated 16.5 per cent of the area, raised feasibility by 11 percentage points and extinction-risk reduction by 1.2, and lowered carbon and riparian priorities by 4.2 and 2.5. The compromise solutions shared a backbone of multipurpose areas, with specialised units resolving local trade-offs.
+
+## What to weigh up
+
+**Challenges**
+
+- Frontiers with yes-or-no decisions have dents, and the weighted sum misses every plan in them. Here that was more than half the frontier.
+- Every point costs at least one solve. A fine frontier on a large model is expensive.
+- People struggle to choose among many plans. Too many points can be as unhelpful as one.
+
+**Opportunities**
+
+- The frontier separates what the model can tell (what each compromise costs) from what it cannot (which compromise to choose).
+- Its slope prices one aim in the units of another, which often surprises the people paying.
+- A few well-chosen frontier plans make a good agenda for the structured process of module C14.
+
+**Considerations**
+
+- Use the epsilon-constraint method, or one of its refinements, when decisions are yes-or-no.
+- Scale aims before weighting them, and report the scaling.
+- After a frontier plan is chosen, look at its near-optimal neighbours too (module C10): on a flat stretch of the curve, very different plans cost almost the same.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Sweeping the weight traces the whole trade-off."* Only the outer bend. Here 57 of 104 frontier plans could not be reached by any weight.
+
+*"The weight is a technical setting."* It is a price of one aim in units of the other. Choosing it is a value judgement.
+
+*"A plan on the frontier is a good plan."* It is a best compromise for some preference. Whether it is good depends on whose preference.
+
+*"Habitat costs the same at every point."* Here it cost about `r round(last10 / first10)` times more per unit at the end of the curve than at the start.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A plan earns less and holds less habitat than another plan. What is it?
+
+- [Dominated: no one has a reason to choose it.]{.ok why="The other plan is at least as good on both aims and better on one."}
+- [Pareto-optimal, because it does something well.]{.no why="It does nothing better than the other plan."}
+- [A compromise between the two aims.]{.no why="Compromises are on the frontier; this plan is behind it."}
+:::
+
+::: {.quiz}
+Why can no weight pick a plan in a dent of the frontier?
+
+- [Because the solver ignores it.]{.no why="The solver would accept it; it is just never the best weighted total."}
+- [Because it lies inside the straight line joining its neighbours, so a neighbour always has a higher weighted total.]{.ok why="Weighted sums touch the frontier only on its outer bend."}
+- [Because its income is too low.]{.no why="Its income can be high; what matters is its position against the line between its neighbours."}
+:::
+
+::: {.quiz}
+How do you find every frontier plan of an integer model with two aims?
+
+- [Sweep the weight finely.]{.no why="However fine, weights reach only the supported plans."}
+- [Maximise one aim with a rising floor under the other, the epsilon-constraint method, stepping the floor by the smallest change possible.]{.ok why="Every frontier plan is the best for some floor."}
+- [Solve once with equal weights.]{.no why="That gives one plan, and only a supported one."}
+:::
+
+::: {.onebreath}
+**In one breath.** With more than one aim, the useful plans are the Pareto-optimal ones, which no other plan beats on every aim, and together they form the frontier. A weighted sum finds only the plans on its outer bend; with yes-or-no decisions the frontier has dents, and here more than half of it was out of reach of any weight. The epsilon-constraint method, the most of one aim with a floor under the other, finds them all. The frontier's slope prices one aim in the other, and showing people a few frontier plans with those prices lets them choose without first agreeing on a weight.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Moreno-Faguett and colleagues (2026), [*Balancing ecological benefits and feasibility in large-scale restoration planning: A multi-objective optimization decision-support framework*](https://doi.org/10.1016/j.jenvman.2026.131246). A mixed integer programme for restoration across Chile with four aims, single-objective benchmarks and normalised goal programming.
+
+**Training material**
+
+- Rebuild the frontier with a budget of $30,000 instead of money no object. How many plans does it have now, and how many can a weight reach?
+- Add a third aim, such as the number of coffee plots kept in production, and make a payoff table by optimising each aim alone.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

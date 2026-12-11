@@ -1,0 +1,424 @@
+---
+title: "From spatial layers to model inputs"
+subtitle: "What a MIP needs from your covariate layers, and how a neighbour effect such as biocontrol folds in."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+library(patchwork)
+```
+
+## The solver eats a table
+
+[Module B1](../02_theory/b01-anatomy.qmd) ended with a blunt fact: the solver sees no map. It receives a vector of payoffs, a matrix of constraint coefficients and a list of limits. Everything you know about the landscape has to arrive as one of those numbers.
+
+So the real question behind "what data does a MIP need?" is this: **for every place and every action you might take there, what does the action cost, and what does it contribute to each goal and each limit?**
+
+Written out, that is a [decision table]{.g k="decision-table"}.
+
+| Planning unit | Action | Cost ($1,000) | Benefit to objective | Labour used | Counts towards target |
+|---|---|---|---|---|---|
+| 17 | keep as coffee | 0 | 8.2 | 0 | 0 |
+| 17 | agroforestry | 2.1 | 9.6 | 3 | 0.4 |
+| 17 | restore | 4.0 | 1.5 | 1 | 1 |
+| 18 | keep as coffee | 0 | 7.9 | 0 | 0 |
+| … | … | … | … | … | … |
+
+Each column to the right of "Action" becomes a row of the [constraint matrix]{.g k="constraint-matrix"} or the objective. Each row becomes a [variable]{.g k="decision-variable"}. If your covariate layers can fill in a table like this, they can feed a MIP. Your job as a producer of layers is to fill it in truthfully.
+
+This module sets out what "truthfully" requires, and then works through the hardest common case, a benefit that spills over onto neighbouring land.
+
+## Six things an input layer must be
+
+### 1. About an action, not about the state of the world
+
+This is the requirement that is most often missed.
+
+A map of coffee berry borer damage tells you where the pest is bad. It does not tell you what restoring a patch of forest would *do* about it. A MIP chooses actions, so every number it uses must describe the consequence of an action:
+
+$$
+\text{effect of the action} \;=\; \text{outcome if we act} \;-\; \text{outcome if we do not}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The effect of the action equals the outcome if we act, minus the outcome if we do not.]{.say}
+:::
+
+A layer of this kind is an [effect]{.g} layer. Producing it usually takes a model that can be run twice, once with the action and once without, or a model whose coefficients estimate the difference directly. A prediction of current conditions, however accurate, is only half of it.
+
+Three versions of the same idea, in increasing usefulness:
+
+| The layer says | Useful to a MIP? |
+|---|---|
+| Borer damage here is 25 per cent | No. It describes the present |
+| Sites near forest have 8 points less damage | Partly. It is an association, and may not be caused by the forest |
+| Restoring this cell would cut damage in the coffee within 300 m by 8 points | Yes. It is the effect of an action |
+
+### 2. On the planning units
+
+Every layer must be expressed on the same [planning units]{.g k="planning-unit"}, whatever its native resolution. The size and shape a number refers to is called its [support]{.g}.
+
+Bringing a raster to the planning units is mostly routine, with one rule that matters:
+
+- **amounts are added**: hectares of habitat, tonnes of carbon, dollars of cost;
+- **rates are averaged**, weighted by area: yield per hectare, probability of survival, per cent cover.
+
+Adding a rate, or averaging an amount, gives numbers that look reasonable and are wrong. If a rate is needed as an amount, multiply by area first.
+
+The choice of planning unit is also the main lever on model size. Halving the cell size quadruples the number of variables and roughly quadruples the number of neighbouring pairs.
+
+### 3. In comparable units
+
+Everything added together in the objective must be in one unit. If the objective mixes dollars of profit, tonnes of carbon and numbers of species, each needs a stated weight or price, and that weight is a value judgement that belongs in plain sight.
+
+Each constraint keeps its own unit: dollars for the budget, person-weeks for labour, seedlings for the nursery.
+
+Keep the numbers themselves on a human scale too. Dollars in thousands and areas in hectares are better than dollars in cents and areas in square metres. A [solver]{.g} that has to work with 0.000004 beside 2,500,000 loses accuracy, as the "coefficient ranges" of [module B6](../02_theory/b06-solvers-and-logs.qmd) show.
+
+### 4. Additive, or made additive
+
+A linear model assumes benefits are [additive]{.g}: the benefit of a plan is the sum of the benefits of its parts. One number for each unit and action is enough only if that is true.
+
+It often is not. Restoring forest helps the coffee *next to it*. Two patches near the same coffee overlap in what they deliver. A corridor is worth nothing until its last link is in place. In these cases a single layer cannot carry the information, and you must hand over the *structure* instead: who affects whom, by how much, and where the effect levels off.
+
+The worked example below does exactly this.
+
+### 5. Honest about uncertainty and about time
+
+A single map is a single guess. Where the guess matters, supply the layer as an [ensemble]{.g}: many equally credible versions, drawn jointly so that errors which rise and fall together across the map stay together. [Module C3](c03-uncertainty.qmd) shows what goes wrong otherwise.
+
+Benefits also arrive over time. A restored patch delivers little for years. Either fold the time profile into one discounted number per unit and action, or keep a year index on the layer.
+
+### 6. Complete and traceable
+
+- No missing values. A solver cannot use "NA". Decide what a gap means: zero, ineligible, or filled by a model.
+- Eligibility as its own layer: where each action is physically, legally and socially possible.
+- Provenance: for every layer, the source, the date, the method and the unit. When a plan surprises someone, this is how you find out why.
+
+## Worked example: folding a biocontrol effect into a MIP
+
+A coffee farm is laid out on a 12 by 12 grid. Some cells are coffee. The others are open land that could be restored to forest. Birds, bats and ants living in forest eat coffee berry borers, so restored forest protects nearby coffee, less and less with distance. There is a budget for restoration. Where should it go?
+
+All the data below are invented. The method is the point.
+
+### The layers that arrive
+
+Suppose three spatial models have each delivered one layer.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that invents the farm"
+make_farm <- function(seed = 4, n_side = 12) {
+  set.seed(seed)
+  g <- expand.grid(col = seq_len(n_side), row = seq_len(n_side))
+  g$id <- seq_len(nrow(g))
+  bump <- function(k) {      # a smooth random surface
+    cx <- runif(k, 1, n_side); cy <- runif(k, 1, n_side); w <- rnorm(k)
+    rowSums(sapply(seq_len(k), function(j) w[j] * exp(-((g$col - cx[j])^2 + (g$row - cy[j])^2) / 10)))
+  }
+  s1 <- bump(6); s2 <- bump(6); s3 <- bump(6)
+  g$use         <- ifelse(s1 > quantile(s1, 0.42), "coffee", "candidate")
+  g$yield_value <- round(pmax(2, 9 + 4 * scale(s2)[, 1] + rnorm(nrow(g), 0, 0.8)), 1)   # $1000 a year
+  g$damage      <- round(pmin(0.5, pmax(0.05, 0.22 + 0.1 * scale(s3)[, 1])), 2)        # share lost to borer
+  g$cost        <- round(pmax(1, 4 + 1.5 * scale(-s2)[, 1] + rnorm(nrow(g), 0, 0.5)), 1) # $1000 to restore
+  g
+}
+farm   <- make_farm()
+coffee <- farm[farm$use == "coffee", ]       # 83 cells
+cand   <- farm[farm$use == "candidate", ]    # 61 cells that could be restored
+```
+
+```{r}
+#| label: fig-layers
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.2
+#| fig-cap: "The three layers a MIP would be handed. Left: what each cell is now. Middle: the value of coffee lost to borer each year in each coffee cell. Right: the cost of restoring each open cell."
+#| fig-alt: "Three maps of a twelve by twelve grid. The first shows coffee cells and cells open to restoration in two colours. The second shades coffee cells by yearly loss to borer. The third shades open cells by the cost of restoring them."
+farm$at_risk <- ifelse(farm$use == "coffee", farm$yield_value * farm$damage, NA)
+farm$cost_c  <- ifelse(farm$use == "candidate", farm$cost, NA)
+map_theme <- theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+                   panel.grid.major = element_blank(), legend.position = "bottom", legend.title = element_text(size = 9),
+                   plot.title = element_text(size = 11))
+bar <- guide_colourbar(barwidth = 7, barheight = 0.45, title.position = "top")
+p1 <- ggplot(farm, aes(col, row, fill = ifelse(use == "coffee", "Coffee", "Open to restoration"))) +
+  geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_manual(values = c("Coffee" = course_cols$goal, "Open to restoration" = course_cols$whole), name = NULL) +
+  guides(fill = guide_legend(nrow = 2)) +
+  coord_equal(expand = FALSE) + labs(title = "Land use now") + map_theme
+p2 <- ggplot(farm, aes(col, row, fill = at_risk)) + geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", name = "$1,000 a year", guide = bar) +
+  coord_equal(expand = FALSE) + labs(title = "Coffee lost to borer") + map_theme
+p3 <- ggplot(farm, aes(col, row, fill = cost_c)) + geom_tile(colour = course_cols$surface, linewidth = 0.4) +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", name = "$1,000", guide = bar) +
+  coord_equal(expand = FALSE) + labs(title = "Cost to restore") + map_theme
+p1 + p2 + p3
+```
+
+The middle layer is already the product of two others: the value of the crop in each cell, and the share of it lost to borer. That product, the dollars at risk, is what biocontrol can save.
+
+### The fourth input is not a layer
+
+The biocontrol model's real output is not a map. It is a rule for how protection fades with distance from forest, called a [distance kernel]{.g k="kernel"}:
+
+```{r}
+e0     <- 0.35     # share of borer damage removed in a coffee cell right at a restored cell
+phi    <- 1.5      # how fast the effect fades, in cell widths
+radius <- 3        # no effect beyond this distance
+cap    <- 0.5      # biocontrol can remove at most half of the damage, however much forest is near
+
+kernel <- function(d) ifelse(d <= radius, e0 * exp(-d / phi), 0)
+round(kernel(c(1, 1.41, 2, 3, 3.2)), 3)   # next door, diagonal, two cells, three cells, beyond
+```
+
+The last parameter, the `cap`, says the effect levels off. One patch of forest helps. A fifth patch around the same coffee adds almost nothing, because the predators can only eat so many borers. This is where additivity fails.
+
+From the kernel we can compute, for every pair of one coffee cell and one candidate cell, how much of that coffee cell's damage that restoration would remove. That is a table with 83 rows and 61 columns, not a map.
+
+```{r}
+d <- sqrt(outer(coffee$col, cand$col, "-")^2 + outer(coffee$row, cand$row, "-")^2)
+E <- kernel(d)                               # E[i, j]: effect of restoring candidate j on coffee cell i
+dim(E)
+mean(E > 0)                                  # share of pairs within range: the table is mostly zeros
+at_risk <- coffee$yield_value * coffee$damage   # $1000 a year lost to borer in each coffee cell
+```
+
+A benefit that lands somewhere other than where the action is taken is a [spillover]{.g}. The table `E` is its structure.
+
+### Fold 1: squash it into a single layer
+
+The tempting move is to turn the spillover into one benefit number for each candidate cell, by adding up everything it would save in the coffee around it.
+
+```{r}
+benefit_layer <- as.numeric(at_risk %*% E)   # for each candidate: dollars saved in all coffee within range
+head(data.frame(unit = cand$id, action = "restore", cost = cand$cost,
+                benefit = round(benefit_layer, 2)), 4)
+```
+
+That is a decision table with one benefit column, and the MIP is the simplest kind there is: maximise total benefit within the budget.
+
+```{r}
+budget <- 25
+fold1  <- solve_model(obj = benefit_layer, A = matrix(cand$cost, nrow = 1), lhs = -Inf, rhs = budget,
+                      maximum = TRUE, types = "I")
+plan1  <- fold1$x > 0.5
+c(cells_restored = sum(plan1), benefit_the_model_reports = round(fold1$value, 1))
+```
+
+The single layer was built by adding up effects as if they never overlap. It has quietly ignored the cap.
+
+### Fold 2: hand over the structure
+
+The honest version keeps the table `E` and adds one helper variable $s_i$ for each coffee cell: the share of its damage that is removed.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{i} r_i\, s_i && \text{(dollars saved: at-risk value times share removed)}\\
+\text{subject to}\quad & s_i \le \displaystyle\sum_{j} E_{ij}\, x_j \quad \forall\, i && \text{(protection comes only from restored cells in range)}\\
+                       & s_i \le 0.5 \quad \forall\, i && \text{(and it levels off at the cap)}\\
+                       & \displaystyle\sum_{j} c_j\, x_j \le B && \text{(budget)}\\
+                       & x_j \in \{0, 1\}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over i of r i times s i. Subject to: s i is at most the sum over j of E i j times x j, for all i. s i is at most one half, for all i. The sum over j of c j x j is at most B. And x j is zero or one.]{.say}
+:::
+
+Everything is still [linear]{.g}. The cap costs one extra variable and two constraints for each coffee cell, which is the "levels off" recipe from [module B7](../02_theory/b07-formulation.qmd).
+
+```{r}
+n_coffee <- nrow(coffee)
+n_cand   <- nrow(cand)
+
+# variables: x (one per candidate cell), then s (one per coffee cell)
+obj <- c(rep(0, n_cand), at_risk)
+A   <- rbind(cbind(-E, diag(n_coffee)),            # s_i - sum_j E_ij x_j <= 0
+             c(cand$cost, rep(0, n_coffee)))       # budget
+fold2 <- solve_model(obj, A, lhs = rep(-Inf, n_coffee + 1), rhs = c(rep(0, n_coffee), budget),
+                     maximum = TRUE, types = c(rep("I", n_cand), rep("C", n_coffee)),
+                     lower = 0, upper = c(rep(1, n_cand), rep(cap, n_coffee)))
+plan2 <- fold2$x[seq_len(n_cand)] > 0.5
+```
+
+### What each plan really delivers
+
+Score both plans with the true rule, cap included.
+
+```{r}
+real_benefit <- function(plan) sum(at_risk * pmin(cap, as.numeric(E %*% plan)))
+
+data.frame(
+  input_given_to_the_MIP = c("one benefit layer (fold 1)", "kernel table with cap (fold 2)"),
+  cells_restored         = c(sum(plan1), sum(plan2)),
+  benefit_model_reports  = round(c(fold1$value, fold2$value), 1),
+  benefit_really_delivered = round(c(real_benefit(plan1), real_benefit(plan2)), 1)
+)
+```
+
+```{r}
+#| include: false
+over  <- round(100 * (fold1$value - real_benefit(plan1)) / real_benefit(plan1))
+gain  <- round(100 * (real_benefit(plan2) - real_benefit(plan1)) / real_benefit(plan1), 1)
+stopifnot(fold1$status == "Optimal", fold2$status == "Optimal",
+          isTRUE(all.equal(fold2$value, real_benefit(plan2))),
+          real_benefit(plan2) > real_benefit(plan1), fold1$value > real_benefit(plan1) + 1)
+```
+
+Two things went wrong with the single layer.
+
+1. **It overstated the benefit by `r over` per cent.** The model reported `r round(fold1$value, 1)` and the plan delivers `r round(real_benefit(plan1), 1)`. Overlapping effects were counted more than once.
+2. **It chose a worse plan.** The plan built from the full table delivers `r gain` per cent more for the same budget, and shares only `r sum(plan1 & plan2)` restored cells with the first.
+
+```{r}
+#| label: fig-plans
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.9
+#| fig-cap: "The two plans. Outlined cells are restored. Coffee cells are shaded by the share of their borer damage that the plan removes, which cannot exceed one half."
+#| fig-alt: "Two maps of the farm. In the left map the restored cells are packed closely around one group of coffee cells, many of which are at the maximum shade. In the right map the restored cells are more spread out and more coffee cells receive some protection."
+show_plan <- function(plan, label) {
+  g <- farm
+  g$share <- NA
+  g$share[g$use == "coffee"] <- pmin(cap, as.numeric(E %*% plan))
+  g$restored <- g$id %in% cand$id[plan]
+  g$panel <- sprintf("%s\ndelivers $%s a year", label, format(round(1000 * real_benefit(plan)), big.mark = ","))
+  g
+}
+both <- rbind(show_plan(plan1, "Fold 1: one benefit layer"), show_plan(plan2, "Fold 2: kernel table with cap"))
+ggplot(both, aes(col, row)) +
+  geom_tile(aes(fill = share), colour = course_cols$surface, linewidth = 0.4) +
+  geom_tile(data = subset(both, restored), fill = course_cols$surface, colour = course_cols$ink, linewidth = 0.9, width = 0.8, height = 0.8) +
+  scale_fill_gradientn(colours = course_seq, limits = c(0, cap), na.value = "#e9ebe6", name = "Share of borer damage removed",
+                       guide = guide_colourbar(barwidth = 10, barheight = 0.45, title.position = "top")) +
+  facet_wrap(~panel) + coord_equal(expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank(), strip.text = element_text(size = 10.5, lineheight = 1.15))
+```
+
+The first plan piles restoration around the most valuable coffee, far past the point where it helps. The second spreads it to where each new patch still adds protection.
+
+**The lesson for a producer of layers.** The biocontrol model was the same in both cases. What changed was the *form* in which its result was handed over. Reduced to one number per cell, it misled the optimiser. Delivered as a kernel with its cap, it did not. When your effect depends on neighbours or levels off, the deliverable is the kernel and the saturation rule, with the layers they act on.
+
+The same pattern covers pollination from forest into crops, shade, pest pressure spreading between farms, and sediment trapped by riparian strips. [López-Cubillos and colleagues (2023)](https://doi.org/10.1371/journal.pbio.3002107) used a distance-decay pollination kernel in exactly this way when planning restoration in a Costa Rican coffee landscape.
+
+### Try it yourself
+
+```{r}
+#| echo: false
+#| results: asis
+farm_cells <- lapply(seq_len(nrow(farm)), function(i) {
+  if (farm$use[i] == "coffee") {
+    list(col = farm$col[i], row = farm$row[i], use = "coffee", k = match(farm$id[i], coffee$id) - 1)
+  } else {
+    list(col = farm$col[i], row = farm$row[i], use = "candidate", k = match(farm$id[i], cand$id) - 1, cost = farm$cost[i])
+  }
+})
+kernel_pairs <- lapply(seq_len(n_cand), function(j) lapply(which(E[, j] > 0), function(i) c(i - 1, E[i, j])))
+added_up     <- function(plan) sum(at_risk * as.numeric(E %*% plan))      # effects simply added, no cap
+stopifnot(isTRUE(all.equal(added_up(plan1), fold1$value)))
+embed_json(list(n_side = 12, cap = cap, budget = budget, at_risk = at_risk, cells = farm_cells, effects = kernel_pairs,
+                plans = list(fold1 = I(which(plan1) - 1), fold2 = I(which(plan2) - 1))), "kernel-map-data")
+```
+
+::: {.mip-widget data-widget="kernel-map" data-source="kernel-map-data"}
+An interactive map of the farm. Selecting an open cell restores it, and the coffee cells within reach darken as more of their borer damage is removed, up to the cap of one half. Two totals are shown side by side: what adding effects up promises, and what is really delivered. For the plan built from one benefit layer these are `r round(added_up(plan1), 1)` and `r round(real_benefit(plan1), 1)` thousand dollars a year. For the plan built from the kernel table they are `r round(added_up(plan2), 1)` and `r round(real_benefit(plan2), 1)`.
+:::
+
+Three things to try.
+
+1. **Restore one cell.** Look at how far its protection reaches and how it fades with distance. That shape is the kernel.
+2. **Restore a second cell beside the first.** The coffee between them darkens further, until it reaches the cap. From that moment the two totals part: adding effects up keeps counting, and the coffee has stopped responding.
+3. **Load the two solver plans in turn.** Compare what each promises with what it delivers.
+
+## Questions to ask of any layer
+
+Use this as a checklist when a layer arrives, or before you send one.
+
+| Ask | Why the MIP cares |
+|---|---|
+| Is it the effect of an action, or a description of the present? | Only effects can be chosen between |
+| Which action, exactly, and compared with what? | "Restoration" against "leave as pasture" differs from "restoration" against "plant coffee" |
+| What is the unit, and is it an amount or a rate? | Decides whether to add or to average, and what it can be added to |
+| What area does each value refer to? | It must be brought to the planning units |
+| Does the effect depend on what happens in other cells? | If so, a kernel or a pair table is needed, not a layer |
+| Does it level off, or switch on only above a threshold? | Needs extra variables. One number will overstate or understate |
+| When does the benefit arrive, and for how long? | Decides discounting, or a year index |
+| How uncertain is it, and do errors move together across the map? | Decides whether means are enough, or an ensemble is needed |
+| Where is the action impossible or not allowed? | An eligibility mask, separate from the benefit |
+| What do missing values mean? | The solver needs a number everywhere |
+
+## How big will it be?
+
+Count before building. The number of coefficients grows by multiplication, just as the number of solves did in [module B8](../02_theory/b08-bottleneck.qmd).
+
+$$
+\text{variables} \approx \text{units} \times \text{actions} \times \text{years} \qquad\quad
+\text{pair terms} \approx \text{units} \times \text{neighbours within range}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The number of variables is roughly units times actions times years. The number of pair terms is roughly units times neighbours within range.]{.say} The wavy equals sign $\approx$ is read "is roughly" or "is approximately".
+:::
+
+A 100 by 100 grid with 3 actions and 10 decision years is 300,000 variables. A kernel reaching 3 cells touches about 28 neighbours, so the pair table has about 280,000 entries for each year. Doubling the kernel's reach roughly quadruples that. Resolution and kernel radius are modelling choices, and they are the two largest levers on whether the model can be solved.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A good suitability map is a good input."* Suitability describes a place. A MIP needs what an action there would change.
+
+*"More layers make a better model."* Each layer added to the objective needs a unit, a weight and a defence. Four well-understood layers beat fifteen that nobody can explain.
+
+*"Finer resolution is more accurate."* It is a bigger model built on the same underlying data. Often the extra cells carry no extra information.
+
+*"The optimiser will sort out double counting."* It cannot see it. It adds up whatever it is given.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A colleague offers a 30 m raster of "probability that coffee leaf rust is present". Can it go into the objective as the benefit of shade-tree planting?
+
+- [Yes, higher probability means higher benefit.]{.no why="It describes where rust is. It says nothing about what planting shade trees would change."}
+- [No. It describes the present. What is needed is the change in rust, or in yield, caused by planting.]{.ok why="The model needs the effect of the action: the outcome with planting minus the outcome without."}
+- [Yes, once it is aggregated to the planning units.]{.no why="Aggregating fixes the support. It does not turn a state into an effect."}
+:::
+
+::: {.quiz}
+You aggregate a raster of "seedling survival probability" to farm-sized planning units. How?
+
+- [Add up the cell values in each farm.]{.no why="Survival is a rate. Adding rates gives a number that grows with farm size and means nothing."}
+- [Take the area-weighted mean in each farm.]{.ok why="Rates are averaged. Amounts are added."}
+- [Take the maximum in each farm.]{.no why="That would describe the best spot on the farm, not the farm."}
+:::
+
+::: {.quiz}
+In the worked example, why did the single benefit layer overstate what the plan would deliver?
+
+- [The kernel was estimated wrongly.]{.no why="Both versions used the same kernel."}
+- [It added the effects of nearby patches as if they never overlap, ignoring the cap.]{.ok why="The benefit is not additive once it levels off. A single number per cell cannot carry that."}
+- [The budget was too small.]{.no why="Both plans had the same budget."}
+:::
+
+::: {.onebreath}
+**In one breath.** A MIP is built from a decision table: for every unit and action, its cost and its contributions. A layer can fill that table only if it describes the effect of an action, sits on the planning units, has comparable units, and is additive. When an effect spills onto neighbours or levels off, the input is no longer a layer. It is a kernel and a cap, and handing over only a summary layer both overstates the benefit and misplaces the action.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- López-Cubillos, McDonald-Madden, Mayfield and Runting (2023), [*Optimal restoration for pollination services increases forest cover while doubling agricultural profits*](https://doi.org/10.1371/journal.pbio.3002107). A spillover, a distance kernel and time lags, all folded into one optimisation for a coffee landscape.
+- Villarreal-Rosas and colleagues (2020), [*Advancing systematic conservation planning for ecosystem services*](https://doi.org/10.1016/j.tree.2020.08.016). Why a service must be traced from where it is supplied to where it is used before it can be planned for.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). How non-additive terms are made linear.
+- Hanson and colleagues (2025), [*Systematic conservation prioritization with the prioritizr R package*](https://doi.org/10.1111/cobi.14376). The data formats a mature tool expects.
+
+**Training material**
+
+- Ardron, Possingham and Klein (2010), [*Marxan Good Practices Handbook*](https://espace.library.uq.edu.au/view/UQ:aeb96f4), version 2. Written for [Marxan](https://marxansolutions.org/). The Marxan team's own page on [planning units](https://marxansolutions.org/planning-units/) sends readers to it for more. The link is a library record; it has no copy of the book.
+- The ["Package overview"](https://prioritizr.net/articles/package_overview.html) article in the [prioritizr](https://prioritizr.net/) documentation, for how planning units, features and costs are laid out as data.
+- Lovelace, Nowosad and Muenchow, [*Geocomputation with R*](https://r.geocompx.org), free to read online. The handling of rasters and vectors that comes before any of this: getting every layer onto one grid, in one projection.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

@@ -1,0 +1,255 @@
+---
+title: "Mixed integer nonlinear programming"
+subtitle: "What happens when curves meet whole numbers, how solvers search, and when straight pieces will do."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+quiet <- highs_control(log_to_console = FALSE)
+```
+
+## Curves and whole numbers together
+
+A [mixed integer nonlinear programme]{.g k="minlp"} (MINLP) has both difficulties at once. Some variables must be whole numbers, as in a MIP. Some formulas, in the objective or in the constraints, are curves of any kind: powers, exponentials, thresholds, ratios. The [quadratic programmes]{.g k="qp"} of [module B9](b09-quadratic.qmd) are the simplest curved case.
+
+Landscape planning meets curves often.
+
+- **Species and area.** Larger areas hold more species, but each extra hectare adds fewer. A common description is a power law: species $= k\,A^{z}$, with $z$ well below 1. This is the [species–area relationship]{.g k="species-area"}.
+- **Thresholds.** A population may persist only above a minimum area, so the benefit stays near zero and then rises steeply. The curve is S-shaped.
+- **Growth and spread.** Carbon in a restored forest accumulates along a growth curve. A pest spreads exponentially until it is controlled.
+- **Costs with economies of scale.** The hundredth hectare of fencing costs less than the first.
+
+Belotti and colleagues (2013), [*Mixed-integer nonlinear optimization*](https://doi.org/10.1017/S0962492913000032), describe the field as discrete decisions combined with nonlinear dynamics. They review its models, applications and methods.
+
+## A species–area example
+
+Twelve patches lie in three regions. Buying a patch adds its area to its region, and the species protected in each region grow as a power of the area protected there. The budget allows only some of the patches.
+
+$$
+\max \;\; \sum_{r} k_r\, A_r^{\,z} \qquad \text{where} \qquad A_r \;=\; \sum_{i \in r} a_i\, x_i
+$$
+
+::: {.aloud}
+**Say it aloud.** "Maximise the sum over regions r of k r times A r to the power z, where A r is the sum over the patches i in region r of a i times x i."
+:::
+
+Each $x_i$ is 1 if patch $i$ is bought and 0 if not, $a_i$ is its area, and $z = 0.3$. The objective is a curve of whole-number variables: a MINLP. With only twelve patches the best plan can be found by checking every plan.
+
+```{r}
+patches <- data.frame(
+  region = rep(c("north", "south", "east"), each = 4),
+  area   = c(30, 20, 15, 10,  25, 20, 12, 8,  40, 15, 10, 5),     # hectares
+  cost   = c(9, 6, 5, 4,      8, 6, 4, 3,     11, 5, 4, 2))       # thousands of dollars
+k_reg  <- c(north = 12, south = 10, east = 8)                     # species at 1 ha, by region
+z      <- 0.3                                                     # the species-area exponent
+budget <- 30
+
+benefit <- function(x) {                                          # x: 0 or 1 for each patch
+  A <- tapply(patches$area * x, factor(patches$region, levels = names(k_reg)), sum)
+  sum(k_reg * A^z)
+}
+n      <- nrow(patches)
+combos <- as.matrix(expand.grid(rep(list(0:1), n)))               # all 4,096 plans
+ok     <- drop(combos %*% patches$cost) <= budget
+vals   <- apply(combos[ok, , drop = FALSE], 1, benefit)
+best_x <- combos[ok, , drop = FALSE][which.max(vals), ]
+c(plans_within_budget = sum(ok), best_benefit = round(max(vals), 2))
+patches[best_x == 1, ]
+```
+
+```{r}
+#| include: false
+stopifnot(sum(ok) == 1611, abs(max(vals) - 85.77) < 0.005, identical(unname(which(best_x == 1)), c(1L, 6L, 7L, 9L)))
+```
+
+Of the 4,096 possible plans, 1,611 fit the budget. The best scores 85.77, with the largest north patch, two south patches and the largest east patch. Checking every plan is not a method: with 24 patches there would be over 16 million plans, and with 60, more than there are seconds since the universe began ([module B4](b04-integers.qmd)).
+
+## How MINLP solvers search
+
+Belotti and colleagues write that most methods for MINLP use some form of tree search, and they sort them into two families.
+
+- **One tree.** Nonlinear branch-and-bound is the tree of [module B5](b05-branch-and-bound.qmd), except that each node solves a relaxation that is itself a curved problem.
+- **Many trees.** [Outer approximation]{.g k="outer-approximation"} replaces each curve by straight lines that bound it, solves the resulting MIP, adds a new line wherever that MIP was wrong, and solves again. Benders decomposition belongs to the same family.
+
+```{r}
+#| label: fig-tangents
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.4
+#| fig-cap: "Outer approximation for the north region's species–area curve. Each tangent line lies on or above the curve, so a maximising MIP that uses the lowest of the tangents in place of the curve can only overstate the benefit. Where it overstates, a new tangent is added at the plan it chose."
+#| fig-alt: "A rising curve that flattens, from 0 to 75 hectares. Three straight tangent lines touch it at 10, 30 and 60 hectares. The lowest of the three lines at each point traces a slightly higher version of the curve."
+fN <- function(A) 12 * A^z
+dN <- function(A) 12 * z * A^(z - 1)
+grid_a <- seq(0.5, 75, length.out = 300)
+touch  <- c(10, 30, 60)
+tang   <- do.call(rbind, lapply(touch, function(a0) data.frame(A = grid_a, y = fN(a0) + dN(a0) * (grid_a - a0), at = paste0(a0, " ha"))))
+envelope <- data.frame(A = grid_a, y = apply(sapply(touch, function(a0) fN(a0) + dN(a0) * (grid_a - a0)), 1, min))
+kinds <- c("the curve", "lowest tangent: what the MIP uses", "tangent lines")
+lines_df <- rbind(
+  data.frame(A = tang$A, y = tang$y, grp = tang$at, what = kinds[3]),
+  data.frame(A = envelope$A, y = envelope$y, grp = "lowest", what = kinds[2]),
+  data.frame(A = grid_a, y = fN(grid_a), grp = "curve", what = kinds[1]))
+lines_df$grp  <- factor(lines_df$grp, levels = c(unique(tang$at), "lowest", "curve"))   # drawn in this order: the curve on top
+lines_df$what <- factor(lines_df$what, levels = kinds)
+ggplot(lines_df, aes(A, y, group = grp, colour = what, linetype = what, linewidth = what)) +
+  geom_line() +
+  annotate("point", x = touch, y = fN(touch), size = 2.6, colour = course_cols$goal) +
+  scale_colour_manual(values = c(course_cols$goal, course_cols$region, course_cols$muted), name = NULL) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed"), name = NULL) +
+  scale_linewidth_manual(values = c(1.1, 1.1, 0.5), name = NULL) +
+  coord_cartesian(ylim = c(0, 45)) +
+  labs(x = "Hectares protected in the north", y = "Species (scaled)")
+```
+
+For [convex]{.g k="convex-objective"} problems, where every curve bends the helpful way, Belotti and colleagues report that hybrids of the two families are the most efficient. [Non-convex]{.g k="non-convex"} problems are harder: even with the whole-number rules relaxed there can be many [local optima]{.g k="local-optimum"}. The approaches they list include straight-piece approximations, convex relaxations, and [spatial branch-and-bound]{.g k="spatial-branch-and-bound"}. That method branches on a continuous variable as well as on whole numbers: it cuts a curve's range into smaller pieces, each of which can be bounded more tightly.
+
+[HiGHS](https://highs.dev/) solves linear, mixed integer linear and convex quadratic models. It does not take general curves. So with HiGHS, a MINLP is rewritten into one of those first, which is the subject of the next section. Belotti and colleagues end their survey with the software built for MINLP itself.
+
+## Straight pieces: the practical route
+
+The commonest way to bring a curve into a MIP is to replace it by straight pieces. Whether that needs extra whole-number variables depends on the shape of the curve.
+
+::: {.mip-widget data-widget="pieces-fill"}
+An interactive graph of a benefit curve over 0 to 100 hectares, with the straight pieces a linear model uses instead. A switch chooses a curve that levels off (species and area) or one that kicks in late (a viable population). Sliders set the number of pieces and the hectares protected. With the curve that kicks in late, a linear model fills the steep middle pieces first and claims a benefit the hectares cannot deliver, unless order variables are switched on.
+:::
+
+- **A curve that levels off.** Every piece is less steep than the one before. A maximising solver fills the steepest piece first, which is the first piece, then the second, and so on. The order comes for free, and the only cost is one continuous variable per piece.
+- **A curve that kicks in late.** The steepest pieces are in the middle. Without help the solver spends its hectares there first, and the model claims a benefit those hectares cannot deliver. One whole-number "order" variable per piece fixes this: a piece may be used only if the one before it is full.
+
+Here is the species–area example rewritten with straight pieces for each region's curve, solved by HiGHS as a MIP, and scored with the true curve.
+
+```{r}
+piece_mip <- function(K) {                                        # K straight pieces per region
+  regs <- names(k_reg)
+  Amax <- tapply(patches$area, factor(patches$region, levels = regs), sum)
+  w    <- Amax / K                                                # width of each piece, by region
+  slope <- unlist(lapply(regs, function(r) { e <- (0:K) * w[[r]]; diff(k_reg[[r]] * e^z) / w[[r]] }))
+  ns <- length(regs) * K
+  # variables: the 12 patches (0 or 1), then the pieces (hectares, continuous)
+  # area of region r, counted from the patches, equals the hectares put on its pieces
+  A_link <- t(sapply(seq_along(regs), function(j)
+    c(ifelse(patches$region == regs[j], patches$area, 0), -as.numeric(rep(seq_along(regs), each = K) == j))))
+  A <- rbind(A_link, c(patches$cost, rep(0, ns)))                 # and the budget
+  r <- highs_solve(L = c(rep(0, n), slope), lower = rep(0, n + ns), upper = c(rep(1, n), rep(w, each = K)),
+                   A = A, lhs = c(rep(0, 3), -Inf), rhs = c(rep(0, 3), budget),
+                   types = c(rep("I", n), rep("C", ns)), maximum = TRUE, control = quiet)
+  stopifnot(r$status_message == "Optimal")
+  x <- round(r$primal_solution[1:n])
+  c(pieces = K, model_says = r$objective_value, true_benefit = benefit(x),
+    short_of_best = max(vals) - benefit(x), same_plan_as_brute_force = all(x == best_x))
+}
+round(t(sapply(c(1, 2, 4, 8, 16), piece_mip)), 2)
+```
+
+```{r}
+#| include: false
+pm <- t(sapply(c(1, 2, 4, 8, 16), piece_mip))
+stopifnot(pm[1, "same_plan_as_brute_force"] == 0, abs(pm[1, "short_of_best"] - 15.50) < 0.01,
+          all(pm[2:5, "same_plan_as_brute_force"] == 1), all(diff(pm[, "model_says"]) > 0))
+```
+
+With one straight piece per region, the model picks the wrong plan, 15.5 short of the best. From two pieces on it picks exactly the plan that checking every plan found. Its own estimate of the benefit creeps up towards the true 85.77 as the pieces multiply. No extra whole-number variables were needed, because these curves level off.
+
+Now the curve that kicks in late, for 20 hectares cut into 8 pieces:
+
+```{r}
+late <- function(a) { g <- function(v) 1 / (1 + exp(-(v - 55) / 7)); 100 * (g(a) - g(0)) / (g(100) - g(0)) }
+K <- 8
+w <- 100 / K
+slope_late <- diff(late((0:K) * w)) / w
+amount <- 20
+
+# without order variables: put 20 ha on the pieces, as profitably as possible
+no_order <- highs_solve(L = slope_late, lower = rep(0, K), upper = rep(w, K),
+                        A = matrix(1, 1, K), lhs = amount, rhs = amount, maximum = TRUE, control = quiet)
+
+# with order variables y_k (0 or 1):  piece k only if y_k = 1, and y_k = 1 only if piece k - 1 is full
+A_use  <- cbind(diag(K), -w * diag(K))                       # s_k - w y_k <= 0
+A_full <- matrix(0, K - 1, 2 * K)
+for (k in 2:K) { A_full[k - 1, k - 1] <- -1; A_full[k - 1, K + k] <- w }   # w y_k - s_(k-1) <= 0
+ordered <- highs_solve(L = c(slope_late, rep(0, K)), lower = rep(0, 2 * K), upper = c(rep(w, K), rep(1, K)),
+                       A = rbind(A_use, A_full, c(rep(1, K), rep(0, K))),
+                       lhs = c(rep(-Inf, 2 * K - 1), amount), rhs = c(rep(0, 2 * K - 1), amount),
+                       types = c(rep("C", K), rep("I", K)), maximum = TRUE, control = quiet)
+round(c(true_benefit = late(amount), claimed_without_order = no_order$objective_value,
+        claimed_with_order = ordered$objective_value), 2)
+```
+
+```{r}
+#| include: false
+stopifnot(no_order$status_message == "Optimal", ordered$status_message == "Optimal",
+          abs(late(amount) - 0.63) < 0.005, abs(no_order$objective_value - 56.90) < 0.01,
+          abs(ordered$objective_value - 0.87) < 0.005)
+```
+
+The true benefit of 20 hectares is 0.63. Without order variables the model claims 56.9, because it puts the hectares on the steep middle pieces. With them it claims 0.87, the value of the straight pieces at 20 hectares.
+
+## Which route when
+
+| The curve | Route | What it costs |
+|---|---|---|
+| Levels off, and you maximise it (or rises ever faster, and you minimise it) | Straight pieces, filled in order by themselves | One continuous variable per piece |
+| Any other shape, such as a threshold | Straight pieces with order variables | One whole-number variable per piece as well |
+| Bowl-shaped and quadratic, with fractions allowed | A quadratic programme ([module B9](b09-quadratic.qmd)) | Nothing extra: HiGHS solves it |
+| Many curves, high accuracy needed, or no rewriting possible | A solver built for MINLP | A different solver, and longer searches |
+| No formula at all, only a slow simulation | [Module B12](b12-bayesian-optimisation.qmd) | Each evaluation is a run of the simulation |
+
+## What to weigh up
+
+- **Pieces trade accuracy for size.** Every piece adds a variable for every curve, and order variables add whole-number variables. Two pieces were enough here; a curve with a sharp threshold needs pieces close together around it.
+- **The curve itself is uncertain.** The exponent $z$ of a species–area curve is estimated from data, often with a wide interval. That uncertainty is usually larger than the error of a few straight pieces, so put effort there first ([module C3](../03_practice/c03-uncertainty.qmd)).
+- **The opportunity is process.** Growth, spread and thresholds come from ecological models. Turning them into pieces brings real ecological curves into a model that HiGHS can solve.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A curve in the model means a nonlinear solver."* Often not. Curves that bend the helpful way become straight pieces with no extra whole-number variables.
+
+*"More pieces always change the plan."* Here every number of pieces from two upwards gave the same plan. The model's estimate of the benefit improved; the decision had already settled.
+
+*"Straight pieces are an approximation, so the plan is approximate."* The plan can be exactly the best one, as here. Only the benefit the model reports is approximate, and it can be re-scored with the true curve.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A benefit curve levels off, and the model maximises it. Do the straight pieces need order variables?
+
+- [Yes, always.]{.no why="Each piece is less steep than the one before, so a maximising solver fills them in order by itself."}
+- [No. The steepest pieces are the first ones, so they are filled first anyway.]{.ok why="This is why diminishing returns and species–area curves stay linear and need no extra whole-number variables."}
+- [Only if there are more than eight pieces.]{.no why="The number of pieces does not matter; the shape does."}
+:::
+
+::: {.quiz}
+With the S-shaped curve and no order variables, the model claimed 56.9 for 20 hectares that are truly worth 0.63. What went wrong?
+
+- [The pieces were too wide.]{.no why="More pieces would not help. The problem is the order in which they are filled."}
+- [The solver filled the steep middle pieces first, which 20 hectares cannot reach.]{.ok why="Order variables, one whole-number variable per piece, force the pieces to be filled from the left."}
+- [HiGHS made an arithmetic error.]{.no why="HiGHS solved the model it was given exactly. The model allowed something the real curve does not."}
+:::
+
+::: {.quiz}
+What does outer approximation do?
+
+- [It replaces each curve by straight lines that bound it, solves the resulting MIP, and adds lines wherever the MIP was wrong.]{.ok why="Belotti and colleagues list it among the multitree methods for MINLP."}
+- [It checks every possible plan.]{.no why="That is brute force, which stops being possible after a few dozen yes-or-no variables."}
+- [It rounds the answer of the curved problem to whole numbers.]{.no why="Rounding can be infeasible or poor, as module B4 showed."}
+:::
+
+::: {.onebreath}
+**In one breath.** A mixed integer nonlinear programme combines whole numbers with curves. Solvers built for it search a tree, either solving curved relaxations at each node or building MIPs from straight lines that bound the curves. With HiGHS the usual route is straight pieces. Curves that level off, when maximised, need nothing more. Thresholds need one order variable per piece, or the model claims benefit that cannot be had.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Belotti, Kirches, Leyffer, Linderoth, Luedtke and Mahajan (2013), [*Mixed-integer nonlinear optimization*](https://doi.org/10.1017/S0962492913000032). A long survey of models, applications, methods and software, for convex and non-convex problems alike.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). How far rewriting into linear form goes in conservation planning.
+
+**Training material**
+
+- Boyd and Vandenberghe (2004), [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/), for which curves count as convex. Free to read online.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

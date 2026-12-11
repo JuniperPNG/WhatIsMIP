@@ -1,0 +1,302 @@
+---
+title: "Spatial structure"
+subtitle: "How neighbours, compactness and connectivity get into a model that only sees numbers, and what each costs."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/spatial.R")
+pen <- read.csv("90_support/data/sim/c7_penalties.csv")
+nbr <- read.csv("90_support/data/sim/c7_neighbours.csv")
+con <- read.csv("90_support/data/sim/c7_contiguity.csv")
+sel_of <- function(s) as.integer(strsplit(as.character(s), " ")[[1]])
+```
+
+## The map becomes a list of pairs
+
+The solver never sees a map ([module B1](../02_theory/b01-anatomy.qmd)). It sees variables and linear constraints. Spatial structure gets in through one device above all: a list of pairs of sites that are neighbours, with a number for each pair. On a grid, two cells are neighbours here if they share an edge.
+
+```{r}
+pairs10 <- grid_pairs(10)          # every pair of cells that share an edge, listed once
+nrow(pairs10)
+head(pairs10, 3)
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(pairs10) == 180)
+```
+
+A 10 by 10 grid has 180 such pairs. From the list, the length of a plan's boundary follows. Each chosen cell has 4 edges, and every edge shared by two chosen cells is not boundary at all, which removes 2:
+
+$$
+\text{boundary} \;=\; \sum_{i} 4\,x_i \;-\; 2\!\!\sum_{(i,j)\ \text{neighbours}}\!\! x_i\,x_j
+$$
+
+::: {.aloud}
+**Say it aloud.** "The boundary is the sum over cells i of four x i, minus two times the sum over neighbouring pairs i j of x i times x j."
+:::
+
+Four chosen cells scattered apart have a boundary of 16 edges. The same four cells in a 2 by 2 block share 4 edges and have a boundary of 8. The edges of the map count as boundary too. On grids of unequal cells the 4 becomes each site's perimeter and each shared edge its length; the formula is otherwise the same.
+
+## Three ways in
+
+1. **A score per site.** Compute something for each cell in advance, such as its value as a stepping stone, and use it as a benefit, a cost discount or a target. This is linear and cheap, but blind to what else is chosen.
+2. **Pairs of sites.** Give the model a number for each neighbouring pair and a term for the pair: boundary length, a connectivity score, or a spillover such as pollination from forest into coffee. These are products of two variables, made linear with [module B7](../02_theory/b07-formulation.qmd)'s rewriting.
+3. **Rules about shape.** Require each chosen cell to have chosen neighbours, or all chosen cells to form one patch.
+
+The rest of the module takes each of these in turn, on invented landscapes.
+
+## Compactness: a penalty on boundary
+
+The classic way to favour compact plans is a [boundary penalty]{.g k="boundary-penalty"}. Find the cheapest plan that meets every target, but add a price $b$ for every edge of boundary:
+
+$$
+\min\;\; \sum_{i} c_i\, x_i \;+\; b \Big( \sum_{i} 4\,x_i \;-\; 2\!\!\sum_{(i,j)}\!\! w_{ij} \Big)
+\qquad w_{ij} \le x_i,\;\; w_{ij} \le x_j
+$$
+
+::: {.aloud}
+**Say it aloud.** "Minimise the sum over i of c i x i, plus b times the quantity: the sum over i of four x i, minus two times the sum over pairs of w i j. Where w i j is at most x i, and at most x j."
+:::
+
+Each $w_{ij}$ stands in for the product $x_i x_j$. A shared edge lowers the cost, so the solver pushes each $w$ as high as it is allowed. The two "at most" rules stop it claiming a shared edge between cells that are not both chosen ([module B7](../02_theory/b07-formulation.qmd)). In [Marxan]{.g k="marxan"} the price $b$ is called the boundary length modifier. In [prioritizr]{.g k="prioritizr"} the same penalty is added with `add_boundary_penalties()`, which its documentation says is made linear following [Beyer and colleagues (2016)](https://doi.org/10.1016/j.ecolmodel.2016.02.005).
+
+The landscape: 100 sites with costs, and 30 species, each needing 30% of its occurrences protected. The code that builds and solves the model is in `90_support/R/spatial.R`:
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/spatial.R", "Show 90_support/R/spatial.R: the neighbour list, the boundary, and the three spatial models")
+```
+
+Two penalties, solved here as the page is built:
+
+```{r}
+land   <- make_landscape(seed = 7, n_side = 10, n_species = 30)
+target <- ceiling(0.3 * colSums(land$presence))          # 30% of each species' occurrences
+p0  <- solve_boundary(land, target, penalty = 0)
+p05 <- solve_boundary(land, target, penalty = 0.5)
+rbind(no_penalty   = c(sites = length(p0$selected), cost = p0$cost, boundary = p0$boundary),
+      penalty_half = c(sites = length(p05$selected), cost = p05$cost, boundary = p05$boundary))
+```
+
+```{r}
+#| include: false
+stopifnot(p0$cost == pen$cost[pen$penalty == 0], p0$boundary == pen$boundary[pen$penalty == 0],
+          p05$cost == pen$cost[pen$penalty == 0.5], p05$boundary == pen$boundary[pen$penalty == 0.5])
+```
+
+The larger penalties take longer, so the full sweep is run by a script, and the page reads what it stored:
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c7_spatial.R", "Show the script that solved the sweep, the neighbour rules and the contiguity models")
+```
+
+```{r}
+pen[, c("penalty", "sites", "cost", "boundary", "seconds", "nodes")]
+```
+
+```{r}
+#| include: false
+stopifnot(identical(pen$penalty, c(0, 0.25, 0.5, 1, 2, 4)),
+          all(diff(pen$boundary) <= 0), all(diff(pen$cost) >= 0),
+          pen$boundary[1] == 72, pen$boundary[6] == 32, pen$cost[1] == 72, pen$cost[6] == 123,
+          pen$sites[1] == 27, pen$sites[6] == 40,
+          pen$cost[pen$penalty == 1] == pen$cost[pen$penalty == 2],
+          all(mapply(function(s, b) boundary_of(sel_of(s), pairs10, 100) == b, pen$selected, pen$boundary)))
+```
+
+As the penalty rises from 0 to 4, the boundary falls from 72 edges to 32 and the cost rises from 72 to 123. The plan grows from 27 sites to 40. Every row is a proven best plan for its penalty, so the boundary can only fall and the cost only rise as the penalty grows. That is true of exact answers, and not of a heuristic's, whose plans can wander. Penalties of 1 and 2 give the same plan: across that range nothing better is available.
+
+```{r}
+#| label: fig-penalty-maps
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3.2
+#| fig-cap: "The proven best plans for three boundary penalties. With no penalty the cheapest sites are scattered; a penalty of 1 gathers them; a penalty of 4 buys extra sites to fill the gaps."
+#| fig-alt: "Three 10 by 10 grids. In the first, chosen cells are scattered across the grid. In the second they form a few clusters. In the third they form two large compact blocks."
+show <- c(0, 1, 4)
+maps <- do.call(rbind, lapply(show, function(b) {
+  s <- sel_of(pen$selected[pen$penalty == b])
+  data.frame(land$sites[, c("col", "row")], chosen = seq_len(100) %in% s,
+             panel = sprintf("penalty %s: $%d, %d edges", b, pen$cost[pen$penalty == b], pen$boundary[pen$penalty == b]))
+}))
+maps$panel <- factor(maps$panel, levels = unique(maps$panel))
+ggplot(maps, aes(col, row, fill = chosen)) +
+  geom_tile(colour = course_cols$surface, linewidth = 0.5) +
+  scale_fill_manual(values = c(`TRUE` = course_cols$goal, `FALSE` = "#e3e6df"), guide = "none") +
+  facet_wrap(~panel) + coord_equal(expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+### Try it
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(
+  n_side  = land$n_side,
+  cost    = land$sites$cost,
+  species = lapply(seq_len(100), function(i) I(which(land$presence[i, ] > 0) - 1)),
+  targets = target,
+  plans   = lapply(seq_len(nrow(pen)), function(r) list(penalty = pen$penalty[r], selected = I(sel_of(pen$selected[r])),
+                                                         cost = pen$cost[r], boundary = pen$boundary[r]))), "clump-map-data")
+```
+
+::: {.mip-widget data-widget="clump-map" data-source="clump-map-data"}
+An interactive map of 100 sites with their costs. Buttons show the solver's proven best plan for each of six boundary penalties, with its cost, boundary and the number of species targets met. You can also build a plan of your own by selecting sites, and compare its cost and boundary with the solver's plans on a small chart.
+:::
+
+- **Step through the penalties.** Watch scattered sites gather into blocks, and the cost climb.
+- **Copy a solver's plan into yours** and try to find a plan that meets every target with both a lower cost and a shorter boundary. You will not: the solver's plans sit on the frontier of the trade-off, as in [module B10](../02_theory/b10-portfolio.qmd).
+- **Remove one site from a solver's plan.** Usually a target breaks, which is why the plan needed it.
+
+## Connectivity beyond neighbours
+
+A boundary penalty rewards cells for touching. Many questions about connectivity are about more than touching.
+
+- **Pairwise connectivity.** A number for each pair of sites says how easily animals or seeds move between them, for example from how much each site lets movement through. Rewarding chosen pairs by that number is the same algebra as the boundary penalty, with a different number on each pair. [prioritizr](https://prioritizr.net/)'s connectivity tutorial does this with `add_connectivity_penalties()`, using scores computed from conductance data.
+- **Spillover.** Pollination or pest control from restored forest into coffee is a pair term between a restored cell and a crop cell, fading with distance. [Module C1](c01-model-inputs.qmd) builds it with a [distance kernel]{.g k="kernel"} and a cap, and [López-Cubillos and colleagues (2023)](https://doi.org/10.1371/journal.pbio.3002107) used a distance-decay pollination function in a coffee landscape.
+- **Corridors.** Linking two reserves through a chain of chosen cells is a network problem. [Dilkina and colleagues (2017)](https://doi.org/10.1111/cobi.12814) designed corridors for two species under one budget.
+
+## Neighbour rules
+
+A rule can ask that every chosen cell has at least $k$ chosen neighbours:
+
+$$
+k\,x_i \;\le\; \sum_{j \text{ next to } i} x_j
+$$
+
+::: {.aloud}
+**Say it aloud.** "k times x i is at most the sum of x j over the cells j next to i."
+:::
+
+If cell $i$ is not chosen the rule says nothing. If it is, at least $k$ of its neighbours must be. It is one linear row per cell, cheap to add. prioritizr's connectivity tutorial adds it with `add_neighbor_constraints()`, based on [Billionnet (2013)](https://doi.org/10.1016/j.ejor.2013.03.025).
+
+```{r}
+nbr[, c("k", "sites", "cost", "boundary")]
+```
+
+```{r}
+#| include: false
+stopifnot(nbr$cost[nbr$k == 1] == 75, nbr$cost[nbr$k == 2] == 85,
+          nbr$boundary[nbr$k == 1] == 64, nbr$boundary[nbr$k == 2] == 52)
+```
+
+With no rule the cheapest plan cost 72. Requiring at least one chosen neighbour costs 75; at least two, 85. A neighbour rule bans isolated cells, but it does not make one patch: several separate clumps can each satisfy it.
+
+## Contiguity: one patch
+
+[Contiguity]{.g}, the rule that all chosen cells form one patch, cannot be checked cell by cell. Every cell can have chosen neighbours while the plan as a whole falls into two pieces. Exact formulations add a [flow formulation]{.g k="network-flow"}:
+
+- one chosen cell is the **root**, a source of water;
+- water may flow only between neighbouring cells that are **both chosen**;
+- every other chosen cell must **keep at least one unit**.
+
+If any chosen cell were cut off from the root, no water could reach it, and the plan would break the rule. The code is `solve_contiguous()` in `90_support/R/spatial.R` above. It adds a variable for each direction of each neighbouring pair, and a root variable for each cell.
+
+A new formulation should be checked before it is trusted. On a 4 by 4 landscape, every one of the 65,535 possible plans was tried. The cheapest plan that holds every species and forms one patch was compared with the flow model's answer:
+
+```{r}
+con[, c("case", "cost", "one_patch", "sites", "seconds", "nodes")]
+```
+
+```{r}
+#| include: false
+stopifnot(con$cost[1] == con$cost[2], con$cost[1] == 17, con$one_patch[2], !con$one_patch[3], con$cost[3] == 13,
+          con$cost[4] == 40, con$one_patch[4], con$cost[5] == 18, !con$one_patch[5],
+          con$seconds[4] > 30, con$nodes[4] > 1000, con$seconds[5] < 1)
+```
+
+The flow model finds the same cost, 17, as checking every plan. Without the rule the cheapest plan costs 13 and falls apart. On the 8 by 8 landscape, one patch costs 40 against 18 for the scattered plan. It also took over a minute and thousands of nodes of [branch-and-bound]{.g k="branch-and-bound"}, where the scattered plan took a fraction of a second. The flow variables are linked to the sites by big-M rules ([module B7](../02_theory/b07-formulation.qmd)), whose relaxation is loose, so the search is long. prioritizr's tutorial describes its own contiguity constraints as extremely complex, and its version for each feature as feasible only for small problems.
+
+[Wang and Önal (2016)](https://doi.org/10.1111/cobi.12629) model reserves that are compact and connected for several species in one integer programme.
+
+## What it costs
+
+Every pair term adds variables and rows, and the count grows fast:
+
+```{r}
+N <- 100                                             # a 100 by 100 grid
+edge_pairs     <- 2 * N * (N - 1)                    # neighbours that share an edge
+with_diagonals <- edge_pairs + 2 * (N - 1)^2         # and corner neighbours
+within_three   <- sum(outer(-3:3, -3:3, function(a, b) a^2 + b^2 <= 9)) - 1   # cells within 3 of a cell
+c(edge_pairs = edge_pairs, with_diagonals = with_diagonals,
+  kernel_neighbours = within_three, kernel_pairs = N^2 * within_three / 2)
+```
+
+```{r}
+#| include: false
+stopifnot(edge_pairs == 19800, with_diagonals == 39402, within_three == 28, N^2 * within_three / 2 == 140000,
+          pen$seconds[1] < 1, pen$seconds[6] > 15, pen$seconds[6] < 40)
+```
+
+A 100 by 100 grid has 19,800 pairs of edge neighbours, and 39,402 if corners count. A kernel that reaches three cells gives each cell 28 neighbours, about 140,000 pairs: the same table [module C1](c01-model-inputs.qmd) counts as 280,000 entries, because it lists each pair from both ends. In the sweep above, on only 100 sites, solve time rose from a fraction of a second with no penalty to about 25 seconds with a penalty of 4, on the computer that ran the script. Spatial terms are often what turns a quick model into a slow one ([module B8](../02_theory/b08-bottleneck.qmd)).
+
+## What to weigh up
+
+- **The penalty is a price you set.** A boundary penalty trades money for compactness at a rate you choose. Show the decision-maker the whole trade-off, as the sweep does, rather than one plan.
+- **Compact is not connected.** A penalty and a neighbour rule both encourage clumping, but neither guarantees one patch. If one patch is a real requirement, state it as a constraint and pay for it.
+- **Measure connectivity for the species in question.** Boundary length is a geometric proxy. Movement data or resistance surfaces say more, and pairwise scores can carry them.
+- **The opportunity.** Spillover from restored land into crops, and connectivity that changes as forest grows, are pair terms that conservation models rarely include. Both fit the algebra above.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A boundary penalty makes reserves connected."* It makes them compact on average. One patch needs a contiguity rule.
+
+*"Spatial rules are just more constraints."* Some are cheap (a neighbour rule is one row per cell); some change the difficulty of the search (contiguity took over a minute where the plain model took a fraction of a second).
+
+*"A bigger penalty always changes the plan."* Penalties of 1 and 2 gave the same plan here. The plan changes in steps.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Four cells are chosen in a 2 by 2 block. What is their boundary, edges of the map included?
+
+- [16 edges.]{.no why="That is four separate cells. In a block they share 4 edges, and each shared edge removes 2."}
+- [8 edges.]{.ok why="4 times 4 edges, minus 2 for each of the 4 shared edges: 16 minus 8."}
+- [4 edges.]{.no why="Each side of the block is 2 edges long, so its perimeter is 8."}
+:::
+
+::: {.quiz}
+Every chosen cell has at least two chosen neighbours. Does the plan form one patch?
+
+- [Yes.]{.no why="Two separate 2 by 2 blocks satisfy the rule and are two patches."}
+- [Not necessarily. A neighbour rule is local; one patch needs a contiguity rule such as a flow formulation.]{.ok why="Only a rule about the whole plan can guarantee that everything connects."}
+- [Only on a square grid.]{.no why="The shape of the grid does not matter. The rule only looks at each cell's neighbours."}
+:::
+
+::: {.quiz}
+Why does the boundary of the best plan never grow as the penalty rises?
+
+- [Because the solver is told to keep it falling.]{.no why="No such rule is in the model."}
+- [Because each plan is a proven best for its penalty. A plan with a longer boundary at a higher penalty would also have been better at the lower one.]{.ok why="Exact answers move one way along the trade-off. A heuristic's plans need not."}
+- [Because the cost is fixed.]{.no why="The cost rises from 72 to 123 across the sweep."}
+:::
+
+::: {.onebreath}
+**In one breath.** Spatial structure enters a model as a list of neighbouring pairs with a number for each. Boundary length, connectivity scores and spillover are all pair terms made linear by B7's rewriting, and a penalty on boundary trades money for compactness along a frontier the sweep can trace. Neighbour rules are cheap and local. One patch needs a flow formulation, which is exact but can make the search far longer. Every pair term adds to the model, so the reach of a kernel and the grain of the grid decide what can be solved.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). The boundary penalty written for an exact solver.
+- Wang and Önal (2016), [*Optimal design of compact and connected nature reserves for multiple species*](https://doi.org/10.1111/cobi.12629). Compactness and connectivity together, in one integer programme.
+- Dilkina, Houtman, Gomes, Montgomery, McKelvey, Kendall, Graves, Bernstein and Schwartz (2017), [*Trade-offs and efficiencies in optimal budget-constrained multispecies corridor networks*](https://doi.org/10.1111/cobi.12814). Corridors for two species under one budget.
+- López-Cubillos, McDonald-Madden, Mayfield and Runting (2023), [*Optimal restoration for pollination services increases forest cover while doubling agricultural profits*](https://doi.org/10.1371/journal.pbio.3002107). A spillover from restored forest into coffee, folded into one optimisation.
+- Billionnet (2013), [*Mathematical optimization ideas for biodiversity conservation*](https://doi.org/10.1016/j.ejor.2013.03.025). A survey of optimisation models, corridors among them.
+
+**Training material**
+
+- The [prioritizr connectivity tutorial](https://prioritizr.net/articles/connectivity_tutorial.html), which applies boundary and connectivity penalties, neighbour and contiguity constraints, and constraints on connectivity scores to one example.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

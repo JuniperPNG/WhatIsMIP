@@ -1,0 +1,1029 @@
+---
+title: "A first LP and MIP, three ways"
+subtitle: "Does it matter how you hand a model to a solver?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+farm    <- read_instance("farm_lp")
+parcels <- read_instance("parcels_ip")
+# Route 2 needs three packages. If one is missing the page still builds: the code is shown, not run.
+has_ompr <- all(vapply(c("ompr", "ompr.roi", "ROI.plugin.highs"), requireNamespace, logical(1), quietly = TRUE))
+row_ompr <- NULL
+version_of <- function(pkg) paste0("`", pkg, "` ", as.character(utils::packageVersion(pkg)))
+built_with <- paste(vapply(c("highs", "prioritizr", if (has_ompr) c("ompr", "ompr.roi", "ROI.plugin.highs")), version_of, character(1)),
+                    collapse = ", ")
+```
+
+## What this lab is for
+
+Parts A and B explained the ideas with pictures and a few lines of R. This lab is for your hands. You take two small problems that you already know and hand each one to the [solver]{.g} in three different ways:
+
+1. as a table of numbers that you build yourself,
+2. as formulas, in the modelling package [ompr]{.g},
+3. as a conservation plan, in [prioritizr]{.g}.
+
+The question in the subtitle has an answer in two halves. The plan the solver returns does not depend on the route. What it costs you to write the model, to check it and to read the result depends on the route a great deal.
+
+Every route goes through the same five steps.
+
+```{=html}
+<ol class="mip-flow" aria-label="The five steps of every route">
+  <li><strong>1. Write</strong><span>Say what you want and what limits you</span></li>
+  <li><strong>2. Build</strong><span>Turn that into a table of numbers</span></li>
+  <li><strong>3. Solve</strong><span>HiGHS searches for the best plan</span></li>
+  <li><strong>4. Read</strong><span>The status, the value and the gap</span></li>
+  <li><strong>5. Check</strong><span>Against an answer you already know</span></li>
+</ol>
+```
+
+The three routes differ only in who does step 2. On the first route you do it. On the other two a package does it for you, and you give up some control in exchange for some comfort.
+
+**Before you start.** Install the packages once.
+
+```{r}
+#| eval: false
+install.packages(c("highs", "ompr", "ompr.roi", "ROI.plugin.highs", "prioritizr"))
+```
+
+Then type the code on this page yourself, in order, in an R session started in the course folder. Typing is slower than copying, and that is the point of a lab. Every chunk shown here ran when the page was built, so the output you see is real output. The versions used were `r built_with`.
+
+## Two problems you already know
+
+**Hectares.** A coffee cooperative chooses how many hectares to restore to forest, $x$, and how many hectares of sun coffee to convert to agroforestry, $y$. This is the problem of [module B2](../02_theory/b02-lp-geometry.qmd).
+
+| | Restoration | Agroforestry | Available |
+|---|---|---|---|
+| Benefit points per hectare | 7 | 6 | |
+| Cost per hectare ($1,000) | 4 | 2 | 40 |
+| Labour per hectare (person-weeks) | 1 | 3 | 30 |
+| Suitable land (hectares) | 8 | 9 | |
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & 7x + 6y && \text{(benefit)}\\
+\text{subject to}\quad & 4x + 2y \le 40 && \text{(budget)}\\
+                       & x + 3y \le 30 && \text{(labour)}\\
+                       & x \le 8 && \text{(restorable land)}\\
+                       & y \le 9 && \text{(convertible coffee)}\\
+                       & x \ge 0,\; y \ge 0
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise seven x plus six y. Subject to: four x plus two y is at most forty. x plus three y is at most thirty. x is at most eight. y is at most nine. And x and y are at least zero.]{.say}
+:::
+
+Hectares can be split, so any amounts are allowed. That makes it a [linear programme]{.g k="lp"}.
+
+**Whole parcels.** The cooperative can also fund whole parcels of the two kinds: $x$ restoration parcels and $y$ agroforestry parcels. This is the problem of [module B4](../02_theory/b04-integers.qmd).
+
+| | Restoration parcel | Agroforestry parcel | Available |
+|---|---|---|---|
+| Benefit points per parcel | 3 | 4 | |
+| Cost per parcel ($1,000) | 5 | 2 | 23 |
+| Labour per parcel (person-weeks) | 5 | 8 | 38 |
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & 3x + 4y && \text{(benefit)}\\
+\text{subject to}\quad & 5x + 2y \le 23 && \text{(budget)}\\
+                       & 5x + 8y \le 38 && \text{(labour)}\\
+                       & x,\; y \ge 0 \text{ and whole numbers}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise three x plus four y. Subject to: five x plus two y is at most twenty-three. Five x plus eight y is at most thirty-eight. And x and y are at least zero, and whole numbers.]{.say}
+:::
+
+Parcels cannot be split. A model whose variables must all be whole numbers is an [integer programme]{.g k="ip"}, the simplest kind of [mixed integer programme]{.g k="mip"}.
+
+```{r}
+#| label: fig-problems
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 4.0
+#| fig-cap: "The two problems of this lab. The shaded shape holds every plan that obeys the limits. Each line joins plans of equal benefit. Left: the best plan is a corner. Right: only the dots are plans, and the best dot is far from the best fractional point."
+#| fig-alt: "Two graphs. On the left a shaded six-sided region with a line touching it at the corner six, eight. On the right a shaded four-sided region containing nineteen dots, a dashed line touching the region at the fractional point three point six, two point five, and a solid line through the dot at one, four."
+# the limits of both problems, as tables: one row per limit, one column per variable
+A    <- rbind(budget = c(4, 2), labour = c(1, 3), land_x = c(1, 0), land_y = c(0, 1)); b    <- c(40, 30, 8, 9)
+A_ip <- rbind(budget = c(5, 2), labour = c(5, 8));                                     b_ip <- c(23, 38)
+
+# corners of a two-variable region: every crossing of two boundary lines that obeys all the limits
+corners <- function(A, b) {
+  rows <- rbind(A, c(-1, 0), c(0, -1)); rhs <- c(b, 0, 0)        # x >= 0 and y >= 0, written as -x <= 0 and -y <= 0
+  pts  <- NULL
+  for (i in 1:(nrow(rows) - 1)) for (j in (i + 1):nrow(rows)) {
+    M <- rows[c(i, j), ]
+    if (abs(det(M)) < 1e-9) next                                 # parallel lines never cross
+    p <- solve(M, rhs[c(i, j)])                                  # where lines i and j cross
+    if (all(rows %*% p <= rhs + 1e-9)) pts <- rbind(pts, p)
+  }
+  pts <- unique(round(pts, 9)); centre <- colMeans(pts)
+  pts <- pts[order(atan2(pts[, 2] - centre[2], pts[, 1] - centre[1])), ]   # in order round the shape
+  data.frame(x = pts[, 1], y = pts[, 2])
+}
+# the stretch of the line  c1 x + c2 y = value  that lies inside a window of the given size
+iso <- function(coef, value, size) {
+  p <- rbind(c(0, value / coef[2]), c(value / coef[1], 0),
+             c(size, (value - coef[1] * size) / coef[2]), c((value - coef[2] * size) / coef[1], size))
+  p <- p[p[, 1] >= -1e-9 & p[, 1] <= size + 1e-9 & p[, 2] >= -1e-9 & p[, 2] <= size + 1e-9, , drop = FALSE]
+  data.frame(x = range(p[, 1]), y = rev(range(p[, 2])))
+}
+panel_lp <- "Hectares: any amounts\nBest plan (6, 8), worth 90"
+panel_ip <- "Parcels: whole numbers only\nBest plan (1, 4), worth 19"
+in_panel <- function(d, panel) transform(d, panel = factor(panel, levels = c(panel_lp, panel_ip)))
+
+region <- rbind(in_panel(corners(A, b), panel_lp), in_panel(corners(A_ip, b_ip), panel_ip))
+grid   <- expand.grid(x = 0:5, y = 0:5)
+dots   <- in_panel(grid[apply(as.matrix(grid), 1, function(p) all(A_ip %*% p <= b_ip)), ], panel_ip)
+lines  <- rbind(cbind(in_panel(iso(c(7, 6), 90, 11), panel_lp), what = "best"),
+                cbind(in_panel(iso(c(3, 4), 19, 5.6), panel_ip), what = "best"),
+                cbind(in_panel(iso(c(3, 4), 20.8, 5.6), panel_ip), what = "fractional"))
+best   <- rbind(in_panel(data.frame(x = 6, y = 8), panel_lp), in_panel(data.frame(x = 1, y = 4), panel_ip))
+frac   <- in_panel(data.frame(x = 3.6, y = 2.5), panel_ip)
+labels <- rbind(in_panel(data.frame(x = 6.4, y = 8.4, text = "(6, 8)"), panel_lp),
+                in_panel(data.frame(x = 1.2, y = 4.25, text = "(1, 4)"), panel_ip),
+                in_panel(data.frame(x = 3.78, y = 2.62, text = "(3.6, 2.5), worth 20.8\nnot a plan: parcels are whole"), panel_ip))
+window <- rbind(in_panel(data.frame(x = c(0, 11), y = c(0, 11)), panel_lp), in_panel(data.frame(x = c(0, 5.6), y = c(0, 5.6)), panel_ip))
+
+ggplot(region, aes(x, y)) +
+  geom_blank(data = window) +
+  geom_polygon(fill = course_cols$region, alpha = 0.22, colour = course_cols$region, linewidth = 0.6) +
+  geom_line(data = lines, aes(group = interaction(panel, what), linetype = what), colour = course_cols$goal, linewidth = 0.7) +
+  geom_point(data = dots, shape = 21, size = 2.1, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.35) +
+  geom_point(data = frac, shape = 21, size = 3.2, fill = course_cols$surface, colour = course_cols$goal, stroke = 1.1) +
+  geom_point(data = best, shape = 21, size = 4.2, fill = course_cols$whole, colour = course_cols$ink, stroke = 1.1) +
+  geom_text(data = labels, aes(label = text), hjust = 0, vjust = 0, size = 3.4, colour = course_cols$ink,
+            family = course_font(), lineheight = 0.95) +
+  scale_linetype_manual(values = c(best = "solid", fractional = "22"), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0.03, 0)), breaks = scales::breaks_pretty(6)) +
+  scale_y_continuous(expand = expansion(mult = c(0.03, 0)), breaks = scales::breaks_pretty(6)) +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = "x: restoration", y = "y: agroforestry") +
+  theme(panel.spacing = unit(1.4, "lines"), strip.text = element_text(size = 10.5, lineheight = 1.15))
+```
+
+```{r}
+#| include: false
+# the figure states the answers, so the answers must be the ones stored with the instances
+stopifnot(farm$expect$x == 6, farm$expect$y == 8, farm$expect$value == 90,
+          parcels$expect$x == 1, parcels$expect$y == 4, parcels$expect$value == 19,
+          parcels$expect$relaxed$x == 3.6, parcels$expect$relaxed$y == 2.5, parcels$expect$relaxed$value == 20.8,
+          nrow(dots) == 19, nrow(corners(A, b)) == 6, nrow(corners(A_ip, b_ip)) == 4)
+```
+
+Both problems are small enough to solve by eye, and that is why they are here. You know the answers: (6, 8), worth 90, and (1, 4), worth 19. So every route can be checked.
+
+## Route 1: build the table of numbers yourself
+
+A solver does not read formulas. It reads a few lists of numbers, in the [matrix form]{.g k="constraint-matrix"} of [module A4](../01_orientation/a04-maths-matrices.qmd). For the hectares problem they are:
+
+$$
+c = \begin{pmatrix} 7 \\ 6 \end{pmatrix}
+\qquad
+A = \begin{pmatrix} 4 & 2 \\ 1 & 3 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}
+\qquad
+b = \begin{pmatrix} 40 \\ 30 \\ 8 \\ 9 \end{pmatrix}
+$$
+
+::: {.aloud}
+**Say it aloud.** [c is the column vector seven, six. A is the four by two matrix with rows four, two; one, three; one, zero; zero, one. b is the column vector forty, thirty, eight, nine.]{.say} $c$ holds the benefits, $A$ holds what each hectare uses of each limit, and $b$ holds the limits.
+:::
+
+Each row of $A$ is one constraint and each column is one variable. Typing these three objects is the whole model.
+
+```{r}
+library(highs)
+source("90_support/R/course_helpers.R")      # the course helpers. solve_model() is the one used here
+
+benefit <- c(restoration = 7, agroforestry = 6)      # c: one number per variable
+
+A <- rbind(budget = c(4, 2),                         # one row per constraint,
+           labour = c(1, 3),                         # one column per variable
+           land_x = c(1, 0),
+           land_y = c(0, 1))
+b <- c(40, 30, 8, 9)                                 # the limit of each row
+
+lp_matrix <- solve_model(
+  obj     = benefit,
+  A       = A,
+  lhs     = rep(-Inf, 4),      # each row must lie between lhs and rhs. -Inf means "no lower limit"
+  rhs     = b,
+  maximum = TRUE,
+  types   = "C",               # C for continuous: any amount, fractions included
+  lower   = 0,                 # hectares cannot be negative
+  upper   = Inf                # and have no upper limit of their own
+)
+
+lp_matrix$x                    # the plan
+lp_matrix$value                # what it is worth
+```
+
+```{r}
+#| include: false
+# what was typed must be the instance the figures use, and the answer must be the stored one
+stopifnot(all(unname(A) == do.call(rbind, lapply(farm$cons, function(k) as.numeric(k$a)))),
+          all(b == vapply(farm$cons, function(k) as.numeric(k$b), numeric(1))),
+          all(vapply(farm$cons, function(k) k$op, character(1)) == "<="),
+          all(unname(benefit) == as.numeric(farm$c)), identical(farm$sense, "max"),
+          lp_matrix$status == "Optimal",
+          isTRUE(all.equal(lp_matrix$x, c(farm$expect$x, farm$expect$y))),
+          isTRUE(all.equal(lp_matrix$value, farm$expect$value)))
+row_matrix <- c(lp_matrix$x, lp_matrix$value)
+```
+
+Six hectares of restoration and eight of agroforestry, worth 90. Read the call once more against the algebra: `obj` is the objective, each row of `A` with its `rhs` is one constraint, and `lower` is the last line, $x \ge 0$ and $y \ge 0$.
+
+`solve_model()` is the course's own helper. It is a *wrapper*: a short function that calls another function with the settings filled in. The function it calls is `highs_solve()`, from the [`highs` package](https://cran.r-project.org/package=highs), which is R's door to the solver [HiGHS]{.g}.
+
+```{r}
+#| echo: false
+#| results: asis
+src   <- readLines(file.path("90_support", "R", "course_helpers.R"), warn = FALSE, encoding = "UTF-8")
+start <- grep("^solve_model <- function", src)
+stopifnot(length(start) == 1)
+end   <- start + which(src[start:length(src)] == "}")[1] - 1
+cat("<details class=\"code-fold\">\n<summary>Show the helper: all of <code>solve_model()</code></summary>\n\n```r\n",
+    paste(src[start:end], collapse = "\n"), "\n```\n\n</details>\n", sep = "")
+```
+
+**Whole numbers are one argument away.** For the parcels problem, type the new numbers and change `types`.
+
+```{r}
+benefit_ip <- c(restoration = 3, agroforestry = 4)
+A_ip <- rbind(budget = c(5, 2),
+              labour = c(5, 8))
+colnames(A_ip) <- c("restoration", "agroforestry")
+b_ip <- c(23, 38)
+
+ip_matrix <- solve_model(benefit_ip, A_ip, lhs = c(-Inf, -Inf), rhs = b_ip, maximum = TRUE,
+                         types = "I",                 # I for integer: whole numbers only
+                         lower = 0, upper = Inf)
+relaxed   <- solve_model(benefit_ip, A_ip, lhs = c(-Inf, -Inf), rhs = b_ip, maximum = TRUE,
+                         types = "C",                 # the same model with fractions allowed
+                         lower = 0, upper = Inf)
+
+rbind(whole      = c(ip_matrix$x, value = ip_matrix$value),
+      fractional = c(relaxed$x,   value = relaxed$value))
+```
+
+```{r}
+#| include: false
+stopifnot(all(unname(A_ip) == do.call(rbind, lapply(parcels$cons, function(k) as.numeric(k$a)))),
+          all(b_ip == vapply(parcels$cons, function(k) as.numeric(k$b), numeric(1))),
+          all(unname(benefit_ip) == as.numeric(parcels$c)), isTRUE(parcels$integer),
+          ip_matrix$status == "Optimal", relaxed$status == "Optimal",
+          isTRUE(all.equal(ip_matrix$x, c(parcels$expect$x, parcels$expect$y))),
+          isTRUE(all.equal(ip_matrix$value, parcels$expect$value)),
+          isTRUE(all.equal(relaxed$x, c(parcels$expect$relaxed$x, parcels$expect$relaxed$y))),
+          isTRUE(all.equal(relaxed$value, parcels$expect$relaxed$value)))
+row_matrix <- c(row_matrix, ip_matrix$x, ip_matrix$value)
+```
+
+One parcel of restoration and four of agroforestry, worth 19. The fractional version is the [LP relaxation]{.g k="lp-relaxation"} of module B4: its value, 20.8, is a ceiling that no whole-number plan can beat.
+
+**What this route makes hard.** Nothing checks that the numbers mean what you intend. Here is one mistake that is easy to make with this helper. Its upper limit on every variable is 1 unless you say otherwise, because most models in this course are yes-or-no. Leave out `upper = Inf` and see what happens.
+
+```{r}
+oops <- solve_model(benefit, A, lhs = rep(-Inf, 4), rhs = b, maximum = TRUE, types = "C")   # upper forgotten
+
+oops$status
+c(oops$x, value = oops$value)
+```
+
+```{r}
+#| include: false
+stopifnot(oops$status == "Optimal", all(oops$x == 1), oops$value == 13)
+```
+
+There is no error and no warning. The status is "Optimal", and it is true: (1, 1) is the best plan for the model that was typed, in which no more than one hectare of each kind may change. The solver cannot know that you meant something else. On this route, checking the model is your job. Checking a small case whose answer you know, as this lab does, is the best habit there is.
+
+## Route 2: write the algebra, in ompr
+
+An [algebraic modelling language]{.g k="modelling-language"} lets you type the model the way it is written on paper. Variables have names, constraints are formulas, and the package builds the table of numbers. In R, [ompr]{.g} is one such language. It needs two companions to reach [HiGHS](https://highs.dev/): `ompr.roi`, which connects it to a common solver interface called [ROI]{.g}, and `ROI.plugin.highs`, which connects [ROI](https://cran.r-project.org/package=ROI) to HiGHS.
+
+```{r}
+#| echo: false
+#| results: asis
+if (!has_ompr) cat("::: {.jargon}\n**Not run on this build.** One of the packages `ompr`, `ompr.roi` and `ROI.plugin.highs` was not installed when this page was built. The code of this route is shown as it would be typed, without its output. Install the three packages and run it yourself.\n:::\n")
+```
+
+```{r}
+#| eval: !expr has_ompr
+library(ompr)                   # the modelling language
+library(ompr.roi)               # the bridge from ompr to ROI
+library(ROI.plugin.highs)       # the bridge from ROI to HiGHS
+
+lp_model <- MIPModel() |>
+  add_variable(x, type = "continuous", lb = 0) |>      # hectares restored; lb is the lower bound
+  add_variable(y, type = "continuous", lb = 0) |>      # hectares converted
+  set_objective(7 * x + 6 * y, sense = "max") |>
+  add_constraint(4 * x + 2 * y <= 40) |>               # budget
+  add_constraint(x + 3 * y <= 30) |>                   # labour
+  add_constraint(x <= 8) |>                            # restorable land
+  add_constraint(y <= 9)                               # convertible coffee
+
+lp_ompr <- ompr::solve_model(lp_model, with_ROI(solver = "highs"))
+
+solver_status(lp_ompr)
+c(get_solution(lp_ompr, x), get_solution(lp_ompr, y), value = objective_value(lp_ompr))
+```
+
+The symbol `|>` is R's pipe. It hands the result of one line to the next, so the model is built up one piece at a time. Compare the seven lines with the algebra at the top of the page: they are the same lines.
+
+**One trap, and it is specific to this page.** [ompr](https://dirkschumacher.github.io/ompr/)'s function for solving is also called `solve_model()`. The course helper has the same name, and R uses the one it finds first.
+
+```{r}
+#| eval: !expr has_ompr
+find("solve_model")             # where R finds this name, in the order it looks
+```
+
+The first place listed is your own workspace, where `source()` put the course helper. Writing `ompr::solve_model()` says which of the two is meant. In a script that does not load the course helpers, plain `solve_model()` is ompr's.
+
+**Whole numbers are one word away.** Change `type` to `"integer"`. This time the model is written the way larger models are: one family of variables with an [index]{.g}, and sums over it. Call the number of parcels of kind $k$ $n_k$, with $k = 1$ for restoration and $k = 2$ for agroforestry. Write $v_k$ for the benefit of a parcel, $c_k$ for its cost and $l_k$ for its labour.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{k} v_k\, n_k && \text{(benefit)}\\
+\text{subject to}\quad & \displaystyle\sum_{k} c_k\, n_k \le 23 && \text{(budget)}\\
+                       & \displaystyle\sum_{k} l_k\, n_k \le 38 && \text{(labour)}\\
+                       & n_k \in \{0, 1, 2, \dots\}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over k of v k n k. Subject to: the sum over k of c k n k is at most twenty-three. The sum over k of l k n k is at most thirty-eight. And n k is a whole number, zero or more.]{.say} With two kinds of parcel each sum has two terms. With two thousand, the formula would not change.
+:::
+
+```{r}
+#| eval: !expr has_ompr
+v <- c(3, 4)       # benefit of one parcel of each kind
+cost <- c(5, 2)    # its cost
+l <- c(5, 8)       # its labour
+
+ip_model <- MIPModel() |>
+  add_variable(n[k], k = 1:2, type = "integer", lb = 0) |>          # n[1] and n[2]
+  set_objective(sum_over(v[k] * n[k], k = 1:2), sense = "max") |>
+  add_constraint(sum_over(cost[k] * n[k], k = 1:2) <= 23) |>
+  add_constraint(sum_over(l[k] * n[k], k = 1:2) <= 38)
+
+ip_ompr <- ompr::solve_model(ip_model, with_ROI(solver = "highs"))
+
+get_solution(ip_ompr, n[k])
+objective_value(ip_ompr)
+```
+
+`sum_over(v[k] * n[k], k = 1:2)` is the code for "the sum over k of v k n k". The formula and the code can be read side by side, which is the whole case for this route.
+
+ompr still builds a table of numbers. You can ask to see it.
+
+```{r}
+#| eval: !expr has_ompr
+as.matrix(extract_constraints(ip_model)$matrix)      # compare with A_ip above
+```
+
+```{r}
+#| include: false
+#| eval: !expr has_ompr
+built_ompr <- extract_constraints(ip_model)
+stopifnot(identical(find("solve_model")[1], ".GlobalEnv"), "package:ompr" %in% find("solve_model"),
+          solver_status(lp_ompr) == "success", solver_status(ip_ompr) == "success",
+          all(as.matrix(extract_constraints(lp_model)$matrix) == unname(A)), all(extract_constraints(lp_model)$rhs == b),
+          all(as.matrix(built_ompr$matrix) == unname(A_ip)), all(built_ompr$rhs == b_ip), all(built_ompr$sense == "<="),
+          all(as.numeric(objective_function(ip_model)$solution) == benefit_ip),
+          all(v == benefit_ip), all(cost == A_ip["budget", ]), all(l == A_ip["labour", ]))
+row_ompr <- c(get_solution(lp_ompr, x), get_solution(lp_ompr, y), objective_value(lp_ompr),
+              get_solution(ip_ompr, n[k])$value, objective_value(ip_ompr))
+```
+
+It is the matrix you typed on route 1, number for number.
+
+## Route 3: describe a conservation plan, in prioritizr
+
+[prioritizr]{.g} is not a general modelling tool. It speaks one dialect: [planning units]{.g k="planning-unit"}, [features]{.g k="feature"}, costs, and a short list of ready-made objectives. To use it, a problem has to be retold in those words. For reserve selection that takes no effort, as [lab D2](d02-prioritizr.qmd) shows. For the cooperative it takes some, and the effort is instructive.
+
+**The hectares problem, retold.**
+
+- The **planning units** are two blocks of land: the 8 restorable hectares and the 9 hectares of convertible coffee.
+- The **decision** for each block is what share of it to change, from 0 to 1. Call the shares $p_1$ and $p_2$, so that $x = 8\,p_1$ and $y = 9\,p_2$.
+- The **cost** of a block is the cost of changing all of it: $8 \times 4 = 32$ and $9 \times 2 = 18$.
+- There is one **feature**, benefit points. A whole block gives $8 \times 7 = 56$ and $9 \times 6 = 54$.
+- The **objective** is "as much of the feature as the budget allows".
+- **Labour** is an extra rule: changing a whole block takes $8 \times 1 = 8$ and $9 \times 3 = 27$ person-weeks.
+- The **land limits** need no line at all. A share cannot exceed 1.
+
+Putting $x = 8\,p_1$ and $y = 9\,p_2$ into the model at the top of the page gives the model [prioritizr](https://prioritizr.net/) will see.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & 56\,p_1 + 54\,p_2 && \text{(benefit)}\\
+\text{subject to}\quad & 32\,p_1 + 18\,p_2 \le 40 && \text{(budget)}\\
+                       & 8\,p_1 + 27\,p_2 \le 30 && \text{(labour)}\\
+                       & 0 \le p_1 \le 1,\quad 0 \le p_2 \le 1
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise fifty-six p one plus fifty-four p two. Subject to: thirty-two p one plus eighteen p two is at most forty. Eight p one plus twenty-seven p two is at most thirty. And p one and p two are between zero and one.]{.say} It is the same problem measured in shares of a block instead of in hectares.
+:::
+
+```{r}
+library(prioritizr)
+
+blocks <- data.frame(id       = 1:2,
+                     name     = c("restorable land", "convertible coffee"),
+                     hectares = c(8, 9))
+blocks$cost   <- blocks$hectares * c(4, 2)        # $1,000 to change the whole block
+blocks$labour <- blocks$hectares * c(1, 3)        # person-weeks to change the whole block
+
+what    <- data.frame(id = 1, name = "benefit")   # the list of features: here just one
+amounts <- data.frame(pu = 1:2, species = 1,      # how much of feature 1 each planning unit (pu) holds
+                      amount = blocks$hectares * c(7, 6))
+
+lp_problem <- problem(blocks, what, cost_column = "cost", rij = amounts) |>
+  add_max_utility_objective(budget = 40) |>                                  # most benefit within the budget
+  add_linear_constraints(threshold = 30, sense = "<=", data = "labour") |>   # the labour rule
+  add_proportion_decisions() |>                                              # decide a share of each block
+  add_highs_solver(gap = 0, verbose = FALSE)                                 # HiGHS, proven best, no log
+```
+
+Two details of the tables. The column that says which feature is meant must be called `species`, whatever the features are. And `rij` is prioritizr's name for the table of amounts: how much of feature $j$ is in planning unit $i$.
+
+Printing the problem shows how prioritizr has understood it.
+
+```{r}
+#| message: true
+print(lp_problem)
+```
+
+Now solve it.
+
+```{r}
+#| error: true
+solve(lp_problem)
+```
+
+```{r}
+#| include: false
+refusal <- tryCatch(solve(lp_problem), error = function(e) conditionMessage(e))
+```
+
+prioritizr refuses. Before it calls the solver it checks whether the problem looks like conservation planning, and a problem with a single feature does not. The check is right: this is not what the tool is for. The message also says how to insist.
+
+```{r}
+lp_prz <- solve(lp_problem, force = TRUE)        # force = TRUE: I know, solve it anyway
+
+lp_prz[, c("name", "hectares", "solution_1")]    # solution_1 is the share of each block to change
+lp_prz$solution_1 * lp_prz$hectares              # shares turned back into hectares
+sum(amounts$amount * lp_prz$solution_1)          # the benefit of the plan
+```
+
+```{r}
+#| include: false
+prz_lp_x     <- lp_prz$solution_1 * lp_prz$hectares
+prz_lp_value <- sum(amounts$amount * lp_prz$solution_1)
+prz_lp_own   <- unname(attr(lp_prz, "objective"))
+stopifnot(all(blocks$cost == c(32, 18)), all(blocks$labour == c(8, 27)), all(amounts$amount == c(56, 54)),
+          grepl("single feature", refusal), grepl("force = TRUE", refusal, fixed = TRUE),
+          isTRUE(all.equal(prz_lp_x, c(6, 8), tolerance = 1e-6)), isTRUE(all.equal(prz_lp_value, 90, tolerance = 1e-6)),
+          unname(attr(lp_prz, "status")) == "Optimal", prz_lp_own < 90, prz_lp_own > 89.9)
+row_prz <- c(prz_lp_x, prz_lp_value)
+```
+
+The shares `r round(lp_prz$solution_1[1], 2)` and `r round(lp_prz$solution_1[2], 3)` are 6 of 8 hectares and 8 of 9. The plan is (6, 8) and its benefit is 90.
+
+**The parcels problem, retold.** prioritizr has two kinds of decision for a planning unit: yes-or-no, and a share. It has no decision that means "how many". So "how many parcels of each kind" has to become "which parcels". Make one planning unit for every parcel that could possibly be funded, and let each be a yes-or-no decision.
+
+How many candidates are needed? No plan can hold more parcels of a kind than the tightest limit allows.
+
+```{r}
+most <- floor(apply(b_ip / A_ip, 2, min))     # each limit divided by the parcel's use of it; the smallest wins
+most
+
+candidates <- data.frame(id   = seq_len(sum(most)),
+                         kind = factor(rep(names(most), times = most), levels = names(most)))
+candidates$cost   <- unname(A_ip["budget", as.character(candidates$kind)])
+candidates$labour <- unname(A_ip["labour", as.character(candidates$kind)])
+amounts_ip <- data.frame(pu = candidates$id, species = 1,
+                         amount = unname(benefit_ip[as.character(candidates$kind)]))
+candidates
+
+ip_problem <- problem(candidates, what, cost_column = "cost", rij = amounts_ip) |>
+  add_max_utility_objective(budget = 23) |>
+  add_linear_constraints(threshold = 38, sense = "<=", data = "labour") |>
+  add_binary_decisions() |>                    # each candidate parcel: fund it or not
+  add_highs_solver(gap = 0, verbose = FALSE)
+
+ip_prz <- solve(ip_problem, force = TRUE)
+
+tapply(ip_prz$solution_1, ip_prz$kind, sum)    # parcels funded, of each kind
+sum(amounts_ip$amount * ip_prz$solution_1)     # the benefit of the plan
+```
+
+```{r}
+#| include: false
+prz_ip_x     <- as.numeric(tapply(ip_prz$solution_1, ip_prz$kind, sum))
+prz_ip_value <- sum(amounts_ip$amount * ip_prz$solution_1)
+prz_ip_own   <- unname(attr(ip_prz, "objective"))
+# four candidates of each kind are enough: one more of either kind would break a limit all by itself
+stopifnot(all(most == 4), all(apply(A_ip %*% diag(most + 1) > b_ip, 2, any)), nrow(candidates) == 8,
+          all(prz_ip_x == c(1, 4)), prz_ip_value == 19, unname(attr(ip_prz, "status")) == "Optimal",
+          prz_ip_own < 19, prz_ip_own > 18.9)
+row_prz <- c(row_prz, prz_ip_x, prz_ip_value)
+```
+
+One restoration parcel and four agroforestry parcels, worth 19. Count by kind, not by row: the four restoration candidates are identical, so it does not matter which one is funded. Many different-looking solutions are the same plan here, which is the [symmetry]{.g} of [module B7](../02_theory/b07-formulation.qmd). In a model this small it costs nothing.
+
+## The same answers, three times
+
+```{r}
+answers <- rbind("1. raw matrix" = row_matrix, "2. ompr" = row_ompr, "3. prioritizr" = row_prz)
+colnames(answers) <- c("LP: x", "LP: y", "LP: value", "IP: x", "IP: y", "IP: value")
+round(answers, 6)
+```
+
+```{r}
+#| include: false
+truth <- c(farm$expect$x, farm$expect$y, farm$expect$value, parcels$expect$x, parcels$expect$y, parcels$expect$value)
+stopifnot(nrow(answers) == 2 + has_ompr,
+          all(apply(answers, 1, function(r) isTRUE(all.equal(unname(r), truth, tolerance = 1e-6)))))
+```
+
+Every route returns (6, 8) worth 90 and (1, 4) worth 19. That is the first half of the answer to this lab's question. The route does not change the plan, because on every route the same solver receives the same problem.
+
+"The same problem" deserves a closer look.
+
+## What the solver actually received
+
+Each route can show the table it built. For the parcels problem, here they are side by side.
+
+```{r}
+built <- compile(ip_problem)       # what prioritizr hands to the solver
+
+built$obj()                        # the objective: one number per column
+as.matrix(built$A())               # the constraint matrix
+built$sense()                      # the sign of each row
+built$rhs()                        # the limit of each row
+built$vtype()                      # the type of each column: B for yes-or-no, C for any amount
+```
+
+```{r}
+#| label: fig-received
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 4.9
+#| fig-cap: "What HiGHS receives for the parcels problem. Routes 1 and 2 hand over the same small table. prioritizr hands over a larger one: a yes-or-no column for each of the eight candidate parcels (r1 to r4, a1 to a4), and one more column, 'total', which adds up the benefit."
+#| fig-alt: "Two tables of numbers drawn as grids. The upper one has two columns, x and y, an objective row three, four, and two constraint rows five, two, at most twenty-three, and five, eight, at most thirty-eight. The lower one has nine columns and four rows: an objective row of small negative numbers ending in one, a row that defines the total, a budget row and a labour row."
+# one data frame of cells for a route: the objective row on top, the constraint rows under it,
+# the sign and the limit of each row at the right, and names along the top and the left
+as_cells <- function(route, obj, M, sense, rhs, cols, types, rows) {
+  M  <- rbind(obj, as.matrix(M)); nr <- nrow(M); nc <- ncol(M)
+  number <- function(v) if (v == 0) "0" else if (abs(v) < 0.01) formatC(v, format = "f", digits = 4) else as.character(v)
+  body <- data.frame(r = rep(seq_len(nr), times = nc), c = rep(seq_len(nc), each = nr), value = as.vector(M))
+  body$kind  <- ifelse(body$value == 0, "zero", ifelse(body$r == 1, "objective", "constraint"))
+  body$label <- vapply(body$value, number, character(1))
+  side  <- data.frame(r = rep(2:nr, 2), c = rep(nc + 1:2, each = nr - 1), value = NA, kind = "limit",
+                      label = c(sense, vapply(rhs, number, character(1))))
+  top   <- data.frame(r = 0, c = seq_len(nc), value = NA, kind = "column", label = paste0(cols, "\n", types))
+  left  <- data.frame(r = seq_len(nr), c = 0, value = NA, kind = "row", label = rows)
+  title <- data.frame(r = -1.15, c = -1.5, value = NA, kind = "title", label = route)
+  cbind(route = route, rbind(body, side, top, left, title))
+}
+at_most <- function(s) ifelse(s == "=", "=", "≤")
+routes  <- c("Routes 1 and 2, the raw matrix and ompr: 2 columns, 2 constraint rows",
+             "Route 3, prioritizr: 9 columns, 3 constraint rows")
+cells <- rbind(
+  as_cells(routes[1], benefit_ip, A_ip, at_most(c("<=", "<=")), b_ip, c("x", "y"), c("whole", "whole"),
+           c("objective", "budget", "labour")),
+  as_cells(routes[2], built$obj(), built$A(), at_most(built$sense()), built$rhs(),
+           c(paste0("r", 1:4), paste0("a", 1:4), "total"), ifelse(built$vtype() == "B", "0 or 1", "any"),
+           c("objective", "defines total", "budget", "labour")))
+cells$route <- factor(cells$route, levels = routes)
+fills <- c(objective = scales::alpha(course_cols$goal, 0.22), constraint = scales::alpha(course_cols$region, 0.25),
+           zero = course_cols$surface, limit = "#ecedea")
+words <- function(kinds, ...) geom_text(data = subset(cells, kind %in% kinds), aes(label = label), family = course_font(), ...)
+
+ggplot(cells, aes(c, -r)) +
+  geom_tile(data = subset(cells, kind %in% names(fills)), aes(fill = kind), colour = course_cols$axis, linewidth = 0.3) +
+  words(c("objective", "constraint", "limit"), size = 3.3, colour = course_cols$ink) +
+  words("zero", size = 3.3, colour = course_cols$muted) +
+  words("column", size = 3.0, colour = course_cols$ink2, lineheight = 0.95) +
+  words("row", size = 3.3, colour = course_cols$ink2, hjust = 1, nudge_x = 0.4) +
+  words("title", size = 3.7, colour = course_cols$ink, hjust = 0) +
+  scale_fill_manual(values = fills, breaks = c("objective", "constraint", "limit"), name = NULL,
+                    labels = c("the objective", "the constraint rows", "the sign and limit of each row")) +
+  facet_grid(rows = vars(route), scales = "free_y", space = "free_y") +
+  scale_x_continuous(limits = c(-1.6, 11.6), expand = c(0, 0)) +
+  scale_y_continuous(expand = expansion(add = c(0.15, 0.3))) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank(), strip.text = element_blank(), panel.spacing = unit(1.2, "lines"))
+```
+
+```{r}
+#| include: false
+A_prz <- as.matrix(built$A())
+stopifnot(dim(A_prz) == c(3, 9), built$modelsense() == "max",
+          identical(built$vtype(), c(rep("B", 8), "C")), identical(built$sense(), c("=", "<=", "<=")),
+          all(built$rhs() == c(0, 23, 38)),
+          all(A_prz[1, ] == c(amounts_ip$amount, -1)),          # row 1: benefit of the chosen parcels minus total = 0
+          all(A_prz[2, ] == c(candidates$cost, 0)), all(A_prz[3, ] == c(candidates$labour, 0)),
+          built$obj()[9] == 1, all(built$obj()[1:8] < 0), all(abs(built$obj()[1:8]) < 0.01),
+          # the small numbers are in proportion to the costs: a penalty on money spent
+          isTRUE(all.equal(built$obj()[1:8] / built$obj()[1], candidates$cost / candidates$cost[1])),
+          # and they explain prioritizr's own objective value exactly
+          isTRUE(all.equal(prz_ip_own, prz_ip_value + sum(built$obj()[1:8] * ip_prz$solution_1))))
+tie_break <- prz_ip_value - prz_ip_own
+```
+
+Three things to see.
+
+1. **Routes 1 and 2 are identical.** ompr's formulas became the very table you typed by hand.
+2. **prioritizr's table is a different shape and the same problem.** Its columns are the eight candidate parcels. The budget and labour rows are the old rows, repeated once for each candidate. The extra column, "total", and the row that defines it only add up the benefit: 3 for each restoration parcel funded, 4 for each agroforestry parcel, minus the total, equals zero.
+3. **prioritizr's objective is not quite yours.** It maximises the total, and it also charges a tiny amount for every dollar spent: the small negative numbers in the top row. Between two plans of equal benefit the cheaper one then wins. That is a sensible tie-break, and it has a consequence: the objective value that prioritizr reports for the parcels is `r format(prz_ip_own, digits = 6)`, not 19. The missing `r format(tie_break, digits = 2)` is the charge on the money spent. For the hectares it reports `r format(prz_lp_own, digits = 6)`, not 90, for the same reason. When you need the value in your own terms, work it out from the plan, as the chunks above did.
+
+A package that builds the model for you also decides details of the model for you. They are usually good decisions. You should still know that they were made.
+
+## What each route makes easy, and what it makes hard
+
+This is the second half of the answer.
+
+| | 1. Raw matrix | 2. ompr | 3. prioritizr |
+|---|---|---|---|
+| **You write** | Numbers in a table | Formulas with named variables | Planning units, features and one line for each idea |
+| **Easy** | Seeing exactly what the solver gets. Building fast. Reaching every setting and every number the solver reports | Reading the model back. Changing it. Families of variables with an index | Standard conservation problems. Spatial data in and out. A check of your data before solving |
+| **Hard** | Keeping track of which column is which. A wrong sign or a forgotten limit gives a wrong answer, not an error | Large models: building them is slow, as [module B8](../02_theory/b08-bottleneck.qmd) measured. Reaching what the solver reported | Anything outside its dialect. There is no "how many" decision |
+| **Whole numbers** | `types = "I"` | `type = "integer"` or `"binary"` | `add_binary_decisions()` |
+| **Stopping early** | `time_limit` and `rel_gap` | A time limit can be passed. The gap setting cannot, with the bridge used here | `gap` and `time_limit` in `add_highs_solver()` |
+| **The value it reports** | Your objective | Your objective | Its own objective, with a tie-break |
+| **When a run does not finish** | A status that says why | The one word "error", whatever the reason | An R error |
+| **Use it when** | You are learning or checking, or the model is very large or unusual | The model is your own design and small to medium in size | The problem is reserve selection, or close to it |
+
+```{r}
+#| include: false
+#| eval: !expr has_ompr
+# the claim about stopping early on route 2, checked on the versions used here
+controls   <- ROI::ROI_registered_solver_control("highs")
+gap_refused <- tryCatch(ompr::solve_model(ip_model, with_ROI(solver = "highs", mip_rel_gap = 0.01)),
+                        warning = function(w) conditionMessage(w))
+time_taken  <- tryCatch(ompr::solve_model(ip_model, with_ROI(solver = "highs", max_time = 60)),
+                        warning = function(w) conditionMessage(w))
+stopifnot("max_time" %in% controls$roi_control, !any(grepl("gap", controls$control)),
+          is.character(gap_refused), grepl("not available", gap_refused), inherits(time_taken, "solution"))
+```
+
+The routes combine well. A common pattern in real work is prioritizr for the standard parts of a problem and extra rules of your own added to it, as the labour rule was added above. When a model outgrows that, the raw matrix is where you end up, and by then you can read one.
+
+## Three things to read after every run
+
+A solver always hands something back. Whether it is an answer is for you to check, and three items settle it.
+
+- The [status]{.g k="solver-status"}: the solver's own one-line verdict on the run.
+- The **value**: what the plan in hand is worth.
+- The [gap]{.g}: how far that value might still be from the best possible.
+
+Each route keeps them in a different place. For the parcels problem:
+
+```{r}
+# route 1: the helper returns them by name
+str(ip_matrix[c("status", "value", "bound", "gap", "nodes")])
+
+# route 3: prioritizr attaches them to the solution
+attr(ip_prz, "status")
+attr(ip_prz, "gap")
+```
+
+```{r}
+#| eval: !expr has_ompr
+# route 2: ompr gives a short summary...
+solver_status(ip_ompr)
+objective_value(ip_ompr)
+
+# ...and keeps what HiGHS itself said further inside
+inside <- ip_ompr$additional_solver_output$ROI$message
+str(list(status = inside$status_message, bound = inside$info$mip_dual_bound, gap = inside$info$mip_gap))
+```
+
+```{r}
+#| include: false
+stopifnot(ip_matrix$status == "Optimal", ip_matrix$gap == 0, ip_matrix$bound == 19, ip_matrix$nodes == 1,
+          unname(attr(ip_prz, "gap")) == 0)
+if (has_ompr) stopifnot(inside$status_message == "Optimal", inside$info$mip_gap == 0, inside$info$mip_dual_bound == 19)
+```
+
+Status "Optimal", value 19, [bound]{.g} 19, gap 0. The bound is the ceiling of module B4: no plan can be worth more. When the ceiling equals the value, the plan is proven best. This is the result you hope for. Four other results are common, and each reads differently.
+
+### A linear programme has no gap
+
+```{r}
+str(lp_matrix[c("status", "value", "bound", "gap", "nodes")])
+```
+
+```{r}
+#| include: false
+stopifnot(lp_matrix$status == "Optimal", is.infinite(lp_matrix$gap), lp_matrix$nodes == -1, lp_matrix$bound == 0,
+          is.infinite(unname(attr(lp_prz, "gap"))))
+```
+
+For the hectares problem the gap is infinite, the bound is 0 and the number of [nodes]{.g k="node"} is −1. None of this is bad news. Those three items belong to the tree search of [module B5](../02_theory/b05-branch-and-bound.qmd), and a linear programme needs no tree, so HiGHS leaves them at their starting values. For a linear programme the status "Optimal" is the whole proof ([module B2](../02_theory/b02-lp-geometry.qmd)). Read the gap only when the model has whole-number variables.
+
+### "Optimal" means optimal to within the gap you allowed
+
+Tiny problems finish at once. To see a gap you need a model with some work in it. Take the one whose log you read in [module B6](../02_theory/b06-solvers-and-logs.qmd): 196 sites, 40 species and 600 yes-or-no variables. Run it twice, each time with an instruction to stop early.
+
+```{r}
+land <- make_landscape(seed = 1, n_side = 14, n_species = 40)
+big  <- build_clumped_cover(land, budget = round(0.12 * sum(land$sites$cost)), reward = 0.25)
+
+loose <- solve_model(big$obj, big$A, big$lhs, big$rhs, maximum = TRUE, types = "I", threads = 1,
+                     rel_gap = 0.05)          # stop as soon as the gap is 5 per cent or less
+hurry <- solve_model(big$obj, big$A, big$lhs, big$rhs, maximum = TRUE, types = "I", threads = 1,
+                     time_limit = 1)          # stop after one second, whatever has been found
+
+report <- function(run) data.frame(status = run$status, value = run$value, bound = run$bound,
+                                   gap_per_cent = round(100 * run$gap, 1), seconds = round(run$seconds, 1))
+rbind("gap of 5 per cent allowed" = report(loose), "one second allowed" = report(hurry))
+```
+
+```{r}
+#| include: false
+# the proven best value of this model is in the log stored for module B6
+log_lines   <- readLines(file.path("90_support", "data", "logs", "highs_clumped_cover.log"), warn = FALSE)
+proven      <- as.numeric(sub(".*Primal bound\\s+", "", grep("Primal bound", log_lines, value = TRUE)[1]))
+log_seconds <- as.numeric(sub(".*Timing\\s+", "", grep("^\\s*Timing", log_lines, value = TRUE)[1]))
+stopifnot(length(big$obj) == 600, nrow(land$sites) == 196, land$n_species == 40,
+          any(grepl("Status\\s+Optimal", log_lines)), is.finite(proven), is.finite(log_seconds),
+          # run 1: called Optimal, yet short of the best, with the ceiling still above the plan
+          loose$status == "Optimal", loose$gap > 0, loose$gap <= 0.05, loose$value < proven, loose$bound >= proven - 1e-6,
+          isTRUE(all.equal(loose$gap, abs(loose$bound - loose$value) / abs(loose$value))),
+          # run 2: stopped by the clock, with a plan in hand and a gap still open
+          hurry$status == "Time limit reached", is.finite(hurry$value), hurry$gap > 0, hurry$value <= proven + 1e-6,
+          hurry$bound >= proven - 1e-6,
+          isTRUE(all.equal(hurry$gap, abs(hurry$bound - hurry$value) / abs(hurry$value))))
+```
+
+In module B6, HiGHS needed about `r round(log_seconds)` seconds to prove that the best plan for this model is worth `r proven`.
+
+**The first run says "Optimal", and its plan is not the best one.** It is worth `r loose$value`, against `r proven`. HiGHS stopped as soon as its ceiling, `r loose$bound`, was within 5 per cent of the plan in hand, because that is what it was told to do. It calls that "Optimal". So read the status as "optimal to within the gap you allowed", and read the gap to see how far the proof went: here, to within `r round(100 * loose$gap, 1)` per cent.
+
+**The second run was stopped by the clock.** Its status says so. It holds a plan worth `r hurry$value` under a ceiling of `r hurry$bound`, so the best plan could be up to `r round(100 * hurry$gap)` per cent better than the one in hand. This run depends on how fast your machine is, so your numbers will differ. The way to read them will not.
+
+**On route 2 the same stop is called "error".** Here is the same model written in ompr and given the same one second.
+
+```{r}
+#| eval: !expr has_ompr
+#| code-fold: true
+#| code-summary: "Show the 600-variable model in ompr, stopped after one second"
+n_sites <- big$n_sites; n_species <- big$n_species; n_pairs <- big$n_pairs
+present <- land$presence; site_cost <- land$sites$cost; pairs <- big$pairs
+budget  <- round(0.12 * sum(site_cost))
+
+big_model <- MIPModel() |>
+  add_variable(x[i], i = 1:n_sites,   type = "binary") |>                      # site i is chosen
+  add_variable(z[s], s = 1:n_species, type = "binary") |>                      # species s is held
+  add_variable(w[p], p = 1:n_pairs,   type = "binary") |>                      # both sites of pair p are chosen
+  set_objective(sum_over(z[s], s = 1:n_species) + sum_over(0.25 * w[p], p = 1:n_pairs), sense = "max") |>
+  add_constraint(z[s] <= sum_over(present[i, s] * x[i], i = 1:n_sites), s = 1:n_species) |>
+  add_constraint(sum_over(site_cost[i] * x[i], i = 1:n_sites) <= budget) |>
+  add_constraint(w[p] <= x[pairs[p, 1]], p = 1:n_pairs) |>
+  add_constraint(w[p] <= x[pairs[p, 2]], p = 1:n_pairs)
+
+hurry_ompr <- ompr::solve_model(big_model, with_ROI(solver = "highs", max_time = 1))
+
+str(list(ompr_says  = solver_status(hurry_ompr),
+         highs_said = hurry_ompr$additional_solver_output$ROI$message$status_message,
+         value      = objective_value(hurry_ompr)))
+```
+
+```{r}
+#| include: false
+#| eval: !expr has_ompr
+built_big <- extract_constraints(big_model)
+stopifnot(dim(built_big$matrix) == dim(big$A), all(sort(built_big$rhs) == sort(big$rhs)),
+          solver_status(hurry_ompr) == "error",
+          hurry_ompr$additional_solver_output$ROI$message$status_message == "Time limit reached",
+          is.finite(objective_value(hurry_ompr)), objective_value(hurry_ompr) > 0, objective_value(hurry_ompr) <= proven + 1e-6)
+```
+
+HiGHS said "Time limit reached" and was holding a usable plan. ompr reports "error". With the bridge used here ompr has two words, "success" for a run that finished and "error" for everything else, and a run stopped by the clock falls under "everything else". After an ompr run with a time limit, look at what HiGHS said before you throw the plan away.
+
+Whatever the route, one sentence reports a run honestly: *a plan worth this much, proven to be within this many per cent of the best possible.* The gap is worked out like this.
+
+$$
+\text{gap} \;=\; \frac{|\,\text{bound} - \text{value}\,|}{|\,\text{value}\,|}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The gap equals the absolute value of the bound minus the value, over the absolute value of the value.]{.say} For the first run: `r loose$bound` minus `r loose$value`, over `r loose$value`, is `r round(loose$gap, 4)`, or `r round(100 * loose$gap, 1)` per cent. The upright bars mean "ignore the sign".
+:::
+
+### No plan at all: infeasible
+
+Suppose a funder adds a rule to the hectares problem: at least 20 hectares must change. Only 17 are suitable, so no plan can obey every rule. The problem is [infeasible]{.g}. Each route reports that in its own way.
+
+```{r}
+# route 1: one more row, "x + y is at least 20"
+stuck <- solve_model(benefit, rbind(A, at_least_20 = c(1, 1)),
+                     lhs = c(rep(-Inf, 4), 20), rhs = c(b, Inf),
+                     maximum = TRUE, types = "C", lower = 0, upper = Inf)
+stuck$status
+c(stuck$x, value = stuck$value)
+```
+
+```{r}
+#| eval: !expr has_ompr
+# route 2: one more constraint
+stuck_ompr <- ompr::solve_model(lp_model |> add_constraint(x + y >= 20), with_ROI(solver = "highs"))
+solver_status(stuck_ompr)
+c(get_solution(stuck_ompr, x), get_solution(stuck_ompr, y), value = objective_value(stuck_ompr))
+stuck_ompr$additional_solver_output$ROI$status$msg$message      # what HiGHS said
+```
+
+```{r}
+#| error: true
+# route 3: one more rule
+lp_problem |>
+  add_linear_constraints(threshold = 20, sense = ">=", data = "hectares") |>
+  solve(force = TRUE)
+```
+
+```{r}
+#| include: false
+prz_stuck <- tryCatch(lp_problem |> add_linear_constraints(threshold = 20, sense = ">=", data = "hectares") |> solve(force = TRUE),
+                      error = function(e) conditionMessage(e))
+stopifnot(stuck$status == "Infeasible", length(stuck$x) == 2, is.numeric(stuck$value), is.character(prz_stuck),
+          sum(blocks$hectares) == 17)
+if (has_ompr) stopifnot(solver_status(stuck_ompr) == "error",
+                        stuck_ompr$additional_solver_output$ROI$status$msg$message == "Infeasible",
+                        is.numeric(objective_value(stuck_ompr)))
+```
+
+Look at what routes 1 and 2 hand back besides the status: a plan and a value. They are leftovers from wherever the solver stopped. They obey nothing and mean nothing, however reasonable they look. This is why the status is read first. ompr compresses every failure into the one word "error", so the reason has to be dug out. prioritizr returns no plan at all: it stops with an R error, which is the safest of the three behaviours.
+
+### No limit at all: unbounded
+
+The opposite failure comes from a missing limit. A classic way to cause it on route 1 is to swap `lhs` and `rhs`, which turns every "at most" into "at least".
+
+```{r}
+swapped <- solve_model(benefit, A, lhs = b, rhs = rep(Inf, 4),       # lhs and rhs the wrong way round
+                       maximum = TRUE, types = "C", lower = 0, upper = Inf)
+swapped$status
+c(swapped$x, value = swapped$value)
+
+# the same mistake with whole-number variables: HiGHS words it more cautiously
+solve_model(benefit, A, lhs = b, rhs = rep(Inf, 4),
+            maximum = TRUE, types = "I", lower = 0, upper = Inf)$status
+```
+
+```{r}
+#| include: false
+swapped_whole <- solve_model(benefit, A, lhs = b, rhs = rep(Inf, 4), maximum = TRUE, types = "I", lower = 0, upper = Inf)
+stopifnot(swapped$status == "Unbounded", swapped_whole$status == "Primal infeasible or unbounded")
+```
+
+Now every plan must spend *at least* the budget, and benefit can grow for ever. The problem is [unbounded]{.g}. Again there are numbers, and again they mean nothing. With whole-number variables the status reads "Primal infeasible or unbounded": HiGHS has seen that the model is broken and has not worked out in which of the two ways. Either wording almost always means a constraint is missing or reversed.
+
+### What to do with each status
+
+| Status | What it means | Are the numbers usable? | What to do |
+|---|---|---|---|
+| Optimal | The best plan, proven to within the gap you allowed | Yes | Check which gap you allowed |
+| Time limit reached | Stopped by the clock | Only together with the gap | Report the gap. Allow more time, or accept it |
+| Infeasible | No plan obeys every constraint | No | Remove constraints one at a time to find the clash |
+| Unbounded, or "Primal infeasible or unbounded" | Something can grow for ever, or the solver could not tell which failure it is | No | Look for a missing or reversed constraint |
+
+## Now change something
+
+A lab is not finished until you have broken it. Try these before opening the answers.
+
+**1. A budget of 41.** Give the hectares problem $1,000 more and solve it on all three routes. What changes about the answer, besides its size?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+On route 1 only one number changes. On route 2 it is the 40 in the budget line, and on route 3 it is `budget = 41`.
+
+```{r}
+more <- solve_model(benefit, A, lhs = rep(-Inf, 4), rhs = c(41, 30, 8, 9),
+                    maximum = TRUE, types = "C", lower = 0, upper = Inf)
+c(more$x, value = more$value)
+```
+
+The plan is no longer whole: 6.3 and 7.9 hectares. The whole numbers at a budget of 40 were luck, as module B2 said. The value rose by 1.5, which is the [shadow price]{.g k="shadow-price"} of the budget from [module B3](../02_theory/b03-shadow-prices.qmd).
+
+</details>
+
+**2. Turn the model round.** What is the least money that changes at least 12 hectares, with the labour and land limits unchanged? The objective and one constraint swap places.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+The cost becomes the objective, to be made small. The area becomes a constraint with a lower limit.
+
+```{r}
+cheapest <- solve_model(obj = c(4, 2),                                   # cost per hectare
+                        A   = rbind(labour = c(1, 3), land_x = c(1, 0), land_y = c(0, 1), area = c(1, 1)),
+                        lhs = c(-Inf, -Inf, -Inf, 12),                   # area: at least 12
+                        rhs = c(30, 8, 9, Inf),
+                        maximum = FALSE, types = "C", lower = 0, upper = Inf)
+cheapest$status
+c(cheapest$x, cost = cheapest$value)
+```
+
+It takes $30,000: 3 hectares of restoration and 9 of agroforestry. With less money than that the rule cannot be met, which is the infeasible case of module B2.
+
+</details>
+
+**3. More money, more labour.** Solve the parcels problem with a budget of 30 and 50 person-weeks of labour, whole and fractional. How far apart are the two values, and what is that distance called?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+both <- lapply(c(whole = "I", fractional = "C"), function(type) {
+  solve_model(benefit_ip, A_ip, lhs = c(-Inf, -Inf), rhs = c(30, 50), maximum = TRUE,
+              types = type, lower = 0, upper = Inf)
+})
+rbind(whole      = c(both$whole$x, value = both$whole$value),
+      fractional = c(both$fractional$x, value = both$fractional$value))
+```
+
+The best whole plan is two restoration parcels and five agroforestry parcels. The fractional value is higher by about 1.33. That distance is the [integrality gap]{.g k="integrality-gap"}. Rounding the fractional plan down gives (4, 3), worth 24, which is allowed and is not the best.
+
+</details>
+
+```{r}
+#| include: false
+stopifnot(isTRUE(all.equal(more$x, c(6.3, 7.9))), isTRUE(all.equal(more$value, 91.5)),
+          isTRUE(all.equal(more$value - lp_matrix$value, 1.5)),
+          cheapest$status == "Optimal", isTRUE(all.equal(cheapest$x, c(3, 9))), isTRUE(all.equal(cheapest$value, 30)),
+          all(both$whole$x == c(2, 5)), both$whole$value == 26,
+          isTRUE(all.equal(both$fractional$value - both$whole$value, 4 / 3)),
+          all(floor(both$fractional$x) == c(4, 3)), all(A_ip %*% c(4, 3) <= c(30, 50)), sum(benefit_ip * c(4, 3)) == 24)
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"A different package might give a different plan."* Not for the same model and the same solver. When two routes disagree, look for a difference in the model: a limit one of them added, a tie between equally good plans, or a tie-break such as prioritizr's.
+
+*"The status says Optimal, so this is the best plan."* It is the best to within the gap that was allowed. With 5 per cent allowed, the run above stopped at `r loose$value` and called it Optimal. The best was `r proven`.
+
+*"There is a number, so there is an answer."* The infeasible and the unbounded runs both returned a plan and a value. Read the status before any number.
+
+*"Real work uses a modelling package. Matrices are for learning."* Every package builds the matrix. Very large models are often written as matrices directly, because building is then fast, as module B8 measured.
+:::
+
+## Check yourself
+
+::: {.quiz}
+For the parcels problem you changed `types = "C"` to `types = "I"`. What changed in what the solver received?
+
+- [The constraint matrix gained a row for each whole number.]{.no why="The matrix is untouched. Whole numbers are not written as rows."}
+- [Only the type of each variable. The objective, the matrix and the limits are the same.]{.ok why="One list changed, and with it the kind of search the solver has to do."}
+- [The objective was rounded.]{.no why="Nothing is rounded. The solver searches among whole-number plans."}
+:::
+
+::: {.quiz}
+A run ends with status "Time limit reached", a value of 940 and a bound of 990. The model maximises. What can you report?
+
+- [Nothing. The run failed.]{.no why="It did not fail. It stopped with a plan in hand and a proof of how good that plan is."}
+- [A plan worth 940, proven to be within about 5 per cent of the best possible.]{.ok why="The gap is 990 minus 940, over 940, which is about 5.3 per cent."}
+- [The best plan is worth 990.]{.no why="990 is a ceiling. No plan worth that much has been found, and perhaps none exists."}
+:::
+
+::: {.quiz}
+ompr reports the status "error" together with an objective value of 0. What do you do with the 0?
+
+- [Report it. The best plan is to do nothing.]{.no why="That would be a plan with the status success. Here the run did not finish, so the number may be a leftover."}
+- [Set it aside until you have found out what the solver itself said.]{.ok why="ompr says error for every ending except a finished run. If the solver's own message is Infeasible, the 0 is a leftover and means nothing."}
+- [Round it.]{.no why="There is nothing to round. Whether there is a plan at all is not yet known."}
+:::
+
+::: {.onebreath}
+**In one breath.** A model can be handed to a solver as a table of numbers, as formulas, or as a conservation plan, and the solver returns the same plan each time, because each route ends in the same table. The routes differ in who builds that table, in how easily a mistake hides, and in how much of the solver's report reaches you. After every run read the status first, then the value, then the gap. "Optimal" means optimal to within the gap you allowed, and after a failed run the numbers mean nothing.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330). Its chapters on building linear and integer programming models are the long version of this lab: from a description to variables, an objective and constraints.
+- Theußl, Schwendinger and Hornik (2020), [*ROI: An Extensible R Optimization Infrastructure*](https://doi.org/10.18637/jss.v094.i15). The interface that sits between ompr and the solver, described by its authors. It shows how one R object can describe a model for many different solvers.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). The algebra behind what prioritizr builds.
+- Hanson and colleagues (2025), [*Systematic conservation prioritization with the prioritizr R package*](https://doi.org/10.1111/cobi.14376). What the third route is designed for.
+- Huangfu and Hall (2018), [*Parallelizing the dual revised simplex method*](https://doi.org/10.1007/s12532-017-0130-5). The paper behind the simplex code in HiGHS, for when you want to know what solved your linear programme.
+
+**Training material**
+
+- The [highs](https://cran.r-project.org/package=highs) R package on CRAN. Read the help page of `highs_solve()` beside the helper shown on this page, and then call it without the helper.
+- The [ompr documentation](https://dirkschumacher.github.io/ompr/). Its front page builds a knapsack model and a bin-packing model in a few lines each, a natural next step after this lab.
+- The [HiGHS documentation](https://ergo-code.github.io/HiGHS/dev/), for the full list of options.
+- The ["Package overview"](https://prioritizr.net/articles/package_overview.html) article in the prioritizr documentation, as preparation for the next lab.
+- Close this page and type both problems on all three routes from memory. Then change one number in each and predict the answer before you run it.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

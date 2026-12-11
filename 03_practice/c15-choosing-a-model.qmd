@@ -1,0 +1,158 @@
+---
+title: "Which model should I build?"
+subtitle: "How do you match a planning problem to the kind of optimisation model, and the R tools, that fit it?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+chart <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "model_chart.json"), simplifyVector = FALSE)
+full  <- yaml::read_yaml(file.path("90_support", "data", "model_chart.yml"))
+qs    <- setNames(chart$questions, vapply(chart$questions, function(q) q$id, ""))
+ms    <- setNames(chart$models, vapply(chart$models, function(m) m$id, ""))
+route_words <- function(answers) {
+  qid <- chart$start; out <- character(0)
+  for (i in answers) {
+    q <- qs[[qid]]; a <- q$answers[[i + 1]]
+    out <- c(out, sprintf("*%s* %s.", q$text, a$answer))
+    if (!is.null(a$to$model)) return(list(steps = out, model = ms[[a$to$model]]$name, id = a$to$model))
+    qid <- a$to$question
+  }
+  list(steps = out, model = NA, id = NA)
+}
+routes <- lapply(chart$examples, function(ex) c(route_words(unlist(ex$answers)), name = ex$name, expected = ex$model))
+pkgs <- unique(do.call(rbind, lapply(chart$models, function(m) if (length(m$packages)) do.call(rbind, lapply(m$packages, as.data.frame)) else NULL)))
+pkgs <- pkgs[order(tolower(pkgs$label)), ]
+stopifnot(length(chart$questions) == 22, length(chart$models) == 37, length(chart$panels) == 6, length(full$references) == 34,
+          all(vapply(routes, function(r) identical(r$id, r$expected), logical(1))),
+          all(grepl("^https://cran\\.r-project\\.org/package=", pkgs$href)))
+```
+
+## Why the choice comes first
+
+Before any data is cleaned or any formula written, a planning problem has to be matched to a kind of model. The kind decides what can be proved about the answer, how large the problem can grow, which solver and R packages can handle it, and which data the model will ask for. Choose a linear programme for a problem full of thresholds and the answer is precise and wrong; reach for a simulator and a search where a MIP would do, and nothing about the answer can be proved.
+
+This module is a guide to that choice, built from the chart "Which optimisation model should I build?". It asks the questions that split the kinds of model, in the order that splits them most, and ends at one of `r length(chart$models)` kinds, each with what it fits, R code and packages, recent studies that use it, its maths read aloud, and the module of this course that teaches it, or the closest one where none does. [Module A2](../01_orientation/a02-pros-and-cons.qmd) asks whether to optimise at all, and [module C11](c11-beyond-mip.qmd) whether MIP is enough; this module maps the whole territory.
+
+## Three parts, six questions
+
+Every optimisation model has three parts ([module B1](../02_theory/b01-anatomy.qmd)): [decisions]{.g k="decision-variable"} (what you control), an [objective]{.g k="objective"} to maximise or minimise, and [constraints]{.g k="constraint"} the plan must respect. The chart's first six questions place a problem in one of six panels:
+
+1. **Are you choosing what to do?** If you only need to know what is there or what will happen, you need a predictive model, not an optimisation model ([module A1](../01_orientation/a01-predicting-vs-deciding.qmd)). Its outputs often become the numbers inside one.
+2. **Could you list every plan on one page?** A handful of named options can be scored and ranked without a solver, by [multi-criteria decision analysis]{.g k="mcda"}.
+3. **Can you write a plan's outcome as formulas of the decisions?** If only a simulator, an experiment or a field trial can score a plan, you search instead of solving (panel E).
+4. **Will you decide in stages, learning between decisions?** Then the answer is a [policy]{.g k="policy"} (panel C; modules [B14](../02_theory/b14-markov-decision-processes.qmd) to [B16](../02_theory/b16-reinforcement-learning.qmd)).
+5. **Could uncertainty in the numbers change which plan is best?** Then the uncertainty belongs in the model (panel B; modules [B13](../02_theory/b13-stochastic-programming.qmd) and [C3](c03-uncertainty.qmd)).
+6. **Do you have several goals in different units?** Then you weigh them, or map the trade-offs first (panel D; [module C9](c09-trade-offs.qmd)).
+
+If the answer to each is no, the problem is one plan with known numbers (panel A), and two more questions name the programme: what kind of decisions, and what shape the formulas take. Panel F is for any model that will not solve in time, whichever panel it came from.
+
+## Find your model
+
+```{r}
+#| echo: false
+#| results: asis
+json <- paste(readLines(file.path("90_support", "data", "sim", "model_chart.json"), warn = FALSE, encoding = "UTF-8"), collapse = "")
+cat(sprintf('<script type="application/json" id="c15-chart">%s</script>\n', gsub("</", "<\\/", json, fixed = TRUE)))
+```
+
+::: {.mip-widget .is-wide data-widget="model-chart" data-source="c15-chart"}
+An interactive chart. In the view "Find my model" it asks the chart's questions one at a time, each answer button saying on hover or focus where it leads; the answers given so far form a numbered route, and a slider moves back along it to change an answer. The route ends at a card for one kind of model: what it fits, R code, R packages, studies, the maths read aloud, and the course modules that teach it. The view "All models" shows all 37 kinds by panel, with a summary on hover and the card on click.
+:::
+
+## Five problems from this course, walked through the chart
+
+```{r}
+#| echo: false
+#| results: asis
+for (r in routes) {
+  cat(sprintf("**%s.** ", r$name))
+  cat(paste(r$steps, collapse = " "), sprintf(" The route ends at **%s**.\n\n", r$model))
+}
+```
+
+The coffee landscape needs a MIP because its decisions are yes-or-no (shade a plot or not) but the protection they give is an amount. The restoration site of module B14 is a Markov decision process because it is decided year by year with a few states that change by chance; hide its state, as module B15 does, and the same route ends one answer later at a POMDP. Uncertain costs without trusted probabilities lead to robust optimisation, and a slow simulator with a few settings to Bayesian optimisation ([module B12](../02_theory/b12-bayesian-optimisation.qmd)).
+
+## What the chart cannot decide
+
+- **Whether the numbers are good enough.** The chart chooses a kind of model, not its inputs: where they come from and how sure they are is modules [C1](c01-model-inputs.qmd) and [C6](c06-benefit-numbers.qmd).
+- **How to write the model.** Two formulations of the same problem can solve at very different speeds ([module B7](../02_theory/b07-formulation.qmd)). [Lambert, Ceruti and Spliethoff (2024)](https://doi.org/10.1016/j.energy.2024.132885) compared four formulations of one network-design problem: fewer integer variables did not necessarily mean faster solves, and redundant yes-or-no variables that add symmetry slowed them.
+- **Who decides, and what they will accept.** Weights, targets and acceptable risks belong to the people involved ([module C14](c14-who-decides.qmd)); a kind of model whose answer cannot be explained to them may be the wrong kind ([module E4](../05_pipelines/e04-explaining-a-plan.qmd)).
+- **Hard cases straddle panels.** A problem can be staged, uncertain and multi-objective at once. Answer the question that matters most first, then use the other panels as additions: a scenario MIP inside a rolling loop, as in [lab D10](../04_labs/d10-decision-loops.qmd), is panel B inside panel C.
+
+## How others choose
+
+[Ferdous and colleagues (2024)](https://doi.org/10.3390/su16072684) built a decision tree for combining multi-objective optimisation with multi-criteria ranking under uncertainty, organised by whether preferences enter before or after solving; in the studies they reviewed, TOPSIS and PROMETHEE II were the most used ranking methods and evolutionary algorithms the most used way to approximate a trade-off frontier. [Turner and colleagues (2025, online 2024)](https://doi.org/10.1016/j.rser.2024.115058) reviewed 301 life cycle optimisation studies, found a shift towards evolutionary methods, and offered a decision tree for trading accuracy against efficiency. The chart in this module follows the same idea for land use, conservation and natural resources, with the field's own studies on each card.
+
+## The R packages named on the chart
+
+Each card links its packages to CRAN. All of them, in one list (each was current on CRAN when the chart was made, and the course's check of outside links reads every CRAN page again whenever it is run):
+
+```{r}
+#| echo: false
+#| results: asis
+cat(paste0("[", pkgs$label, "](", pkgs$href, ")", collapse = ", "), ".\n", sep = "")
+```
+
+## Exercises
+
+1. Walk a problem from your own work through the chart. Write down each question at which you hesitated, and why: a hesitation usually marks an assumption worth checking.
+2. In "All models", find two kinds of model that differ only in the answer to one question, such as a linear programme and a MIP. Name the question, and say what changes in what can be proved.
+3. Lab D10 compared three loops on one farm. Which routes lead to its exact method, its rolling MIP and its learner? What did each answer assume?
+4. Pick one card whose course link says "closest" rather than "taught". What would a module on that kind of model need to add to the course?
+
+## Check yourself
+
+::: {.quiz}
+A planning problem can only be scored by running a fire simulator for an hour per plan, with three settings to choose. Where does the chart send it?
+
+- [To Bayesian optimisation, which fits a statistical surrogate to the runs so far and chooses the next run where improvement looks most likely.]{.ok why="Only a simulator can score a plan, it has a few settings, and each run is slow."}
+- [To a MIP, after enough runs.]{.no why="A MIP needs the outcome as formulas of the decisions, which this problem does not have."}
+- [To multi-criteria decision analysis.]{.no why="That is for a handful of named options that can all be listed."}
+:::
+
+::: {.quiz}
+A reserve plan's site costs are uncertain within known ranges, and nobody will put probabilities on them. Which kind of model fits?
+
+- [Robust optimisation: the plan best in the worst case within the ranges.]{.ok why="With ranges and no trusted probabilities, panel B leads to robust optimisation."}
+- [A two-stage stochastic programme.]{.no why="That needs probabilities or weighted scenarios."}
+- [A linear programme with the costs set to their middle values.]{.no why="The chart's fifth question asks whether uncertainty could change the best plan; if it could, a single estimate is not enough."}
+:::
+
+::: {.quiz}
+What does the chart not decide?
+
+- [How to write the model, and whether its inputs are good enough.]{.ok why="It chooses a kind of model; formulation and data are separate work, as modules B7, C1 and C6 show."}
+- [Whether a problem needs an optimisation model at all.]{.no why="Its first two questions decide that."}
+- [Which R packages solve each kind of model.]{.no why="Every card names them."}
+:::
+
+::: {.onebreath}
+**In one breath.** Six questions, whether you are choosing, whether every plan can be listed, whether outcomes are formulas, whether decisions come in stages, whether uncertainty changes the best plan, and whether goals pull against each other, place a problem in one of six panels, and a few more questions name one of 37 kinds of model, each with its R tools, its studies, its maths and where the course teaches it or comes closest; the chart chooses the kind, but the formulation, the data and the people who must accept the answer are still to be dealt with.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Ferdous and colleagues (2024), [*Development of a generic decision tree for the integration of multi-criteria decision-making (MCDM) and multi-objective optimization (MOO) methods under uncertainty to facilitate sustainability assessment: a methodical review*](https://doi.org/10.3390/su16072684).
+- Turner and colleagues (2025, online 2024), [*Systematic review of the life cycle optimization literature, and recommendations for performance of life cycle optimization studies*](https://doi.org/10.1016/j.rser.2024.115058).
+- Lambert, Ceruti and Spliethoff (2024), [*Benchmark of mixed-integer linear programming formulations for district heating network design*](https://doi.org/10.1016/j.energy.2024.132885).
+
+<details class="code-fold">
+<summary>Every study cited on the chart's cards (34), with years of the journal issue and the online year in brackets where it differs</summary>
+
+```{r}
+#| echo: false
+#| results: asis
+cat("<ol>\n", paste0("<li>", unlist(full$references), "</li>", collapse = "\n"), "\n</ol>\n", sep = "")
+```
+
+</details>
+
+**Training material**
+
+- The cards' R code lines are starting points: the lines for highs, Rglpk, quadprog, nloptr, DEoptim, igraph, [ompr](https://dirkschumacher.github.io/ompr/) and [prioritizr](https://prioritizr.net/) were run on small examples when the chart was made; the others follow each package's reference manual.
+- Then the modules each card names, starting with the panel your own problem landed in.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

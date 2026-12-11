@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Spatial structure – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../03_practice/c08-land-use.html" rel="next">
+<link href="../03_practice/c06-benefit-numbers.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c07-spatial-structure.html">Spatial structure</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-map-becomes-a-list-of-pairs" id="toc-the-map-becomes-a-list-of-pairs" class="nav-link active" data-scroll-target="#the-map-becomes-a-list-of-pairs">The map becomes a list of pairs</a></li>
+  <li><a href="#three-ways-in" id="toc-three-ways-in" class="nav-link" data-scroll-target="#three-ways-in">Three ways in</a></li>
+  <li><a href="#compactness-a-penalty-on-boundary" id="toc-compactness-a-penalty-on-boundary" class="nav-link" data-scroll-target="#compactness-a-penalty-on-boundary">Compactness: a penalty on boundary</a></li>
+  <li><a href="#connectivity-beyond-neighbours" id="toc-connectivity-beyond-neighbours" class="nav-link" data-scroll-target="#connectivity-beyond-neighbours">Connectivity beyond neighbours</a></li>
+  <li><a href="#neighbour-rules" id="toc-neighbour-rules" class="nav-link" data-scroll-target="#neighbour-rules">Neighbour rules</a></li>
+  <li><a href="#contiguity-one-patch" id="toc-contiguity-one-patch" class="nav-link" data-scroll-target="#contiguity-one-patch">Contiguity: one patch</a></li>
+  <li><a href="#what-it-costs" id="toc-what-it-costs" class="nav-link" data-scroll-target="#what-it-costs">What it costs</a></li>
+  <li><a href="#what-to-weigh-up" id="toc-what-to-weigh-up" class="nav-link" data-scroll-target="#what-to-weigh-up">What to weigh up</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c07-spatial-structure.html">Spatial structure</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Spatial structure</h1>
+<p class="subtitle lead">How neighbours, compactness and connectivity get into a model that only sees numbers, and what each costs.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="the-map-becomes-a-list-of-pairs" class="level2">
+<h2 class="anchored" data-anchor-id="the-map-becomes-a-list-of-pairs">The map becomes a list of pairs</h2>
+<p>The solver never sees a map (<a href="../02_theory/b01-anatomy.html">module B1</a>). It sees variables and linear constraints. Spatial structure gets in through one device above all: a list of pairs of sites that are neighbours, with a number for each pair. On a grid, two cells are neighbours here if they share an edge.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pairs10 <span class="ot">&lt;-</span> <span class="fu">grid_pairs</span>(<span class="dv">10</span>)          <span class="co"># every pair of cells that share an edge, listed once</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(pairs10)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 180</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pairs10, <span class="dv">3</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1,]    1    2</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [2,]    2    3</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [3,]    3    4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A 10 by 10 grid has 180 such pairs. From the list, the length of a plan’s boundary follows. Each chosen cell has 4 edges, and every edge shared by two chosen cells is not boundary at all, which removes 2:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">boundary</mtext><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><mn>4</mn><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><mn>2</mn><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">neighbours</mtext></mrow></munder><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+\text{boundary} \;=\; \sum_{i} 4\,x_i \;-\; 2\!\!\sum_{(i,j)\ \text{neighbours}}\!\! x_i\,x_j
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> “The boundary is the sum over cells i of four x i, minus two times the sum over neighbouring pairs i j of x i times x j.”</p>
+</div>
+<p>Four chosen cells scattered apart have a boundary of 16 edges. The same four cells in a 2 by 2 block share 4 edges and have a boundary of 8. The edges of the map count as boundary too. On grids of unequal cells the 4 becomes each site’s perimeter and each shared edge its length; the formula is otherwise the same.</p>
+</section>
+<section id="three-ways-in" class="level2">
+<h2 class="anchored" data-anchor-id="three-ways-in">Three ways in</h2>
+<ol type="1">
+<li><strong>A score per site.</strong> Compute something for each cell in advance, such as its value as a stepping stone, and use it as a benefit, a cost discount or a target. This is linear and cheap, but blind to what else is chosen.</li>
+<li><strong>Pairs of sites.</strong> Give the model a number for each neighbouring pair and a term for the pair: boundary length, a connectivity score, or a spillover such as pollination from forest into coffee. These are products of two variables, made linear with <a href="../02_theory/b07-formulation.html">module B7</a>’s rewriting.</li>
+<li><strong>Rules about shape.</strong> Require each chosen cell to have chosen neighbours, or all chosen cells to form one patch.</li>
+</ol>
+<p>The rest of the module takes each of these in turn, on invented landscapes.</p>
+</section>
+<section id="compactness-a-penalty-on-boundary" class="level2">
+<h2 class="anchored" data-anchor-id="compactness-a-penalty-on-boundary">Compactness: a penalty on boundary</h2>
+<p>The classic way to favour compact plans is a <span class="g" data-k="boundary-penalty">boundary penalty</span>. Find the cheapest plan that meets every target, but add a price <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> for every edge of boundary:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mi>b</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><mn>4</mn><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><mn>2</mn><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+\min\;\; \sum_{i} c_i\, x_i \;+\; b \Big( \sum_{i} 4\,x_i \;-\; 2\!\!\sum_{(i,j)}\!\! w_{ij} \Big)
+\qquad w_{ij} \le x_i,\;\; w_{ij} \le x_j
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> “Minimise the sum over i of c i x i, plus b times the quantity: the sum over i of four x i, minus two times the sum over pairs of w i j. Where w i j is at most x i, and at most x j.”</p>
+</div>
+<p>Each <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">w_{ij}</annotation></semantics></math> stands in for the product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_i x_j</annotation></semantics></math>. A shared edge lowers the cost, so the solver pushes each <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> as high as it is allowed. The two “at most” rules stop it claiming a shared edge between cells that are not both chosen (<a href="../02_theory/b07-formulation.html">module B7</a>). In <span class="g" data-k="marxan">Marxan</span> the price <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> is called the boundary length modifier. In <span class="g" data-k="prioritizr">prioritizr</span> the same penalty is added with <code>add_boundary_penalties()</code>, which its documentation says is made linear following <a href="https://doi.org/10.1016/j.ecolmodel.2016.02.005">Beyer and colleagues (2016)</a>.</p>
+<p>The landscape: 100 sites with costs, and 30 species, each needing 30% of its occurrences protected. The code that builds and solves the model is in <code>90_support/R/spatial.R</code>:</p>
+<details class="code-fold">
+<summary>
+Show 90_support/R/spatial.R: the neighbour list, the boundary, and the three spatial models
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># spatial.R — neighbours, boundary length, neighbour rules and contiguity, as models HiGHS solves</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    source("90_support/R/course_helpers.R"); source("90_support/R/spatial.R")</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          (module C7 and its script)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># CONTENTS grid_pairs()        the map as a list of neighbouring pairs (edge neighbours)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          boundary_of()       boundary length of a plan: 4 edges per chosen cell, minus 2 per shared edge</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">#          is_one_patch()      is a plan one connected patch?</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">#          solve_boundary()    cheapest plan meeting the targets, plus a penalty per edge of boundary</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          solve_neighbours()  the same, with "every chosen cell has at least k chosen neighbours"</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          solve_contiguous()  the same, with "all chosen cells form one patch" (a flow formulation)</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># SOLVER   HiGHS, asked for a proven optimum (relative gap 0). Every function checks the status.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">#' Neighbouring pairs on a square grid of n_side by n_side cells, numbered as in make_landscape():</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">#' each pair of cells that share an edge, listed once.</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>grid_pairs <span class="ot">&lt;-</span> <span class="cf">function</span>(n_side) {</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  id <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">seq_len</span>(n_side<span class="sc">^</span><span class="dv">2</span>), n_side, n_side)            <span class="co"># row of the matrix = column of the map</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  right <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">as.vector</span>(id[<span class="sc">-</span>n_side, ]), <span class="fu">as.vector</span>(id[<span class="sc">-</span><span class="dv">1</span>, ]))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  up    <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">as.vector</span>(id[, <span class="sc">-</span>n_side]), <span class="fu">as.vector</span>(id[, <span class="sc">-</span><span class="dv">1</span>]))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rbind</span>(right, up)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">#' Boundary length of a plan, in cell edges, outer edges of the map included.</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>boundary_of <span class="ot">&lt;-</span> <span class="cf">function</span>(selected, pairs, n) {</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(n) <span class="sc">%in%</span> selected</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span> <span class="sc">*</span> <span class="fu">sum</span>(x) <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">sum</span>(x[pairs[, <span class="dv">1</span>]] <span class="sc">&amp;</span> x[pairs[, <span class="dv">2</span>]])</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co">#' TRUE if the selected cells form one patch through shared edges.</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>is_one_patch <span class="ot">&lt;-</span> <span class="cf">function</span>(selected, pairs) {</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(selected) <span class="sc">&lt;=</span> <span class="dv">1</span>) <span class="fu">return</span>(<span class="cn">TRUE</span>)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  seen <span class="ot">&lt;-</span> selected[<span class="dv">1</span>]</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  frontier <span class="ot">&lt;-</span> selected[<span class="dv">1</span>]</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">length</span>(frontier) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    nb <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">c</span>(pairs[pairs[, <span class="dv">1</span>] <span class="sc">%in%</span> frontier, <span class="dv">2</span>], pairs[pairs[, <span class="dv">2</span>] <span class="sc">%in%</span> frontier, <span class="dv">1</span>]))</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    nb <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">intersect</span>(nb, selected), seen)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    seen <span class="ot">&lt;-</span> <span class="fu">c</span>(seen, nb)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    frontier <span class="ot">&lt;-</span> nb</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">length</span>(seen) <span class="sc">==</span> <span class="fu">length</span>(selected)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>span_ok <span class="ot">&lt;-</span> <span class="cf">function</span>(r, what) {</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (r<span class="sc">$</span>status_message <span class="sc">!=</span> <span class="st">"Optimal"</span>) <span class="fu">stop</span>(<span class="st">"FAIL-FAST: "</span>, what, <span class="st">" ended with status '"</span>, r<span class="sc">$</span>status_message, <span class="st">"'."</span>, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="co">#' Minimise  sum(cost x) + penalty * boundary,  each species held at least `target` times.</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="co">#' Variables: x (one per cell, 0 or 1), then w (one per neighbouring pair, "both chosen").</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co">#' The boundary is  sum(4 x) - 2 sum(w); w is rewarded, so w &lt;= x_i and w &lt;= x_j are enough (module B7).</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>solve_boundary <span class="ot">&lt;-</span> <span class="cf">function</span>(land, target, penalty, <span class="at">time_limit =</span> <span class="dv">300</span>) {</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(land<span class="sc">$</span>sites); S <span class="ot">&lt;-</span> land<span class="sc">$</span>n_species</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  pairs <span class="ot">&lt;-</span> <span class="fu">grid_pairs</span>(land<span class="sc">$</span>n_side); m <span class="ot">&lt;-</span> <span class="fu">nrow</span>(pairs)</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  nv <span class="ot">&lt;-</span> n <span class="sc">+</span> m</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  link <span class="ot">&lt;-</span> <span class="cf">function</span>(side) Matrix<span class="sc">::</span><span class="fu">sparseMatrix</span>(<span class="at">i =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span>m, <span class="dv">1</span><span class="sc">:</span>m), <span class="at">j =</span> <span class="fu">c</span>(pairs[, side], n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>m),</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">x =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="sc">-</span><span class="dv">1</span>, m), <span class="fu">rep</span>(<span class="dv">1</span>, m)), <span class="at">dims =</span> <span class="fu">c</span>(m, nv))</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(Matrix<span class="sc">::</span><span class="fu">Matrix</span>(<span class="fu">t</span>(land<span class="sc">$</span>presence), <span class="at">sparse =</span> <span class="cn">TRUE</span>), Matrix<span class="sc">::</span><span class="fu">Matrix</span>(<span class="dv">0</span>, S, m, <span class="at">sparse =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>             <span class="fu">link</span>(<span class="dv">1</span>), <span class="fu">link</span>(<span class="dv">2</span>))</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>  t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> <span class="fu">c</span>(land<span class="sc">$</span>sites<span class="sc">$</span>cost <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> penalty, <span class="fu">rep</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> penalty, m)),</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>                          <span class="at">lower =</span> <span class="fu">rep</span>(<span class="dv">0</span>, nv), <span class="at">upper =</span> <span class="fu">rep</span>(<span class="dv">1</span>, nv), <span class="at">A =</span> A,</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>                          <span class="at">lhs =</span> <span class="fu">c</span>(target, <span class="fu">rep</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="dv">2</span> <span class="sc">*</span> m)), <span class="at">rhs =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="cn">Inf</span>, S), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">2</span> <span class="sc">*</span> m)),</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>                          <span class="at">types =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">"I"</span>, n), <span class="fu">rep</span>(<span class="st">"C"</span>, m)),</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>                          <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">mip_rel_gap =</span> <span class="dv">0</span>, <span class="at">time_limit =</span> time_limit))</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">span_ok</span>(r, <span class="fu">paste</span>(<span class="st">"the boundary model with penalty"</span>, penalty))</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  sel <span class="ot">&lt;-</span> <span class="fu">which</span>(r<span class="sc">$</span>primal_solution[<span class="dv">1</span><span class="sc">:</span>n] <span class="sc">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">selected =</span> sel, <span class="at">cost =</span> <span class="fu">sum</span>(land<span class="sc">$</span>sites<span class="sc">$</span>cost[sel]), <span class="at">boundary =</span> <span class="fu">boundary_of</span>(sel, pairs, n),</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>       <span class="at">seconds =</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0, <span class="at">nodes =</span> r<span class="sc">$</span>info<span class="sc">$</span>mip_node_count)</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="co">#' Cheapest plan meeting the targets in which every chosen cell has at least k chosen neighbours:</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="co">#'   k x_i &lt;= sum of x_j over the neighbours j of i.</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>solve_neighbours <span class="ot">&lt;-</span> <span class="cf">function</span>(land, target, k, <span class="at">time_limit =</span> <span class="dv">300</span>) {</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(land<span class="sc">$</span>sites); S <span class="ot">&lt;-</span> land<span class="sc">$</span>n_species</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>  pairs <span class="ot">&lt;-</span> <span class="fu">grid_pairs</span>(land<span class="sc">$</span>n_side)</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  A_nb <span class="ot">&lt;-</span> Matrix<span class="sc">::</span><span class="fu">sparseMatrix</span>(<span class="at">i =</span> <span class="fu">c</span>(pairs[, <span class="dv">1</span>], pairs[, <span class="dv">2</span>], <span class="dv">1</span><span class="sc">:</span>n), <span class="at">j =</span> <span class="fu">c</span>(pairs[, <span class="dv">2</span>], pairs[, <span class="dv">1</span>], <span class="dv">1</span><span class="sc">:</span>n),</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>                               <span class="at">x =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(pairs)), <span class="fu">rep</span>(<span class="sc">-</span>k, n)), <span class="at">dims =</span> <span class="fu">c</span>(n, n))</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>  t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> land<span class="sc">$</span>sites<span class="sc">$</span>cost, <span class="at">lower =</span> <span class="fu">rep</span>(<span class="dv">0</span>, n), <span class="at">upper =</span> <span class="fu">rep</span>(<span class="dv">1</span>, n),</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>                          <span class="at">A =</span> <span class="fu">rbind</span>(Matrix<span class="sc">::</span><span class="fu">Matrix</span>(<span class="fu">t</span>(land<span class="sc">$</span>presence), <span class="at">sparse =</span> <span class="cn">TRUE</span>), A_nb),</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>                          <span class="at">lhs =</span> <span class="fu">c</span>(target, <span class="fu">rep</span>(<span class="dv">0</span>, n)), <span class="at">rhs =</span> <span class="fu">rep</span>(<span class="cn">Inf</span>, S <span class="sc">+</span> n), <span class="at">types =</span> <span class="fu">rep</span>(<span class="st">"I"</span>, n),</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>                          <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">mip_rel_gap =</span> <span class="dv">0</span>, <span class="at">time_limit =</span> time_limit))</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">span_ok</span>(r, <span class="fu">paste</span>(<span class="st">"the neighbour rule with k ="</span>, k))</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>  sel <span class="ot">&lt;-</span> <span class="fu">which</span>(r<span class="sc">$</span>primal_solution <span class="sc">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">selected =</span> sel, <span class="at">cost =</span> <span class="fu">sum</span>(land<span class="sc">$</span>sites<span class="sc">$</span>cost[sel]), <span class="at">boundary =</span> <span class="fu">boundary_of</span>(sel, pairs, n),</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>       <span class="at">seconds =</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0, <span class="at">nodes =</span> r<span class="sc">$</span>info<span class="sc">$</span>mip_node_count)</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a><span class="co">#' Cheapest plan meeting the targets that is one patch. A single flow starts at one chosen "root"</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="co">#' cell and may pass only through chosen cells; every other chosen cell must keep at least one unit.</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a><span class="co">#' Variables: x (cells), r (root), f (flow on each direction of each neighbouring pair).</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="co">#'   sum(r) = 1;   r_i &lt;= x_i;   f_ij &lt;= (n-1) x_i  and  f_ij &lt;= (n-1) x_j;</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a><span class="co">#'   flow in - flow out at i &gt;= x_i - n r_i.</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>solve_contiguous <span class="ot">&lt;-</span> <span class="cf">function</span>(cost, presence, target, pairs, <span class="at">time_limit =</span> <span class="dv">600</span>) {</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(cost); S <span class="ot">&lt;-</span> <span class="fu">ncol</span>(presence)</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>  arcs <span class="ot">&lt;-</span> <span class="fu">rbind</span>(pairs, pairs[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]); na <span class="ot">&lt;-</span> <span class="fu">nrow</span>(arcs)</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>  nv <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n <span class="sc">+</span> na</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>  fx <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n <span class="sc">+</span> <span class="fu">seq_len</span>(na)                                    <span class="co"># column of each arc's flow</span></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="cf">function</span>(i, j, x, rows) Matrix<span class="sc">::</span><span class="fu">sparseMatrix</span>(<span class="at">i =</span> i, <span class="at">j =</span> j, <span class="at">x =</span> x, <span class="at">dims =</span> <span class="fu">c</span>(rows, nv))</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>S, <span class="at">each =</span> n), <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>n, S), <span class="fu">as.vector</span>(presence), S),                         <span class="co"># targets</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">rep</span>(<span class="dv">1</span>, n), n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>n, <span class="fu">rep</span>(<span class="dv">1</span>, n), <span class="dv">1</span>),                                                <span class="co"># one root</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="dv">1</span><span class="sc">:</span>n), <span class="fu">c</span>(n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>n, <span class="dv">1</span><span class="sc">:</span>n), <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, n), <span class="fu">rep</span>(<span class="sc">-</span><span class="dv">1</span>, n)), n),                       <span class="co"># r_i - x_i &lt;= 0</span></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span>na, <span class="dv">1</span><span class="sc">:</span>na), <span class="fu">c</span>(fx, arcs[, <span class="dv">1</span>]), <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, na), <span class="fu">rep</span>(<span class="sc">-</span>(n <span class="sc">-</span> <span class="dv">1</span>), na)), na),           <span class="co"># f - (n-1) x_from &lt;= 0</span></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span>na, <span class="dv">1</span><span class="sc">:</span>na), <span class="fu">c</span>(fx, arcs[, <span class="dv">2</span>]), <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, na), <span class="fu">rep</span>(<span class="sc">-</span>(n <span class="sc">-</span> <span class="dv">1</span>), na)), na),           <span class="co"># f - (n-1) x_to &lt;= 0</span></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>    <span class="fu">M</span>(<span class="fu">c</span>(arcs[, <span class="dv">2</span>], arcs[, <span class="dv">1</span>], <span class="dv">1</span><span class="sc">:</span>n, <span class="dv">1</span><span class="sc">:</span>n), <span class="fu">c</span>(fx, fx, <span class="dv">1</span><span class="sc">:</span>n, n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>n),</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, na), <span class="fu">rep</span>(<span class="sc">-</span><span class="dv">1</span>, na), <span class="fu">rep</span>(<span class="sc">-</span><span class="dv">1</span>, n), <span class="fu">rep</span>(n, n)), n))                            <span class="co"># in - out - x + n r &gt;= 0</span></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>  lhs <span class="ot">&lt;-</span> <span class="fu">c</span>(target, <span class="dv">1</span>, <span class="fu">rep</span>(<span class="sc">-</span><span class="cn">Inf</span>, n <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> na), <span class="fu">rep</span>(<span class="dv">0</span>, n))</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>  rhs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="cn">Inf</span>, S), <span class="dv">1</span>, <span class="fu">rep</span>(<span class="dv">0</span>, n <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> na), <span class="fu">rep</span>(<span class="cn">Inf</span>, n))</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>  t0 <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> highs<span class="sc">::</span><span class="fu">highs_solve</span>(<span class="at">L =</span> <span class="fu">c</span>(cost, <span class="fu">rep</span>(<span class="dv">0</span>, n <span class="sc">+</span> na)), <span class="at">lower =</span> <span class="fu">rep</span>(<span class="dv">0</span>, nv), <span class="at">upper =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">2</span> <span class="sc">*</span> n), <span class="fu">rep</span>(n <span class="sc">-</span> <span class="dv">1</span>, na)),</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>                          <span class="at">A =</span> A, <span class="at">lhs =</span> lhs, <span class="at">rhs =</span> rhs, <span class="at">types =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">"I"</span>, <span class="dv">2</span> <span class="sc">*</span> n), <span class="fu">rep</span>(<span class="st">"C"</span>, na)),</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>                          <span class="at">control =</span> highs<span class="sc">::</span><span class="fu">highs_control</span>(<span class="at">log_to_console =</span> <span class="cn">FALSE</span>, <span class="at">mip_rel_gap =</span> <span class="dv">0</span>, <span class="at">time_limit =</span> time_limit))</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">span_ok</span>(r, <span class="st">"the contiguity model"</span>)</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>  sel <span class="ot">&lt;-</span> <span class="fu">which</span>(r<span class="sc">$</span>primal_solution[<span class="dv">1</span><span class="sc">:</span>n] <span class="sc">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">selected =</span> sel, <span class="at">cost =</span> <span class="fu">sum</span>(cost[sel]), <span class="at">seconds =</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0, <span class="at">nodes =</span> r<span class="sc">$</span>info<span class="sc">$</span>mip_node_count)</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>Two penalties, solved here as the page is built:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>land   <span class="ot">&lt;-</span> <span class="fu">make_landscape</span>(<span class="at">seed =</span> <span class="dv">7</span>, <span class="at">n_side =</span> <span class="dv">10</span>, <span class="at">n_species =</span> <span class="dv">30</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fl">0.3</span> <span class="sc">*</span> <span class="fu">colSums</span>(land<span class="sc">$</span>presence))          <span class="co"># 30% of each species' occurrences</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p0  <span class="ot">&lt;-</span> <span class="fu">solve_boundary</span>(land, target, <span class="at">penalty =</span> <span class="dv">0</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p05 <span class="ot">&lt;-</span> <span class="fu">solve_boundary</span>(land, target, <span class="at">penalty =</span> <span class="fl">0.5</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">no_penalty   =</span> <span class="fu">c</span>(<span class="at">sites =</span> <span class="fu">length</span>(p0<span class="sc">$</span>selected), <span class="at">cost =</span> p0<span class="sc">$</span>cost, <span class="at">boundary =</span> p0<span class="sc">$</span>boundary),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">penalty_half =</span> <span class="fu">c</span>(<span class="at">sites =</span> <span class="fu">length</span>(p05<span class="sc">$</span>selected), <span class="at">cost =</span> p05<span class="sc">$</span>cost, <span class="at">boundary =</span> p05<span class="sc">$</span>boundary))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;              sites cost boundary</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; no_penalty      27   72       72</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; penalty_half    27   77       54</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The larger penalties take longer, so the full sweep is run by a script, and the page reads what it stored:</p>
+<details class="code-fold">
+<summary>
+Show the script that solved the sweep, the neighbour rules and the contiguity models
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># c7_spatial.R — the slow spatial models of module C7, solved once and stored</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ROLE     1. A boundary-penalty sweep on a 10 by 10 landscape with 30 species, each needing 30% of</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">#             its occurrences protected. Six penalties, each solved to a proven optimum.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">#          2. Neighbour rules (at least 1 and at least 2 chosen neighbours) on the same landscape.</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          3. Contiguity by a flow formulation: first checked against every possible plan on a</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co">#             4 by 4 landscape, then solved on an 8 by 8 landscape with 20 species.</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    Rscript 90_support/R/simulations/c7_spatial.R        (from the course folder; a few minutes)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># OUTPUT   90_support/data/sim/c7_penalties.csv, 90_support/data/sim/c7_neighbours.csv,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          90_support/data/sim/c7_contiguity.csv</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">#          Timings depend on the computer; the page quotes plans, costs and boundaries, which do not.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/spatial.R"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>collapse <span class="ot">&lt;-</span> <span class="cf">function</span>(sel) <span class="fu">paste</span>(sel, <span class="at">collapse =</span> <span class="st">" "</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- 1. boundary penalties ----------------------------------------------------------------------</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>land   <span class="ot">&lt;-</span> <span class="fu">make_landscape</span>(<span class="at">seed =</span> <span class="dv">7</span>, <span class="at">n_side =</span> <span class="dv">10</span>, <span class="at">n_species =</span> <span class="dv">30</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fl">0.3</span> <span class="sc">*</span> <span class="fu">colSums</span>(land<span class="sc">$</span>presence))</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>penalties <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>pen <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(penalties, <span class="cf">function</span>(b) {</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_boundary</span>(land, target, b)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">penalty =</span> b, <span class="at">sites =</span> <span class="fu">length</span>(r<span class="sc">$</span>selected), <span class="at">cost =</span> r<span class="sc">$</span>cost, <span class="at">boundary =</span> r<span class="sc">$</span>boundary,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">seconds =</span> <span class="fu">round</span>(r<span class="sc">$</span>seconds, <span class="dv">2</span>), <span class="at">nodes =</span> r<span class="sc">$</span>nodes, <span class="at">selected =</span> <span class="fu">collapse</span>(r<span class="sc">$</span>selected))</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(pen, <span class="st">"90_support/data/sim/c7_penalties.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(pen[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>])</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- 2. neighbour rules ---------------------------------------------------------------------------</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>nb <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="cf">function</span>(k) {</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_neighbours</span>(land, target, k)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">k =</span> k, <span class="at">sites =</span> <span class="fu">length</span>(r<span class="sc">$</span>selected), <span class="at">cost =</span> r<span class="sc">$</span>cost, <span class="at">boundary =</span> r<span class="sc">$</span>boundary,</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>             <span class="at">seconds =</span> <span class="fu">round</span>(r<span class="sc">$</span>seconds, <span class="dv">2</span>), <span class="at">nodes =</span> r<span class="sc">$</span>nodes, <span class="at">selected =</span> <span class="fu">collapse</span>(r<span class="sc">$</span>selected))</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(nb, <span class="st">"90_support/data/sim/c7_neighbours.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(nb[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>])</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- 3. contiguity ------------------------------------------------------------------------------</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>tiny   <span class="ot">&lt;-</span> <span class="fu">make_landscape</span>(<span class="at">seed =</span> <span class="dv">2</span>, <span class="at">n_side =</span> <span class="dv">4</span>, <span class="at">n_species =</span> <span class="dv">6</span>)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>tpairs <span class="ot">&lt;-</span> <span class="fu">grid_pairs</span>(<span class="dv">4</span>)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>best <span class="ot">&lt;-</span> <span class="cn">Inf</span>; best_sel <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">0</span>)</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (code <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>(<span class="dv">2</span><span class="sc">^</span><span class="dv">16</span> <span class="sc">-</span> <span class="dv">1</span>)) {                                   <span class="co"># every plan on the 4 by 4 grid</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>  sel <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">bitwAnd</span>(code, <span class="dv">2</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>)) <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">any</span>(<span class="fu">colSums</span>(tiny<span class="sc">$</span>presence[sel, , <span class="at">drop =</span> <span class="cn">FALSE</span>]) <span class="sc">==</span> <span class="dv">0</span>)) <span class="cf">next</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>  cst <span class="ot">&lt;-</span> <span class="fu">sum</span>(tiny<span class="sc">$</span>sites<span class="sc">$</span>cost[sel])</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cst <span class="sc">&lt;</span> best <span class="sc">&amp;&amp;</span> <span class="fu">is_one_patch</span>(sel, tpairs)) { best <span class="ot">&lt;-</span> cst; best_sel <span class="ot">&lt;-</span> sel }</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>tf <span class="ot">&lt;-</span> <span class="fu">solve_contiguous</span>(tiny<span class="sc">$</span>sites<span class="sc">$</span>cost, tiny<span class="sc">$</span>presence, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">6</span>), tpairs)</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>tfree <span class="ot">&lt;-</span> <span class="fu">plan_min_set</span>(tiny)</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>big <span class="ot">&lt;-</span> <span class="fu">make_landscape</span>(<span class="at">seed =</span> <span class="dv">4</span>, <span class="at">n_side =</span> <span class="dv">8</span>, <span class="at">n_species =</span> <span class="dv">20</span>)</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>bpairs <span class="ot">&lt;-</span> <span class="fu">grid_pairs</span>(<span class="dv">8</span>)</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>bf <span class="ot">&lt;-</span> <span class="fu">solve_contiguous</span>(big<span class="sc">$</span>sites<span class="sc">$</span>cost, big<span class="sc">$</span>presence, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">20</span>), bpairs)</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>bfree <span class="ot">&lt;-</span> <span class="fu">plan_min_set</span>(big)</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">case =</span> <span class="fu">c</span>(<span class="st">"4x4 every plan checked"</span>, <span class="st">"4x4 flow model"</span>, <span class="st">"4x4 no contiguity rule"</span>, <span class="st">"8x8 flow model"</span>, <span class="st">"8x8 no contiguity rule"</span>),</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  <span class="at">cost =</span> <span class="fu">c</span>(best, tf<span class="sc">$</span>cost, tfree<span class="sc">$</span>cost, bf<span class="sc">$</span>cost, bfree<span class="sc">$</span>cost),</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  <span class="at">one_patch =</span> <span class="fu">c</span>(<span class="fu">is_one_patch</span>(best_sel, tpairs), <span class="fu">is_one_patch</span>(tf<span class="sc">$</span>selected, tpairs), <span class="fu">is_one_patch</span>(tfree<span class="sc">$</span>selected, tpairs),</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>                <span class="fu">is_one_patch</span>(bf<span class="sc">$</span>selected, bpairs), <span class="fu">is_one_patch</span>(bfree<span class="sc">$</span>selected, bpairs)),</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  <span class="at">sites =</span> <span class="fu">c</span>(<span class="fu">length</span>(best_sel), <span class="fu">length</span>(tf<span class="sc">$</span>selected), <span class="fu">length</span>(tfree<span class="sc">$</span>selected), <span class="fu">length</span>(bf<span class="sc">$</span>selected), <span class="fu">length</span>(bfree<span class="sc">$</span>selected)),</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>  <span class="at">seconds =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="cn">NA</span>, tf<span class="sc">$</span>seconds, tfree<span class="sc">$</span>seconds, bf<span class="sc">$</span>seconds, bfree<span class="sc">$</span>seconds), <span class="dv">2</span>),</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="at">nodes =</span> <span class="fu">c</span>(<span class="cn">NA</span>, tf<span class="sc">$</span>nodes, tfree<span class="sc">$</span>nodes, bf<span class="sc">$</span>nodes, bfree<span class="sc">$</span>nodes),</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>  <span class="at">selected =</span> <span class="fu">c</span>(<span class="fu">collapse</span>(best_sel), <span class="fu">collapse</span>(tf<span class="sc">$</span>selected), <span class="fu">collapse</span>(tfree<span class="sc">$</span>selected), <span class="fu">collapse</span>(bf<span class="sc">$</span>selected), <span class="fu">collapse</span>(bfree<span class="sc">$</span>selected)))</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(con, <span class="st">"90_support/data/sim/c7_contiguity.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(con[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pen[, <span class="fu">c</span>(<span class="st">"penalty"</span>, <span class="st">"sites"</span>, <span class="st">"cost"</span>, <span class="st">"boundary"</span>, <span class="st">"seconds"</span>, <span class="st">"nodes"</span>)]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   penalty sites cost boundary seconds nodes</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    0.00    27   72       72    0.08     1</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2    0.25    27   74       60    0.75     1</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    0.50    27   77       54    3.27     1</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4    1.00    28   81       46    4.97     5</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5    2.00    28   81       46   16.56   705</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6    4.00    40  123       32   25.30  1504</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>As the penalty rises from 0 to 4, the boundary falls from 72 edges to 32 and the cost rises from 72 to 123. The plan grows from 27 sites to 40. Every row is a proven best plan for its penalty, so the boundary can only fall and the cost only rise as the penalty grows. That is true of exact answers, and not of a heuristic’s, whose plans can wander. Penalties of 1 and 2 give the same plan: across that range nothing better is available.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-penalty-maps" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Three 10 by 10 grids. In the first, chosen cells are scattered across the grid. In the second they form a few clusters. In the third they form two large compact blocks.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-penalty-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c07-spatial-structure_files/figure-html/fig-penalty-maps-1.png" class="img-fluid figure-img" alt="Three 10 by 10 grids. In the first, chosen cells are scattered across the grid. In the second they form a few clusters. In the third they form two large compact blocks." width="1094">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-penalty-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The proven best plans for three boundary penalties. With no penalty the cheapest sites are scattered; a penalty of 1 gathers them; a penalty of 4 buys extra sites to fill the gaps.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="try-it" class="level3">
+<h3 class="anchored" data-anchor-id="try-it">Try it</h3>
+<script type="application/json" id="clump-map-data">{"n_side":10,"cost":[5,4,4,4,3,3,4,3,3,4,5,5,5,4,5,4,3,3,3,3,5,5,5,3,5,4,4,4,2,2,4,5,4,4,3,3,4,2,3,3,5,3,4,3,3,3,4,3,3,3,4,4,4,5,4,4,2,3,3,2,4,4,4,4,3,4,3,3,3,3,4,3,3,2,2,2,2,2,2,4,3,3,3,3,2,2,2,2,1,2,4,2,3,3,3,2,3,1,2,2],"species":[[1,3,6,21,24],[1,2,5,6],[1,5,6,24],[1,2,3,24],[1,3,5,6,7],[2,3,5,7],[1,2,3,5,6,7,13,16,27],[2,5,7,8,13,16],[1,2,5],[0,1,3,4,7],[2,3,6,21],[0,1,2,3,5,6,7,21,24],[1,5,6,21,24],[0,1,2,3,5,6,7,21],[0,1,5,6,7,16],[2,5,6,16,20],[1,5,7,13,27],[1,2,5,7,8,16],[2,3,7,8,16,20],[1,2,5,8],[2,3,6,21,24],[1,3,5,6,7,24],[2,3,5,6,7,12,21,24],[0,1,2,3,5,6,7,24],[1,2,3,4,6,16,24,27],[2,3,5,7,16,27],[0,1,2,5,6,7,12,13,16,20,27],[0,2,5,7,11,20,27],[0,1,2,3,4,5,8,16,20,27],[2,4,5,8],[1,3,6,21,24],[0,1,2,3,5,6,7,21,24],[1,2,3,5,6,7,12,21,24],[0,1,2,3,6,7,16,22,24,28],[0,1,2,3,5,6,7,12,24,27,28],[1,3,6,7,16],[0,2,3,4,5,6,7,8,12,16],[0,1,2,3,6,7,8,11,12,13,20,27],[0,1,2,3,4,12,27],[2,7,11,27],[0,1,5,6,7,17,24],[0,1,2,5,6,7,21,24],[1,2,3,5,6,7,24],[0,1,2,3,6,7,24],[1,2,7,12,21,24,27,28],[1,2,3,4,5,7,21,27,28],[0,2,5,7,8,16,28],[2,3,4,6,7,18,20,27,28],[0,1,2,3,4,8,12,20],[2,5,8],[0,1,3,5,7],[1,2,5,6,14,17,22,28],[0,1,2,3,5,6,7,22,25,28],[0,1,2,3,5,6,7,14,25,28],[0,2,3,5,6,7,12,22,24,28],[2,4,5,7,12,27,28],[0,1,2,3,6,11,12,27,28],[0,2,3,4,8,12],[0,1,2,5,8,9,12],[3,7,8,11],[2,3,6,17,22,24],[5,15,17,22,24],[0,1,3,4,5,6,7,14,17,22,25,28],[0,1,3,4,5,7,22,24,25,28],[0,3,5,6,12,23,25,28],[2,3,4,5,7,18,25,28],[0,1,2,4,5,6,7,18,28],[0,2,3,4,5,9,11,12,18,23],[0,2,7,9],[0,2,4,5,7,9,11],[7,14,17],[3,5,6,14,17],[3,4,5,6,14,15,22,25,28],[0,5,6,14,15,23,25,28],[0,3,6,7,17,28],[5,9,18,19,23,28],[0,1,7,18,23,28],[0,1,2,3,5,9,18,23],[2,4,6,7,9,11,18,27,29],[0,4,7,19,29],[2,3,5,14,17],[2,3,7,15,17],[0,3,14,15,17],[0,1,4,7,15,22,23],[0,3,4,5,7,15,23,25],[0,3,5,7,10,15,17,18,23,26],[0,4,6,7,10,18,23,26,28],[0,4,7,9,18,19,23],[0,4,5,6,9,10,19],[0,2,4,9,19,29],[5],[3,14,15,17],[6],[0,3,7,14,15,17,25],[0,1,6,7,18,23,28],[0,4,7,18,23,26],[0,4,5,18,23,28],[0,3,4,5,9,10,18,19,23,29],[0,4,7,18,19,23,29],[4,9,19,29]],"targets":[16,15,18,17,10,18,15,18,5,4,2,3,5,2,4,3,5,5,5,3,3,4,3,5,8,3,1,6,8,2],"plans":[{"penalty":0,"selected":[18,24,27,29,30,33,34,35,37,38,42,44,45,46,57,63,64,74,75,78,79,81,86,88,89,92,98],"cost":72,"boundary":72},{"penalty":0.25,"selected":[8,18,19,24,29,33,34,35,38,42,43,44,45,46,52,63,68,72,73,75,78,79,85,86,88,89,98],"cost":74,"boundary":60},{"penalty":0.5,"selected":[8,19,29,33,34,35,37,38,42,43,44,45,46,52,53,57,62,63,72,73,78,79,86,87,88,89,98],"cost":77,"boundary":54},{"penalty":1,"selected":[8,18,19,28,29,33,34,35,38,39,42,43,44,45,46,52,53,62,63,72,73,78,79,86,87,88,89,98],"cost":81,"boundary":46},{"penalty":2,"selected":[8,18,19,28,29,33,34,35,38,39,42,43,44,45,46,52,53,62,63,72,73,78,79,86,87,88,89,98],"cost":81,"boundary":46},{"penalty":4,"selected":[27,33,34,35,36,37,38,42,43,44,45,46,47,48,52,53,54,55,56,57,58,59,62,63,64,65,66,67,68,69,74,75,76,77,78,79,86,87,88,98],"cost":123,"boundary":32}]}</script>
+<div class="mip-widget" data-widget="clump-map" data-source="clump-map-data">
+<p>An interactive map of 100 sites with their costs. Buttons show the solver’s proven best plan for each of six boundary penalties, with its cost, boundary and the number of species targets met. You can also build a plan of your own by selecting sites, and compare its cost and boundary with the solver’s plans on a small chart.</p>
+</div>
+<ul>
+<li><strong>Step through the penalties.</strong> Watch scattered sites gather into blocks, and the cost climb.</li>
+<li><strong>Copy a solver’s plan into yours</strong> and try to find a plan that meets every target with both a lower cost and a shorter boundary. You will not: the solver’s plans sit on the frontier of the trade-off, as in <a href="../02_theory/b10-portfolio.html">module B10</a>.</li>
+<li><strong>Remove one site from a solver’s plan.</strong> Usually a target breaks, which is why the plan needed it.</li>
+</ul>
+</section>
+</section>
+<section id="connectivity-beyond-neighbours" class="level2">
+<h2 class="anchored" data-anchor-id="connectivity-beyond-neighbours">Connectivity beyond neighbours</h2>
+<p>A boundary penalty rewards cells for touching. Many questions about connectivity are about more than touching.</p>
+<ul>
+<li><strong>Pairwise connectivity.</strong> A number for each pair of sites says how easily animals or seeds move between them, for example from how much each site lets movement through. Rewarding chosen pairs by that number is the same algebra as the boundary penalty, with a different number on each pair. <a href="https://prioritizr.net/">prioritizr</a>’s connectivity tutorial does this with <code>add_connectivity_penalties()</code>, using scores computed from conductance data.</li>
+<li><strong>Spillover.</strong> Pollination or pest control from restored forest into coffee is a pair term between a restored cell and a crop cell, fading with distance. <a href="../03_practice/c01-model-inputs.html">Module C1</a> builds it with a <span class="g" data-k="kernel">distance kernel</span> and a cap, and <a href="https://doi.org/10.1371/journal.pbio.3002107">López-Cubillos and colleagues (2023)</a> used a distance-decay pollination function in a coffee landscape.</li>
+<li><strong>Corridors.</strong> Linking two reserves through a chain of chosen cells is a network problem. <a href="https://doi.org/10.1111/cobi.12814">Dilkina and colleagues (2017)</a> designed corridors for two species under one budget.</li>
+</ul>
+</section>
+<section id="neighbour-rules" class="level2">
+<h2 class="anchored" data-anchor-id="neighbour-rules">Neighbour rules</h2>
+<p>A rule can ask that every chosen cell has at least <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> chosen neighbours:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>j</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> next to </mtext><mspace width="0.333em"></mspace></mrow><mi>i</mi></mrow></munder><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+k\,x_i \;\le\; \sum_{j \text{ next to } i} x_j
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> “k times x i is at most the sum of x j over the cells j next to i.”</p>
+</div>
+<p>If cell <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is not chosen the rule says nothing. If it is, at least <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> of its neighbours must be. It is one linear row per cell, cheap to add. prioritizr’s connectivity tutorial adds it with <code>add_neighbor_constraints()</code>, based on <a href="https://doi.org/10.1016/j.ejor.2013.03.025">Billionnet (2013)</a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>nbr[, <span class="fu">c</span>(<span class="st">"k"</span>, <span class="st">"sites"</span>, <span class="st">"cost"</span>, <span class="st">"boundary"</span>)]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   k sites cost boundary</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 1    28   75       64</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 2    30   85       52</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>With no rule the cheapest plan cost 72. Requiring at least one chosen neighbour costs 75; at least two, 85. A neighbour rule bans isolated cells, but it does not make one patch: several separate clumps can each satisfy it.</p>
+</section>
+<section id="contiguity-one-patch" class="level2">
+<h2 class="anchored" data-anchor-id="contiguity-one-patch">Contiguity: one patch</h2>
+<p><span class="g">Contiguity</span>, the rule that all chosen cells form one patch, cannot be checked cell by cell. Every cell can have chosen neighbours while the plan as a whole falls into two pieces. Exact formulations add a <span class="g" data-k="network-flow">flow formulation</span>:</p>
+<ul>
+<li>one chosen cell is the <strong>root</strong>, a source of water;</li>
+<li>water may flow only between neighbouring cells that are <strong>both chosen</strong>;</li>
+<li>every other chosen cell must <strong>keep at least one unit</strong>.</li>
+</ul>
+<p>If any chosen cell were cut off from the root, no water could reach it, and the plan would break the rule. The code is <code>solve_contiguous()</code> in <code>90_support/R/spatial.R</code> above. It adds a variable for each direction of each neighbouring pair, and a root variable for each cell.</p>
+<p>A new formulation should be checked before it is trusted. On a 4 by 4 landscape, every one of the 65,535 possible plans was tried. The cheapest plan that holds every species and forms one patch was compared with the flow model’s answer:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>con[, <span class="fu">c</span>(<span class="st">"case"</span>, <span class="st">"cost"</span>, <span class="st">"one_patch"</span>, <span class="st">"sites"</span>, <span class="st">"seconds"</span>, <span class="st">"nodes"</span>)]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                     case cost one_patch sites seconds nodes</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 4x4 every plan checked   17      TRUE     5      NA    NA</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2         4x4 flow model   17      TRUE     5    0.06     1</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 4x4 no contiguity rule   13     FALSE     4    0.02     0</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4         8x8 flow model   40      TRUE    11   75.21  7449</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 8x8 no contiguity rule   18     FALSE     6    0.04     1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The flow model finds the same cost, 17, as checking every plan. Without the rule the cheapest plan costs 13 and falls apart. On the 8 by 8 landscape, one patch costs 40 against 18 for the scattered plan. It also took over a minute and thousands of nodes of <span class="g" data-k="branch-and-bound">branch-and-bound</span>, where the scattered plan took a fraction of a second. The flow variables are linked to the sites by big-M rules (<a href="../02_theory/b07-formulation.html">module B7</a>), whose relaxation is loose, so the search is long. prioritizr’s tutorial describes its own contiguity constraints as extremely complex, and its version for each feature as feasible only for small problems.</p>
+<p><a href="https://doi.org/10.1111/cobi.12629">Wang and Önal (2016)</a> model reserves that are compact and connected for several species in one integer programme.</p>
+</section>
+<section id="what-it-costs" class="level2">
+<h2 class="anchored" data-anchor-id="what-it-costs">What it costs</h2>
+<p>Every pair term adds variables and rows, and the count grows fast:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">100</span>                                             <span class="co"># a 100 by 100 grid</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>edge_pairs     <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> N <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">1</span>)                    <span class="co"># neighbours that share an edge</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>with_diagonals <span class="ot">&lt;-</span> edge_pairs <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span>         <span class="co"># and corner neighbours</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>within_three   <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">outer</span>(<span class="sc">-</span><span class="dv">3</span><span class="sc">:</span><span class="dv">3</span>, <span class="sc">-</span><span class="dv">3</span><span class="sc">:</span><span class="dv">3</span>, <span class="cf">function</span>(a, b) a<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> b<span class="sc">^</span><span class="dv">2</span> <span class="sc">&lt;=</span> <span class="dv">9</span>)) <span class="sc">-</span> <span class="dv">1</span>   <span class="co"># cells within 3 of a cell</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">edge_pairs =</span> edge_pairs, <span class="at">with_diagonals =</span> with_diagonals,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">kernel_neighbours =</span> within_three, <span class="at">kernel_pairs =</span> N<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> within_three <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        edge_pairs    with_diagonals kernel_neighbours      kernel_pairs </span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             19800             39402                28            140000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A 100 by 100 grid has 19,800 pairs of edge neighbours, and 39,402 if corners count. A kernel that reaches three cells gives each cell 28 neighbours, about 140,000 pairs: the same table <a href="../03_practice/c01-model-inputs.html">module C1</a> counts as 280,000 entries, because it lists each pair from both ends. In the sweep above, on only 100 sites, solve time rose from a fraction of a second with no penalty to about 25 seconds with a penalty of 4, on the computer that ran the script. Spatial terms are often what turns a quick model into a slow one (<a href="../02_theory/b08-bottleneck.html">module B8</a>).</p>
+</section>
+<section id="what-to-weigh-up" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-weigh-up">What to weigh up</h2>
+<ul>
+<li><strong>The penalty is a price you set.</strong> A boundary penalty trades money for compactness at a rate you choose. Show the decision-maker the whole trade-off, as the sweep does, rather than one plan.</li>
+<li><strong>Compact is not connected.</strong> A penalty and a neighbour rule both encourage clumping, but neither guarantees one patch. If one patch is a real requirement, state it as a constraint and pay for it.</li>
+<li><strong>Measure connectivity for the species in question.</strong> Boundary length is a geometric proxy. Movement data or resistance surfaces say more, and pairwise scores can carry them.</li>
+<li><strong>The opportunity.</strong> Spillover from restored land into crops, and connectivity that changes as forest grows, are pair terms that conservation models rarely include. Both fit the algebra above.</li>
+</ul>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“A boundary penalty makes reserves connected.”</em> It makes them compact on average. One patch needs a contiguity rule.</p>
+<p><em>“Spatial rules are just more constraints.”</em> Some are cheap (a neighbour rule is one row per cell); some change the difficulty of the search (contiguity took over a minute where the plain model took a fraction of a second).</p>
+<p><em>“A bigger penalty always changes the plan.”</em> Penalties of 1 and 2 gave the same plan here. The plan changes in steps.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>Four cells are chosen in a 2 by 2 block. What is their boundary, edges of the map included?</p>
+<ul>
+<li><span class="no" data-why="That is four separate cells. In a block they share 4 edges, and each shared edge removes 2.">16 edges.</span></li>
+<li><span class="ok" data-why="4 times 4 edges, minus 2 for each of the 4 shared edges: 16 minus 8.">8 edges.</span></li>
+<li><span class="no" data-why="Each side of the block is 2 edges long, so its perimeter is 8.">4 edges.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Every chosen cell has at least two chosen neighbours. Does the plan form one patch?</p>
+<ul>
+<li><span class="no" data-why="Two separate 2 by 2 blocks satisfy the rule and are two patches.">Yes.</span></li>
+<li><span class="ok" data-why="Only a rule about the whole plan can guarantee that everything connects.">Not necessarily. A neighbour rule is local; one patch needs a contiguity rule such as a flow formulation.</span></li>
+<li><span class="no" data-why="The shape of the grid does not matter. The rule only looks at each cell's neighbours.">Only on a square grid.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Why does the boundary of the best plan never grow as the penalty rises?</p>
+<ul>
+<li><span class="no" data-why="No such rule is in the model.">Because the solver is told to keep it falling.</span></li>
+<li><span class="ok" data-why="Exact answers move one way along the trade-off. A heuristic's plans need not.">Because each plan is a proven best for its penalty. A plan with a longer boundary at a higher penalty would also have been better at the lower one.</span></li>
+<li><span class="no" data-why="The cost rises from 72 to 123 across the sweep.">Because the cost is fixed.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> Spatial structure enters a model as a list of neighbouring pairs with a number for each. Boundary length, connectivity scores and spillover are all pair terms made linear by B7’s rewriting, and a penalty on boundary trades money for compactness along a frontier the sweep can trace. Neighbour rules are cheap and local. One patch needs a flow formulation, which is exact but can make the search far longer. Every pair term adds to the model, so the reach of a kernel and the grain of the grid decide what can be solved.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Beyer, Dujardin, Watts and Possingham (2016), <a href="https://doi.org/10.1016/j.ecolmodel.2016.02.005"><em>Solving conservation planning problems with integer linear programming</em></a>. The boundary penalty written for an exact solver.</li>
+<li>Wang and Önal (2016), <a href="https://doi.org/10.1111/cobi.12629"><em>Optimal design of compact and connected nature reserves for multiple species</em></a>. Compactness and connectivity together, in one integer programme.</li>
+<li>Dilkina, Houtman, Gomes, Montgomery, McKelvey, Kendall, Graves, Bernstein and Schwartz (2017), <a href="https://doi.org/10.1111/cobi.12814"><em>Trade-offs and efficiencies in optimal budget-constrained multispecies corridor networks</em></a>. Corridors for two species under one budget.</li>
+<li>López-Cubillos, McDonald-Madden, Mayfield and Runting (2023), <a href="https://doi.org/10.1371/journal.pbio.3002107"><em>Optimal restoration for pollination services increases forest cover while doubling agricultural profits</em></a>. A spillover from restored forest into coffee, folded into one optimisation.</li>
+<li>Billionnet (2013), <a href="https://doi.org/10.1016/j.ejor.2013.03.025"><em>Mathematical optimization ideas for biodiversity conservation</em></a>. A survey of optimisation models, corridors among them.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>The <a href="https://prioritizr.net/articles/connectivity_tutorial.html">prioritizr connectivity tutorial</a>, which applies boundary and connectivity penalties, neighbour and contiguity constraints, and constraints on connectivity scores to one example.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../03_practice/c06-benefit-numbers.html" class="pagination-link" aria-label="Where benefit numbers come from">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Where benefit numbers come from</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../03_practice/c08-land-use.html" class="pagination-link" aria-label="Land-use allocation and restoration">
+        <span class="nav-page-text">Land-use allocation and restoration</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

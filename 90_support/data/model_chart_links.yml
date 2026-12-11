@@ -1,0 +1,71 @@
+# =================================================================================================
+# model_chart_links.yml — module C15: what the course adds to the converted chart
+# (90_support/data/model_chart.yml)
+# =================================================================================================
+# For each model of the chart: the field-guide card with its maths ("guide", a card id of
+# 90_support/data/model_chart.yml, or null), and the course modules that teach it ("taught") or,
+# when none does, the nearest one ("closest"). Checked on 30 November 2026 by searching the module
+# pages for each method's key words and reading the passages found; a module is listed under
+# "taught" only if its page explains the method, not merely names it.
+# Corrected in build plan 0 (design of 30 November 2026): piecewise-linear MILP is taught by B11's
+# straight pieces with order variables.
+# "examples" are the worked examples of module C15: the answers, by position (0 = first answer),
+# from the chart's first question, and the model the route must reach
+# (90_support/tests/test_widgets.js).
+# =================================================================================================
+
+links:
+  predictive-or-statistical-model: {guide: null, taught: [a1, c6]}
+  score-and-rank-the-options-multi-criteria-decision-analysis: {guide: several-goals-weights-frontiers-and-targets, taught: [c11]}
+  deterministic-dynamic-programming: {guide: dynamic-programming-and-markov-decision-processes, taught: [b14]}
+  markov-decision-process-stochastic-dynamic-programming: {guide: dynamic-programming-and-markov-decision-processes, taught: [b14, d10]}
+  partially-observable-mdp-pomdp: {guide: partially-observable-mdps, taught: [b15, d10]}
+  multistage-stochastic-programme-sddp-for-long-horizons: {guide: multistage-stochastic-programmes-and-sddp, closest: [b13]}
+  approximate-dynamic-programming-reinforcement-learning: {guide: learned-policies-and-rolling-horizons, taught: [b16, d10]}
+  rolling-horizon-re-optimisation: {guide: learned-policies-and-rolling-horizons, taught: [c4, d8, d10]}
+  weighted-sum-model: {guide: several-goals-weights-frontiers-and-targets, taught: [c9]}
+  epsilon-constraint-frontier: {guide: several-goals-weights-frontiers-and-targets, taught: [c9]}
+  evolutionary-multi-objective-search-nsga-ii: {guide: several-goals-weights-frontiers-and-targets, closest: [c9]}
+  goal-or-lexicographic-programming: {guide: several-goals-weights-frontiers-and-targets, taught: [c9]}
+  bayesian-optimisation: {guide: searching-a-simulator, taught: [b12]}
+  derivative-free-local-search: {guide: searching-a-simulator, closest: [b12]}
+  optimise-a-simplified-model-then-check: {guide: searching-a-simulator, closest: [c12]}
+  metaheuristics: {guide: searching-a-simulator, taught: [c2, c11]}
+  network-flow-linear-programme: {guide: linear-programmes-and-network-flows, taught: [b4, e7]}
+  linear-programme-lp: {guide: linear-programmes-and-network-flows, taught: [b2, b3, d1]}
+  quadratic-programme-qp: {guide: quadratic-programmes-qp-and-miqp, taught: [b9, b10]}
+  convex-nonlinear-conic-programme: {guide: nonlinear-programmes-convex-and-non-convex, closest: [b9]}
+  non-convex-nonlinear-programme-nlp: {guide: nonlinear-programmes-convex-and-non-convex, closest: [b11]}
+  binary-integer-programme-0-1-ilp: {guide: integer-programmes-binary-ilp-and-milp, taught: [b4, c2, d2]}
+  integer-linear-programme-ilp: {guide: integer-programmes-binary-ilp-and-milp, taught: [b4, b5]}
+  mixed-integer-linear-programme-milp-what-most-people-mean-by-mip: {guide: integer-programmes-binary-ilp-and-milp, taught: [b4, b5, b7, d3]}
+  mixed-integer-quadratic-programme-miqp: {guide: quadratic-programmes-qp-and-miqp, taught: [b9]}
+  piecewise-linear-milp: {guide: minlp-and-cutting-curves-into-pieces, taught: [b11]}
+  convex-minlp: {guide: minlp-and-cutting-curves-into-pieces, taught: [b11]}
+  non-convex-minlp: {guide: minlp-and-cutting-curves-into-pieces, taught: [b11]}
+  two-stage-stochastic-programme: {guide: two-stage-stochastic-programmes, taught: [b13, d7]}
+  expected-value-programme: {guide: two-stage-stochastic-programmes, taught: [b13, c3]}
+  risk-averse-programme-cvar: {guide: risk-cvar-and-chance-constraints, taught: [d7, c3]}
+  chance-constrained-programme: {guide: risk-cvar-and-chance-constraints, taught: [c3]}
+  robust-optimisation: {guide: robust-and-distributionally-robust-optimisation, taught: [c3]}
+  distributionally-robust-optimisation-dro: {guide: robust-and-distributionally-robust-optimisation, closest: [c3]}
+  robust-decision-making-info-gap: {guide: deep-uncertainty-robust-decision-making-and-info-gap, taught: [c11]}
+  decomposition: {guide: when-a-model-won-t-solve-in-time, closest: [b11]}
+  tighten-the-model-and-accept-a-gap: {guide: when-a-model-won-t-solve-in-time, taught: [b6, b7, d5]}
+
+examples:
+  - name: Which coffee plots to shade under a budget (lab D3)
+    answers: [1, 1, 1, 1, 1, 1, 1, 0, 2]
+    model: mixed-integer-linear-programme-milp-what-most-people-mean-by-mip
+  - name: What to do each year on a restoration site whose condition changes by chance (module B14)
+    answers: [1, 1, 1, 0, 0, 1]
+    model: markov-decision-process-stochastic-dynamic-programming
+  - name: The same site when nobody can see whether the seedlings survived (module B15)
+    answers: [1, 1, 1, 0, 0, 2]
+    model: partially-observable-mdp-pomdp
+  - name: A reserve whose site costs lie within known ranges, with no probabilities to trust
+    answers: [1, 1, 1, 1, 0, 1, 0]
+    model: robust-optimisation
+  - name: Tuning a slow fire simulator's three treatment settings
+    answers: [1, 1, 0, 0]
+    model: bayesian-optimisation

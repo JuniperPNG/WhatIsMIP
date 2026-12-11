@@ -1,0 +1,254 @@
+---
+title: "Saying it aloud"
+subtitle: "How to read formulas out loud in English, symbol by symbol, with a button to hear each one."
+---
+
+## Why a page on speaking
+
+Mathematics is taught as writing, and many people learn it in one language and later work in another. The symbols are the same everywhere. The spoken words are not, and nobody teaches them. This page is the missing lesson: for each symbol used in optimisation, the words English speakers actually say.
+
+Press **Hear it** beside any phrase and your browser reads it aloud, using a voice already installed on your computer. Nothing is sent anywhere.
+
+```{=html}
+<p id="mip-say-notice" hidden>This browser has no English voice installed on the computer, so the "Hear it" buttons cannot speak. The written phrases are complete without them.</p>
+```
+
+Three things to know before the tables.
+
+- **There is usually more than one correct way.** Where two forms are common, both are given. Pick one and keep to it.
+- **British and Australian English differ slightly from American.** The main differences are noted where they arise.
+- **In a talk, say the meaning, not the symbols.** "The total cost is at most the budget" is better than reading the formula out. The symbol-by-symbol reading is for when you are at a whiteboard, dictating, or checking a formula with someone.
+
+## Numbers
+
+| Written | Say it | Note |
+|---|---|---|
+| 3.5 | [three point five]{.say} | The decimal mark in English is a point, and it is said "point" |
+| 20.75 | [twenty point seven five]{.say} | Digits after the point are read one at a time, not "seventy-five" |
+| 0.02 | [nought point nought two]{.say} or [zero point zero two]{.say} | "Nought" is British and Australian. "Zero" is understood everywhere |
+| 1,255 | [one thousand two hundred and fifty-five]{.say} | The comma separates thousands. It is never a decimal mark in English |
+| 1/2, 3/4 | [a half]{.say}, [three quarters]{.say} | |
+| 5/8 | [five eighths]{.say} or [five over eight]{.say} | "Over" works for any fraction |
+| 12% | [twelve per cent]{.say} | |
+| $10^6$ | [ten to the six]{.say} or [ten to the power six]{.say} | Also "a million" |
+| $1.3 \times 10^{30}$ | [one point three times ten to the thirty]{.say} | |
+| 1e-4 | [one e minus four]{.say} or [ten to the minus four]{.say} | The way R and solver logs print small numbers |
+
+## Arithmetic
+
+| Written | Say it |
+|---|---|
+| $a + b$ | [a plus b]{.say} |
+| $a - b$ | [a minus b]{.say} |
+| $a \times b$, $ab$ | [a times b]{.say}, or simply [a b]{.say} |
+| $\dfrac{a}{b}$ | [a over b]{.say} or [a divided by b]{.say} |
+| $-a$ | [minus a]{.say} (British, Australian) or [negative a]{.say} (American) |
+| $x^2$ | [x squared]{.say} |
+| $x^3$ | [x cubed]{.say} |
+| $x^n$ | [x to the n]{.say} or [x to the power n]{.say} |
+| $2^n$ | [two to the n]{.say} |
+| $\sqrt{x}$ | [the square root of x]{.say} or [root x]{.say} |
+| $\lvert x \rvert$ | [the absolute value of x]{.say} or [mod x]{.say} |
+| $n!$ | [n factorial]{.say} |
+
+## Comparing
+
+| Written | Say it | Plain words |
+|---|---|---|
+| $a = b$ | [a equals b]{.say} | |
+| $a \ne b$ | [a is not equal to b]{.say} | |
+| $a < b$ | [a is less than b]{.say} | |
+| $a > b$ | [a is greater than b]{.say} | |
+| $a \le b$ | [a is less than or equal to b]{.say} | [a is at most b]{.say} |
+| $a \ge b$ | [a is greater than or equal to b]{.say} | [a is at least b]{.say} |
+| $a \approx b$ | [a is approximately equal to b]{.say} | |
+| $a \propto b$ | [a is proportional to b]{.say} | |
+
+## Brackets
+
+| Written | British and Australian | American |
+|---|---|---|
+| ( ) | [brackets]{.say} or [round brackets]{.say} | [parentheses]{.say} |
+| [ ] | [square brackets]{.say} | [brackets]{.say} |
+| { } | [curly brackets]{.say} or [braces]{.say} | [braces]{.say} |
+| $(a + b)c$ | [open bracket, a plus b, close bracket, times c]{.say}, or more naturally [a plus b, all times c]{.say} | |
+
+## Letters with marks on them
+
+| Written | Say it | Usual meaning |
+|---|---|---|
+| $x_i$ | [x i]{.say} or [x sub i]{.say} | The $i$-th $x$ |
+| $x_{ij}$ | [x i j]{.say} | Entry for $i$ and $j$ |
+| $x_{i+1}$ | [x sub i plus one]{.say} | Say "sub" here, to show the "plus one" is in the subscript |
+| $x^*$ | [x star]{.say} | The best $x$ |
+| $x'$ | [x dash]{.say} (British, Australian) or [x prime]{.say} (American) | Another version of $x$ |
+| $\hat{x}$ | [x hat]{.say} | An estimate of $x$ |
+| $\bar{x}$ | [x bar]{.say} | The mean of $x$ |
+| $\tilde{x}$ | [x tilde]{.say} | Another version of $x$ |
+| $A^{\mathsf{T}}$ | [A transpose]{.say} | $A$ with rows and columns swapped |
+| $A^{-1}$ | [A inverse]{.say} | |
+
+## Greek letters used in this subject
+
+| Letter | Say it | Where you will meet it |
+|---|---|---|
+| $\alpha$ | [alpha]{.say} | A confidence or risk level |
+| $\beta$ | [beta]{.say} | A coefficient in a statistical model |
+| $\gamma$ | [gamma]{.say} | A weight |
+| $\delta$ | [delta]{.say} | A small change, or a discount factor |
+| $\Delta$ | [capital delta]{.say} | "The change in" |
+| $\varepsilon$ | [epsilon]{.say} | A very small number, or a tolerance |
+| $\eta$ | [eta]{.say} | A helper variable |
+| $\theta$ | [theta]{.say} | Unknown parameters |
+| $\lambda$ | [lambda]{.say} | A weight on risk, or a multiplier |
+| $\mu$ | [mu]{.say} | A mean, or a shadow price |
+| $\pi$ | [pi]{.say} | A probability, in this subject |
+| $\rho$ | [rho]{.say} | A correlation, or a risk measure |
+| $\sigma$ | [sigma]{.say} | A standard deviation |
+| $\Sigma$ | [capital sigma]{.say} | The summation sign |
+| $\tau$ | [tau]{.say} | A threshold or a time |
+| $\phi$ | [phi]{.say} | A distance or decay parameter |
+| $\omega$ | [omega]{.say} | A scenario |
+| $\Omega$ | [capital omega]{.say} | The set of all scenarios |
+
+Pronunciation of the letter names varies between people, and all the common versions are understood.
+
+## Sums and products
+
+| Written | Say it |
+|---|---|
+| $\displaystyle\sum_{i=1}^{n} x_i$ | [the sum from i equals one to n of x i]{.say} |
+| $\displaystyle\sum_{i} c_i x_i$ | [the sum over i of c i x i]{.say} |
+| $\displaystyle\sum_{i \in S} x_i$ | [the sum over i in S of x i]{.say} |
+| $\displaystyle\sum_{i}\sum_{j} x_{ij}$ | [the sum over i and j of x i j]{.say} |
+| $\displaystyle\prod_{i=1}^{n} x_i$ | [the product from i equals one to n of x i]{.say} |
+
+## Sets and logic
+
+| Written | Say it |
+|---|---|
+| $\{1, 2, 3\}$ | [the set one, two, three]{.say} |
+| $i \in S$ | [i is in S]{.say} or [i is an element of S]{.say} |
+| $i \notin S$ | [i is not in S]{.say} |
+| $S \subseteq T$ | [S is a subset of T]{.say} |
+| $S \cup T$ | [S union T]{.say} |
+| $S \cap T$ | [S intersection T]{.say} |
+| $\emptyset$ | [the empty set]{.say} |
+| $\lvert S \rvert$ | [the size of S]{.say} or [the cardinality of S]{.say} |
+| $\{x : x \ge 0\}$ | [the set of x such that x is at least zero]{.say} |
+| $\forall\, i$ | [for all i]{.say} or [for every i]{.say} |
+| $\exists\, i$ | [there exists an i]{.say} |
+| $\Rightarrow$ | [implies]{.say} |
+| $\Leftrightarrow$ | [if and only if]{.say} |
+| $x \in \{0, 1\}$ | [x is zero or one]{.say} or [x is binary]{.say} |
+| $x \in [0, 1]$ | [x is between zero and one]{.say} |
+| $x \in \mathbb{R}^n$ | [x is in R n]{.say} |
+| $x \in \mathbb{Z}$ | [x is an integer]{.say} |
+
+## Functions
+
+| Written | Say it |
+|---|---|
+| $f(x)$ | [f of x]{.say} |
+| $f(x, y)$ | [f of x and y]{.say} |
+| $\max(a, b)$ | [the maximum of a and b]{.say} or [max of a and b]{.say} |
+| $\min(a, b)$ | [the minimum of a and b]{.say} |
+| $\log x$ | [log x]{.say} |
+| $\log_2 n$ | [log base two of n]{.say} |
+| $e^x$ | [e to the x]{.say} |
+| $\lfloor x \rfloor$ | [the floor of x]{.say}, meaning $x$ rounded down |
+| $\lceil x \rceil$ | [the ceiling of x]{.say}, meaning $x$ rounded up |
+
+## Vectors and matrices
+
+| Written | Say it |
+|---|---|
+| $A$ is $m \times n$ | [A is an m by n matrix]{.say} |
+| $a_{ij}$ | [a i j]{.say} |
+| $Ax$ | [A x]{.say} or [A times x]{.say} |
+| $c^{\mathsf{T}} x$ | [c transpose x]{.say} |
+| $c \cdot x$ | [c dot x]{.say} |
+| $Ax \le b$ | [A x is less than or equal to b]{.say} |
+| $x \ge 0$ | [x is non-negative]{.say} |
+
+## Optimisation phrases
+
+| Written | Say it |
+|---|---|
+| $\max$, $\min$ | [maximise]{.say}, [minimise]{.say} |
+| s.t. | [subject to]{.say} |
+| $x^*$ | [x star]{.say}, or [the optimal x]{.say} |
+| $z^*$ | [z star]{.say}, or [the optimal value]{.say} |
+| $\arg\max_x f(x)$ | [arg max over x of f of x]{.say} |
+| LP, IP, MIP | [L P]{.say}, [I P]{.say}, [mip]{.say} (one word, rhyming with "tip") or [M I P]{.say} |
+| MILP | [mil-p]{.say} or [M I L P]{.say} |
+| big-M | [big M]{.say} |
+| CVaR | [see-var]{.say} |
+| $\mathbb{E}[X]$ | [the expectation of X]{.say} or [E of X]{.say} |
+| $P(A)$ | [the probability of A]{.say} |
+| $P(A \mid B)$ | [the probability of A given B]{.say} |
+
+## Three models read aloud
+
+**The site model of [module B1](../02_theory/b01-anatomy.qmd).**
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{i=1}^{12} b_i\, x_i \\
+\text{subject to}\quad & \displaystyle\sum_{i=1}^{12} c_i\, x_i \le B \\
+                       & \displaystyle\sum_{i \in R} x_i \ge 1 \\
+                       & x_i \in \{0, 1\} \qquad \text{for } i = 1, \dots, 12
+\end{aligned}
+$$
+
+::: {.aloud}
+**Symbol by symbol.** [Maximise the sum from i equals one to twelve of b i x i, subject to: the sum from i equals one to twelve of c i x i is less than or equal to capital B; the sum over i in R of x i is greater than or equal to one; and x i is zero or one, for i from one to twelve.]{.say}
+
+**As you would say it in a talk.** [We choose which of twelve sites to buy so that total benefit is as large as possible. The total price must be within the budget, and at least one riverside site must be bought.]{.say}
+:::
+
+**A linear programme in matrix form.**
+
+$$
+\text{maximise } c^{\mathsf{T}} x \quad \text{subject to} \quad A x \le b, \quad x \ge 0
+$$
+
+::: {.aloud}
+**Symbol by symbol.** [Maximise c transpose x, subject to A x less than or equal to b, and x greater than or equal to zero.]{.say}
+
+**In a talk.** [We maximise total benefit, subject to every resource limit, and nothing can be negative.]{.say}
+:::
+
+**The gap from [module B5](../02_theory/b05-branch-and-bound.qmd).**
+
+$$
+\text{gap} = \frac{\text{ceiling} - \text{best plan found}}{\text{best plan found}}
+$$
+
+::: {.aloud}
+**Symbol by symbol.** [The gap equals the ceiling minus the best plan found, all over the best plan found.]{.say} The words "all over" tell the listener that the whole of the top is divided.
+:::
+
+## If you learnt mathematics in another language
+
+A few things catch nearly everyone.
+
+- **The decimal mark.** Many languages write three and a half as "3,5". English writes "3.5" and says "three point five". A comma in an English number separates thousands: "1,255" is one thousand two hundred and fifty-five.
+- **Billion.** In modern English a billion is a thousand million, $10^9$.
+- **Subscripts are usually not announced.** $x_i$ is most often just "x i". Add "sub" only when it would otherwise be unclear.
+- **"Times" and "by".** Multiplication is "times": "three times four". "By" is for sizes: "a four by two matrix".
+- **Naming the operation, not the symbol.** English speakers say "the sum of" and "the product of", not the name of the Greek letter.
+- **It is fine to ask.** Asking "how do you read this?" at a whiteboard is completely normal. Native speakers disagree with each other about several of the rows above.
+
+## Recommended reading and training
+
+**Publications**
+
+- Chang (1983), [*Handbook for Spoken Mathematics (Larry's Speakeasy)*](https://www.osti.gov/biblio/5792874). A technical report from Lawrence Livermore National Laboratory that sets out standard spoken forms for written mathematics. Old and thorough. The record at the US Office of Scientific and Technical Information has no digital copy, so you may need a library to read it.
+- Scheinerman (2011), [*Mathematical Notation: A Guide for Engineers and Scientists*](https://www.ams.jhu.edu/ers/books/mathematical-notation/). A compact dictionary of what each symbol means.
+
+**Training material**
+
+- Recorded lectures are the best listening practice, for example the lecture videos of [MIT OpenCourseWare 18.06SC, *Linear Algebra*](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/), taught by Gilbert Strang.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

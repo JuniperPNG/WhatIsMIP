@@ -1,0 +1,845 @@
+---
+title: "Three decision loops"
+subtitle: "A farm turning sun coffee into shade agroforestry learns, one planting at a time, whether its trees take. Should it re-plan each year with a MIP, solve the whole sequence exactly, or let a learner find a policy by trial? And what can each of them guarantee?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+source("90_support/R/loops.R")
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+read_sim <- function(f) jsonlite::fromJSON(file.path("90_support", "data", "sim", f))
+roll <- read_sim("d10_rolling.json")
+pom  <- read_sim("d10_pomdp.json")
+ql   <- read_sim("d10_qlearning.json")
+cmp  <- read_sim("d10_compare.json")
+scn  <- read_sim("d10_scenario.json")
+lag  <- read_sim("d10_lag.json")
+frs  <- read_sim("d10_forest.json")
+cards <- read_sim("d10_cards.json")
+usd  <- function(x) paste0("$", format(round(1000 * abs(x)), big.mark = ",", scientific = FALSE, trim = TRUE))
+pc   <- function(x) paste0(round(100 * x), " per cent")
+sci  <- function(x) { e <- floor(log10(x)); paste0(signif(x / 10^e, 2), " × 10^", e, "^") }
+show_plots <- function(p) if (length(p)) paste(p, collapse = " and ") else "none"
+sm <- cmp$summary
+sm$label[sm$policy == "plan_once"] <- "Plan once and follow it"
+val <- function(truth, policy, what = "exact") sm[sm$truth == truth & sm$policy == policy, what]
+```
+
+## What this lab is for
+
+[Module C4](../03_practice/c04-reoptimising.qmd) described three ways to decide again as evidence arrives. This lab runs all three on one farm, so that they can be compared like for like. The theory behind them is taught from the beginning in modules [B14](../02_theory/b14-markov-decision-processes.qmd) (Markov decision processes), [B15](../02_theory/b15-pomdps.qmd) (POMDPs) and [B16](../02_theory/b16-reinforcement-learning.qmd) (reinforcement learning).
+
+1. **A rolling horizon with updated coefficients.** Each year, estimate the uncertain number from the farm's own record, solve a MIP for the years left as if that estimate were certain, carry out this year's part, and repeat. It scales well and keeps a MIP inside.
+2. **A Markov decision process, or a partially observable one.** List every situation the farm could be in and work out the best action in each, exactly. Learning is built in, but only small problems can be solved.
+3. **Reinforcement learning.** Let a learner play a simulator of the farm many times and keep what earns the most. It scales, but it proves nothing.
+
+The farm is turning sun coffee into shade [agroforestry]{.g k="agroforestry"}, and the number nobody knows is how often newly planted shade trees establish. Lab [D8](d08-rolling.qmd) re-planned lab D3's landscape when the damage done by the borer was uncertain. Here the uncertainty is about the transition itself: whether what is planted takes.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Farm</strong><span>Six plots, one unknown rate</span></li>
+  <li><strong>2. Re-plan</strong><span>A MIP each year</span></li>
+  <li><strong>3. Solve exactly</strong><span>Every situation, in advance</span></li>
+  <li><strong>4. Learn</strong><span>Q-learning on a simulator</span></li>
+  <li><strong>5. Compare</strong><span>The same 2,000 futures</span></li>
+</ol>
+```
+
+**Before you start.** You need the course files `90_support/R/course_helpers.R`, `90_support/R/coffee.R` and `90_support/R/loops.R`, and the `highs` package. Every chunk on this page ran when it was built, with `r version_of("highs")`. The slower results come from eight scripts, run from the course folder: `90_support/R/simulations/d10_rolling.R` (about a minute and a half), `d10_pomdp.R` (two to three minutes), `d10_qlearning.R` (about nine minutes), `d10_compare.R` (about eight minutes), `d10_scenario.R` (about 17 minutes), `d10_lag.R` (about four minutes), `d10_forest.R` (under half a minute) and `d10_cards.R` (under a minute). Run `d10_compare.R` and `d10_cards.R` after the Q-learning script: both read the learner it stored. The page checks every number it quotes against what they stored.
+
+## The three loops in the field
+
+**Re-planning with a MIP inside.** In 23 studies of operational forest-harvest planning, reviewed by [Jaffray, Coupland and Paradis (2026)](https://doi.org/10.1080/14942119.2026.2662184), mixed integer programming and GIS were the most common tools; the models were often hard-coded to one site, and rarely open source. [Model predictive control]{.g k="mpc"}, the control-engineering name for a rolling horizon, has its own review in precision agriculture ([Bwambale and colleagues 2025](https://doi.org/10.1016/j.atech.2024.100716)). In conservation, [Salgado-Rojas, Hermoso and Álvarez-Miranda (2025)](https://doi.org/10.1111/2041-210x.70092) schedule where and when to act against a spreading threat in one MIP over several periods.
+
+**Solving the sequence exactly.** [Holdorf and colleagues (2026)](https://doi.org/10.1111/rec.70261) used [value iteration]{.g k="value-iteration"} to decide, year by year over 25 years, how much mangrove restoration to fund, with returns from a carbon market and the risk of cyclones. Investing adaptively beat investing everything up front: a profitability index of 1.21 against 1.03, and a net present value of zero or more in 77 per cent of cases against 47. On farms, [Cho and colleagues (2026)](https://doi.org/10.1002/ajae.70095) wrote fertiliser decisions, with soil phosphorus known only through costly tests, as a [partially observable Markov decision process]{.g k="pomdp"} built from a decade of corn trials in North Carolina. Testing was worth most when soil phosphorus was low; when it was high, testing did not lower the best rate of fertiliser. [Waring and colleagues (2024)](https://doi.org/10.1111/2041-210x.14374) used the same kind of model to decide when to monitor an invasive ant and when to control it. For the method itself, [Chadès and colleagues (2021)](https://doi.org/10.1111/2041-210X.13692) wrote a primer for ecologists (older) that covers systems whose state is imperfectly detected and systems whose dynamics are unknown, which is this farm's case. [Williams and Brown (2023)](https://doi.org/10.1002/ece3.10052) (older) set four conservation problems in one Markov framework. And [Rubenstein and colleagues (2026)](https://doi.org/10.1111/cobi.70393) give a reason to bother: when the best action depends on when it is taken, models that allowed for change through time raised the conservation value of land acquisition, and more so the more the system changed.
+
+**Learning by trial.** [Montealegre-Mora and colleagues (2025)](https://doi.org/10.1111/faf.70013) used [reinforcement learning]{.g k="reinforcement-learning"} and Bayesian optimisation to design harvest rules for walleye fisheries in Alberta, whose populations are only partly observed and recruit in bursts. Optimising the rules gave considerable gains, yet many simple rules found decades ago by [dynamic programming]{.g k="dynamic-programming"} did as well as the far more complicated learned ones. [Lapeyrolerie and colleagues (2022)](https://doi.org/10.1111/2041-210x.13954) and [Chapman and colleagues (2023)](https://doi.org/10.1098/rstb.2022.0195) set out the promise and the costs (module C4). In crop management, [Balderas and colleagues (2025)](https://doi.org/10.1016/j.atech.2025.100853) compared two deep reinforcement-learning methods, run with default settings and no tuning, against fixed schedules in a maize crop simulator over 1,000 simulated seasons. Each method beat the other on some tasks; when fertiliser and water were managed together, a fixed schedule modelled on the original 1982 field trial had the highest average reward, 692 (standard deviation 273) against 595 and 257 for the two learners ([preprint](https://arxiv.org/abs/2411.04106v1), Table 1).
+
+## Step 1. The farm
+
+The farm is the top-left corner of lab D3's landscape: six coffee plots, three across and two up, with their value, their borer damage, their cost of shade trees, and module C1's rule for how far shade protects the coffee around it. Only the farm's own plots shelter one another; the neighbours' coffee is someone else's.
+
+- **One action:** plant shade trees on a coffee plot. A crew plants at most two plots a year, in years 1 to 4. Each planting costs the plot's price, whether or not it takes.
+- **One unknown:** the farm's establishment rate, $p$, the chance that a planting establishes. Whether it did is seen at the end of the year it was planted. A plot whose trees failed stays sun coffee and can be planted again.
+- **A borrowed belief:** in another region, 3 of 5 plantings established. That record is the starting belief, a [beta-binomial]{.g k="beta-binomial"} count of 3 and 2: a best guess of 0.6, held loosely.
+- **A lag:** shade trees act from the third year after they establish, both in sheltering the borer's enemies and in taking their tenth of the coffee's value.
+- **The goal:** the most income over twelve years, after planting costs, counted as the gain over staying in sun coffee.
+
+```{r}
+problem <- loops_problem()
+farm <- problem$farm
+farm$gain_alone <- problem$gain[1 + bitwShiftL(1L, 0:(problem$n - 1))]   # yearly gain of shading one plot
+farm[, c("id", "col", "row", "value", "damage", "cost_shade", "gain_alone")]
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 6.4
+#| fig-height: 3.4
+#| fig-cap: "The six plots of the farm. Each tile gives what shading that plot alone would add to the farm's income each year, once its trees act, and what planting it costs. Shading several plots adds less than the sum, because the protection of a plot is capped."
+#| fig-alt: "A grid of six tiles, three across and two up. Plots 2 and 5, in the middle column, would each add about 318 dollars a year if shaded alone and cost 1,500 dollars to plant. Plot 3 adds 243 dollars and costs 800; plot 6 adds 303 and costs 1,300. Plots 1 and 4, in the left column, add only 80 and 27 dollars a year and cost 1,600 and 900."
+ggplot(farm, aes(col, row)) +
+  geom_tile(aes(fill = gain_alone), colour = course_cols$surface, linewidth = 1.5) +
+  geom_text(aes(label = sprintf("Plot %d\n+$%d a year\ncosts $%s", id, round(1000 * gain_alone),
+                                format(round(1000 * cost_shade), big.mark = ",", trim = TRUE))),
+            colour = course_cols$ink, size = 3.5, lineheight = 0.95) +
+  scale_fill_gradientn(colours = course_seq[1:4], name = "Yearly gain of shading the plot alone ($1,000)") +
+  scale_x_continuous(breaks = 1:3) + scale_y_continuous(breaks = 1:2) +
+  coord_equal() +
+  labs(x = "Column", y = "Row") +
+  theme(panel.grid = element_blank(), legend.title = element_text(size = 10))
+```
+
+Six plots make $2^6 = 64$ possible sets of shaded plots, and lab D3's plain scorer gives the yearly gain of every one of them: `problem$gain`. Because the shaded set only grows, each income year shows the set as it was at the end of one earlier year, so the whole twelve years add up as
+
+$$
+G \;=\; \sum_{k=1}^{4} w_k\, g(E_k) \;-\; \sum_{t=1}^{4} c(A_t), \qquad w = (`r paste(problem$w, collapse = ", ")`)
+$$
+
+::: {.aloud}
+**Say it aloud.** [G equals the sum, for k from 1 to 4, of w k times g of E k, minus the sum, for t from 1 to 4, of c of A t.]{.say} $E_k$ is the set of plots whose trees have established by the end of year $k$, and $g(E_k)$ is its yearly gain over sun coffee. $w_k$ counts the income years that show that set: trees that establish in year $k$ act from year $k + 3$, so the set at the end of years 1, 2 and 3 shows in one year each, and the set at the end of year 4 shows in the last six. $A_t$ is what was planted in year $t$, and $c(A_t)$ its cost, paid whether or not it took. Everything is in $1,000.
+:::
+
+```{r}
+#| include: false
+stopifnot(problem$n == 6, identical(problem$w, c(1, 1, 1, 6)), roll$checks$weight_gap < 1e-9,
+          abs(farm$gain_alone[2] - 0.318) < 0.001, abs(farm$gain_alone[4] - 0.027) < 0.001)
+```
+
+A wrong count of years would shift every result, so `d10_rolling.R` adds up 50 random programmes the long way, year by year with lab D3's scorer, and compares them with the weights: the largest difference is `r signif(roll$checks$weight_gap, 2)`.
+
+## Step 2. Loop 1: re-plan each year with a MIP
+
+### The estimate
+
+At the start of each year the loop needs one number for the establishment rate. The farm's own record so far is $s$ plantings established out of $s + f$, where $f$ counts the failures. Added to the borrowed record of $a = 3$ established and $b = 2$ failed, it gives the estimate
+
+$$
+\hat p \;=\; \frac{a + s}{a + b + s + f} \;=\; \frac{a + b}{a + b + n}\cdot\frac{a}{a + b} \;+\; \frac{n}{a + b + n}\cdot\frac{s}{n}, \qquad n = s + f
+$$
+
+::: {.aloud}
+**Say it aloud.** [p hat equals a plus s, over a plus b plus s plus f. That equals a plus b over a plus b plus n, times a over a plus b, plus n over a plus b plus n, times s over n.]{.say} The estimate is an average of the borrowed figure, $a / (a + b) = 0.6$, and the farm's own rate, $s / n$, weighted by how many plantings stand behind each. With no record it is the borrowed figure; after two successes in two it is 5 of 7, about 0.71, not 1. This is [shrinkage]{.g k="shrinkage"}, the correction of [module C6](../03_practice/c06-benefit-numbers.qmd) for the [optimiser's curse]{.g k="optimizers-curse"}, and it is also the mean of the [posterior]{.g k="prior"} belief.
+:::
+
+### The plan
+
+With $\hat p$ in hand, the loop solves a MIP for the years left, as if the rate were exactly $\hat p$. It is lab D3's model spread over years: $x_{q\tau}$ is 1 if plot $q$ is planted in year $\tau$, and a plot planted counts as $\hat p$ of a shaded plot from the end of that year:
+
+$$
+h_{qk} \;=\; \begin{cases} 1 & \text{if } q \text{ is already shaded} \\[2pt] \hat p \displaystyle\sum_{\tau \le k} x_{q\tau} & \text{otherwise} \end{cases}
+\qquad\qquad
+s_{pk} \;\le\; \tfrac{1}{2} \sum_{q} K_{pq}\, h_{qk}, \qquad s_{pk} \le 0.5
+$$
+
+::: {.aloud}
+**Say it aloud.** [h q k equals 1 if q is already shaded, and otherwise p hat times the sum over tau up to k of x q tau. s p k is at most one half of the sum over q of K p q times h q k, and at most 0.5.]{.say} $h_{qk}$ is the shade on plot $q$ in the set of the end of year $k$; $s_{pk}$ is the share of plot $p$'s borer loss removed, which lab D3 caps at a half; $K_{pq}$ is module C1's [kernel]{.g k="kernel"}. The objective adds up, with the weights $w_k$, the borer loss removed minus shade's toll, and takes away the cost of every planting.
+:::
+
+`ce_mip()` in `90_support/R/loops.R` builds and solves it with [HiGHS](https://highs.dev/). In year 1, with the borrowed 0.6:
+
+```{r}
+plan1 <- ce_mip(farm, established = rep(FALSE, 6), t = 1, T = 4, crew = 2, w = problem$w, phat = 0.6)
+plan1$schedule        # plots to plant in years 1, 2, 3 and 4
+plan1$promise         # what the plan promises over the years left ($1,000)
+```
+
+```{r}
+#| include: false
+stopifnot(identical(as.integer(plan1$schedule[[1]]), c(2L, 5L)), identical(as.integer(plan1$schedule[[2]]), c(3L, 6L)),
+          abs(plan1$promise - roll$by_rate$mip_promise[roll$by_rate$rate == 0.6]) < 1e-9,
+          abs(roll$checks$sure_exact - roll$checks$sure_mip) < 1e-9)
+```
+
+Plant plots `r show_plots(plan1$schedule[[1]])` in year 1, and `r show_plots(plan1$schedule[[2]])` in year 2. As in lab D3, check the model before trusting it: when every planting is certain to establish, the MIP and the exact method of step 3 must agree, and they do, at `r usd(roll$checks$sure_mip)` both.
+
+### One future, year by year
+
+Now the part the model cannot see. In the future that `d10_rolling.R` follows, the farm's true rate is `r round(roll$example$rate, 3)`, close to the borrowed figure. Each year the loop re-estimates, re-plans, and plants only this year's part:
+
+```{r}
+#| echo: false
+ex <- roll$example$years
+knitr::kable(data.frame(Year = ex$year, Record = ex$record, Estimate = round(ex$estimate, 2),
+                        "Plan for the years left" = ex$plan, Planted = ex$planted, Established = ex$established,
+                        check.names = FALSE), align = "lllllll")
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(ex) == 4, ex$planted[1] == "2+5", ex$established[1] == "2+5", ex$planted[2] == "3+6", ex$established[2] == "-",
+          ex$planted[3] == "3", ex$established[3] == "3", ex$planted[4] == "-", abs(roll$example$gain - 1.521) < 0.001)
+```
+
+Plots 2 and 5 take, so the estimate rises to `r round(ex$estimate[2], 2)` and the loop plants 3 and 6. Both fail: the estimate falls to `r round(ex$estimate[3], 2)`, and the new plan replants plot 3 only, which takes. In year 4, with 3 of 5 behind it, no further planting pays in the six years left. Over the twelve years this future earns `r usd(roll$example$gain)` more than sun coffee. Two details make the loop honest, as in lab D8: only this year's part of each plan is carried out, and what has established is passed back in, so no later plan can undo it.
+
+### What the loop is worth, exactly
+
+One future is one draw of luck. Because this farm is small, the loop's *expected* gain can be computed exactly: every run of establishments the farm could have is weighed by its chance under the borrowed belief, working back from year 4. `policy_value()` does this; the loop is solved once in each of the `r roll$states` situations the farm could be in.
+
+```{r}
+rolling <- rolling_policy(problem, "shrunk")
+raw     <- rolling_policy(problem, "raw")         # the farm's own rate, with no pull towards 0.6
+c(shrunk = policy_value(problem, rolling), raw = policy_value(problem, raw))
+```
+
+```{r}
+#| include: false
+v_roll <- policy_value(problem, rolling); v_raw <- policy_value(problem, raw)
+stopifnot(abs(v_roll - roll$values$rolling_shrunk) < 1e-9, abs(v_raw - roll$values$rolling_raw) < 1e-9, v_roll > v_raw)
+ay <- roll$after_year1
+```
+
+Pulling the estimate towards the borrowed figure is worth `r usd(v_roll - v_raw)` here. The raw rate over-reacts to a handful of plantings, and the table shows how a raw estimate also misleads about the future. After year 1, the plan for years 2 to 4 *promises* a value; the exact value is what the loop then *delivers*, on average, given the record:
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(Record = ay$record, Estimate = ifelse(ay$estimate_kind == "shrunk", "shrunk", "raw"),
+                        Rate = round(ay$estimate, 2), Promised = round(ay$promise, 2), Delivered = round(ay$delivered, 2)),
+             align = "lllrr")
+```
+
+```{r}
+#| include: false
+lucky_raw <- ay[ay$record == "2 of 2" & ay$estimate_kind == "raw", ]
+lucky_shr <- ay[ay$record == "2 of 2" & ay$estimate_kind == "shrunk", ]
+stopifnot(lucky_raw$promise - lucky_raw$delivered > 1, abs(lucky_shr$promise - lucky_shr$delivered) < 0.2)
+# the same comparison averaged over everything year 1 can bring, both one-success patterns included
+sol_s <- backward_induction(problem, believed_rate(3, 2), choose = rolling)
+sol_r <- backward_induction(problem, believed_rate(3, 2), choose = raw)
+y1 <- problem$acts[[rolling(1, 0L, 0)]]
+pr1 <- believed_rate(3, 2)(0, 0, y1)
+over_promise <- function(est, sol) sum(pr1 * vapply(seq_along(y1$outcomes), function(o) {
+  E <- y1$outcomes[o]; f <- y1$k - y1$j[o]
+  pl <- ce_mip(farm, seq_len(6) %in% plots_of(E, 6), 2, 4, 2, problem$w, rate_estimate(y1$j[o], f, c(a = 3, b = 2), est))
+  pl$promise - sol$V[2, E + 1, f + 1]
+}, numeric(1)))
+curse_raw <- over_promise("raw", sol_r); curse_shr <- over_promise("shrunk", sol_s)
+stopifnot(abs(sum(pr1) - 1) < 1e-12, curse_raw > 0.2, abs(curse_shr) < 0.15)
+```
+
+After two successes in two, the raw rate of 1 promises `r usd(lucky_raw$promise)` for the years left, and the loop delivers `r usd(lucky_raw$delivered)` on average: the promise is `r usd(lucky_raw$promise - lucky_raw$delivered)` too high. The shrunk estimate promises `r usd(lucky_shr$promise)`, close to what follows. Averaged over everything year 1 can bring, each outcome weighted by its chance, the raw rate's plans promise `r usd(curse_raw)` more than the loop then delivers, while the shrunk estimate's promises are `r usd(abs(curse_shr))` `r if (curse_shr < 0) "too low" else "too high"`. This is the optimiser's curse of module C6 inside a loop: plans chosen right after a lucky run promise too much, and shrinking the estimate keeps the promises honest.
+
+### What it leaves out, first: learning that could be bought
+
+Suppose the farm could plant a trial before the programme starts: `r roll$trial$size` small test patches, each establishing with the same rate $p$, for `r usd(roll$trial$cost)`. Their result would update the belief before any plot is planted. The MIP has no way to see the point: in its model the rate is already known, so the trial is a cost with nothing to show for it. Something has to add the [value of information]{.g k="voi"}. The simplest way keeps the MIP: solve it once for every result the trial could give, weight each by its chance, and compare with the plan without the trial. That is the [expected value of sample information]{.g k="evsi"} of module C5, at the price of `r roll$trial$size + 1` extra solves.
+
+```{r}
+#| include: false
+stopifnot(roll$trial$evsi_promise > roll$trial$cost, abs(roll$trial$evsi_promise - roll$trial$evsi_exact) < 0.01,
+          roll$trial$value_with_trial > v_roll + 0.25)
+```
+
+By the MIP's own promises the trial is worth `r usd(roll$trial$evsi_promise)` to this loop; computed exactly, `r usd(roll$trial$evsi_exact)`. Both beat its cost, so the loop buys it, and its expected gain rises from `r usd(v_roll)` to `r usd(roll$trial$value_with_trial)`. A rolling horizon does not value learning by itself. Asked the right question, by re-solving for each possible result, it can.
+
+### What it leaves out, second: failures
+
+The exact method of step 3 finds the best possible policy for this farm and this belief: `r usd(roll$values$best)`. The loop falls `r usd(roll$values$best - v_roll)` short. Is that because it ignores the value of learning? A third loop answers: re-plan each year with the same estimate, but with the exact farm model in place of the MIP (`ce_exact_policy()`), in which each planting establishes or fails. It reaches `r usd(roll$values$exact_model)`, the best value exactly. So here, planning as if today's estimate were the truth costs nothing; the shortfall comes from the MIP's picture of a planting as a sure fraction of a shaded plot. That picture cannot see that a failed planting can be replanted, or that cheap plots are cheaper to retry. The two loops choose differently in `r roll$differ_model` of the `r roll$states` situations, starting with the first:
+
+```{r}
+#| echo: false
+br <- roll$by_rate
+knitr::kable(data.frame(Rate = br$rate, "MIP, year 1" = br$mip_year1, "MIP promises" = round(br$mip_promise, 2),
+                        "Exact, year 1" = br$exact_year1, "Exact value" = round(br$exact_value, 2), check.names = FALSE),
+             align = "lllll")
+```
+
+```{r}
+#| include: false
+stopifnot(roll$differ_model == 19, identical(as.integer(roll$first_mip), c(2L, 5L)), identical(as.integer(roll$first_exact), c(3L, 6L)),
+          abs(roll$values$exact_model - roll$values$best) < 1e-9)
+```
+
+At a rate of 0.6 the MIP opens with plots 2 and 5, the two that add most; the exact model opens with 3 and 6, the cheapest pair, and keeps 2 and 5 for when the record is better. At 0.7 and above, where failures are rarer, the two agree. This is the gap between planning with the average and planning with what can happen, the [value of the stochastic solution]{.g k="vss"} of [module B13](../02_theory/b13-stochastic-programming.qmd), and B13's scenarios, which keep a MIP, are the natural next thing to try. The next section tries them.
+
+### Giving the MIP scenarios
+
+Module B13's answer to planning with an average is to plan with scenarios. `scenario_mip()` in `90_support/R/loops.R` does this for the year in hand. Its first stage is this year's planting, $x_i$ for each free plot. Its scenarios are every pattern of which free plots would establish if planted this year, $2^6 = 64$ of them at the start, each weighted by its exact chance under the belief. In each scenario a second stage plans the later years, and it may replant a plot whose trees failed this year. Later plantings still count as today's estimate of a shaded plot, so the model sees this year's failures but does not plan to learn.
+
+$$
+\max_{x,\,y}\; -\sum_i c_i\, x_i \;+\; \sum_{s} \pi_s \Big[\, \sum_{k \ge t} w_k\, G_k\big(e_s \odot x,\; y_s\big) \;-\; \sum_{i}\sum_{\tau > t} c_i\, y_{s i \tau} \Big],
+\qquad \pi_s = \frac{B\big(a' + |e_s|,\; b' + m - |e_s|\big)}{B(a',\, b')}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise over x and y: minus the sum over i of c i x i, plus the sum over s of pi s times, the sum over k from t of w k G k of e s times x and y s, minus the sum over i and over tau after t of c i y s i tau. pi s equals B of a prime plus the size of e s and b prime plus m minus the size of e s, over B of a prime and b prime.]{.say} $e_s$ is scenario $s$: a 1 for each free plot that would establish if planted this year. $e_s \odot x$ is what has established by the end of the year in that scenario, the plots both planted and lucky. $y_{si\tau}$ is a later planting of plot $i$ in year $\tau$, chosen separately in each scenario. $G_k$ is the farm's gain, with the cap, from what is shaded at the end of year $k$. $a'$ and $b'$ are today's counts, $a + s$ and $b + f$, and $m$ is the number of free plots. The weights $\pi_s$ are the beta-binomial chances of each pattern, which add up to 1.
+:::
+
+```{r}
+#| include: false
+stopifnot(abs(scn$check$scenario - scn$check$exact) < 1e-9, identical(as.integer(scn$first$plant), c(3L, 6L)),
+          abs(scn$value$borrowed - scn$value$best) < 1e-9, scn$value$differ == 1, abs(scn$value$best - v_roll - 0.1312) < 0.0005,
+          all(scn$landscape$runs$status != "Optimal"), all(scn$landscape$runs$gap < 0.01), scn$landscape$ce_seconds < 10)
+scn_ms <- 1000 * scn$value$solver_seconds / scn$value$solves
+lr <- scn$landscape$runs
+```
+
+It passes the same check as the plain MIP: when planting always works, it equals the exact optimum, `r usd(scn$check$scenario)`. With the borrowed belief it opens with plots 3 and 6, as the exact policy does. Rolled forward and scored exactly, it expects `r usd(scn$value$borrowed)`, the best value, against the plain MIP's `r usd(v_roll)`. It chooses differently from the exact policy in `r scn$value$differ` of the `r roll$states` situations, and that difference costs nothing. So the explanation holds: on this farm the plain MIP's shortfall came entirely from its picture of a planting, not from ignoring what the future would teach. In year 1 the model has `r format(scn$first$variables, big.mark = ",")` variables and `r format(scn$first$constraints, big.mark = ",")` constraints, and HiGHS solved it in `r round(scn$first$seconds, 1)` seconds; over all `r scn$value$solves` situations a solve took `r round(scn_ms)` milliseconds on average.
+
+The price is size. On lab D3's landscape the patterns cannot be listed ($2^{55}$ of them), so they must be drawn at random, the [sample average approximation]{.g k="sample-average-approximation"}. With `r lr$scenarios[1]` and `r lr$scenarios[2]` drawn scenarios the year-1 model had `r format(lr$variables[1], big.mark = ",")` and `r format(lr$variables[2], big.mark = ",")` variables, and neither was proved best within five minutes: the solver's remaining gaps were `r round(100 * lr$gap[1], 2)` and `r round(100 * lr$gap[2], 2)` per cent. The plain MIP solves that year in `r round(scn$landscape$ce_seconds, 1)` seconds. A better picture of the farm costs a much larger model.
+
+### It scales
+
+The plain rolling MIP runs unchanged on the whole of lab D3's landscape: `r roll$landscape$plots` coffee plots, a crew of `r roll$landscape$crew` plots a year, and the same borrowed belief. Each yearly MIP has `r roll$landscape$variables` variables and `r roll$landscape$constraints` constraints; over `r roll$landscape$runs` futures the median solve took `r round(roll$landscape$solve_median, 2)` seconds and the longest `r round(roll$landscape$solve_max, 1)`. No exact answer exists to judge it against, which is the subject of the next step.
+
+## Step 3. Loop 2: solve every situation exactly
+
+### When the rate is known: a Markov decision process
+
+Suppose the rate $p$ were known. The situation at the start of year $t$ is then just the set $E$ of plots already shaded, and the farm is a [Markov decision process]{.g k="mdp"}: the next situation depends only on this one and on what is planted. Its best value obeys the [Bellman equation]{.g k="bellman-equation"}:
+
+$$
+V_t(E) \;=\; \max_{A} \Big\{ -c(A) \;+\; \sum_{S \subseteq A} P(S \mid A)\, \big[\, w_t\, g(E \cup S) \;+\; V_{t+1}(E \cup S) \,\big] \Big\},
+\qquad P(S \mid A) = p^{|S|}(1 - p)^{|A| - |S|}
+$$
+
+::: {.aloud}
+**Say it aloud.** [V t of E equals the maximum over A of: minus c of A, plus the sum over S, a subset of A, of P of S given A, times w t g of E union S, plus V t plus one of E union S. P of S given A equals p to the power of the size of S, times one minus p to the power of the size of A minus the size of S.]{.say} $A$ is what is planted this year, at most two plots not yet shaded; $S$ is the part of it that establishes; $|S|$ is how many plots that is. The value of a situation is the best, over this year's choices, of what the choice costs now plus the average of what follows. $V_5 = 0$: nothing is decided after year 4.
+:::
+
+Working back from year 4 to year 1 and applying the equation to every set is [value iteration]{.g k="value-iteration"} over a fixed number of years, also called backward induction. `solve_mdp()` does it for any rate:
+
+```{r}
+known_06 <- solve_mdp(problem, 0.6)
+known_06$value                                     # best expected gain if the rate were known to be 0.6
+problem$acts[[known_06$policy[1, 1, 1]]]$plots     # what to plant in year 1
+```
+
+```{r}
+#| include: false
+stopifnot(abs(known_06$value - pom$known$value[abs(pom$known$rate - 0.6) < 1e-9]) < 1e-9,
+          identical(as.integer(problem$acts[[known_06$policy[1, 1, 1]]]$plots), c(3L, 6L)), abs(pom$flip - 0.37) < 1e-9)
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 4.6
+#| fig-cap: "Top: the best expected gain over twelve years if the establishment rate were known, for every rate. Below 0.37 no planting pays and the best plan is to stay in sun coffee. Bottom: the borrowed belief about the rate (3 established of 5), and the stress test used later, in which the truth is less favourable (2 of 5)."
+#| fig-alt: "Two panels sharing a horizontal axis, the establishment rate from 0 to 1. The top panel shows a line that is flat at zero up to a rate of 0.37, then rises, slowly at first and then steeply, to about 5,000 dollars at a rate of 1. A dashed vertical line marks 0.37. The bottom panel shows the borrowed belief as a shaded curve peaking near 0.67, and the stress belief as a dashed curve peaking near 0.33."
+kn <- pom$known
+top <- ggplot(kn, aes(rate, value)) +
+  geom_line(colour = course_cols$goal, linewidth = 1) +
+  geom_vline(xintercept = pom$flip, linetype = "dashed", colour = course_cols$muted) +
+  annotate("text", x = pom$flip - 0.02, y = 3.5, label = sprintf("below %.2f,\nplant nothing", pom$flip),
+           hjust = 1, size = 3.4, colour = course_cols$ink2) +
+  labs(x = NULL, y = "Best gain ($1,000)", title = "If the rate were known")
+dens <- data.frame(rate = seq(0, 1, by = 0.005))
+dens$borrowed <- dbeta(dens$rate, 3, 2); dens$stress <- dbeta(dens$rate, 2, 3)
+bottom <- ggplot(dens, aes(rate)) +
+  geom_area(aes(y = borrowed), fill = course_cols$region, alpha = 0.3) +
+  geom_line(aes(y = borrowed), colour = course_cols$region, linewidth = 0.9) +
+  geom_line(aes(y = stress), colour = course_cols$ink2, linewidth = 0.7, linetype = "dashed") +
+  annotate("text", x = 0.86, y = 1.9, label = "borrowed belief", size = 3.4, colour = course_cols$ink) +
+  annotate("text", x = 0.12, y = 1.9, label = "stress truth", size = 3.4, colour = course_cols$ink2) +
+  labs(x = "Establishment rate", y = "Belief")
+patchwork::wrap_plots(top, bottom, ncol = 1, heights = c(2, 1))
+```
+
+### When the rate is not known: a partially observable Markov decision process
+
+The farm does not know $p$. It knows its record, and its belief about $p$ is the beta-binomial count of step 2: $a + s$ established and $b + f$ failed. The rate is hidden, seen only through what the plantings do, so the farm is a partially observable Markov decision process, and its [belief state]{.g k="belief-state"} is the pair of counts. Because the shaded set already records the successes ($s$ is the size of $E$), the situation is $(t, E, f)$, and the Bellman equation becomes
+
+$$
+V_t(E, f) \;=\; \max_{A} \Big\{ -c(A) + \sum_{S \subseteq A} P(S \mid A, E, f)\,\big[\, w_t\, g(E \cup S) + V_{t+1}\big(E \cup S,\; f + |A| - |S|\big) \big] \Big\}
+$$
+
+$$
+P(S \mid A, E, f) \;=\; \frac{B\big(a + s + |S|,\; b + f + |A| - |S|\big)}{B(a + s,\; b + f)}
+$$
+
+::: {.aloud}
+**Say it aloud.** [V t of E and f equals the maximum over A of: minus c of A, plus the sum over S of P of S given A, E and f, times w t g of E union S, plus V t plus one of E union S and f plus the size of A minus the size of S. P of S given A, E and f equals B of a plus s plus the size of S and b plus f plus the size of A minus the size of S, over B of a plus s and b plus f.]{.say} $B$ is the beta function; the ratio is the chance of exactly the outcome $S$, averaged over every rate the belief allows. Two plots planted in the same year share the unknown rate, so their outcomes move together: one success makes the other likelier. Each outcome also moves the counts, so the equation looks ahead to what will be learnt: learning is built in.
+:::
+
+```{r}
+best <- solve_pomdp(problem)                        # the borrowed belief, Beta(3, 2)
+best$value
+problem$acts[[best$policy[1, 1, 1]]]$plots
+```
+
+```{r}
+#| include: false
+stopifnot(abs(best$value - pom$pomdp_value) < 1e-9, abs(best$value - roll$values$best) < 1e-9)
+tr <- pom$tree
+```
+
+The best policy for the borrowed belief expects `r usd(best$value)`. It is a table with an action for each of the `r roll$states` situations, so it can be read like a decision tree. The first three years:
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(Year = tr$year, Record = tr$record, Shaded = tr$shaded, "Chance of this record" = round(tr$chance, 3),
+                        "Belief in the rate" = round(tr$belief, 2), Plant = tr$plants, check.names = FALSE), align = "lllrrl")
+```
+
+```{r}
+#| include: false
+stopifnot(tr$plants[1] == "3+6", tr$plants[tr$year == 2 & tr$record == "2 of 2"] == "2+5",
+          tr$plants[tr$year == 2 & tr$record == "0 of 2"] == "3", all(tr$plants[tr$year == 3 & tr$record == "4 of 4"] == "none"))
+```
+
+Start with the cheap pair, 3 and 6. If both take, plant the two plots that add most. If one takes, plant the other again. If both fail, try plot 3 once more. This is a policy, not a plan: a farmer can hold it as a card that says what to do for every record.
+
+### What information is worth
+
+```{r}
+#| include: false
+tt0 <- pom$trial$rows
+stopifnot(all(tt0$year1[tt0$established <= 2] == "none"), all(tt0$year1[tt0$established %in% 3:4] == "3"),
+          all(tt0$year1[tt0$established >= 8] == "2+5"))
+stopifnot(abs(pom$evpi - 0.4386) < 0.0005, abs(pom$exact_model - pom$pomdp_value) < 1e-9, abs(pom$trial$evsi - 0.2722) < 0.0005,
+          pom$trial$evsi > pom$trial$cost, abs(pom$know_rate - 1.6251) < 0.0005)
+```
+
+Three numbers, all exact.
+
+- **Knowing the rate before planting** would be worth `r usd(pom$evpi)`: the average over the borrowed belief of the best value with the rate known, `r usd(pom$know_rate)`, minus the best value without it. This is the [expected value of perfect information]{.g k="evpi"} of module C5.
+- **Planning to learn adds nothing here.** Re-planning each year on today's estimate, with the exact farm model, already reaches the best value. Every planting reports its own result, so a policy learns from what it does anyway, and on this farm, with this belief, no planting is worth making only for what it would teach. This is the difference between [passive and active learning]{.g k="active-learning"}, measured: zero, as in module C4's worked example. It is not zero everywhere.
+- **The trial before planting** is worth `r usd(pom$trial$evsi)` to the best policy, `r pc(pom$trial$evsi / pom$evpi)` of what perfect knowledge would be worth, for a cost of `r usd(pom$trial$cost)`. What it would change:
+
+```{r}
+#| echo: false
+tt <- pom$trial$rows
+knitr::kable(data.frame("Test patches that take" = tt$established, Chance = round(tt$chance, 3), "Belief after" = round(tt$belief, 2),
+                        "Plant in year 1" = tt$year1, "Best value after" = round(tt$value, 2), check.names = FALSE), align = "rrrlr")
+```
+
+With 2 or fewer of the 10 patches taking, the farm stays in sun coffee; with 3 or 4 it tries plot 3 alone; with 8 or more it opens with the plots that add most. Information is worth what it changes, and here it changes the first decision.
+
+### When the lag is unknown too
+
+```{r}
+#| include: false
+stopifnot(abs(lag$check$joint - lag$check$main) < 1e-9, identical(as.integer(lag$both$year1), 3L),
+          lag$value_of$lag > 2 * lag$value_of$rate, lag$value_of$both > lag$value_of$lag, abs(lag$seen_by_4 - 0.12) < 1e-9,
+          abs(lag$rolling$mip - lag$both$value) < 1e-9, abs(lag$rolling$scenario - lag$both$value) < 1e-9,
+          all(lag$tree$plants[lag$tree$year > 1] == "none"))
+lk <- lag$lag_known
+```
+
+So far the lag before shade trees act was taken as known, 3 years, and every other figure on this page rests on that. `d10_lag.R` makes it a second unknown, over a range invented for this lab: 2, 4, 6, 8 or 10 years, each with the same chance. The farm learns the lag only by waiting. Once something has established, each year without benefits rules out the shortest lags left, and the year the benefits start reveals it. `solve_joint()` adds two numbers to the state: the year anything first established, and whether the lag has been seen.
+
+With both unknown, the best policy expects only `r usd(lag$both$value)`, against `r usd(lag$check$main)` with the lag known to be 3 years. It plants plot 3 alone in year 1 and then waits. Within four planting years the farm sees the lag before its last planting in only `r pc(lag$seen_by_4)` of futures: when the lag is 2 years and plot 3 took in year 1. Learning by waiting comes too late here. What is each unknown worth to know before planting?
+
+```{r}
+#| echo: false
+knitr::kable(data.frame("Known before planting" = c("The lag", "The establishment rate", "Both"),
+                        Worth = c(usd(lag$value_of$lag), usd(lag$value_of$rate), usd(lag$value_of$both)), check.names = FALSE),
+             align = "lr", caption = "The partial and full value of perfect information, with the borrowed belief about the rate and an equal chance for each lag.")
+```
+
+Knowing the lag is worth `r usd(lag$value_of$lag)`, more than twice the `r usd(lag$value_of$rate)` that knowing the establishment rate is worth: the [partial value of perfect information]{.g k="evppi"} of each unknown. With the lag known, the best expected gain would be `r usd(lk$value[1])` for a lag of 2 years, `r usd(lk$value[2])` for 4 and `r usd(lk$value[3])` for 6, and nothing for 8 or 10, because no planting would then pay within twelve years. Both numbers rest on the invented range of lags and the twelve-year horizon, so they show how to weigh two unknowns against each other, not which matters more on a real farm. Under these assumptions the lag matters more than the rate this lab studied first, and the value of information says which to measure first. Both rolling loops, planning each year with the expected lag, earn exactly what the best policy earns here.
+
+### How fast the situations multiply
+
+```{r}
+#| include: false
+gr <- pom$growth
+stopifnot(gr$states[gr$plots == 6] == 416, gr$states[gr$plots == 16] == 28672, gr$seconds[gr$plots == 16] > 10 * gr$seconds[gr$plots == 8])
+```
+
+The exact method visits every situation, and their number grows with every plot. The `r roll$states` situations of this farm become `r format(gr$states[gr$plots == 16], big.mark = ",")` on a farm of 16 plots, and the solve time grows faster still, from `r round(gr$seconds[gr$plots == 6], 2)` seconds to `r round(gr$seconds[gr$plots == 16])`. With the crew still at two plots a year, D3's `r roll$landscape$plots` coffee plots would have `r format(signif(gr$states[gr$plots == 55], 2), big.mark = ",", scientific = FALSE)` situations; with the landscape's crew of ten, about `r sci(roll$landscape$states)`. This is the [curse of dimensionality]{.g k="curse-of-dimensionality"}: every extra thing the state must remember multiplies the count.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 3.4
+#| fig-cap: "Left: the number of situations the exact method must visit, for farms of 2 to 100 plots with a crew of two plots a year over four years (log scale). Right: the measured time to build and solve farms of 2 to 16 plots on this computer, which was also running other work, so the times show a pattern, not exact seconds."
+#| fig-alt: "Two panels. The left panel's line rises on a log scale from 49 situations for 2 plots to about 1.4 billion for 100 plots. The right panel's points rise from under half a second for 2 to 8 plots to about 1.4 seconds for 10, 4.7 for 12, 14 for 14 and 49 for 16, curving upwards."
+left <- ggplot(gr, aes(plots, states)) +
+  geom_line(colour = course_cols$goal, linewidth = 0.9) + geom_point(colour = course_cols$goal, size = 2.4) +
+  scale_y_log10(labels = scales::label_comma()) +
+  labs(x = "Plots on the farm", y = "Situations (log scale)", title = "Situations to visit")
+right <- ggplot(gr[!is.na(gr$seconds), ], aes(plots, seconds)) +
+  geom_line(colour = course_cols$goal, linewidth = 0.9) + geom_point(colour = course_cols$goal, size = 2.4) +
+  labs(x = "Plots on the farm", y = "Seconds", title = "Time to solve")
+patchwork::wrap_plots(left, right, ncol = 2)
+```
+
+```{r}
+#| include: false
+fg <- frs$growth
+loss <- -frs$farm$plots$alone_forest
+stopifnot(all(loss > 0), abs(frs$check$priced_out - frs$check$main) < 1e-9, abs(frs$farm$value - best$value) < 1e-9, frs$farm$forest_plantings == 0,
+          fg$situations[2] == 3068, fg$actions[2] == 73, fg$statuses[2] == 729, frs$mixed$with_forest > 2 * frs$mixed$shade_only,
+          grepl("3 forest", frs$mixed$year1), grepl("2 shade", frs$mixed$year1), frs$mixed$forest_plantings > 1, fg$seconds[2] > fg$seconds[1],
+          !frs$mixed$replant$forest_on_coffee, NROW(frs$mixed$replant$skipped) == 1, frs$mixed$replant$skipped$established == 0,
+          frs$mixed$replant$skipped$tried > 0, frs$mixed$replant$skipped$plants == "none",
+          frs$mixed$replant$forested == frs$mixed$replant$bare - 1)
+rp <- frs$mixed$replant
+```
+
+**A forest action as well.** Letting a plot be restored to forest as well as shaded gives each plot three states instead of two: $3^6 =$ `r fg$statuses[2]` sets instead of `r fg$statuses[1]`, `r format(fg$situations[2], big.mark = ",")` situations instead of `r fg$situations[1]`, and `r fg$actions[2]` actions a year instead of `r fg$actions[1]`; the solve took `r round(fg$seconds[2], 2)` seconds instead of `r round(fg$seconds[1], 2)` (the median of five runs each, `d10_forest.R`). On this farm the extra choice changes nothing. Turning a coffee plot to forest gives up its coffee for good, and the shelter it gives its neighbours does not make up for it: shelter counted, the farm's income falls by `r usd(min(loss))` to `r usd(max(loss))` a year, depending on the plot. So the best policy never plants forest and still expects `r usd(frs$farm$value)`. On a farm with one plot of open land, where forest costs no coffee, it decides the plan: the best policy restores the open plot in year 1 and shades plot 2, and it never plants forest on coffee. Of the `r rp$bare` situations on its paths in which the open plot is still bare, it plants forest there in `r rp$forested`; the exception is year `r rp$skipped$year`, after all `r rp$skipped$tried` plantings so far have failed, when it plants nothing. Its expected gain rises from `r usd(frs$mixed$shade_only)` with shade only to `r usd(frs$mixed$with_forest)`.
+
+Point-based solvers reach further by approximating the value over beliefs rather than visiting every one; the [pomdp (R package)]{.g k="pomdp-r"} and [MDPtoolbox]{.g k="mdptoolbox"} packages are on CRAN. This lab does not use them: written out in base R, the exact method stays a glass box, and for a farm of this size it needs nothing more.
+
+## Step 4. Loop 3: learn the policy by trial
+
+[Q-learning]{.g k="q-learning"} needs no model of the farm, only a simulator to play. It keeps a table, $Q$, with a number for every situation and action: what it believes that action is worth there. Each [episode]{.g k="episode"} draws a rate from the borrowed belief, plays the four planting years, and after each year moves one entry of the table:
+
+$$
+Q(x, A) \;\leftarrow\; Q(x, A) \;+\; \frac{1}{n^{0.6}} \Big[\, r \;+\; \max_{A'} Q(x', A') \;-\; Q(x, A) \,\Big]
+$$
+
+::: {.aloud}
+**Say it aloud.** [Q of x and A becomes Q of x and A, plus one over n to the power 0.6, times r plus the maximum over A prime of Q of x prime and A prime, minus Q of x and A.]{.say} $x = (t, E, f)$ is the situation and $A$ the action taken in it; $r$ is what that year earned ($w_t\, g(E')$ minus the cost of $A$); $x'$ is the situation that followed; $n$ counts how often this situation and action have been tried, so each entry moves less as it is tried more. The table learns from what happened, with no probabilities written down anywhere. To try everything, the learner picks a random action with a chance that falls from 1 to 0.05 over the first half of training.
+:::
+
+```{r}
+quick <- q_learning(problem, episodes = 20000, seed = 1, checkpoints = c(5000, 20000))
+quick$curve        # exact value of the learner's greedy policy at two checkpoints
+quick$seconds
+```
+
+```{r}
+#| include: false
+stopifnot(all(quick$curve$value < best$value + 1e-9), nrow(quick$curve) == 2)
+cv <- ql$curves; cv$episodes <- as.numeric(cv$episodes); cv$value <- as.numeric(cv$value)
+fin <- vapply(seq_len(nrow(ql$learners)), function(i) ql$learners$final[i], numeric(1))
+lc <- ql$long$curve
+stopifnot(length(fin) == 5, max(fin) - min(fin) < 1e-9, abs(fin[1] - 1.1593) < 0.0005, all(ql$learners$unvisited == 0),
+          all(ql$learners$differ_path == 3), max(ql$forgetful$final) - min(ql$forgetful$final) < 1e-9,
+          abs(ql$forgetful$final[1] - fin[1]) < 1e-9, abs(max(lc$value) - 1.176) < 0.0005, lc$value[nrow(lc)] < ql$best - 0.005)
+```
+
+Twenty thousand episodes take a second or two, and the learner is already close. The script `d10_qlearning.R` trains five learners, with different seeds, for `r format(ql$episodes, big.mark = ",")` episodes each, and scores each one's greedy policy exactly at checkpoints along the way:
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 3.8
+#| fig-cap: "The exact expected gain of the learners' policies as training goes on (log scale across). The five learners with the failure count in their state lie on top of one another, as do the three without it. One learner was given ten times the episodes. None reaches the best value, the dashed line."
+#| fig-alt: "A line chart with episodes on a log scale from 1,000 to 3 million across, and expected gain up. At 1,000 episodes the lines start between a loss of about 430 dollars and a gain of about 320; by 300,000 episodes all eight reach about 1,160 dollars. The longer run reaches about 1,180 at 2 and 3 million episodes. A dashed line at about 1.19 marks the best policy and a dotted line at about 1.06 marks the rolling MIP."
+cv$kind <- factor(ifelse(cv$memory == "full", "with failure count, 5 seeds",
+                  ifelse(cv$memory == "no_failures", "without failure count, 3 seeds", "with failure count, 10 times longer")),
+                  levels = c("with failure count, 5 seeds", "without failure count, 3 seeds", "with failure count, 10 times longer"))
+ggplot(cv, aes(episodes, value, group = paste(memory, seed), colour = kind)) +
+  geom_hline(yintercept = ql$best, linetype = "dashed", colour = course_cols$ink2) +
+  geom_hline(yintercept = roll$values$rolling_shrunk, linetype = "dotted", colour = course_cols$ink2) +
+  annotate("text", x = 1000, y = ql$best + 0.06, label = "best policy", hjust = 0, size = 3.3, colour = course_cols$ink2) +
+  annotate("text", x = 1000, y = roll$values$rolling_shrunk - 0.06, label = "rolling MIP", hjust = 0, size = 3.3, colour = course_cols$ink2) +
+  geom_line(linewidth = 0.8) + geom_point(size = 1.8) +
+  scale_x_log10(labels = scales::label_comma()) +
+  scale_colour_manual(values = c(course_lines[1], course_lines[2], course_cols$goal), name = NULL) +
+  labs(x = "Training episodes (log scale)", y = "Expected gain ($1,000)") +
+  theme(legend.position = "top", legend.direction = "vertical")
+```
+
+What the runs show, in order of how much it matters:
+
+- **All five learners stopped at the same value, short of the best.** Each reached `r usd(fin[1])` against the best `r usd(ql$best)`. Five runs agreeing proves nothing about how good they are: they share the same blind spot.
+- **Every situation was visited**, `r ql$learners$states[1]` of them, so the blind spot is not a lack of exploring. On the path the best policy takes, `r ql$learners$differ_path[1]` of its `r ql$path_states` decisions differ, and in each the learner plants nothing where one more planting would pay:
+
+```{r}
+#| echo: false
+wr <- ql$wrong
+knitr::kable(data.frame(Situation = sprintf("Year %d, shaded: %s, failures: %d", wr$year, ifelse(wr$shaded == "", "none", wr$shaded), wr$failures),
+                        "Best: plant" = wr$best, "Exact value" = round(wr$best_exact, 3), "Learner believes" = round(wr$best_learnt, 3),
+                        "Learner plants nothing, worth" = round(wr$learner_exact, 3), check.names = FALSE), align = "llrrr")
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(wr) == 3, all(wr$best_learnt < wr$best_exact), all(wr$learner == ""))
+```
+
+- **The learner under-values those plantings.** Its table puts each below its exact value, and below the value of doing nothing, so it never chooses them, and an entry that is rarely chosen is rarely corrected.
+- **More episodes narrowed the gap but did not close it.** Given ten times the episodes, one learner reached `r usd(max(lc$value))` and stayed there, with `r ql$long$differ_path` decisions on the best path still wrong, after `r round(ql$long$seconds / 60)` minutes.
+- **The failure count made no difference here.** Learners that kept no count of failures reached exactly the same value. Under any one policy, the year and the set of shaded plots nearly pin down how many plantings have failed, so the count adds little that a learner could use.
+- **The simulator is the model.** Trained on the borrowed belief and then scored on the stress truth, where plantings take less often, every learner loses `r usd(abs(ql$learners$stress[1]))` on average. Trained on the stress truth itself, a learner reaches `r usd(ql$on_stress$final)`, the best value for that truth. A learner is only as right as the simulator it played.
+
+Here the learner could be judged because step 3 gave the exact answer. On a problem too large for step 3, which is where reinforcement learning is meant to help, nothing would show the gap.
+
+## Step 5. Compare on the same futures
+
+### Every loop's next move, for any record
+
+```{r}
+#| echo: false
+#| results: asis
+cat(sprintf('<script type="application/json" id="%s">%s</script>\n', "d10-cards",
+            paste(readLines(file.path("90_support", "data", "sim", "d10_cards.json"), warn = FALSE), collapse = "")))
+stopifnot(NROW(cards$rows) == 416, cards$agree$scenario == 415, cards$agree$rolling == 416 - roll$differ_model,
+          cards$agree$qlearning == 416 - ql$learners$differ_all[1])
+```
+
+::: {.mip-widget data-widget="decision-card" data-source="d10-cards"}
+An interactive card. Buttons pick the year of the programme, and the six plots of the farm can be pressed to mark those whose shade trees have established; a slider sets how many plantings have failed. A curve shows the belief about the establishment rate, with the borrowed one dashed, and a list says what the exact policy, the rolling MIP, the rolling scenario MIP and Q-learning would plant next. A line of text gives the result in words.
+:::
+
+The card is each policy written out for every record the farm can have, so it can be printed and kept. It looks every planting up in the table that `d10_cards.R` wrote; nothing in the figure decides. Of the `r NROW(cards$rows)` situations, the rolling MIP plants what the exact policy plants in `r cards$agree$rolling`, the scenario MIP in `r cards$agree$scenario`, and Q-learning in only `r cards$agree$qlearning`. Yet Q-learning earns `r pc(fin[1] / best$value)` of the best value: of its `r ql$learners$differ_all[1]` disagreements, only `r ql$learners$differ_path[1]` are among the `r ql$path_states` situations the best policy can reach, and Step 4 lists them.
+
+### The comparison
+
+```{r}
+#| include: false
+B <- function(p, w = "exact") val("borrowed", p, w); S <- function(p, w = "exact") val("stress", p, w)
+active <- c("plan_once", "rule", "rolling_raw", "rolling", "rolling_scenario", "pomdp", "qlearning")   # policies that plant, without the trial
+fee_only <- sum(pom$trial$rows$chance[pom$trial$rows$established <= 2])               # the trial advises no planting at all
+stopifnot(all(pom$trial$rows$year1[pom$trial$rows$established <= 2] == "none"), fee_only > 0.05, fee_only < 0.15)
+stopifnot(all(abs(sm$mean - sm$exact) < 4 * sm$se + 1e-9),
+          B("pomdp") >= max(B("plan_once"), B("rule"), B("rolling_raw"), B("rolling"), B("rolling_scenario"), B("qlearning")) - 1e-9,
+          abs(B("rolling_scenario") - B("pomdp")) < 1e-9, B("rolling_scenario_trial") > B("rolling_trial"),
+          B("rolling_trial") > B("pomdp"), B("pomdp_trial") > B("rolling_trial"),
+          all(sapply(active, B, w = "chance_of_loss") > 0.3), all(sapply(active, B, w = "chance_of_loss") < 0.6),
+          B("qlearning", "chance_of_loss") < B("pomdp", "chance_of_loss"), B("rule", "worst_tenth") > B("pomdp", "worst_tenth"),
+          all(sapply(c("plan_once", "rule", "rolling_raw", "rolling", "rolling_scenario", "pomdp", "qlearning"), S) < 0),
+          S("rolling_trial") > 0, S("pomdp_trial") > 0, S("rolling_raw") > S("rolling"), S("qlearning") > S("pomdp"),
+          B("rolling_trial", "chance_big_loss") < B("rolling", "chance_big_loss"), B("pomdp_trial", "chance_big_loss") < B("pomdp", "chance_big_loss"),
+          cmp$buy_trial$rolling, cmp$buy_trial$pomdp)
+```
+
+Every way of deciding now meets the same `r format(cmp$futures, big.mark = ",")` futures: a true rate for each, drawn from the borrowed belief, and one random number for each plot and attempt, so that every policy meets the same luck ([common random numbers]{.g k="common-random-numbers"}). Three baselines join the loops. **Doing nothing** stays in sun coffee. **Planning once and following the plan**, a stand-in for current practice, makes the MIP's plan in year 1 and carries it out without replanting. A **rule of thumb**, as an extension worker's spreadsheet might give it, costs each plot on its own at the borrowed rate, pilots the best one, and keeps planting the next two while at least half of all plantings have taken. Then the whole comparison is repeated on `r format(cmp$futures, big.mark = ",")` futures from the stress truth, in which the borrowed figure was too optimistic.
+
+The glossary's [regret]{.g k="regret"} compares a plan with the best plan for the future that occurred, luck included. Here regret is measured against a planner who knows the farm's rate from the start but not the luck of each planting: the most that learning faster could give. The "worst tenth" is the average of the worst 10 per cent of futures, the [CVaR]{.g k="cvar"} of lab D7.
+
+```{r}
+#| echo: false
+lab <- unique(sm[, c("policy", "label")])
+knitr::kable(data.frame(Policy = lab$label, "Expected gain" = round(sapply(lab$policy, B), 2),
+                        Regret = round(sapply(lab$policy, B, w = "regret_exact"), 2),
+                        "Chance of a loss" = round(sapply(lab$policy, B, w = "chance_of_loss"), 2),
+                        "Chance of losing over $1,000" = round(sapply(lab$policy, B, w = "chance_big_loss"), 2),
+                        "Worst tenth" = round(sapply(lab$policy, B, w = "worst_tenth"), 2), check.names = FALSE, row.names = NULL),
+             align = "lrrrrr", caption = "When the borrowed belief is right. Gains over sun coffee for twelve years, $1,000. Expected gain and regret are exact; the chances and the worst tenth come from the futures.")
+knitr::kable(data.frame(Policy = lab$label, "Expected gain" = round(sapply(lab$policy, S), 2),
+                        "Chance of a loss" = round(sapply(lab$policy, S, w = "chance_of_loss"), 2),
+                        "Chance of losing over $1,000" = round(sapply(lab$policy, S, w = "chance_big_loss"), 2), check.names = FALSE, row.names = NULL),
+             align = "lrrr", caption = "When the borrowed figure was too optimistic (the stress truth), with the same policies.")
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 6.6
+#| fig-cap: "Each policy's expected gain (the dot) and the range from its 10th to its 90th percentile over the futures (the bar), when the borrowed belief is right and when it was too optimistic. The vertical line is sun coffee. The benchmark that knows the rate is shown by its dot only."
+#| fig-alt: "Two panels of horizontal dot-and-bar charts, one row per policy. When the borrowed belief is right, expected gains run from 0 for doing nothing to about 1.6 thousand dollars for knowing the rate, with the three policies that buy the trial highest after it; every bar except doing nothing's reaches below zero. When the belief was too optimistic, every dot except doing nothing, the trial policies and knowing the rate lies below zero."
+sp <- cmp$spreads
+sp$q10 <- vapply(sp$quantiles, function(q) q[2], numeric(1)); sp$q90 <- vapply(sp$quantiles, function(q) q[6], numeric(1))
+pts <- merge(sm[, c("truth", "policy", "label", "exact")], sp[, c("truth", "policy", "q10", "q90")], all.x = TRUE)
+order_by <- sm[sm$truth == "borrowed", ]; pts$label <- factor(pts$label, levels = order_by$label[order(order_by$exact)])
+pts$truth <- factor(ifelse(pts$truth == "borrowed", "Borrowed belief is right", "Borrowed figure too optimistic"),
+                    levels = c("Borrowed belief is right", "Borrowed figure too optimistic"))
+ggplot(pts, aes(y = label)) +
+  geom_vline(xintercept = 0, colour = course_cols$axis) +
+  geom_segment(aes(x = q10, xend = q90, yend = label), colour = course_cols$axis, linewidth = 2.2, na.rm = TRUE) +
+  geom_point(aes(x = exact), colour = course_cols$goal, size = 2.8) +
+  facet_wrap(~ truth, ncol = 2) +
+  labs(x = "Gain over sun coffee ($1,000)", y = NULL)
+```
+
+What the comparison shows, most important first.
+
+- **The biggest lever is information bought before planting.** With the trial, the rolling loop expects `r usd(B("rolling_trial"))`, the rolling scenario MIP `r usd(B("rolling_scenario_trial"))` and the best policy `r usd(B("pomdp_trial"))`, against `r usd(B("rolling"))`, `r usd(B("rolling_scenario"))` and `r usd(B("pomdp"))` without it. When the borrowed figure was too optimistic, the trial turns an expected loss of `r usd(abs(S("rolling")))` into a gain of `r usd(S("rolling_trial"))` for the rolling loop.
+- **Converting is risky whoever decides.** Without the trial, every policy that plants ends below sun coffee in `r round(100 * min(sapply(active, B, w = "chance_of_loss")))` to `r pc(max(sapply(active, B, w = "chance_of_loss")))` of futures, even when the borrowed belief is right, because the first plantings are paid for before anything is known. With the trial, the best policy plants nothing at all in the `r pc(fee_only)` of futures where 2 or fewer test patches take, and those futures lose only the $100 fee. The fairer measure is then the chance of losing more than $1,000, which falls from `r pc(B("rolling", "chance_big_loss"))` to `r pc(B("rolling_trial", "chance_big_loss"))` for the rolling loop, and from `r pc(B("pomdp", "chance_big_loss"))` to `r pc(B("pomdp_trial", "chance_big_loss"))` for the best policy. Even a planner who knew the rate would end below sun coffee in `r pc(B("known", "chance_of_loss"))` of futures, from bad luck alone. Shade does not beat sun by default, and a plan should say how likely it is to lose.
+- **Among the loops without the trial, the best policy leads, as it must, and the scenario MIP ties with it.** Both expect `r usd(B("pomdp"))`, Q-learning `r usd(B("qlearning"))`, the rolling MIP `r usd(B("rolling"))`, and its raw version `r usd(B("rolling_raw"))`. Planning once, without replanting, expects `r usd(B("plan_once"))`; the rule of thumb `r usd(B("rule"))`.
+- **Averages hide the shape of the risk.** The rule of thumb loses most often (`r pc(B("rule", "chance_of_loss"))` of futures) but has the mildest worst tenth, `r usd(abs(B("rule", "worst_tenth")))` lost. Q-learning's mistakes are cautious ones, so it loses less often than the best policy (`r pc(B("qlearning", "chance_of_loss"))` against `r pc(B("pomdp", "chance_of_loss"))`) and does better under the stress truth.
+- **Every method is only as right as its belief.** Under the stress truth every policy that trusts the borrowed figure and buys no trial loses money on average, the best policy included, which loses `r usd(abs(S("pomdp")))`: it is optimal for the belief it was given, not for the world. There the raw estimate beats the shrunk one, because pulling the farm's record towards a wrong figure slows the learning. Shrinkage pays when the prior is honest, and costs when it is not.
+
+### Compute time
+
+On this computer, each yearly MIP took about `r round(1000 * cmp$timing$mip_seconds_per_solve, 1)` milliseconds, and each scenario MIP about `r round(1000 * cmp$timing$scenario_seconds_per_solve)`; a loop needs one solve per situation met. The exact policy took `r round(cmp$timing$pomdp_seconds, 2)` seconds once, and then each decision is a look-up in a table; for 16 plots it took `r round(gr$seconds[gr$plots == 16])` seconds, and for the landscape it is out of reach. Q-learning took `r round(cmp$timing$qlearning_seconds)` seconds for `r format(cmp$timing$qlearning_episodes, big.mark = ",")` episodes and ended short of the best.
+
+### What each loop can and cannot guarantee
+
+**Rolling MIP, with the coefficients updated.**
+
+- *Can guarantee:* each year's plan is the best for its own model; the solver proves it.
+- *Cannot guarantee:* that the sequence of plans is the best policy. It does not value learning, and it cannot see failures it does not model. Given scenarios it can see them, at the price of a much larger model.
+- *Needs:* a MIP, and a rule for updating its inputs.
+- *Scales to:* the whole landscape, `r roll$landscape$plots` plots, with a median solve of `r round(roll$landscape$solve_median, 2)` seconds.
+
+**Exact Markov decision process, or its partially observable version.**
+
+- *Can guarantee:* the best expected value for the model and the belief, and the exact value of any other policy and of information.
+- *Cannot guarantee:* that the model and the belief are right. Under the stress truth it lost money.
+- *Needs:* every situation written down, so a small state.
+- *Scales to:* about 16 plots here.
+
+**Q-learning.**
+
+- *Can guarantee:* only in the limit. If every action is tried in every situation infinitely often, and the step sizes for each situation and action add up to infinity while their squares add up to a finite number, the table's values approach the true ones with probability 1 (failure has chance zero), and its best actions become the best policy. One over the visit count to the power 0.6, the step size used here, meets both sums. [Watkins and Dayan (1992)](https://doi.org/10.1007/BF00992698) (older) proved this for problems that discount the future, and sketched the same result for problems that are bound to end, as the farm's four planting years do.
+- *Cannot guarantee:* anything after a finite run. Here it stopped short of the best, and nothing but the exact answer showed it.
+- *Needs:* a simulator you trust, and many episodes.
+- *Scales to:* large problems, with approximations, and without proof.
+
+### One future, every loop
+
+```{r}
+#| echo: false
+eg <- cmp$example$rows
+eg$label[eg$policy == "plan_once"] <- "Plan once and follow it"
+eg_tab <- do.call(rbind, lapply(split(eg, factor(eg$label, levels = unique(eg$label))), function(d)
+  data.frame(Policy = d$label[1],
+             "Planted (established), year by year" = paste(sprintf("%d: %s (%s)", d$year, d$planted, d$established), collapse = "; "),
+             Gain = round(d$gain_total[1], 2), check.names = FALSE)))
+rownames(eg_tab) <- NULL
+knitr::kable(eg_tab, align = "llr", caption = "Plots planted each year, with those that established in brackets, in the future of step 2 (true rate 0.565).")
+```
+
+```{r}
+#| include: false
+gain_of <- function(p) eg$gain_total[eg$policy == p][1]
+stopifnot(abs(cmp$example$rate - roll$example$rate) < 1e-12, gain_of("rolling") > gain_of("pomdp"), gain_of("pomdp") < 0,
+          gain_of("qlearning") < gain_of("pomdp"), abs(gain_of("rolling") - roll$example$gain) < 1e-9,
+          abs(gain_of("rolling_scenario") - gain_of("pomdp")) < 1e-9)
+```
+
+In this one future the rolling MIP did best of the loops, `r usd(gain_of("rolling"))`, while the best policy and the scenario MIP, which open with the same plots, each lost `r usd(abs(gain_of("pomdp")))`. The luck explains it: the first plantings of plots 3 and 6 failed, and those are the plots the best policy tries first, while the first plantings of 2 and 5 took. Over the `r format(cmp$futures, big.mark = ",")` futures the order is the other way round: the best policy and the scenario MIP come first, Q-learning next, and the rolling MIP last. A single future is an anecdote; judge a way of deciding over many, as [module C12](../03_practice/c12-testing-rules.qmd) does.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| The MIP's plan promises more than the loop delivers | Plans made right after lucky plantings, with the raw rate | Shrink the estimate towards the prior (module C6) |
+| The rolling MIP never pays for monitoring or a trial | In its model the rate is already known, so information has no value | Re-solve for each result the information could give, and buy it when that value beats its cost |
+| The MIP opens with different plots from the exact policy | It plans with fractions of shaded plots and cannot see replanting | Compare with an exact or scenario model where one is possible (module B13) |
+| Several learners agree, and all are wrong | They share the same bias; agreement is not optimality | Judge a learner against an exact answer on a small version, or against strong baselines |
+| A learner trained on one simulator fails in the field | The simulator was the learner's whole world | Train and test on several plausible truths |
+| The exact solver runs out of memory | Every plot multiplies the situations | Aggregate plots, shorten the horizon, or approximate the value over beliefs |
+| The scenario MIP does not finish on a large landscape | Every scenario carries its own copy of the later years | Draw fewer scenarios and accept a stated gap, or split the model by scenario |
+
+## Exercises
+
+**1. A longer lag.** Make the shade trees act only from the sixth year after they establish (`lag = 6`). At what known rate does planting start to pay, and what is perfect information worth now?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+s6 <- LOOPS_SETTINGS; s6$lag <- 6
+p6 <- loops_problem(s6)
+rates <- seq(0, 1, by = 0.01)
+first6 <- vapply(rates, function(p) p6$acts[[solve_mdp(p6, p)$policy[1, 1, 1]]]$k, numeric(1))
+flip6 <- rates[which(first6 > 0)[1]]
+mid <- (seq_len(400) - 0.5) / 400
+evpi6 <- mean(vapply(mid, function(p) solve_mdp(p6, p)$value, numeric(1)) * dbeta(mid, 3, 2)) - solve_pomdp(p6)$value
+c(year_weights = p6$w, starts_to_pay = flip6, best = solve_pomdp(p6)$value, evpi = evpi6)
+```
+
+With three more years of waiting, an established plot acts for six years instead of nine at most, so planting must take more often to pay, and the best expected gain falls. Whether shade beats sun depends on this lag, which is why lab D10's lag is a setting, not a fact.
+
+</details>
+
+**2. A weaker borrowed record.** Suppose the record from the other region had been 1.5 established out of 2.5: the same best guess of 0.6, held half as firmly. What do the best policy, perfect information and the trial become?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+weak <- c(a = 1.5, b = 1)
+v_weak <- solve_pomdp(problem, weak)$value
+evpi_weak <- mean(vapply(mid, function(p) solve_mdp(problem, p)$value, numeric(1)) * dbeta(mid, 1.5, 1)) - v_weak
+trial_weak <- trial_evsi(10, weak, function(prior) solve_pomdp(problem, prior)$value)$evsi
+c(best = v_weak, evpi = evpi_weak, trial = trial_weak)
+```
+
+A looser belief spreads the possible rates wider, towards both good and bad farms. Perfect information and the trial are worth more, because there is more to learn and more to lose by guessing.
+
+</details>
+
+**3. A dearer trial.** If the ten test patches cost $300 instead of $100, which of the two loops would still buy them?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+c(rolling_loop_values_it_at = roll$trial$evsi_exact, best_policy_values_it_at = pom$trial$evsi, cost = 0.3)
+```
+
+The trial is worth more to the rolling loop than to the best policy, because it also repairs the loop's opening move: with the trial's result in hand, the MIP's first plan is better. At $300 the rolling loop still buys it; the best policy, which loses less by not knowing, would not.
+
+</details>
+
+```{r}
+#| include: false
+stopifnot(flip6 > pom$flip, solve_pomdp(p6)$value < best$value, evpi_weak > pom$evpi, trial_weak > pom$trial$evsi,
+          roll$trial$evsi_exact > 0.3, pom$trial$evsi < 0.3)
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"Re-planning each year with a MIP learns, so it values learning."* It updates its inputs from what it happens to observe, which is passive learning. It never chooses an action for what it would teach, and it gives information it could buy no value unless you compute that value for it.
+
+*"The exact policy is the right answer."* It is the best answer for its model and its belief. Under the stress truth it lost money on average. The exactness is about the arithmetic, not about the world.
+
+*"Reinforcement learning found a good policy, so it is near optimal."* Here it was `r usd(ql$best - fin[1])` short after 300,000 episodes and `r usd(ql$best - max(lc$value))` short after three million, and only the exact answer showed it. On a problem too big for that answer, nothing would.
+
+*"The best policy should win in every future."* It wins on average. In the future traced above it did worst of the three loops, because its first plantings happened to fail.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In year 1 the rolling MIP plants plots 2 and 5, and the exact policy plants 3 and 6. Why?
+
+- [The MIP made a mistake in its search.]{.no why="Every solve was proved optimal for the MIP's own model, and the MIP agrees with the exact method when plantings always establish."}
+- [The MIP counts a planting as a sure fraction of a shaded plot, so it cannot see that failures can be replanted, or that cheap plots are cheaper to retry.]{.ok why="With the exact farm model and the same estimate, the loop reaches the best value; the shortfall is the MIP's picture of a planting."}
+- [The exact policy plants to learn, and the MIP does not.]{.no why="Planning to learn adds nothing on this farm: re-planning on today's estimate with the exact model already reaches the best value."}
+:::
+
+::: {.quiz}
+Perfect knowledge of the rate is worth `r usd(pom$evpi)`, yet planning to learn adds nothing. How can both be true?
+
+- [Perfect information is calculated wrongly.]{.no why="It is exact: the average of the best value with the rate known, minus the best value without it."}
+- [The rate is learnt only by planting, which every policy pays for before it knows; information bought before planting, such as the trial, captures part of that value.]{.ok why="The trial is worth `r usd(pom$trial$evsi)`, about three fifths of perfect information, because it arrives before the first planting."}
+- [Learning is worthless on farms.]{.no why="On this farm, planting already teaches as much as a policy can use; on others, with more plots or a longer programme, deliberate experiments can pay."}
+:::
+
+::: {.quiz}
+Five Q-learners trained with different seeds reach exactly the same value. What does that show?
+
+- [That they found the best policy.]{.no why="All five were `r usd(ql$best - fin[1])` short of it. Agreement shows they share the same bias."}
+- [That the result does not depend on the seed, which says nothing about how far it is from the best.]{.ok why="Only the exact answer of step 3 showed the gap."}
+- [That they need fewer episodes.]{.no why="Ten times the episodes narrowed the gap and did not close it."}
+:::
+
+::: {.quiz}
+Which loop would you use to plan all of lab D3's 55 coffee plots, and how would you check it?
+
+- [The exact POMDP, because it is optimal.]{.no why="It would need about `r sci(roll$landscape$states)` situations."}
+- [The rolling MIP, with a value-of-information check before buying data, tested in simulation against baselines and, where possible, against an exact answer on a small version.]{.ok why="It scales, its plans are proved best for their model, and what it leaves out can be measured on a small version first."}
+- [Q-learning, because it scales and needs no model.]{.no why="It needs a simulator, which is a model, and it cannot show how far from the best it is."}
+:::
+
+::: {.quiz}
+On this farm, with the lab's invented range of lags, which is worth more to know before planting: the establishment rate or the lag before shade trees act?
+
+- [The establishment rate, because it decides whether any planting takes.]{.no why="Knowing it is worth `r usd(lag$value_of$rate)`; knowing the lag is worth `r usd(lag$value_of$lag)`."}
+- [The lag, because a long one leaves too few years for any planting to pay.]{.ok why="With a lag of 8 or 10 years no planting pays within twelve years; with 2 years the best gain is `r usd(lk$value[1])`. The value of information says which number to measure first."}
+- [Neither: the rolling loop learns both as it goes.]{.no why="The lag shows itself only years after the first planting, too late to inform most of the plantings."}
+:::
+
+::: {.onebreath}
+**In one breath.** On a six-plot farm turning sun coffee into shade, re-planning each year with a MIP and an estimate pulled towards the borrowed figure earns most of what the exact best policy earns, and scales to the whole landscape; it gives information no value unless it is asked, by re-solving for each result a trial could give, and asked, it buys the trial and gains more from it than from any other change tried here. The exact policy shows that planning to learn adds nothing here, prices perfect information at `r usd(pom$evpi)`, and runs out of room near 16 plots. Q-learning came close but stopped short, every seed alike, and only the exact answer showed it. Each method is only as right as its belief: when the borrowed figure was too optimistic, every policy without the trial lost money. Given scenarios for this year's failures, the rolling MIP matched the best policy, at the price of a model too large to prove on the landscape; and when the lag before trees act was uncertain too, over a range invented for the lab, the lag was worth more than twice as much to know as the establishment rate.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Holdorf and colleagues (2026), [*Adaptive temporal optimization of restoration investments with blue carbon returns and climate risks*](https://doi.org/10.1111/rec.70261). Value iteration for funding mangrove restoration year by year, against investing up front.
+- Cho and colleagues (2026), [*Evaluating optimal farm management of phosphorus fertilizer inputs with partial observability of legacy soil stocks*](https://doi.org/10.1002/ajae.70095). A partially observable model of a farm decision, with the value of testing worked out.
+- Rubenstein and colleagues (2026), [*Cognitive and institutional barriers to effective natural resource management under global change*](https://doi.org/10.1111/cobi.70393). Why decisions whose best action depends on timing are easy to miss, and what modelling time gains.
+- Montealegre-Mora and colleagues (2025), [*Using Machine Learning to Inform Harvest Control Rule Design in Complex Fishery Settings*](https://doi.org/10.1111/faf.70013). Reinforcement learning set against older dynamic-programming rules, honestly compared.
+- Jaffray, Coupland and Paradis (2026), [*Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems*](https://doi.org/10.1080/14942119.2026.2662184). Where MIP-based planning tools stand in forestry, and why few are reused.
+- Chadès and colleagues (2021, older), [*A primer on partially observable Markov decision processes (POMDPs)*](https://doi.org/10.1111/2041-210X.13692). The ecologist's introduction, with a repository of problems.
+- Williams and Brown (2023, older), [*Four conservation challenges and a synthesis*](https://doi.org/10.1002/ece3.10052). One Markov framework for prediction, unknown structure, hidden states and change.
+- Watkins and Dayan (1992, older), [*Q-learning*](https://doi.org/10.1007/BF00992698). The proof that a table of action values reaches the true ones when every action keeps being tried and the step sizes shrink in the right way: the guarantee behind step 4.
+- The sources of [module C4](../03_practice/c04-reoptimising.qmd), for the theory of policies, learning and partial observability.
+
+**Training material**
+
+- The CRAN pages of [pomdp](https://cran.r-project.org/package=pomdp) and [MDPtoolbox](https://cran.r-project.org/package=MDPtoolbox), for problems larger than hand-written code should carry.
+- Marescot and colleagues (2013, older), [*Complex decisions made simple: a primer on stochastic dynamic programming*](https://doi.org/10.1111/2041-210X.12082), and Canessa and colleagues (2015, older), [*When do we need more data? A primer on calculating the value of information for applied ecologists*](https://doi.org/10.1111/2041-210X.12423). The two methods of step 3, taught from the beginning.
+- Run `d10_lag.R` with eight planting years and sixteen income years, and see whether the farm can then wait to learn the lag before planting most of its plots.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

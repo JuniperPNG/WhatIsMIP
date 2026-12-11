@@ -1,0 +1,211 @@
+---
+title: "Bayesian optimisation"
+subtitle: "How to find a good setting when each try is a slow simulation, by learning where to try next."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## When there is no formula
+
+Every model so far has been written as formulas: an objective and constraints that a solver can read. Some decisions do not come with formulas. The outcome of a management setting may be known only by running a simulation: an agent-based model of landholders, a population viability model, a model of pest spread or of water through a catchment. Each run may take minutes or hours. Such a model is a [black-box function]{.g k="black-box"}: you put a setting in, wait, and get a number out, with no formula to inspect.
+
+Testing every setting on a fine grid is then too slow. [Bayesian optimisation]{.g k="bayesian-optimisation"} spends the runs carefully, using the runs already made to decide where the next one is most worth making. Frazier (2018), [*A Tutorial on Bayesian Optimization*](https://arxiv.org/abs/1807.02811), describes it as an approach for objectives that take minutes or hours to evaluate. He calls it best suited to continuous settings in fewer than about 20 dimensions, and able to tolerate noise in the results.
+
+## The loop
+
+Bayesian optimisation repeats four steps.
+
+1. **Run the simulation at a few settings.** Spread them out.
+2. **Build a guess of the whole curve from those runs.** The guess is a [surrogate model]{.g k="surrogate"}, usually a [Gaussian process]{.g k="gaussian-process"}. It is a smooth curve through the runs, with a band showing how unsure it is: narrow near the runs, wide between and beyond them.
+3. **Score every setting by how much a run there might improve on the best so far.** The score is an [acquisition function]{.g k="acquisition-function"}. The most common is [expected improvement]{.g k="expected-improvement"}.
+4. **Run the simulation where the score is highest**, add the result, and go back to step 2. Stop when the runs you can afford are spent, or when nothing is expected to improve.
+
+For the best run so far $f^*$, a guess with mean $\mu(x)$ and spread $\sigma(x)$ at setting $x$, and a small margin $\xi$:
+
+$$
+\mathrm{EI}(x) \;=\; \big(\mu(x) - f^* - \xi\big)\,\Phi(Z) \;+\; \sigma(x)\,\varphi(Z),
+\qquad Z \;=\; \frac{\mu(x) - f^* - \xi}{\sigma(x)}
+$$
+
+::: {.aloud}
+**Say it aloud.** "E I of x equals mu of x minus f star minus xi, times capital phi of Z, plus sigma of x times small phi of Z, where Z is mu of x minus f star minus xi, all over sigma of x."
+:::
+
+$\Phi$ and $\varphi$ are the standard normal curve's cumulative probability and its height. The formula rewards two things. The first term is large where the guess is high: running there exploits what is known. The second is large where the guess is unsure: running there explores. Expected improvement weighs the two automatically, and the margin $\xi$ ("xi") tilts it towards exploring.
+
+## Try it
+
+The simulation here is invented: the net benefit of a pest-control programme as a function of its intensity, from 0 to 1. Low intensity barely works and very high intensity wastes money. There are two good regimes, and only one is the best. You see only the runs.
+
+::: {.mip-widget data-widget="bayes-opt"}
+An interactive graph of runs of a slow simulation, the net benefit of a pest-control programme against its intensity. A shaded band shows the guess of the whole curve built from the runs so far. A lower graph shows expected improvement for a run at each intensity. A button runs the simulation where expected improvement is highest; another runs it at an intensity you choose; a switch reveals the true curve.
+:::
+
+- **Press "Run where improvement is expected" a few times.** The first runs go to the left, where the guess rises. The search polishes the lesser regime near 0.25.
+- **Keep going.** The band is still wide on the right, and expected improvement eventually sends a run there. It finds the better regime near 0.7.
+- **Reveal the true curve** and compare it with the guess. The guess is good where the runs are, which is where it matters.
+- **Raise "Lean towards exploring"** and start again. The runs spread out sooner.
+
+## The same search in R
+
+A Gaussian process takes a few lines of base R. The settings are fixed here: in practice they are estimated from the runs.
+
+```{r}
+simulate <- function(x) 6 * exp(-((x - 0.25) / 0.09)^2) + 8.5 * exp(-((x - 0.7) / 0.11)^2) - 1.5 * x
+
+ell <- 0.12; sf <- 4; noise <- 1e-6          # length-scale, prior spread, a tiny jitter
+kern <- function(a, b) sf^2 * exp(-0.5 * outer(a, b, "-")^2 / ell^2)
+
+gp <- function(xs, ys, xq) {                 # the guess at settings xq, from runs (xs, ys)
+  m <- mean(ys)
+  L <- chol(kern(xs, xs) + diag(noise, length(xs)))
+  alpha <- backsolve(L, forwardsolve(t(L), ys - m))
+  Ks <- kern(xs, xq)
+  v <- forwardsolve(t(L), Ks)
+  list(mean = m + drop(t(Ks) %*% alpha), sd = sqrt(pmax(0, sf^2 - colSums(v^2))))
+}
+ei <- function(mu, s, best, xi = 0.01) {     # expected improvement
+  d <- mu - best - xi
+  pmax(0, ifelse(s < 1e-9, 0, d * pnorm(d / s) + s * dnorm(d / s)))
+}
+
+grid_x <- seq(0, 1, length.out = 501)
+xs <- c(0.1, 0.5, 0.9)                       # three runs to start
+ys <- simulate(xs)
+for (step in 1:10) {
+  p <- gp(xs, ys, grid_x)
+  e <- ei(p$mean, p$sd, max(ys))
+  if (max(e) < 1e-9) break                   # nothing is expected to improve: stop
+  nx <- grid_x[which.max(e)]
+  xs <- c(xs, nx); ys <- c(ys, simulate(nx))
+}
+runs <- data.frame(run = seq_along(xs), intensity = xs, net_benefit = ys, best_so_far = cummax(ys))
+round(runs, 3)
+```
+
+```{r}
+#| include: false
+true_best <- max(simulate(grid_x))
+first_close <- which(cummax(ys) >= 0.99 * true_best)[1]
+reg <- seq(0, 1, length.out = 13)
+stopifnot(abs(true_best - 7.45) < 0.005, first_close == 9, nrow(runs) == 12,
+          abs(max(simulate(reg)) - 6.754) < 0.001, isTRUE(all.equal(round(xs[4:9], 3), c(0.282, 0.336, 0.234, 0.670, 0.716, 0.704))))
+```
+
+These are exactly the runs the figure makes. The search reaches within 1% of the true best, 7.45, at run 9. By run 12 nothing is expected to improve, and it stops.
+
+```{r}
+#| label: fig-bo
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.6
+#| fig-cap: "The guess after all twelve runs (line and band) against the true curve (dashed). The numbers give the order of the runs: three spread-out starting runs, three around the lesser regime, then the search crosses to the better one. Runs 8, 9 and 11 landed almost on the same spot, so they share a label."
+#| fig-alt: "A dashed curve with a small peak near 0.25 and a larger peak near 0.7. A solid line with a narrow band follows it closely. Twelve numbered points mark the runs, clustered around both peaks; runs 8, 9 and 11 sit together at the top of the larger peak."
+p <- gp(xs, ys, grid_x)
+band <- data.frame(x = grid_x, mean = p$mean, lo = p$mean - 2 * p$sd, hi = p$mean + 2 * p$sd, truth = simulate(grid_x))
+lines_bo <- rbind(data.frame(x = grid_x, y = band$truth, what = "the true curve"),
+                  data.frame(x = grid_x, y = band$mean, what = "the guess after twelve runs"))
+lines_bo$what <- factor(lines_bo$what, levels = c("the true curve", "the guess after twelve runs"))
+sorted <- runs[order(runs$intensity), ]                     # runs closer than 0.02 share one label,
+sorted$spot <- cumsum(c(TRUE, diff(sorted$intensity) > 0.02))   # which starts above the leftmost of them
+tags <- do.call(rbind, lapply(split(sorted, sorted$spot), function(d) data.frame(
+  intensity = min(d$intensity), net_benefit = max(d$net_benefit), label = paste(sort(d$run), collapse = ", "),
+  h = if (nrow(d) > 1) 0.1 else 0.5)))
+stopifnot(sum(lengths(strsplit(tags$label, ", "))) == nrow(runs), "8, 9, 11" %in% tags$label)
+ggplot() +
+  geom_ribbon(data = band, aes(x, ymin = lo, ymax = hi), fill = course_cols$goal, alpha = 0.16) +
+  geom_line(data = lines_bo, aes(x, y, colour = what, linetype = what), linewidth = 0.95) +
+  geom_point(data = runs, aes(intensity, net_benefit), size = 2.4, colour = course_cols$ink) +
+  geom_text(data = tags, aes(intensity, net_benefit, label = label, hjust = h), vjust = -0.9, size = 3.4,
+            colour = course_cols$ink2, family = course_font()) +
+  scale_colour_manual(values = c(course_cols$region, course_cols$goal), name = NULL) +
+  scale_linetype_manual(values = c("dashed", "solid"), name = NULL) +
+  coord_cartesian(ylim = c(-3, 10)) +
+  labs(x = "Intensity of the programme", y = "Net benefit")
+```
+
+Compare a regular grid of the same size:
+
+```{r}
+reg <- seq(0, 1, length.out = 13)            # 13 evenly spaced runs
+c(best_of_grid = round(max(simulate(reg)), 3), at = round(reg[which.max(simulate(reg))], 3),
+  true_best = round(max(simulate(grid_x)), 3))
+```
+
+Thirteen evenly spaced runs find 6.75, 9% short of the best, because no grid point lands near the peak. The guided search used its runs where the curve was high or unknown.
+
+## Where it fits
+
+| | MIP | Bayesian optimisation |
+|---|---|---|
+| The objective | Formulas a solver can read | A slow simulation, read only through its outputs |
+| The decisions | Thousands of yes-or-no and amount variables | A few continuous settings, fewer than about 20 |
+| What you get | The best plan, with a proof and a gap | A good setting, with a guess of how good, and no proof |
+| Constraints | As many as needed, all exact | Kept simple, or themselves learned from runs |
+
+The two combine. A MIP can plan the sites while Bayesian optimisation tunes a setting that only a simulation can score. Module C4's tolerance for re-planning is one such setting: each candidate tolerance is judged by simulating the programme many times ([module C4](../03_practice/c04-reoptimising.qmd)). Running those simulations only where they are worth running is exactly what this module's loop does.
+
+## What to weigh up
+
+- **Dimensions.** The method is at its best with a handful of continuous settings. With dozens, the guess needs far more runs.
+- **Noise.** A stochastic simulation gives a different answer each run. The Gaussian process then needs a noise term, and repeated runs at good settings are worth their cost. Frazier's tutorial gives a version of expected improvement for noisy runs.
+- **The guess's assumptions.** A Gaussian process assumes the curve is smooth on a certain scale, the length-scale. A curve with sharp jumps fools it. Estimating the length-scale from the runs, as real software does, helps but needs enough runs.
+- **No proof.** Unlike a MIP, the search ends with a good setting and an honest band, not a certificate that nothing better exists.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Bayesian optimisation is about Bayesian statistics of the data."* It uses Bayes's rule to update the guess of the curve after each run. The data are the runs themselves.
+
+*"It always finds the global best."* It finds the best region its runs have reached. Exploration makes missing a region less likely, not impossible.
+
+*"It replaces MIP."* It answers a different kind of question: a few settings of a slow simulation, not thousands of discrete choices written as formulas.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Why does expected improvement sometimes send a run to a setting where the guess is low?
+
+- [Because the guess there is very unsure, so the true value could well be higher than the best so far.]{.ok why="The second term of the formula rewards uncertainty. That is exploration."}
+- [Because it picks settings at random.]{.no why="It is a formula of the guess and its uncertainty, and gives the same answer every time for the same runs."}
+- [Because the simulation is noisy.]{.no why="Here the simulation gives the same answer twice. The reason is the guess's uncertainty, not noise."}
+:::
+
+::: {.quiz}
+Thirteen evenly spaced runs found 6.75; twelve guided runs found 7.45. Why?
+
+- [The guided runs were luckier.]{.no why="The search is deterministic: the same three starting runs always give the same sequence."}
+- [The guided runs went where the curve was high or unknown, so several fell close to the peak.]{.ok why="Evenly spaced runs spend most of their effort where the curve is poor."}
+- [The grid was too coarse to contain the peak.]{.no why="True, but it is the symptom. The cause is that the grid cannot learn where to look."}
+:::
+
+::: {.quiz}
+You must choose 300 sites to protect out of 5,000, with a budget and targets for 40 species. Is Bayesian optimisation a good fit?
+
+- [Yes: it handles any objective.]{.no why="5,000 yes-or-no decisions are far beyond the few continuous settings it handles well."}
+- [No: this is a MIP's job. Bayesian optimisation suits a few continuous settings of a slow simulation.]{.ok why="Its natural partner role is tuning a setting the MIP takes as given, scored by simulation."}
+- [Only if the simulation is fast.]{.no why="Speed is not the issue here; the number and kind of decisions are."}
+:::
+
+::: {.onebreath}
+**In one breath.** Bayesian optimisation finds a good setting of a slow simulation with few runs. A Gaussian process guesses the whole curve from the runs so far, with an uncertainty band, and expected improvement sends the next run wherever the guess is high or unsure. It suits a few continuous settings, not thousands of discrete choices. It ends with a good setting and an honest band, not a proof.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Frazier (2018), [*A Tutorial on Bayesian Optimization*](https://arxiv.org/abs/1807.02811). Gaussian process regression and three acquisition functions, including expected improvement, then noise, parallel runs and software. Free.
+- Shahriari, Swersky, Wang, Adams and de Freitas (2016), [*Taking the Human Out of the Loop: A Review of Bayesian Optimization*](https://doi.org/10.1109/JPROC.2015.2494218). An introduction to the method and its methodological questions, with a wide range of applications.
+- Jones, Schonlau and Welch (1998), [*Efficient Global Optimization of Expensive Black-Box Functions*](https://doi.org/10.1023/A:1008306431147). Fits a response surface to a few costly evaluations and builds from it an efficient global optimization algorithm with a credible stopping rule. The key, its abstract says, is balancing sampling where the surface is best against sampling where its prediction error may be high.
+
+**Training material**
+
+- Rasmussen and Williams (2006), [*Gaussian Processes for Machine Learning*](https://gaussianprocess.org/gpml/). The standard book on the guessing step, free to download.
+- Garnett (2023), [*Bayesian Optimization*](https://bayesoptbook.com/). A book on the whole method, kept free to read on its website for personal use.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

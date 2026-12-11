@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Explaining a plan – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../05_pipelines/e05-tools-with-users.html" rel="next">
+<link href="../05_pipelines/e03-ai-in-the-pipeline.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../05_pipelines/e01-one-pipeline.html">E. Responsible pipelines</a></li><li class="breadcrumb-item"><a href="../05_pipelines/e04-explaining-a-plan.html">Explaining a plan</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link active" data-scroll-target="#why-this-matters">Why this matters</a></li>
+  <li><a href="#the-idea-in-plain-words" id="toc-the-idea-in-plain-words" class="nav-link" data-scroll-target="#the-idea-in-plain-words">The idea in plain words</a></li>
+  <li><a href="#see-it-in-a-figure" id="toc-see-it-in-a-figure" class="nav-link" data-scroll-target="#see-it-in-a-figure">See it in a figure</a></li>
+  <li><a href="#the-same-thing-in-r" id="toc-the-same-thing-in-r" class="nav-link" data-scroll-target="#the-same-thing-in-r">The same thing in R</a></li>
+  <li><a href="#reading-the-explanations" id="toc-reading-the-explanations" class="nav-link" data-scroll-target="#reading-the-explanations">Reading the explanations</a></li>
+  <li><a href="#explanations-for-a-group" id="toc-explanations-for-a-group" class="nav-link" data-scroll-target="#explanations-for-a-group">Explanations for a group</a></li>
+  <li><a href="#writing-it-for-people" id="toc-writing-it-for-people" class="nav-link" data-scroll-target="#writing-it-for-people">Writing it for people</a></li>
+  <li><a href="#what-to-weigh-up" id="toc-what-to-weigh-up" class="nav-link" data-scroll-target="#what-to-weigh-up">What to weigh up</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../05_pipelines/e01-one-pipeline.html">E. Responsible pipelines</a></li><li class="breadcrumb-item"><a href="../05_pipelines/e04-explaining-a-plan.html">Explaining a plan</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Explaining a plan</h1>
+<p class="subtitle lead">When someone asks why their plot got its action, what is an honest answer, and how do you compute it?</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="why-this-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters">Why this matters</h2>
+<p>A plan reaches people one plot at a time. The farmer whose coffee is marked for shade trees, the owner whose pasture is marked for forest, the neighbour whose land is left alone: each asks why. “The solver said so” is not an answer anyone should accept, and it hides mistakes that an honest answer would reveal.</p>
+<p>A linear programme carries some explanation for free: the <span class="g" data-k="shadow-price">shadow prices</span> of <a href="../02_theory/b03-shadow-prices.html">module B3</a> say what each constraint is worth. A mixed integer programme does not. Its answer is a set of yes-or-no choices with no gradient to read off. Explaining it takes deliberate work, and this module shows two kinds that are honest because they come from the model itself.</p>
+</section>
+<section id="the-idea-in-plain-words" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea-in-plain-words">The idea in plain words</h2>
+<p>A <span class="g" data-k="counterfactual-explanation">counterfactual explanation</span> says what would have to be different for the answer to be different. For a plot in a plan, two kinds are useful.</p>
+<ul>
+<li><strong>The cost of overruling it.</strong> Force the plot to its best other action, let the solver re-plan everything else, and measure what the landscape loses. A large number says the plot matters to the plan; a number near zero says another plan does almost as well without it, which is <a href="../03_practice/c10-near-optimal.html">module C10</a>’s near-optimal freedom, seen from one plot.</li>
+<li><strong>The tipping point.</strong> Change one of the plot’s own numbers, here its cost of restoration, until the plan gives it another action. That says how firm the choice is, in the plot’s own terms.</li>
+</ul>
+<p>Both come from re-solving the model, so they respect everything the model knows: the budget, the neighbours, the cap. That matters. General explanation tools from machine learning treat the solver as a black box and fit a simple local approximation to it. <a href="https://doi.org/10.1016/j.orl.2026.107549">Otto, Kurtz and Birbil (2027 volume, online 2026)</a> point out that tools such as LIME ignore the structure of an optimisation problem and can give unreliable explanations, and propose a method that explains objective values and decisions consistently with the problem’s structure. Re-solving is the simplest way to stay consistent.</p>
+</section>
+<section id="see-it-in-a-figure" class="level2">
+<h2 class="anchored" data-anchor-id="see-it-in-a-figure">See it in a figure</h2>
+<script type="application/json" id="why-plot-data">{"budget":15,"n_side":10,"plots":[{"plot":1,"now":"coffee","action":"keep","best_other":"shade","override":1.33873128566273,"cost_forest":2.4},{"plot":2,"now":"coffee","action":"keep","best_other":"shade","override":0.922083623831782,"cost_forest":3.1},{"plot":3,"now":"coffee","action":"keep","best_other":"shade","override":0.373183160273811,"cost_forest":3.8},{"plot":4,"now":"coffee","action":"keep","best_other":"shade","override":0.680185411447553,"cost_forest":3},{"plot":5,"now":"coffee","action":"keep","best_other":"shade","override":0.704516458047522,"cost_forest":3},{"plot":6,"now":"coffee","action":"keep","best_other":"shade","override":0.818172046340067,"cost_forest":3.6},{"plot":7,"now":"coffee","action":"keep","best_other":"shade","override":1.12776232188912,"cost_forest":4.4},{"plot":8,"now":"coffee","action":"keep","best_other":"shade","override":1.03183412938768,"cost_forest":4.4},{"plot":9,"now":"coffee","action":"keep","best_other":"shade","override":1.1689631938367,"cost_forest":5},{"plot":10,"now":"coffee","action":"keep","best_other":"shade","override":0.90479853220512,"cost_forest":3.1},{"plot":11,"now":"coffee","action":"shade","best_other":"keep","override":0.137035471330819,"cost_forest":2.7},{"plot":12,"now":"coffee","action":"keep","best_other":"shade","override":0.137205248911698,"cost_forest":2.6},{"plot":13,"now":"coffee","action":"shade","best_other":"keep","override":0.13720524891221,"cost_forest":2.2},{"plot":14,"now":"coffee","action":"keep","best_other":"shade","override":0.532285748050583,"cost_forest":2.8},{"plot":15,"now":"coffee","action":"keep","best_other":"shade","override":0.812999594064422,"cost_forest":3.1},{"plot":16,"now":"coffee","action":"keep","best_other":"shade","override":1.43046422583797,"cost_forest":4.4},{"plot":17,"now":"coffee","action":"keep","best_other":"shade","override":1.44191843936187,"cost_forest":5.1},{"plot":18,"now":"coffee","action":"keep","best_other":"shade","override":1.00301853953039,"cost_forest":4.1},{"plot":19,"now":"coffee","action":"keep","best_other":"shade","override":1.10735479757426,"cost_forest":4.3},{"plot":20,"now":"coffee","action":"keep","best_other":"shade","override":1.38989753352382,"cost_forest":4.7},{"plot":21,"now":"coffee","action":"shade","best_other":"keep","override":0.137035471354579,"cost_forest":1.9},{"plot":22,"now":"coffee","action":"keep","best_other":"shade","override":0.675383389571607,"cost_forest":3},{"plot":23,"now":"open","action":"forest","best_other":"keep","override":1.67868269619817,"cost_forest":1.8,"tipping_cost":3.10078125},{"plot":24,"now":"open","action":"keep","best_other":"forest","override":0.300873849157995,"cost_forest":2.4,"tipping_cost":2.199609375},{"plot":25,"now":"open","action":"keep","best_other":"forest","override":2.4705283292115,"cost_forest":3.5,"tipping_cost":1.2996826171875},{"plot":26,"now":"open","action":"keep","best_other":"forest","override":3.79213607899027,"cost_forest":4.2,"tipping_cost":1.19970703125},{"plot":27,"now":"coffee","action":"keep","best_other":"shade","override":1.11959336629837,"cost_forest":5.5},{"plot":28,"now":"coffee","action":"keep","best_other":"shade","override":0.741738336075116,"cost_forest":5.2},{"plot":29,"now":"coffee","action":"keep","best_other":"shade","override":0.71690180460331,"cost_forest":5.4},{"plot":30,"now":"coffee","action":"keep","best_other":"shade","override":0.913895194713348,"cost_forest":4.3},{"plot":31,"now":"coffee","action":"keep","best_other":"shade","override":0.722319185959236,"cost_forest":2.5},{"plot":32,"now":"coffee","action":"keep","best_other":"shade","override":0.812408958800404,"cost_forest":2.9},{"plot":33,"now":"open","action":"keep","best_other":"forest","override":0.0745759559700332,"cost_forest":2.8,"tipping_cost":2.59970703125},{"plot":34,"now":"open","action":"keep","best_other":"forest","override":1.51196262542265,"cost_forest":2.8,"tipping_cost":1.4},{"plot":35,"now":"open","action":"keep","best_other":"forest","override":3.25544262109048,"cost_forest":3.6,"tipping_cost":0.5994140625},{"plot":36,"now":"open","action":"keep","best_other":"forest","override":6.10530428193113,"cost_forest":5.2,"tipping_cost":0.49892578125},{"plot":37,"now":"open","action":"keep","best_other":"forest","override":5.37258063799891,"cost_forest":4.9,"tipping_cost":0.5993408203125},{"plot":38,"now":"coffee","action":"keep","best_other":"shade","override":1.5047216539968,"cost_forest":5.9},{"plot":39,"now":"coffee","action":"keep","best_other":"shade","override":0.999021523756767,"cost_forest":5.2},{"plot":40,"now":"coffee","action":"keep","best_other":"shade","override":0.583767802473346,"cost_forest":5.8},{"plot":41,"now":"coffee","action":"keep","best_other":"shade","override":0.296515021029506,"cost_forest":2.3},{"plot":42,"now":"coffee","action":"keep","best_other":"shade","override":0.549828411343583,"cost_forest":2.1},{"plot":43,"now":"open","action":"forest","best_other":"keep","override":0.0745759559699763,"cost_forest":2.5,"tipping_cost":2.501220703125},{"plot":44,"now":"open","action":"keep","best_other":"forest","override":1.92310789798614,"cost_forest":2.8,"tipping_cost":0.899609375},{"plot":45,"now":"open","action":"keep","best_other":"forest","override":3.0325798371166,"cost_forest":2.9,"tipping_cost":0},{"plot":46,"now":"open","action":"keep","best_other":"forest","override":4.81716959177538,"cost_forest":4.1,"tipping_cost":0.1991943359375},{"plot":47,"now":"open","action":"keep","best_other":"forest","override":6.3280481658947,"cost_forest":5.2,"tipping_cost":0.19931640625},{"plot":48,"now":"open","action":"keep","best_other":"forest","override":5.04212475098365,"cost_forest":4.7,"tipping_cost":0.598974609375},{"plot":49,"now":"coffee","action":"keep","best_other":"shade","override":0.876777226498461,"cost_forest":5},{"plot":50,"now":"coffee","action":"keep","best_other":"shade","override":0.943581276625935,"cost_forest":4.7},{"plot":51,"now":"coffee","action":"keep","best_other":"shade","override":0.678647643702504,"cost_forest":2.1},{"plot":52,"now":"coffee","action":"keep","best_other":"shade","override":0.0745759559699763,"cost_forest":2},{"plot":53,"now":"open","action":"forest","best_other":"keep","override":0.0745759559660542,"cost_forest":2.5,"tipping_cost":2.501220703125},{"plot":54,"now":"open","action":"keep","best_other":"forest","override":1.58259865033784,"cost_forest":2.5,"tipping_cost":0.799560546875},{"plot":55,"now":"open","action":"keep","best_other":"forest","override":3.42465816140862,"cost_forest":3.1,"tipping_cost":0.1998046875},{"plot":56,"now":"open","action":"keep","best_other":"forest","override":5.40995839475289,"cost_forest":4.4,"tipping_cost":0},{"plot":57,"now":"open","action":"keep","best_other":"forest","override":5.58254955010011,"cost_forest":4.6,"tipping_cost":0.19990234375},{"plot":58,"now":"open","action":"keep","best_other":"forest","override":6.31621251348332,"cost_forest":5.3,"tipping_cost":0.2989013671875},{"plot":59,"now":"open","action":"keep","best_other":"forest","override":6.04752869123155,"cost_forest":5.2,"tipping_cost":0.49892578125},{"plot":60,"now":"coffee","action":"keep","best_other":"shade","override":1.18836161515031,"cost_forest":4.7},{"plot":61,"now":"coffee","action":"keep","best_other":"shade","override":0.519291704618354,"cost_forest":2.6},{"plot":62,"now":"coffee","action":"keep","best_other":"shade","override":0.33789864615585,"cost_forest":2.8},{"plot":63,"now":"open","action":"forest","best_other":"keep","override":0.329394424562338,"cost_forest":2.8,"tipping_cost":3.0009765625},{"plot":64,"now":"open","action":"keep","best_other":"forest","override":2.38838201871886,"cost_forest":3.8,"tipping_cost":1.5994140625},{"plot":65,"now":"open","action":"keep","best_other":"forest","override":2.69240727818857,"cost_forest":2.9,"tipping_cost":0.499853515625},{"plot":66,"now":"open","action":"keep","best_other":"forest","override":4.82036244145314,"cost_forest":4.1,"tipping_cost":0.1991943359375},{"plot":67,"now":"open","action":"keep","best_other":"forest","override":4.76067005024032,"cost_forest":4,"tipping_cost":0},{"plot":68,"now":"open","action":"keep","best_other":"forest","override":4.31703813187403,"cost_forest":3.8,"tipping_cost":0.199462890625},{"plot":69,"now":"open","action":"keep","best_other":"forest","override":5.54298636863422,"cost_forest":4.9,"tipping_cost":0.4988525390625},{"plot":70,"now":"open","action":"keep","best_other":"forest","override":4.36891648787883,"cost_forest":4.2,"tipping_cost":0.499365234375},{"plot":71,"now":"coffee","action":"keep","best_other":"shade","override":0.384996072687272,"cost_forest":2.2},{"plot":72,"now":"coffee","action":"keep","best_other":"shade","override":0.0745759559700332,"cost_forest":2.6},{"plot":73,"now":"coffee","action":"keep","best_other":"shade","override":0.56638760395515,"cost_forest":2.8},{"plot":74,"now":"open","action":"forest","best_other":"keep","override":0.589430410793113,"cost_forest":2,"tipping_cost":2.5009765625},{"plot":75,"now":"open","action":"keep","best_other":"forest","override":3.04472255750483,"cost_forest":3.8,"tipping_cost":1.199560546875},{"plot":76,"now":"open","action":"keep","best_other":"forest","override":3.40602915964712,"cost_forest":3.6,"tipping_cost":0.49921875},{"plot":77,"now":"open","action":"keep","best_other":"forest","override":3.69365065156472,"cost_forest":3.3,"tipping_cost":0.1998046875},{"plot":78,"now":"open","action":"keep","best_other":"forest","override":3.49830695008785,"cost_forest":3.4,"tipping_cost":0.299658203125},{"plot":79,"now":"open","action":"keep","best_other":"forest","override":3.91986195941769,"cost_forest":3.8,"tipping_cost":0.49912109375},{"plot":80,"now":"open","action":"keep","best_other":"forest","override":2.94256690429353,"cost_forest":3.2,"tipping_cost":0.8},{"plot":81,"now":"coffee","action":"keep","best_other":"shade","override":0.940150163131875,"cost_forest":2.8},{"plot":82,"now":"coffee","action":"keep","best_other":"shade","override":0.545401125867784,"cost_forest":3},{"plot":83,"now":"coffee","action":"shade","best_other":"keep","override":0.20769917371797,"cost_forest":3},{"plot":84,"now":"coffee","action":"keep","best_other":"shade","override":0.329394424562452,"cost_forest":3.5},{"plot":85,"now":"open","action":"keep","best_other":"forest","override":1.68792868324027,"cost_forest":3.2,"tipping_cost":1.9},{"plot":86,"now":"open","action":"keep","best_other":"forest","override":2.53072462613557,"cost_forest":3.1,"tipping_cost":0.7999755859375},{"plot":87,"now":"open","action":"keep","best_other":"forest","override":2.92716554211489,"cost_forest":3.1,"tipping_cost":0.49951171875},{"plot":88,"now":"open","action":"keep","best_other":"forest","override":4.01649535637858,"cost_forest":3.8,"tipping_cost":0.49912109375},{"plot":89,"now":"open","action":"keep","best_other":"forest","override":2.35332017593441,"cost_forest":3,"tipping_cost":0.7998046875},{"plot":90,"now":"coffee","action":"keep","best_other":"shade","override":1.16278337870995,"cost_forest":3.5},{"plot":91,"now":"coffee","action":"keep","best_other":"shade","override":0.762889227295716,"cost_forest":3.2},{"plot":92,"now":"coffee","action":"keep","best_other":"shade","override":0.781751923918193,"cost_forest":3.1},{"plot":93,"now":"coffee","action":"keep","best_other":"shade","override":0.51389258732047,"cost_forest":3.4},{"plot":94,"now":"coffee","action":"keep","best_other":"shade","override":0.440570744153376,"cost_forest":2.7},{"plot":95,"now":"coffee","action":"keep","best_other":"shade","override":1.13951220126677,"cost_forest":3.1},{"plot":96,"now":"open","action":"keep","best_other":"forest","override":2.0886749395014,"cost_forest":3,"tipping_cost":1.19970703125},{"plot":97,"now":"open","action":"keep","best_other":"forest","override":1.61282550768664,"cost_forest":2.2,"tipping_cost":0.49951171875},{"plot":98,"now":"open","action":"keep","best_other":"forest","override":3.12529708735462,"cost_forest":3.3,"tipping_cost":0.79921875},{"plot":99,"now":"coffee","action":"keep","best_other":"shade","override":1.28376636913708,"cost_forest":3.8},{"plot":100,"now":"coffee","action":"keep","best_other":"shade","override":1.08525731379137,"cost_forest":2.7}]}</script>
+<div class="mip-widget" data-widget="why-plot" data-source="why-plot-data">
+<p>An interactive map of lab D3’s best plan for $15,000. Plots are shaded by what it would cost the landscape each year to overrule their action, and marked S for shade trees and F for forest. Selecting a plot gives its explanation in words: its action, the cost of overruling it, and where it exists, the cost of restoration at which its action would change. Overruling the plans’ actions costs between $75 and $1,679 a year.</p>
+</div>
+<p>Three things to try.</p>
+<ol type="1">
+<li><strong>Select the darkest plot.</strong> Its choice matters most: forcing anything else on it costs the most income.</li>
+<li><strong>Select a restored plot with a light colour.</strong> Overruling it costs little, and its tipping point sits a dollar above its present cost. Step 4 explains why.</li>
+<li><strong>Select coffee plots left as they are.</strong> Some would be restored if restoration were cheaper; others not even if it were free.</li>
+</ol>
+</section>
+<section id="the-same-thing-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-thing-in-r">The same thing in R</h2>
+<p>The script <code>90_support/R/simulations/e4_explanations.R</code> computes both explanations for every plot, each by re-solving lab D3’s model: once for each other action the plot could take, and about a dozen times more for each tipping point, halving the search interval each time.</p>
+<details class="code-fold">
+<summary>
+Show the explanations, 90_support/R/simulations/e4_explanations.R
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># e4_explanations.R — why each plot of lab D3's best plan gets its action, in two kinds of answer</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ROLE     Module E4's explanations for the best plan at $15,000.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#            override  for every plot: what the landscape would lose, in income a year, if that plot</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">#                      were forced to its best other action (re-solving everything else)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">#            tipping   for every plot: by how much its own cost of restoration would have to change</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">#                      for the plan to give it a different action (a search by halving, re-solving</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">#                      each time): cheaper for a plot left as it is, dearer for a plot restored</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          Both are counterfactual explanations: what would have to be different for the answer to</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          be different. Every number comes from re-solving the model, never from rules of thumb.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    Rscript 90_support/R/simulations/e4_explanations.R  (from the course folder; a few minutes)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># OUTPUT   90_support/data/sim/e4_explanations.json</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/coffee.R"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>land   <span class="ot">&lt;-</span> <span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">3</span>, <span class="at">n_side =</span> <span class="dv">10</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>budget <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>best   <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, budget)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">#' Best income when plot p is forced to `action` (others free).</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>forced <span class="ot">&lt;-</span> <span class="cf">function</span>(p, action) {</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">coffee_model</span>(land, budget)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  lower <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(m<span class="sc">$</span>obj))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (a <span class="cf">in</span> coffee_actions) m<span class="sc">$</span>upper[m<span class="sc">$</span><span class="fu">xi</span>(p, a)] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  m<span class="sc">$</span>upper[m<span class="sc">$</span><span class="fu">xi</span>(p, action)] <span class="ot">&lt;-</span> <span class="dv">1</span>; lower[m<span class="sc">$</span><span class="fu">xi</span>(p, action)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(m<span class="sc">$</span>obj, m<span class="sc">$</span>A, m<span class="sc">$</span>lhs, m<span class="sc">$</span>rhs, <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> m<span class="sc">$</span>types, <span class="at">lower =</span> lower, <span class="at">upper =</span> m<span class="sc">$</span>upper, <span class="at">rel_gap =</span> <span class="dv">0</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (r<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"Optimal"</span>) r<span class="sc">$</span>value <span class="cf">else</span> <span class="cn">NA_real_</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co">#' Does the best plan still give plot p action `a` when its restoration cost is `cost`?</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>keeps_action <span class="ot">&lt;-</span> <span class="cf">function</span>(p, cost) {</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  l <span class="ot">&lt;-</span> land; l<span class="sc">$</span>cost_forest[p] <span class="ot">&lt;-</span> cost</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(<span class="fu">solve_coffee</span>(l, budget)<span class="sc">$</span>plan[p], best<span class="sc">$</span>plan[p])</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(land)), <span class="cf">function</span>(p) {</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  now <span class="ot">&lt;-</span> best<span class="sc">$</span>plan[p]</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  options <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="cf">if</span> (land<span class="sc">$</span>now[p] <span class="sc">==</span> <span class="st">"coffee"</span>) coffee_actions <span class="cf">else</span> <span class="fu">c</span>(<span class="st">"keep"</span>, <span class="st">"forest"</span>), now)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  alt <span class="ot">&lt;-</span> <span class="fu">vapply</span>(options, <span class="cf">function</span>(a) <span class="fu">forced</span>(p, a), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  override <span class="ot">&lt;-</span> best<span class="sc">$</span>value <span class="sc">-</span> <span class="fu">max</span>(alt, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  <span class="co"># tipping point on the plot's own restoration cost, searched between 0 and 3 times its cost</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  tip <span class="ot">&lt;-</span> <span class="cn">NA_real_</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  c0 <span class="ot">&lt;-</span> land<span class="sc">$</span>cost_forest[p]</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (now <span class="sc">==</span> <span class="st">"forest"</span>) {                       <span class="co"># how much dearer before it is no longer restored?</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    hi <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">*</span> c0</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">keeps_action</span>(p, hi)) { lo <span class="ot">&lt;-</span> c0; <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) { mid <span class="ot">&lt;-</span> (lo <span class="sc">+</span> hi) <span class="sc">/</span> <span class="dv">2</span>; <span class="cf">if</span> (<span class="fu">keeps_action</span>(p, mid)) lo <span class="ot">&lt;-</span> mid <span class="cf">else</span> hi <span class="ot">&lt;-</span> mid }; tip <span class="ot">&lt;-</span> hi }</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> <span class="cf">if</span> (now <span class="sc">==</span> <span class="st">"keep"</span>) {                  <span class="co"># how much cheaper before it is restored?</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    lo <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    l <span class="ot">&lt;-</span> land; l<span class="sc">$</span>cost_forest[p] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">solve_coffee</span>(l, budget)<span class="sc">$</span>plan[p] <span class="sc">==</span> <span class="st">"forest"</span>) { hi <span class="ot">&lt;-</span> c0; <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) { mid <span class="ot">&lt;-</span> (lo <span class="sc">+</span> hi) <span class="sc">/</span> <span class="dv">2</span>; l<span class="sc">$</span>cost_forest[p] <span class="ot">&lt;-</span> mid; <span class="cf">if</span> (<span class="fu">solve_coffee</span>(l, budget)<span class="sc">$</span>plan[p] <span class="sc">==</span> <span class="st">"forest"</span>) lo <span class="ot">&lt;-</span> mid <span class="cf">else</span> hi <span class="ot">&lt;-</span> mid }; tip <span class="ot">&lt;-</span> lo }</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">plot =</span> p, <span class="at">now =</span> land<span class="sc">$</span>now[p], <span class="at">action =</span> now, <span class="at">best_other =</span> options[<span class="fu">which.max</span>(alt)],</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>       <span class="at">override =</span> override, <span class="at">cost_forest =</span> c0, <span class="at">tipping_cost =</span> tip)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">budget =</span> budget, <span class="at">best =</span> best<span class="sc">$</span>value, <span class="at">plan =</span> best<span class="sc">$</span>plan, <span class="at">n_side =</span> <span class="dv">10</span>, <span class="at">plots =</span> rows)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>), <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(jsonlite<span class="sc">::</span><span class="fu">toJSON</span>(out, <span class="at">auto_unbox =</span> <span class="cn">TRUE</span>, <span class="at">digits =</span> <span class="cn">NA</span>, <span class="at">na =</span> <span class="st">"null"</span>), <span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>, <span class="st">"e4_explanations.json"</span>), <span class="at">useBytes =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"[e4] explanations for"</span>, <span class="fu">length</span>(rows), <span class="st">"plots</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>Check one explanation here, from scratch: overrule the darkest plot.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>land <span class="ot">&lt;-</span> <span class="fu">make_coffee_landscape</span>(<span class="at">seed =</span> <span class="dv">3</span>, <span class="at">n_side =</span> <span class="dv">10</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>best <span class="ot">&lt;-</span> <span class="fu">solve_coffee</span>(land, <span class="dv">15</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>top  <span class="ot">&lt;-</span> p[<span class="fu">which.max</span>(p<span class="sc">$</span>override), ]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">coffee_model</span>(land, <span class="dv">15</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>lower <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(m<span class="sc">$</span>obj))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (a <span class="cf">in</span> coffee_actions) m<span class="sc">$</span>upper[m<span class="sc">$</span><span class="fu">xi</span>(top<span class="sc">$</span>plot, a)] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>m<span class="sc">$</span>upper[m<span class="sc">$</span><span class="fu">xi</span>(top<span class="sc">$</span>plot, top<span class="sc">$</span>best_other)] <span class="ot">&lt;-</span> <span class="dv">1</span>; lower[m<span class="sc">$</span><span class="fu">xi</span>(top<span class="sc">$</span>plot, top<span class="sc">$</span>best_other)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>forced <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(m<span class="sc">$</span>obj, m<span class="sc">$</span>A, m<span class="sc">$</span>lhs, m<span class="sc">$</span>rhs, <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> m<span class="sc">$</span>types, <span class="at">lower =</span> lower, <span class="at">upper =</span> m<span class="sc">$</span>upper, <span class="at">rel_gap =</span> <span class="dv">0</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">plot =</span> top<span class="sc">$</span>plot, <span class="at">action =</span> top<span class="sc">$</span>action, <span class="at">forced_to =</span> top<span class="sc">$</span>best_other, <span class="at">cost_of_overruling =</span> best<span class="sc">$</span>value <span class="sc">-</span> forced<span class="sc">$</span>value)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;               plot             action          forced_to cost_of_overruling </span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;               "47"             "keep"           "forest"  "6.3280481658947"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The recomputed cost of overruling equals the stored one: $6,328 a year for plot 47.</p>
+</section>
+<section id="reading-the-explanations" class="level2">
+<h2 class="anchored" data-anchor-id="reading-the-explanations">Reading the explanations</h2>
+<p><strong>Some choices hang on the budget, not on the plot.</strong> 2 restored plots tip at a cost barely above their present one: plot 43 would stop being restored if restoring it cost more than $2,501, against $2,500 now. The reason is not the plot. The plan spends $15,000 of the $15,000 budget, every dollar, so any rise in a chosen plot’s cost forces the plan to change somewhere. An honest explanation says so: “your plot is in because the money fits exactly; if its cost rises, the plan must be redone.” Telling the owner only that the plot is “highly ranked” would be false.</p>
+<p><strong>Some plots are near misses.</strong> 40 plots left as they are would be restored if restoring them were cheaper. Their tipping costs say by how much, which is exactly what a programme negotiating prices with landholders needs to know.</p>
+<p><strong>Some plots are out whatever the price.</strong> For 0 open plots, even free restoration would not bring them in: they protect too little coffee. That is a firm answer, and a useful one.</p>
+<p><strong>The cost of overruling ranks the choices.</strong> A plot that costs little to overrule is a free choice; <a href="../03_practice/c10-near-optimal.html">module C10</a> showed how many such choices a plan has. A plot that costs a lot is part of the backbone. Present the backbone with confidence and the free choices as open for discussion.</p>
+</section>
+<section id="explanations-for-a-group" class="level2">
+<h2 class="anchored" data-anchor-id="explanations-for-a-group">Explanations for a group</h2>
+<p>People rarely ask about one plot alone. A cooperative asks about its members’ plots together; an agency asks about a region. <a href="https://doi.org/10.1016/j.ejor.2024.01.002">Carrizosa, Ramírez-Ayerbe and Romero Morales (2024)</a> take this stakeholder perspective for classification models: optimisation models that find counterfactual explanations for a group of cases at once, under different rules for which explanation serves which case, with open research challenges for operations research. The same question for a plan is: what is the smallest change that would bring a group of plots in, or take them out? It is a model about the model, and it is solved the same way, by optimisation.</p>
+</section>
+<section id="writing-it-for-people" class="level2">
+<h2 class="anchored" data-anchor-id="writing-it-for-people">Writing it for people</h2>
+<p>An explanation is only useful if it can be read by the person it is for. The figure turns each plot’s numbers into sentences with one function, tested in <code>90_support/tests/test_widgets.js</code>, so that every explanation has the same form:</p>
+<blockquote class="blockquote">
+<p><em>Open plot 23 gets forest. Leaving it as it is instead, and re-planning everything else, would cost the landscape $1,679 a year. It would stop being restored if restoring it cost more than about $3,101, against $1,800 now.</em></p>
+</blockquote>
+<p>Three rules for writing them.</p>
+<ul>
+<li><strong>Say what would have to change</strong>, in the reader’s own terms: their plot’s cost, their coffee’s value, the budget.</li>
+<li><strong>Say what the choice depends on beyond the plot</strong>, such as a budget spent to the last dollar or a neighbour’s forest.</li>
+<li><strong>Say how firm it is.</strong> A choice that costs little to overrule should be presented as one option among several, not as a verdict.</li>
+</ul>
+</section>
+<section id="what-to-weigh-up" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-weigh-up">What to weigh up</h2>
+<p><strong>Challenges</strong></p>
+<ul>
+<li>Every explanation costs solves: here two for the cost of overruling a plot, and a dozen more for each tipping point.</li>
+<li>Explanations describe the model. If the model is wrong, its explanations are faithfully wrong; module C13 is about getting its numbers right.</li>
+<li>People ask about many things at once, and group explanations are harder to compute and to present.</li>
+</ul>
+<p><strong>Opportunities</strong></p>
+<ul>
+<li>Explanations reveal mistakes: a plot chosen for a reason nobody can accept points to a wrong number or a missing rule.</li>
+<li>Tipping points are negotiation information: what price would bring a landholder in.</li>
+<li>Explanations of the backbone and of the free choices together make a plan discussable rather than imposed.</li>
+</ul>
+<p><strong>Considerations</strong></p>
+<ul>
+<li>Compute explanations by re-solving, not by fitting a general explanation tool to the solver.</li>
+<li>State what an explanation holds fixed, such as the budget, and what it lets re-plan.</li>
+<li>Test the sentences that turn numbers into words, as you test any code.</li>
+</ul>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“A plot in the plan is a highly valuable plot.”</em> It may be in because the money fits exactly. Here some restored plots tipped at a dollar above their cost.</p>
+<p><em>“The shadow prices explain an integer plan.”</em> Shadow prices of the linear relaxation describe a different problem. Re-solving explains the real one.</p>
+<p><em>“A general explanation tool works on any model.”</em> Tools that treat the solver as a black box ignore its structure and can mislead.</p>
+<p><em>“An explanation proves the plan right.”</em> It shows why the model chose it. Whether the model is right is a separate question.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>Overruling a plot’s action costs the landscape almost nothing. What does that tell its owner?</p>
+<ul>
+<li><span class="no" data-why="It says only that another plan does almost as well without this plot's action.">That the plot is unimportant for nature.</span></li>
+<li><span class="ok" data-why="Near-zero cost of overruling is near-optimal freedom, seen from one plot.">That the choice is a free one: other good plans differ here, so it is open for discussion.</span></li>
+<li><span class="no" data-why="The plan is proved best; it is just not the only good one.">That the solver made a mistake.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>A restored plot would stop being restored if its cost rose by one dollar. What is the honest explanation?</p>
+<ul>
+<li><span class="no" data-why="It may be well worth restoring; the budget is spent to the last dollar, so any cost rise forces a change.">It is barely worth restoring.</span></li>
+<li><span class="ok" data-why="The tipping point reflects the binding budget, not the plot.">Its place depends on the money fitting exactly; if its cost rises, the plan must be redone.</span></li>
+<li><span class="no" data-why="Its tipping point says nothing about how important it is; the cost of overruling does.">It is the most important plot.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> An honest explanation of an integer plan says what would have to be different for a plot’s action to change, and it is computed by re-solving the model: the cost of overruling the plot, with everything else re-planned, and the tipping point of the plot’s own numbers. Both respect the budget, the neighbours and every other rule, which general explanation tools do not. Here they showed a backbone of costly choices, free choices open for discussion, and choices that hung on a budget spent to the last dollar, which an honest explanation must say.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Otto, Kurtz and Birbil (2027 volume, online 2026), <a href="https://doi.org/10.1016/j.orl.2026.107549"><em>Coherent local explanations for mathematical optimization</em></a>. Why general explanation tools can be unreliable for optimisation, and a method that respects the problem’s structure.</li>
+<li>Carrizosa, Ramírez-Ayerbe and Romero Morales (2024), <a href="https://doi.org/10.1016/j.ejor.2024.01.002"><em>Mathematical optimization modelling for group counterfactual explanations</em></a>. Counterfactual explanations for groups, from a stakeholder’s perspective.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>Extend <code>90_support/R/simulations/e4_explanations.R</code> with a tipping point on a coffee plot’s value instead of its cost of restoration. Which plots’ choices are firmest?</li>
+<li>Write the explanation for one plot of your own model, using the three rules above, and give it to someone who has not seen the model. What did they ask next?</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="pagination-link" aria-label="AI in the pipeline">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">AI in the pipeline</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../05_pipelines/e05-tools-with-users.html" class="pagination-link" aria-label="Tools built with their users">
+        <span class="nav-page-text">Tools built with their users</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

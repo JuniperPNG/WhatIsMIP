@@ -1,0 +1,105 @@
+---
+title: "Mixed integer programming for landscapes"
+pagetitle: "WhatIsMIP: mixed integer programming for landscapes"
+page-layout: full
+toc: false
+sidebar: false
+execute:
+  freeze: false   # built from the YAML files in 90_support/data/, so it must re-run on every build
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+reg <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))
+esc <- htmltools::htmlEscape
+
+# ---- the live map: one toy landscape, the proven-best plan for every budget ---------------------
+land    <- make_landscape(seed = 9, n_side = 8, n_species = 20)
+budgets <- seq(2, 24, by = 2)
+plans <- lapply(budgets, function(b) {
+  best   <- plan_by_optimising(land, b)
+  ranked <- plan_by_ranking(land, b)
+  stopifnot(best$status == "Optimal", best$cost <= b, plan_cost(land, ranked) <= b,
+            best$covered >= species_covered(land, ranked))
+  list(budget = b,
+       best = best$selected, best_covered = best$covered, best_cost = best$cost,
+       ranked = ranked, ranked_covered = species_covered(land, ranked),
+       ranked_cost = plan_cost(land, ranked))
+})
+hero <- list(n_side = land$n_side, n_species = land$n_species,
+             sites = lapply(seq_len(nrow(land$sites)), function(i) as.list(land$sites[i, ])),
+             plans = plans, start = 12)
+```
+
+::::: {.mip-hero}
+:::: {.mip-hero-text}
+
+[A visual course, in R, for people who already model space and now need to decide with it: where to restore, what to protect, which land use goes where, and how to show that a plan is the best the budget allows.]{.mip-hero-lede}
+
+::: {.mip-hero-actions}
+[Start with A1: Predicting versus deciding](01_orientation/a01-predicting-vs-deciding.qmd){.mip-btn .is-primary .mip-next-link}
+:::
+
+::: {.mip-progress}
+[`r sum(vapply(reg$modules, function(m) identical(m$status, "ready"), logical(1)))` modules available now, more on the way]{.mip-progress-label}
+
+```{=html}
+<div class="mip-progress-track" role="progressbar" aria-label="Modules done" aria-valuemin="0" aria-valuenow="0" aria-valuemax="12"><div class="mip-progress-fill"></div></div>
+```
+:::
+
+::::
+
+::: {.mip-widget .is-wide data-widget="hero-map" data-source="hero-data"}
+A map of 64 sites and 20 species. For each budget, the solver picks the set of sites that protects the most species. With a budget of 12 the best plan protects `r plans[[which(budgets == 12)]]$best_covered` species, while taking the richest sites first protects `r plans[[which(budgets == 12)]]$ranked_covered`.
+:::
+
+:::::
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(hero, "hero-data")
+```
+
+```{r}
+#| echo: false
+#| results: asis
+rows <- function(part_id) {
+  mods <- Filter(function(m) identical(m$part, part_id), reg$modules)
+  vapply(mods, function(m) {
+    code <- toupper(m$id)
+    if (identical(m$status, "ready")) {
+      sprintf('<li class="mip-row is-ready" data-module="%s"><a class="mip-row-inner" href="%s"><span class="mip-row-code">%s</span><span class="mip-row-title">%s</span><span class="mip-row-meta">%d minutes</span></a></li>',
+              m$id, m$href, code, esc(m$title), as.integer(m$minutes))
+    } else {
+      sprintf('<li class="mip-row is-coming" data-module="%s"><span class="mip-row-inner"><span class="mip-row-code">%s</span><span class="mip-row-title">%s</span><span class="mip-row-meta">Coming</span></span></li>',
+              m$id, code, esc(m$title))
+    }
+  }, character(1))
+}
+parts_html <- vapply(reg$parts, function(p) {
+  sprintf('<section class="mip-part" aria-labelledby="part-%s"><h2 id="part-%s"><span class="mip-part-letter">%s</span>%s</h2><p class="mip-part-blurb">%s</p><ol class="mip-rows">%s</ol></section>',
+          p$id, p$id, toupper(p$id), esc(p$title), esc(p$blurb), paste(rows(p$id), collapse = ""))
+}, character(1))
+cat("```{=html}\n<div class=\"mip-index\">", parts_html, "</div>\n```\n", sep = "\n")
+```
+
+:::: {.mip-howto}
+::: {}
+### How a module works
+
+Each one opens with a decision, explains the idea in plain words, lets you handle it in a figure, then shows the algebra and a few lines of R. A short self-check closes it. Allow 30 to 45 minutes.
+:::
+::: {}
+### Jargon
+
+Words with a dotted underline open a definition when you point at them, tab to them, or tap them. Every one of them is also in the [glossary](06_shelf/01-glossary.qmd).
+:::
+::: {}
+### Your progress
+
+Marking a module as done is saved in this browser only. There is no account and nothing is sent anywhere.
+:::
+::::

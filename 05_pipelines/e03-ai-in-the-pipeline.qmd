@@ -1,0 +1,220 @@
+---
+title: "AI in the pipeline"
+subtitle: "Where do machine learning and language models earn a place in a decision pipeline, and how do you check what they produce?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+source("90_support/R/layers.R")
+suppressPackageStartupMessages({ library(exactextractr); library(mgcv) })
+```
+
+## Why this matters
+
+Machine learning and language models now turn up at several steps of the pipeline of [module E1](e01-one-pipeline.qmd). Flexible models predict the input layers from satellite images and field samples. Language models suggest code, explain errors, and summarise papers. Both can save a great deal of time. Both can also be confidently wrong in ways that are hard to see, and a decision model passes their mistakes straight into a plan, with a proof of optimality on top.
+
+The rule this module argues for is simple: **an AI's output is an input like any other.** It gets the same checks as a layer made by hand or code written by a colleague, and the person who uses it answers for it.
+
+## The idea in plain words
+
+Two kinds of AI, two kinds of check.
+
+- **A flexible model that makes a layer** is judged by how well it predicts where it has not seen data, by what it relies on, and by what its errors do to the plan. A model can fit its training data beautifully and still mislead the plan.
+- **A language model that writes code** is judged by the same tests as any code: does it compute what it should, checked by an independent computation, and does it handle units and edge cases? [Cooper and colleagues (2024)](https://doi.org/10.1111/2041-210x.14325) describe language models generating, explaining, commenting, translating, debugging, optimising and testing code, and warn that the code is of variable quality, with problems in mathematics, logic and reproducibility. As editors of *Methods in Ecology and Evolution*, they ask that such use be stated in a paper's methods, with the corresponding or senior author taking responsibility for the code.
+
+## A flexible layer, checked
+
+Return to lab D4's invented world, where the true borer damage is known. Fit two models of damage to the same 60 field samples: a simple one that uses only elevation, and a flexible one that also fits a smooth surface over position.
+
+```{r}
+world   <- make_layer_world(seed = 21, n_side = 10)
+samples <- sample_borer(world, n = 60, seed = 5)
+simple   <- gam(cbind(infested, berries - infested) ~ s(elevation, k = 5), family = binomial, data = samples, method = "REML")
+flexible <- gam(cbind(infested, berries - infested) ~ s(elevation, k = 5) + s(x, y, k = 25), family = binomial, data = samples, method = "REML")
+c(simple_deviance_explained = summary(simple)$dev.expl, flexible_deviance_explained = summary(flexible)$dev.expl)
+```
+
+The flexible model fits the samples better, as flexible models do. The question is how each predicts where it has *not* seen data. Hold out samples and predict them, in two ways: random folds, and spatial blocks, which hold out whole areas the way a real map must predict areas nobody sampled.
+
+```{r}
+cv_error <- function(formula, folds) {
+  err <- numeric(0)
+  for (f in unique(folds)) {
+    train <- samples[folds != f, ]; test <- samples[folds == f, ]
+    fit <- gam(formula, family = binomial, data = train, method = "REML")
+    err <- c(err, abs(predict(fit, test, type = "response") - test$infested / test$berries))
+  }
+  mean(err)
+}
+set.seed(3)
+random_folds <- sample(rep(1:5, length.out = nrow(samples)))
+block_folds  <- 1 + (samples$x >= 500) + 2 * (samples$y >= 500)            # four quarters of the landscape
+f_simple   <- cbind(infested, berries - infested) ~ s(elevation, k = 5)
+f_flexible <- cbind(infested, berries - infested) ~ s(elevation, k = 5) + s(x, y, k = 25)
+errors <- rbind(simple   = c(random = cv_error(f_simple, random_folds),   blocks = cv_error(f_simple, block_folds)),
+                flexible = c(random = cv_error(f_flexible, random_folds), blocks = cv_error(f_flexible, block_folds)))
+round(100 * errors, 2)          # mean error, percentage points of infestation
+```
+
+```{r}
+#| include: false
+grow <- errors[, "blocks"] / errors[, "random"]
+stopifnot(summary(flexible)$dev.expl > summary(simple)$dev.expl, grow[["flexible"]] > grow[["simple"]])
+```
+
+Under random folds the flexible model looks `r if (errors["flexible", "random"] < errors["simple", "random"]) "better" else "about as good"`. Under spatial blocks its error grows by a factor of `r round(grow[["flexible"]], 2)`, against `r round(grow[["simple"]], 2)` for the simple model. Random folds let the surface over position borrow from neighbouring samples that are nearly copies of the held-out ones; blocks take that away. A map is used where nobody sampled, so [spatial cross-validation]{.g k="spatial-cv"} is the honest test.
+
+What does each model rely on? A [partial dependence]{.g k="partial-dependence"} curve shows a model's prediction as one input changes, averaged over the others: here, predicted damage against elevation.
+
+```{r}
+#| label: fig-pd
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 6.6
+#| fig-height: 3.2
+#| fig-cap: "What each model predicts as elevation changes, averaged over the sampled positions. Both learned that damage falls with height; the flexible model also uses position, which this curve averages away."
+#| fig-alt: "Two curves of predicted damage against elevation across the sampled range, both falling as elevation rises."
+grid_e <- seq(min(samples$elevation), max(samples$elevation), length.out = 40)
+pd <- function(fit) sapply(grid_e, function(e) mean(predict(fit, transform(samples, elevation = e), type = "response")))
+curves <- rbind(data.frame(elevation = grid_e, damage = pd(simple), model = "Simple: elevation only"),
+                data.frame(elevation = grid_e, damage = pd(flexible), model = "Flexible: elevation and position"))
+stopifnot(all(tapply(curves$damage, curves$model, function(v) v[1] > v[length(v)])))
+ggplot(curves, aes(elevation, damage, colour = model)) + geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c("Simple: elevation only" = course_lines[2], "Flexible: elevation and position" = course_lines[1]), name = NULL) +
+  scale_y_continuous(labels = scales::label_percent()) + labs(x = "Elevation (m)", y = "Predicted damage")
+```
+
+[Höhl and colleagues (2024)](https://doi.org/10.1109/mgrs.2024.3467001) reviewed explainable-AI methods used with the machine-learning models of remote sensing, including how the field interprets and evaluates explanations. Explanations like this one are worth having for any layer: they show whether a model learned something sensible, and they are the first question a reader of the map will ask.
+
+### What the layers do to the plan
+
+The last check is the one the pipeline cares about. Build lab D4's decision table from each model's predictions, solve lab D3's model, and score each plan on the true damage.
+
+```{r}
+L <- world$rasters; plots <- world$plots
+cells <- as.data.frame(terra::crds(L, na.rm = FALSE)); names(cells) <- c("x", "y")
+cells$elevation <- terra::values(L$elevation)[, 1]
+coffee_cell <- terra::values(L$coffee)[, 1] == 1
+plot_damage <- function(pred) { r <- L$coffee; terra::values(r) <- ifelse(coffee_cell, pred, NA); exact_extract(r, plots, "mean", progress = FALSE) }
+share  <- exact_extract(L$coffee, plots, "mean", progress = FALSE)
+now    <- ifelse(share > 0.5, "coffee", "open")
+value  <- exact_extract(L$value, plots, "mean", progress = FALSE)
+cost   <- exact_extract(L$cost_forest, plots, "mean", progress = FALSE)
+table_of <- function(dmg) data.frame(col = plots$col, row = plots$row, id = plots$id, now = now,
+                                     value = ifelse(now == "coffee", value, 0), damage = ifelse(now == "coffee", dmg, 0),
+                                     cost_shade = ifelse(now == "coffee", 1.2, NA), cost_forest = cost)
+truth <- table_of(exact_extract(L$true_damage, plots, "mean", progress = FALSE))
+best_true <- solve_coffee(truth, 15)$value
+lost <- sapply(list(simple = simple, flexible = flexible), function(fit) {
+  plan <- solve_coffee(table_of(plot_damage(predict(fit, cells, type = "response"))), 15)$plan
+  best_true - coffee_score(truth, plan)$income
+})
+round(1000 * lost)              # dollars a year below the best plan the truth allowed
+```
+
+```{r}
+#| include: false
+stopifnot(all(lost >= -1e-9), all(is.finite(lost)), lost[["flexible"]] < lost[["simple"]])
+```
+
+Here the flexible layer's plan lost $`r round(1000 * lost[["flexible"]])` a year and the simple layer's $`r round(1000 * lost[["simple"]])`: the opposite of what the spatial blocks suggested. The blocks asked each model to predict a quarter of the landscape with no samples in it. The plan is made over the whole landscape, where the samples are spread throughout, and there the flexible model's surface caught a real pattern that elevation alone misses. Neither check is wrong; they answer different questions. Validate a layer the way it will be used: blocks if the plan reaches areas nobody sampled, and, wherever possible, judge layers by the plans they lead to, as [module C5](../03_practice/c05-value-of-information.qmd) judges data by the decisions they change. Only an invented world allows the last check exactly; in real work the plausible maps of lab D4 carry each layer's uncertainty into the plan instead.
+
+## Code from a language model, checked
+
+Suppose an assistant suggests a function to turn a raster of coffee value per hectare into plot values, as in lab D4.
+
+```{r}
+suggested <- function(raster, plots) exact_extract(raster, plots, "sum", progress = FALSE)   # looks reasonable
+```
+
+It runs, and it returns a number for every plot. The plain checks of the course catch it at once:
+
+```{r}
+v_suggested <- suggested(L$value, plots)
+c(largest_plot_value = max(v_suggested), plausible_ceiling = 50)      # no hectare earns $50,000 a year here
+```
+
+```{r}
+#| include: false
+stopifnot(max(v_suggested) > 50)
+```
+
+A hundred times too much: the sum of 100 cells' rates per hectare, lab D4's mistake. Nothing about the code looks wrong; only a check against what the number means reveals it. Four habits make an assistant's code safe to use.
+
+1. **Read it until you can explain every line.** If you cannot, you cannot answer for it.
+2. **Check it against an independent computation** or a known answer, as every lab of this course does.
+3. **Check units and edge cases** on purpose: empty inputs, missing values, the largest and smallest plausible numbers.
+4. **Say that you used it**, in the methods, as Cooper and colleagues ask.
+
+Language models are also being built into environmental modelling more broadly. [Nie and Liu (2026)](https://doi.org/10.1016/j.jenvman.2025.128417) set out a framework, capabilities and constraints for that use; the paper is listed by its title, because no abstract was available to check.
+
+## What to weigh up
+
+**Challenges**
+
+- Flexible models fit samples well and can predict unsampled areas badly; the usual checks do not show it.
+- Generated code is fluent, so its mistakes look like correct code.
+- Explanations of a model can themselves mislead; they describe the model, not the world.
+
+**Opportunities**
+
+- Machine learning can make better layers from images and samples than hand-built rules, when checked properly.
+- Language models make unfamiliar tools approachable, and Cooper and colleagues argue they widen who can take part in coding.
+- The same checking habits serve both: independent computation, honest validation, and a record of what was used.
+
+**Considerations**
+
+- Validate layers the way they will be used: spatial blocks when the plan reaches areas nobody sampled, and by the plans they produce wherever you can.
+- Treat generated code as a draft from a colleague you have not met: test it before trusting it.
+- Record which AI tools were used, where, and how their outputs were checked. Module E6's record has a line for it.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The model with the better fit makes the better layer."* It made the better fit. Whether it predicts unsampled areas well is a separate test.
+
+*"One validation tells you which layer to use."* Random folds, spatial blocks and the plan itself can each prefer a different layer. Choose the check that matches how the layer will be used.
+
+*"Code that runs is code that works."* The suggested function ran and was a hundred times wrong.
+
+*"The AI is responsible for its mistakes."* The person who uses the output answers for it.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A flexible layer loses to a simple one when whole areas are held out, yet its plan does better on the truth. How can both be right?
+
+- [One of the checks has a bug.]{.no why="Both were computed correctly; they test different things."}
+- [The blocks test prediction in unsampled areas, while the plan was made where samples were spread throughout.]{.ok why="Validate the way the layer is used, and judge layers by their plans where possible."}
+- [The solver corrected the simple layer's errors.]{.no why="The solver takes its inputs as true. It cannot correct them."}
+:::
+
+::: {.quiz}
+An assistant's function runs and returns plausible-looking numbers. What is the most useful next step?
+
+- [Use it, since it runs.]{.no why="The suggested function in this module ran and was a hundred times wrong."}
+- [Check its output against an independent computation or a known limit, and read every line.]{.ok why="The plausible ceiling caught it at once."}
+- [Ask the assistant whether it is correct.]{.no why="Its answer is not a check; a computation is."}
+:::
+
+::: {.onebreath}
+**In one breath.** Machine learning and language models earn a place in the pipeline when their outputs are treated as inputs like any other: layers validated where they will be used, with spatial blocks rather than random folds, explained by what they rely on and judged by what they do to the plan; code read line by line, checked against an independent computation, units and edge cases, and its use stated. The person who uses the output answers for it.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Cooper, Clark, Lecomte, Qiao and Ellison (2024), [*Harnessing large language models for coding, teaching and inclusion to empower research in ecology and evolution*](https://doi.org/10.1111/2041-210x.14325). What language models can do for coding, where they fail, and how to use them with integrity.
+- Höhl and colleagues (2024), [*Opening the Black Box: A systematic review on explainable artificial intelligence in remote sensing*](https://doi.org/10.1109/mgrs.2024.3467001). Explainable-AI methods for the models that make maps.
+- Nie and Liu (2026), [*Large language models for environmental modeling: Framework, capabilities, constraints*](https://doi.org/10.1016/j.jenvman.2025.128417). Listed by its title.
+
+**Training material**
+
+- Rerun this page's cross-validation with blocks of a quarter, a ninth and a sixteenth of the landscape. How does the flexible model's error change as blocks shrink?
+- Ask an assistant for a function from one of the labs, then test it the way this page tests `suggested()`. Record what you found.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

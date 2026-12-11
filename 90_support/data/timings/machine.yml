@@ -1,0 +1,10 @@
+measured_on: '2026-11-23'
+processor: Intel(R) Core(TM) i9-10980HK CPU @ 2.40GHz
+cores_physical: 8
+cores_logical: 16
+operating_system: Windows 10 x64
+r_version: 4.6.1
+highs_package: 1.12.0.3
+ompr_package: 1.0.4
+solver_threads: 1
+note: Timings are from one ordinary computer with other programs running. Read the shapes, not the exact seconds.

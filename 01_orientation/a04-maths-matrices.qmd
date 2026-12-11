@@ -1,0 +1,332 @@
+---
+title: "Maths toolkit 2: vectors and matrices"
+subtitle: "What a vector and a matrix are, how they multiply, and what A x is at most b means."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Why matrices appear at all
+
+Papers on optimisation often compress a whole model into one line:
+
+$$
+\text{maximise } c^{\mathsf{T}} x \quad \text{subject to} \quad A x \le b, \quad x \ge 0
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise c transpose x, subject to A x at most b, and x at least zero.]{.say} By the end of this page each of those words will be ordinary.
+:::
+
+This looks forbidding and says something simple: *add up the benefits, and check every constraint*. A [solver]{.g} also receives its model in exactly this form, as you saw in [module B1](../02_theory/b01-anatomy.qmd). So it is worth one page to make this line ordinary.
+
+Everything here uses the cooperative's problem from [module B2](../02_theory/b02-lp-geometry.qmd): hectares of restoration $x$ and of agroforestry $y$.
+
+```{=html}
+<p id="mip-say-notice" hidden>This browser has no English voice installed on the computer, so the "Hear it" buttons cannot speak. The written phrases are complete without them.</p>
+```
+
+## A vector is a list of numbers
+
+A [vector]{.g} is an ordered list of numbers treated as one thing. Order matters: the first number always means the same thing.
+
+The plan "6 hectares of restoration and 8 of agroforestry" is the vector
+
+$$
+x = \begin{pmatrix} 6 \\ 8 \end{pmatrix}
+$$
+
+::: {.aloud}
+**Say it aloud.** [x is the column vector six, eight.]{.say} A vector written upright like this is called a column vector.
+:::
+
+The benefits per hectare, 7 and 6, are the vector $c = (7, 6)$. In R a vector is made with `c()`:
+
+```{r}
+x     <- c(6, 8)      # the plan: hectares of restoration, hectares of agroforestry
+benef <- c(7, 6)      # benefit per hectare of each
+length(x)             # how many numbers it holds
+x[2]                  # its second entry
+```
+
+| Symbols | Say it | In R |
+|---|---|---|
+| $x = (6, 8)$ | [x is the vector six, eight]{.say} | `x <- c(6, 8)` |
+| $x_2$ | [x two]{.say}, [the second entry of x]{.say} | `x[2]` |
+| $x \in \mathbb{R}^2$ | [x is in R two]{.say}, meaning a list of two real numbers | `length(x) == 2` |
+| $x \in \{0,1\}^n$ | [x is a vector of n zeros and ones]{.say} | |
+| $x \ge 0$ | [x is non-negative]{.say}: *every* entry is at least zero | `all(x >= 0)` |
+
+A vector with one entry per site is how a whole plan for a landscape is written. Ten thousand sites, one vector.
+
+## The dot product: multiply matching entries, then add
+
+Total benefit is 7 for each of the 6 restored hectares plus 6 for each of the 8 agroforestry hectares:
+
+$$
+7 \times 6 + 6 \times 8 = 90
+$$
+
+That operation, *multiply matching entries and add*, is called the [dot product]{.g k="dot-product"}. It is the same thing as the sum $\sum_i c_i x_i$ from [the previous module](a03-maths-symbols.qmd), written without the sigma.
+
+```{r}
+sum(benef * x)        # multiply matching entries, then add
+benef %*% x           # R's operator for the same thing (it returns a 1-by-1 matrix)
+```
+
+| Symbols | Say it | In R |
+|---|---|---|
+| $c \cdot x$ | [c dot x]{.say} | `sum(c * x)` |
+| $c^{\mathsf{T}} x$ | [c transpose x]{.say} | `c %*% x` |
+| $\sum_i c_i x_i$ | [the sum over i of c i x i]{.say} | `sum(c * x)` |
+
+All three rows mean the same number. The small raised T is explained below. For now, read $c^{\mathsf{T}} x$ as "the dot product of $c$ and $x$". **The objective of every linear model is one dot product.**
+
+## A matrix is a table of numbers
+
+A [matrix]{.g} is a rectangular table of numbers. The cooperative's four constraints give this one:
+
+$$
+A = \begin{pmatrix} 4 & 2 \\ 1 & 3 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}
+\qquad
+b = \begin{pmatrix} 40 \\ 30 \\ 8 \\ 9 \end{pmatrix}
+$$
+
+::: {.aloud}
+**Say it aloud.** [A is the four by two matrix with rows four, two; one, three; one, zero; zero, one. b is the column vector forty, thirty, eight, nine.]{.say} A matrix is read out row by row, and its size is given as rows by columns.
+:::
+
+Read $A$ like a spreadsheet with a fixed meaning for rows and columns.
+
+- **Each row is one constraint**: budget, labour, restorable land, convertible coffee.
+- **Each column is one variable**: restoration, agroforestry.
+- **Each entry** says how much of that row's resource one unit of that column's activity uses. The 4 in the top left says one hectare of restoration uses 4 units of budget.
+
+The vector $b$ holds the limits, one for each row.
+
+```{r}
+A <- rbind(budget = c(4, 2),
+           labour = c(1, 3),
+           land_x = c(1, 0),
+           land_y = c(0, 1))
+colnames(A) <- c("restoration", "agroforestry")
+b <- c(40, 30, 8, 9)
+
+A
+dim(A)                # 4 rows, 2 columns
+A["labour", "agroforestry"]
+```
+
+| Symbols | Say it | In R |
+|---|---|---|
+| $A$ is $4 \times 2$ | [A is a four by two matrix]{.say} (rows first, then columns) | `dim(A)` |
+| $a_{ij}$ | [a i j]{.say}: the entry in row $i$, column $j$ | `A[i, j]` |
+| $a_{23}$ | [a two three]{.say}, not "a twenty-three" | `A[2, 3]` |
+| row $i$ of $A$ | [the i-th row of A]{.say} | `A[i, ]` |
+| column $j$ of $A$ | [the j-th column of A]{.say} | `A[, j]` |
+
+Rows always come first: in the name "four by two", in the subscript $a_{ij}$, and in R's `A[i, j]`.
+
+## A matrix times a vector: a dot product for every row
+
+Multiplying the matrix $A$ by the plan $x$ means: take each row of $A$ in turn and form its dot product with $x$. Four rows give four numbers.
+
+$$
+A x = \begin{pmatrix} 4 & 2 \\ 1 & 3 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}
+\begin{pmatrix} 6 \\ 8 \end{pmatrix}
+= \begin{pmatrix} 4 \times 6 + 2 \times 8 \\ 1 \times 6 + 3 \times 8 \\ 1 \times 6 + 0 \times 8 \\ 0 \times 6 + 1 \times 8 \end{pmatrix}
+= \begin{pmatrix} 40 \\ 30 \\ 6 \\ 8 \end{pmatrix}
+$$
+
+Each result is how much of that row's resource the plan uses: 40 of budget, 30 of labour, 6 hectares of restorable land, 8 of convertible coffee.
+
+::: {.aloud}
+**Say it aloud.** $Ax$ is read [A x]{.say} or [A times x]{.say}. The result is "the vector of left-hand sides".
+:::
+
+::: {.mip-widget .is-wide data-widget="matrix-check" data-instance="farm_lp"}
+An interactive table. For the plan (6, 8), the four rows of A give 40, 30, 6 and 8, which are compared with the limits 40, 30, 8 and 9. Every row holds, and the objective is 90.
+:::
+
+Move the sliders. Push $x$ up to 8 and watch the budget and labour rows fail while the two land rows still hold.
+
+## A x ≤ b: every row at once
+
+Now the compressed line can be read.
+
+$$
+A x \le b
+$$
+
+It compares two vectors entry by entry: the first entry of $Ax$ with the first of $b$, the second with the second, and so on. It is true only if **every** row holds. One failed row makes the plan infeasible.
+
+::: {.aloud}
+**Say it aloud.** [A x is less than or equal to b.]{.say} In plain words: [every constraint is satisfied.]{.say}
+:::
+
+```{r}
+A %*% x               # the four left-hand sides
+A %*% x <= b          # one TRUE or FALSE per constraint
+all(A %*% x <= b)     # is the plan feasible?
+```
+
+```{r}
+#| include: false
+stopifnot(all(A %*% x == c(40, 30, 6, 8)), all(A %*% x <= b), sum(benef * x) == 90)
+```
+
+So the one-line model at the top of this page unpacks as follows.
+
+| Piece | Say it | Meaning |
+|---|---|---|
+| $\text{maximise } c^{\mathsf{T}} x$ | [maximise c transpose x]{.say} | Make the total benefit as large as possible |
+| $\text{subject to } A x \le b$ | [subject to A x less than or equal to b]{.say} | Every constraint must hold |
+| $x \ge 0$ | [x greater than or equal to zero]{.say} | No negative hectares |
+
+A model with 10,000 variables and 30,000 constraints is written with exactly the same line. Only the sizes of $c$, $A$ and $b$ change.
+
+**The sizes must fit.** A matrix with $m$ rows and $n$ columns can multiply only a vector with $n$ entries, and the answer has $m$ entries. Here $A$ is 4 by 2, $x$ has 2 entries, and $Ax$ has 4. If R replies "non-conformable arguments", the sizes do not fit.
+
+## The small raised T: transpose
+
+To [transpose]{.g} a matrix is to flip it so that rows become columns. $A^{\mathsf{T}}$, said [A transpose]{.say}, is the 2 by 4 matrix
+
+$$
+A^{\mathsf{T}} = \begin{pmatrix} 4 & 1 & 1 & 0 \\ 2 & 3 & 0 & 1 \end{pmatrix}
+$$
+
+In R it is `t(A)`.
+
+The T in $c^{\mathsf{T}} x$ is there for a technical reason. Mathematicians treat a vector as a single column. To multiply two columns "row against column", the first one is laid on its side, and that is what transposing does. In practice, whenever you see $c^{\mathsf{T}} x$, read it as the dot product.
+
+## Finding a corner is solving two equations
+
+In [module B2](../02_theory/b02-lp-geometry.qmd) the best plan sat where the budget line crosses the labour line. Finding that point is a small piece of algebra worth doing once by hand.
+
+On the budget line the budget is used exactly, and on the labour line the labour is:
+
+$$
+\begin{aligned}
+4x + 2y &= 40 \\
+x + 3y &= 30
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Four x plus two y equals forty, and x plus three y equals thirty.]{.say}
+:::
+
+From the second equation, $x = 30 - 3y$. Put that into the first:
+
+$$
+4(30 - 3y) + 2y = 40 \quad\Rightarrow\quad 120 - 10y = 40 \quad\Rightarrow\quad y = 8
+$$
+
+::: {.aloud}
+**Say it aloud.** [Four times the quantity thirty minus three y, plus two y, equals forty. So one hundred and twenty minus ten y equals forty. So y equals eight.]{.say} The arrow $\Rightarrow$ is read "so", "therefore" or "which gives".
+:::
+
+Then $x = 30 - 3 \times 8 = 6$. The corner is (6, 8).
+
+In R, solving a set of equations like this is one call. It takes the two rows of $A$ that are binding and their two limits:
+
+```{r}
+solve(A[c("budget", "labour"), ], b[1:2])
+```
+
+```{r}
+#| include: false
+stopifnot(isTRUE(all.equal(unname(solve(A[c("budget", "labour"), ], b[1:2])), c(6, 8))))
+```
+
+This is all a "corner" is: the point where some of the constraints hold with equality at the same time. The simplex method of module B2 moves from one such point to the next.
+
+## Slope: how steep a line is
+
+One more idea from school is used in [module B3](../02_theory/b03-shadow-prices.qmd). The [slope]{.g} of a line is how much it rises for each step of one unit to the right.
+
+If the best benefit is 90 at a budget of 40 and 91.5 at a budget of 41, the slope is
+
+$$
+\frac{91.5 - 90}{41 - 40} = 1.5
+$$
+
+::: {.aloud}
+**Say it aloud.** [Ninety-one point five minus ninety, over forty-one minus forty, equals one point five.]{.say} A fraction is read "top over bottom".
+:::
+
+A shadow price is exactly this slope: benefit gained per extra unit of budget.
+
+## Sparse matrices: mostly zeros
+
+Look again at $A$. Two of its eight entries are zero. In a real landscape model, almost all of them are. Each constraint usually involves only a handful of the variables: a site and its neighbours, or the sites holding one species.
+
+A model with 10,000 sites and 30,000 constraints has a matrix of 300 million entries. Typically far fewer than one in a hundred is not zero. Storing all 300 million would fill the computer's memory with zeros. A [sparse matrix]{.g k="sparse-matrix"} stores only the entries that are not zero, each with its row and column.
+
+```{r}
+library(Matrix)
+# three non-zero entries of a 4-by-6 matrix: give each one's row, column and value
+S <- sparseMatrix(i = c(1, 2, 4), j = c(1, 3, 6), x = c(4, 2, 7), dims = c(4, 6))
+S
+```
+
+The dots are zeros that are not stored. Solvers take sparse matrices directly, and for large models there is no other practical way. [Module B8](../02_theory/b08-bottleneck.qmd) measures the difference.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A matrix is something you have to do matrix algebra with."* In this subject it is a table: one row per rule, one column per decision. The only operation you need is "each row dotted with the plan".
+
+*"$a_{23}$ is the twenty-third entry."* It is row 2, column 3. Rows first.
+
+*"$Ax \le b$ is one inequality."* It is one for every row, and all must hold.
+
+*"$c^{\mathsf{T}}$ changes the numbers in $c$."* It only lays the list on its side. The numbers are the same.
+:::
+
+## Check yourself
+
+::: {.quiz}
+With $A$ and $b$ as above, is the plan $x = (8, 5)$ feasible?
+
+- [Yes, all four rows hold.]{.no why="Check the budget row: 4 × 8 + 2 × 5 = 42, which is more than 40."}
+- [No. The budget row gives 42, over its limit of 40.]{.ok why="The labour row gives 23 and both land rows hold, but one failed row is enough."}
+- [No. The labour row fails.]{.no why="Labour is 1 × 8 + 3 × 5 = 23, within its limit of 30."}
+:::
+
+::: {.quiz}
+A matrix has 30,000 rows and 10,000 columns. In a model, what do those two numbers mean?
+
+- [30,000 variables and 10,000 constraints.]{.no why="The other way round. Rows are constraints and columns are variables."}
+- [30,000 constraints and 10,000 variables.]{.ok why="One row for each rule, one column for each decision."}
+- [300 million non-zero numbers.]{.no why="That is the number of entries. Nearly all of them will be zero."}
+:::
+
+::: {.quiz}
+What does $c^{\mathsf{T}} x$ work out to when $c = (7, 6)$ and $x = (2, 3)$?
+
+- [$(14, 18)$]{.no why="Those are the products of matching entries. The dot product adds them."}
+- [32]{.ok why="7 × 2 + 6 × 3 = 14 + 18 = 32."}
+- [42]{.no why="That would be 7 × 6. The dot product pairs the first with the first and the second with the second."}
+:::
+
+::: {.onebreath}
+**In one breath.** A vector is a list of numbers and a matrix is a table of them. The objective is a dot product: multiply matching entries and add. $Ax$ does that for every row, giving the amount of each resource a plan uses, and $Ax \le b$ says every row is within its limit. Rows are constraints, columns are variables, and in real models almost every entry is zero.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Strang (2016), [*Introduction to Linear Algebra*](https://math.mit.edu/~gs/linearalgebra/ila5/indexila5.html), 5th edition, chapters 1 and 2. Vectors, dot products and "matrix times vector" explained with unusual care.
+- Matoušek and Gärtner (2007), [*Understanding and Using Linear Programming*](https://doi.org/10.1007/978-3-540-30717-4), chapter 1, "What Is It, and What For?".
+
+**Training material**
+
+- 3Blue1Brown, [*Linear Algebra*](https://www.3blue1brown.com/topics/linear-algebra). Short video lessons that build the pictures behind vectors and matrices. Start with "Vectors, what even are they?". The dot product has a lesson of its own, ["Dot products and duality"](https://www.3blue1brown.com/lessons/dot-products).
+- [MIT OpenCourseWare 18.06SC, *Linear Algebra*](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/), taught by Gilbert Strang. Free lecture videos with problem-solving videos. Its first two sessions, "The Geometry of Linear Equations" and "An Overview of Key Ideas", cover the vectors and matrices on this page.
+- Khan Academy's free [linear algebra course](https://www.khanacademy.org/math/linear-algebra): vectors, matrices, transformations and more.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

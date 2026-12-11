@@ -1,0 +1,311 @@
+---
+title: "Why optimisation becomes the bottleneck"
+subtitle: "Three separate causes of slowness, each measured, and what to do about each."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+build   <- read.csv(file.path("90_support", "data", "timings", "model_build.csv"))
+search  <- read.csv(file.path("90_support", "data", "timings", "tree_search.csv"))
+sweep   <- read.csv(file.path("90_support", "data", "timings", "sweep.csv"))
+machine <- yaml::read_yaml(file.path("90_support", "data", "timings", "machine.yml"))
+```
+
+## A puzzle
+
+People who build decision pipelines often say that optimisation, and especially [sensitivity analysis]{.g k="sensitivity-analysis"}, is where their project grinds to a halt. Yet earlier modules solved models in a fraction of a second. Both things are true, and this module explains how.
+
+There are three separate causes, and they multiply together.
+
+```{=html}
+<ol class="mip-flow" aria-label="Three causes of slowness" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+  <li><strong>1. Writing the model down</strong><span>Time spent in R before the solver starts</span></li>
+  <li><strong>2. Solving it once</strong><span>The search and, above all, the proof</span></li>
+  <li><strong>3. Solving it many times</strong><span>Every what-if is a complete new solve</span></li>
+</ol>
+```
+
+A fourth fact makes the third cause unavoidable: whole-number models have no [shadow prices]{.g k="shadow-price"}, so there is no shortcut for what-if questions.
+
+Everything below was measured, not asserted. The measurements were made on `r machine$processor` with one solver thread, R `r machine$r_version` and the [`highs` package](https://cran.r-project.org/package=highs) `r machine$highs_package`, on `r machine$measured_on`. Every solve had a time limit of 20 seconds. Other programs were running at the time. Read the shapes and the ratios; the exact seconds will differ on your machine.
+
+The model used throughout is one you have already met in the log of [module B6](b06-solvers-and-logs.qmd): choose sites to cover as many species as possible within a budget, with a reward for choosing neighbouring sites together. The reward needs one extra variable for every neighbouring pair, which is the linearisation trick from [module B7](b07-formulation.qmd).
+
+## Cause 1: writing the model down
+
+Before the solver sees anything, R has to assemble the [constraint matrix]{.g k="constraint-matrix"}. There are three common ways to do it, and they differ far more than most people expect.
+
+1. An [algebraic modelling language]{.g k="modelling-language"} such as [ompr](https://dirkschumacher.github.io/ompr/), adding one constraint at a time in a `for` loop.
+2. The same package, adding each family of constraints in a single vectorised call.
+3. Building a [sparse matrix]{.g k="sparse-matrix"} directly, with no modelling package.
+
+```{r}
+#| label: fig-build
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.8
+#| fig-cap: "Time to build the same model three ways, before any solving. Each point is one build."
+#| fig-alt: "Line chart of build time against number of constraints. The loop line rises to about 11 seconds at 1,255 constraints. The vectorised line rises to about 4 seconds. The direct-matrix line stays at zero."
+build$way <- factor(build$way, levels = c("ompr, one constraint at a time", "ompr, vectorised", "sparse matrix, built directly"))
+ends <- build[build$n_side == max(build$n_side), ]
+ggplot(build, aes(rows, seconds, colour = way, fill = way)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.8, shape = 21, colour = course_cols$ink, stroke = 0.4) +
+  geom_text(data = ends, aes(label = way), colour = course_cols$ink2, hjust = 1, vjust = -1.1, size = 3.5, family = course_font()) +
+  scale_colour_manual(values = setNames(course_lines, levels(build$way)), aesthetics = c("colour", "fill"), name = NULL) +
+  scale_x_continuous(labels = scales::comma) +
+  expand_limits(y = max(build$seconds) * 1.12) +
+  labs(x = "Constraints in the model", y = "Seconds to build it")
+```
+
+```{r}
+#| echo: false
+rate <- function(w) { d <- build[build$way == w, ]; d$seconds[nrow(d)] / d$rows[nrow(d)] }
+r_loop <- rate("ompr, one constraint at a time")
+r_vec  <- rate("ompr, vectorised")
+big    <- 100000
+stopifnot(r_loop > r_vec, max(build$seconds[build$way == "sparse matrix, built directly"]) < 0.1)
+```
+
+At `r format(max(build$rows), big.mark = ",")` constraints, the loop took `r max(build$seconds[build$way == "ompr, one constraint at a time"])` seconds, the vectorised version `r max(build$seconds[build$way == "ompr, vectorised"])` seconds, and the direct matrix less than a tenth of a second. That is about `r round(1000 * r_loop)` milliseconds per constraint for the loop and `r round(1000 * r_vec)` for the vectorised call.
+
+A model this size is tiny. Carry those rates to a model with `r format(big, big.mark = ",")` constraints, which is still modest for a real landscape, and the loop would need about `r round(big * r_loop / 60)` minutes and the vectorised version about `r round(big * r_vec / 60)` minutes, *just to write the model down*, every time it is rebuilt. This is an extrapolation from the measured rates, not a measurement. A sparse matrix of that size takes well under a second.
+
+**Why.** A modelling package handles each constraint as a symbolic expression in R, and that convenience has a cost per constraint. Building the matrix directly skips it.
+
+**What to do.**
+
+- Never add constraints one at a time in a loop. Use the vectorised form.
+- For large models, build the sparse matrix yourself, or use a package such as [prioritizr]{.g} that builds it in compiled code.
+- Build once. In a [sweep]{.g}, usually only a right-hand side or an objective weight changes. Change that number in the existing matrices; do not rebuild the model.
+
+::: {.callout-note collapse="true"}
+## The measurements as a table
+
+```{r}
+#| echo: false
+knitr::kable(build[, c("way", "sites", "rows", "cols", "seconds")],
+             col.names = c("Way of building", "Sites", "Constraints", "Variables", "Seconds"))
+```
+:::
+
+## Cause 2: solving it once
+
+Next, the solve itself. The chart shows the same family of models at five landscape sizes, four random landscapes at each size. For each one, two things were timed: the whole-number model, and its [LP relaxation]{.g k="lp-relaxation"}.
+
+```{r}
+#| label: fig-search
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.2
+#| fig-cap: "Solving time for 20 landscapes. Each landscape appears twice: as a whole-number model and as its relaxation. The vertical scale multiplies by ten at each step. Relaxation times below the timer's resolution are drawn at 0.01 seconds."
+#| fig-alt: "Scatter chart on a logarithmic scale. Relaxation times sit between 0.01 and 0.15 seconds at every size. Whole-number times range from 0.4 seconds to the 20 second limit, with wide spread at every size. Two points at the largest size are marked as having hit the limit."
+long <- rbind(
+  data.frame(sites = search$sites, seconds = pmax(search$seconds_whole, 0.01), kind = "Whole-number model",
+             capped = search$status != "Optimal"),
+  data.frame(sites = search$sites, seconds = pmax(search$seconds_relaxed, 0.01), kind = "Its relaxation (fractions allowed)",
+             capped = FALSE)
+)
+long$kind <- factor(long$kind, levels = c("Whole-number model", "Its relaxation (fractions allowed)"))
+ggplot(long, aes(factor(sites), seconds, fill = kind, shape = capped)) +
+  geom_point(size = 3, colour = course_cols$ink, stroke = 0.4, position = position_jitter(width = 0.14, height = 0, seed = 1)) +
+  geom_hline(yintercept = 20, colour = course_cols$ink2, linetype = "dashed", linewidth = 0.4) +
+  annotate("text", x = 0.6, y = 27, label = "20 second limit", hjust = 0, size = 3.4, colour = course_cols$ink2, family = course_font()) +
+  scale_fill_manual(values = c("Whole-number model" = course_cols$goal, "Its relaxation (fractions allowed)" = course_cols$whole), name = NULL) +
+  scale_shape_manual(values = c(`FALSE` = 21, `TRUE` = 24), labels = c("Finished", "Stopped at the limit"), name = NULL) +
+  scale_y_log10(breaks = c(0.01, 0.1, 1, 10), labels = c("0.01", "0.1", "1", "10"), limits = c(0.008, 40)) +
+  guides(fill = guide_legend(override.aes = list(shape = 21, size = 3.5)), shape = guide_legend(override.aes = list(fill = course_cols$goal))) +
+  labs(x = "Sites in the landscape", y = "Seconds to solve") +
+  theme(legend.box = "vertical", legend.box.just = "left", legend.spacing.y = unit(0, "pt"), legend.margin = margin(0, 0, 0, 0))
+```
+
+```{r}
+#| echo: false
+ratio  <- search$seconds_whole / pmax(search$seconds_relaxed, 0.01)
+capped <- search[search$status != "Optimal", ]
+big_size <- search[search$sites == max(search$sites), ]
+stopifnot(max(search$seconds_relaxed) < 1, min(ratio) > 5, nrow(capped) >= 1)
+```
+
+Four things are visible.
+
+1. **The relaxation is nearly free.** Every relaxation solved in at most `r max(search$seconds_relaxed)` seconds.
+2. **Requiring whole numbers costs a factor of tens to hundreds.** The whole-number version took between `r round(min(ratio))` and more than `r format(round(max(ratio), -1), big.mark = ",")` times as long as its own relaxation. The model has the same size in both cases. All of the extra time is the search and the proof.
+3. **The same size gives very different times.** At `r max(search$sites)` sites, one landscape solved in `r min(big_size$seconds_whole)` seconds and others did not finish in 20. The landscapes differ only in their random data. You cannot predict solving time from the size of the model.
+4. **Hitting the limit is not failure.** `r nrow(capped)` of the 20 runs stopped at the limit. They still returned plans, with proven gaps of `r paste(round(sort(capped$gap_percent), 1), collapse = " and ")` per cent.
+
+**Why.** This is modules B4 to B7 in one picture. Finding a good plan is quick. Proving it best means pulling the ceiling down, and the neighbouring-pair variables make the relaxation loose, so the ceiling comes down slowly.
+
+**What to do.**
+
+- Tighten the formulation ([module B7](b07-formulation.qmd)). It is the largest lever.
+- Accept a [gap]{.g}. Stopping at 1 per cent instead of 0.01 per cent often saves most of the time, and 1 per cent is usually far smaller than the error in the input data.
+- Always set a time limit, so that one hard case cannot stall a pipeline.
+- Give the solver a starting plan, a [warm start]{.g k="warm-start"}, when you have one from a similar run.
+- Ask whether the question needs this resolution. Halving the number of planning units often loses little.
+
+::: {.callout-note collapse="true"}
+## The measurements as a table
+
+```{r}
+#| echo: false
+knitr::kable(search[, c("sites", "seed", "variables", "constraints", "seconds_whole", "status", "nodes", "gap_percent", "seconds_relaxed")],
+             col.names = c("Sites", "Landscape", "Variables", "Constraints", "Seconds, whole-number", "Status", "Nodes", "Gap (%)", "Seconds, relaxed"))
+```
+:::
+
+## Cause 3: solving it many times
+
+One solve answers one question. Analysis asks many: *what if the budget were larger? What if neighbours mattered more?* Each answer is a complete new solve.
+
+Here is a small sweep on one landscape of 196 sites: five budgets by four values of the neighbour reward, 20 solves in all.
+
+```{r}
+#| label: fig-sweep
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.3
+#| fig-cap: "Seconds taken by each of the 20 solves in one small sweep. Darker is slower."
+#| fig-alt: "A grid of twenty tiles, five budgets across and four neighbour rewards up. The bottom row, with no neighbour reward, is uniformly fast at about a tenth of a second. Tiles in the upper right are the slowest, up to about eight seconds."
+ggplot(sweep, aes(factor(budget_share), factor(reward), fill = seconds)) +
+  geom_tile(colour = course_cols$surface, linewidth = 1.2) +
+  geom_text(aes(label = sprintf("%.1f", seconds), colour = seconds > 0.55 * max(seconds)), size = 3.8, family = course_font(), show.legend = FALSE) +
+  scale_fill_gradientn(colours = course_seq, name = "Seconds", limits = c(0, NA)) +
+  scale_colour_manual(values = c(`FALSE` = course_cols$ink, `TRUE` = "#ffffff")) +
+  scale_x_discrete(labels = function(v) paste0(100 * as.numeric(v), "%")) +
+  coord_cartesian(expand = FALSE) +
+  labs(x = "Budget, as a share of the cost of every site", y = "Reward per neighbouring pair") +
+  theme(panel.grid.major = element_blank(), legend.position = "right", axis.line = element_blank())
+```
+
+```{r}
+#| echo: false
+total  <- sum(sweep$seconds)
+plain  <- mean(sweep$seconds[sweep$reward == 0])
+paired <- mean(sweep$seconds[sweep$reward > 0])
+spread <- round(max(sweep$seconds) / min(sweep$seconds))
+stopifnot(paired > 3 * plain, spread > 10)
+```
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(mean_seconds = round(mean(sweep$seconds), 1), spread = spread), "sweep-data")
+```
+
+The 20 solves took `r round(total, 1)` seconds in total, an average of `r round(mean(sweep$seconds), 1)` seconds each. Two things stand out.
+
+- **The slowest solve took `r spread` times as long as the fastest**, `r max(sweep$seconds)` seconds against `r min(sweep$seconds)`, on the same landscape with the same number of variables.
+- **One modelling choice explains most of it.** With no neighbour reward (the bottom row), the average was `r round(plain, 2)` seconds. With it, `r round(paired, 1)` seconds: about `r round(paired / plain)` times slower. The pair variables of module B7 are doing that.
+
+Twenty solves is nothing. Now multiply.
+
+::: {.mip-widget .is-wide data-widget="sweep-cost" data-source="sweep-data"}
+An interactive calculator. Two inputs with five values each give 25 solves. Six inputs with five values each give 15,625 solves. Adding 50 scenarios multiplies that by 50.
+:::
+
+Try a realistic design: four inputs, five values each, 50 [scenarios]{.g k="scenario"}. That is 31,250 solves. Then change "one solve takes" from seconds to five minutes, which is ordinary for a real landscape.
+
+Sweeps arise everywhere in a decision pipeline, and each kind multiplies the others:
+
+- sensitivity to budgets, targets and weights;
+- tracing a trade-off curve between objectives, where each point on the curve is one solve;
+- uncertainty, where the model is solved for many scenarios or draws ([module C3](../03_practice/c03-uncertainty.qmd));
+- re-optimising as time passes ([module C4](../03_practice/c04-reoptimising.qmd));
+- value of information, which needs a solve inside every possible outcome of the new data ([module C5](../03_practice/c05-value-of-information.qmd)).
+
+This is the real answer to the puzzle. **Optimisation is rarely slow once. It is slow because analysis asks for it thousands of times.**
+
+**What to do.**
+
+- **Count before you start.** Write down solves × seconds ÷ cores. If the answer is "three weeks", redesign now.
+- **Vary fewer things.** Screen inputs one at a time first, then run every combination only for the few that matter.
+- **Use every core.** Solves in a sweep do not depend on each other, so they can run side by side on a laptop's cores or as an array job on a cluster. This is the cheapest speed-up there is.
+- **Loosen the gap while exploring.** Explore at 2 per cent, then re-run the handful of cases you will report at a tight gap.
+- **Reuse.** Warm-start each solve from its neighbour in the sweep, and cache results so that nothing is solved twice.
+- **Scout with the relaxation.** It is hundreds of times faster and shows where the interesting region of a sweep lies.
+
+## Why there is no shortcut
+
+In [module B3](b03-shadow-prices.qmd) a linear programme answered "what is one more $1,000 worth?" for free. That would remove the need for many sweeps. Here is why it does not carry over.
+
+::: {.mip-widget .is-wide data-widget="shadow-price" data-instance="farm_lp" data-integer="true" data-title="The same question, with whole hectares only"}
+An interactive figure comparing two curves of best benefit against budget. With fractions allowed the curve is made of straight pieces with a readable slope. With whole hectares only, it is a staircase of flat steps and jumps.
+:::
+
+The smooth curve is the linear programme. Its slope at any budget is the shadow price, and the solver reports it.
+
+The staircase is the same problem with whole hectares only. Between jumps it is flat: more money buys nothing. At a jump it leaps. There is no slope to report, and nothing about the present step tells you where the next jump is or how big it will be. **To learn what happens at another budget, you must solve again.**
+
+The relaxation's shadow prices are still worth a look as a rough guide. They are a guide to the relaxation, though, and not a guarantee about the real problem.
+
+## The whole picture
+
+| Cause | Where the time goes | Biggest remedies |
+|---|---|---|
+| Writing the model down | R-side overhead per constraint | Vectorise. Build sparse matrices directly. Build once and edit |
+| Solving once | Proving that no better plan exists | Tighter formulation. Accept a 1 per cent gap. Time limits. Coarser units |
+| Solving many times | The number of what-ifs multiplies | Count first. Vary less. Run in parallel. Loosen the gap while exploring |
+| No free what-ifs | Whole-number models have no shadow prices | None. Budget for the re-solves |
+
+::: {.misread}
+**Common misreadings.**
+
+*"We need a faster solver."* Sometimes. More often the model is rebuilt needlessly, written loosely, solved to a needlessly tight gap, or swept over too many combinations.
+
+*"The model has only 2,000 variables, so it must be quick."* Size does not predict time. Two landscapes of the same size differed more than tenfold above.
+
+*"A sensitivity analysis is a few extra runs."* It is a multiplication. Six inputs at five values each is more than fifteen thousand runs.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A model takes 4 minutes to solve. You want to vary 3 inputs over 6 values each, for 20 scenarios. Roughly how long on one core?
+
+- [About an hour.]{.no why="That is the time for about 15 solves."}
+- [About 12 days.]{.ok why="6 × 6 × 6 = 216 combinations, times 20 scenarios is 4,320 solves. At 4 minutes each that is 288 hours."}
+- [About 4 hours.]{.no why="That would be 60 solves. The design asks for 4,320."}
+:::
+
+::: {.quiz}
+Why can you not use a shadow price to see what a larger budget would do in a whole-number model?
+
+- [Solvers do not bother to calculate them for whole-number models.]{.no why="They cannot. The quantity does not exist."}
+- [The best value jumps in steps as the budget changes, so there is no slope to report.]{.ok why="A shadow price is a slope. A staircase has none."}
+- [Shadow prices are only wrong when the budget is large.]{.no why="The problem is the whole-number requirement, not the size of the budget."}
+:::
+
+::: {.quiz}
+Your sweep rebuilds an ompr model from scratch for every budget value. What is the first thing to change?
+
+- [Buy a commercial solver.]{.no why="The time being wasted is in R, before the solver starts."}
+- [Build the model once, and change only the budget's right-hand side for each solve.]{.ok why="Only one number differs between runs. Rebuilding everything pays the full building cost every time."}
+- [Use fewer budget values.]{.no why="That helps, but it leaves the waste in every remaining run."}
+:::
+
+::: {.onebreath}
+**In one breath.** Optimisation becomes a bottleneck for three reasons that multiply: writing the model down in R can be slow, proving a plan best can take hundreds of times longer than the relaxation, and analysis asks for thousands of solves because whole-number models have no shadow prices. Count the solves before you start, and attack whichever of the three is largest.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Koch, Berthold, Pedersen and Vanaret (2022), [*Progress in mathematical programming solvers from 2001 to 2020*](https://doi.org/10.1016/j.ejco.2022.100031). How much solving has sped up, and how variable solving time remains.
+- Geoffrion and Nauss (1977), [*Parametric and postoptimality analysis in integer linear programming*](https://doi.org/10.1287/mnsc.23.5.453). The classic account of why sensitivity analysis is hard for whole-number models.
+- Schuster, Hanson, Strimas-Mackey and Bennett (2020), [*Exact integer linear programming solvers outperform simulated annealing for solving conservation planning problems*](https://doi.org/10.7717/peerj.9258). Shows that fast exact solves make rapid sensitivity analysis practical.
+- Hanson and colleagues (2025), [*Systematic conservation prioritization with the prioritizr R package*](https://doi.org/10.1111/cobi.14376). Includes solver benchmarks on real conservation problems.
+- Mavrotas (2009), [*Effective implementation of the ε-constraint method in multi-objective mathematical programming problems*](https://doi.org/10.1016/j.amc.2009.03.037). The practical recipe for a trade-off curve, one of the sweeps counted in this module.
+- Brill, Chang and Hopkins (1982), [*Modeling to generate alternatives: the HSJ approach and an illustration using a problem in land use planning*](https://doi.org/10.1287/mnsc.28.3.221). Another reason to solve many times: several good plans that differ.
+- Gleixner and colleagues (2021), [*MIPLIB 2017: data-driven compilation of the 6th mixed-integer programming library*](https://doi.org/10.1007/s12532-020-00194-3). The standard collection of test models. Browse it for a feel of how unevenly hard models are.
+- [Bryan and colleagues (2014)](https://doi.org/10.1016/j.gloenvcha.2014.06.013) and [Connor and colleagues (2015)](https://doi.org/10.1016/j.envsoft.2015.03.015). Two accounts of a continental model of land use on Australia's farmland: one run to 2050 under four global outlooks, one at the scale of single land parcels. Read them for a sense of scale.
+
+**Training material**
+
+- The solver benchmarks article in the [prioritizr](https://prioritizr.net) documentation.
+- The [user manual of the `targets` R package](https://books.ropensci.org/targets/), for caching results so that nothing is solved twice.
+- Your university's high-performance computing induction. Array jobs are the natural home for a sweep.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

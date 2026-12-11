@@ -1,0 +1,324 @@
+---
+title: "Rolling re-optimisation"
+subtitle: "How do you re-plan the coffee landscape each year as money arrives and the borer reveals itself, keeping what is already done, and what does re-planning buy?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+source("90_support/R/rolling.R")
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+```
+
+## What this lab is for
+
+[Module C4](../03_practice/c04-reoptimising.qmd) explained why plans are revised, and when. This lab does it by hand on lab D3's coffee landscape. Money arrives in three yearly instalments of $5,000. What the borer really does in each plot is not known at the start; each year's damage is observed, and the map of what to expect improves. Each year, the plan is solved again over the years that remain, this year's part is carried out, and what has been done is locked in before the next solve.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Years</strong><span>A model with dated actions</span></li>
+  <li><strong>2. Check</strong><span>Against a plain scorer</span></li>
+  <li><strong>3. Roll</strong><span>Solve, act, lock, learn</span></li>
+  <li><strong>4. Reuse</strong><span>Change the model, not rebuild it</span></li>
+  <li><strong>5. Judge</strong><span>Against the truth</span></li>
+</ol>
+```
+
+**Before you start.** You need the course files `90_support/R/course_helpers.R`, `90_support/R/coffee.R` and `90_support/R/rolling.R`, and the `highs` package. Every chunk ran when the page was built, with `r version_of("highs")`.
+
+## Step 1. A model with dated actions
+
+Lab D3's model chose one action for each plot. Spread over years, the model chooses an action *and a year*. `multi_year_model()` in `90_support/R/rolling.R` does this with three rules.
+
+- **At most one action for each plot over the whole programme.** A plot shaded in year 1 cannot be turned to forest in year 2.
+- **An action works from the year after it is paid for.** Habitat paid for in year 1 shelters natural enemies from year 2; coffee turned to forest stops earning from year 2.
+- **One budget for each action year.** Money cannot be moved between years.
+
+```{r}
+source("90_support/R/course_helpers.R")
+source("90_support/R/coffee.R")
+source("90_support/R/rolling.R")
+
+land    <- make_coffee_landscape(seed = 3, n_side = 10)
+coffee  <- land$now == "coffee"
+budgets <- c(5, 5, 5)          # $1,000 in each of the three action years
+horizon <- 6                   # income is counted for six years
+
+m <- multi_year_model(land, damage = land$damage, budgets = budgets, horizon = horizon)
+dim(m$A)
+```
+
+```{r}
+#| include: false
+stopifnot(ncol(m$A) == 2 * 100 * 3 + 55 * 6, nrow(m$A) == 100 + 2 * 55 * 6 + 3)
+```
+
+`r ncol(m$A)` variables: a yes-or-no for each plot, action and action year, and a share of loss removed for each coffee plot and income year. `r nrow(m$A)` constraints. In algebra, the new piece is the sum over earlier years: for coffee plot $p$ in income year $y$,
+
+$$
+s_{p,y} \;\le\; \sum_{q} K_{pq} \sum_{t < y} \Big( \tfrac{1}{2}\, x_{q,\text{shade},t} + x_{q,\text{forest},t} \Big)
+$$
+
+::: {.aloud}
+**Say it aloud.** [s p y is at most the sum over q of K p q times the sum over t less than y of, one half x q shade t plus x q forest t.]{.say} Only habitat paid for in an earlier year counts in year $y$.
+:::
+
+## Step 2. Check the model against a plain scorer
+
+As in lab D3, never trust a new model before its answer has been scored another way. `true_income()` adds up the income of dated actions year by year with lab D3's plain scorer, with no solver in it.
+
+```{r}
+solve_it <- function(m) solve_model(m$obj, m$A, m$lhs, m$rhs, maximum = TRUE, types = m$types,
+                                    lower = m$lower, upper = m$upper, rel_gap = 0, time_limit = 120)
+first <- solve_it(m)
+plan  <- decode_years(m, first$x)
+table(year = plan$year, action = plan$action)
+
+c(model = first$value + m$constant,
+  scorer = true_income(land, land$damage, plan$year, plan$action, horizon))
+```
+
+```{r}
+#| include: false
+stopifnot(first$status == "Optimal",
+          isTRUE(all.equal(first$value + m$constant, true_income(land, land$damage, plan$year, plan$action, horizon), tolerance = 1e-9)))
+```
+
+The two agree. The model's objective leaves out the income the landscape earns with nothing done, which is the same whatever the plan; `m$constant` adds it back.
+
+## Step 3. Roll: solve, act, lock, learn
+
+Now the part that the model cannot see at the start. The damage the borer really does differs from the map in hand; call it the truth. Each year, after acting, the year's damage is observed with some noise, and the map in hand becomes the average of the original map and everything observed so far.
+
+```{r}
+set.seed(41)
+cx <- runif(3, 1, 10); cy <- runif(3, 1, 10); w <- c(1.0, -0.9, 0.8)
+hidden <- rowSums(sapply(1:3, function(j) w[j] * exp(-((land$col - cx[j])^2 + (land$row - cy[j])^2) / 9)))
+truth  <- ifelse(coffee, pmin(0.9, land$damage * exp(hidden)), 0)                  # never seen directly
+seen   <- sapply(1:3, function(t) ifelse(coffee, pmin(0.9, truth * exp(rnorm(1, 0, 0.15)) * exp(rnorm(100, 0, 0.08))), 0))
+c(correlation_of_map_and_truth = cor(land$damage[coffee], truth[coffee]))
+```
+
+```{r}
+#| include: false
+map_truth_cor <- cor(land$damage[coffee], truth[coffee])
+stopifnot(map_truth_cor > 0.7, map_truth_cor < 0.8)
+```
+
+The rolling loop. Decisions already made are fixed by their bounds: a done action has both bounds at 1, and every other action of that plot has both at 0.
+
+```{r}
+belief <- land$damage
+done   <- rep(0, 100); done_action <- rep("", 100)
+for (t in 1:3) {
+  m_t <- multi_year_model(land, belief, budgets, horizon, done = done, done_action = done_action)
+  r_t <- solve_it(m_t)
+  d_t <- decode_years(m_t, r_t$x)
+  act_now <- d_t$year == t & done == 0                       # this year's part of the plan
+  done[act_now] <- t; done_action[act_now] <- d_t$action[act_now]
+  cat("year", t, ":", r_t$status, "-", sum(act_now), "plots acted on\n")
+  belief <- ifelse(coffee, (land$damage + rowSums(seen[, 1:t, drop = FALSE])) / (1 + t), 0)   # learn
+}
+```
+
+```{r}
+#| include: false
+stopifnot(sum(done == 1) >= 1, sum(done == 2) >= 1, sum(done == 3) >= 1, all(done_action[done > 0] %in% c("shade", "forest")))
+```
+
+Two details make the loop honest. Only this year's part of each new plan is carried out: the rest is a forecast of what will be done, and it will be revised. And the plots already acted on are passed back in, so the next solve cannot undo them.
+
+## Step 4. Change the model instead of rebuilding it
+
+Each year the loop above built a new model in R and handed it to [HiGHS](https://highs.dev/). For a large model, building can take longer than solving, as [module B8](../02_theory/b08-bottleneck.qmd) measured. HiGHS can keep a model in memory and accept changes: new objective numbers, new bounds. This is one meaning of a [warm start]{.g k="warm-start"}: reuse what was already built.
+
+```{r}
+library(highs)
+m0 <- multi_year_model(land, land$damage, budgets, horizon)
+keeper <- highs_solver(highs_model(L = m0$obj, lower = m0$lower, upper = m0$upper, A = m0$A, lhs = m0$lhs, rhs = m0$rhs,
+                                   types = m0$types, maximum = TRUE),
+                       control = highs_control(log_to_console = FALSE, mip_rel_gap = 0))
+
+# year 2: the map has changed, and year 1's actions are done. Change only what changed.
+m2 <- multi_year_model(land, belief_2 <- ifelse(coffee, (land$damage + seen[, 1]) / 2, 0), budgets, horizon,
+                       done = ifelse(done == 1, 1, 0), done_action = ifelse(done == 1, done_action, ""))
+changed_obj <- which(m2$obj != m0$obj)
+changed_bnd <- which(m2$lower != m0$lower | m2$upper != m0$upper)
+keeper$L(changed_obj, m2$obj[changed_obj])
+keeper$vbounds(changed_bnd, m2$lower[changed_bnd], m2$upper[changed_bnd])
+keeper$solve()
+
+c(changed_numbers = length(changed_obj) + length(changed_bnd),
+  same_answer_as_rebuilding = isTRUE(all.equal(keeper$info()$objective_function_value, solve_it(m2)$value, tolerance = 1e-9)))
+```
+
+```{r}
+#| include: false
+stopifnot(identical(dim(m2$A), dim(m0$A)), all(m2$A == m0$A), keeper$status_message() == "Optimal",
+          isTRUE(all.equal(keeper$info()$objective_function_value, solve_it(m2)$value, tolerance = 1e-9)))
+```
+
+Only `r length(changed_obj) + length(changed_bnd)` numbers changed, out of a model with `r format(length(m0$A), big.mark = ",")` cells in its matrix, and the constraint matrix did not change at all. The answer is the same as rebuilding.
+
+Two limits are worth knowing. For a [linear programme]{.g k="lp"}, HiGHS also restarts from the previous solution's basis, which saves real work. For a mixed integer programme, the R interface used here does not accept a starting plan, so the search itself starts afresh. Solvers that do accept a starting plan use it as a first [incumbent]{.g}, which lets them prune from the start; the plan from last year, with this year's locks, is often a good one. Check what your solver's interface accepts.
+
+## Step 5. Judge it against the truth
+
+Score four ways of running the programme on the truth that the planner never saw.
+
+- **Plan once.** Solve in year 1 with the map in hand, and carry out all three years as planned.
+- **Re-plan each year.** The loop of step 3.
+- **Year by year.** Each year, spend that year's money on lab D3's best plan for it, with the map as it then is, without planning ahead.
+- **Foresight.** Solve once with the truth. Impossible, and a ceiling.
+
+```{r}
+once <- decode_years(m, first$x)
+
+yearly_done <- rep(0, 100); yearly_action <- rep("", 100); belief <- land$damage
+for (t in 1:3) {
+  l <- land; l$damage <- belief
+  spent <- sum(ifelse(yearly_action == "shade", land$cost_shade, ifelse(yearly_action == "forest", land$cost_forest, 0)), na.rm = TRUE)
+  one <- coffee_model(l, budget = budgets[t] + spent)          # this year's money, plus what was already spent
+  lower <- rep(0, length(one$obj))
+  for (p in which(yearly_done > 0)) {
+    one$upper[one$xi(p, coffee_actions)] <- 0; one$upper[one$xi(p, yearly_action[p])] <- 1
+    lower[one$xi(p, yearly_action[p])] <- 1
+  }
+  r <- solve_model(one$obj, one$A, one$lhs, one$rhs, maximum = TRUE, types = one$types, lower = lower, upper = one$upper, rel_gap = 0)
+  pl <- coffee_actions[apply(matrix(r$x[1:300] > 0.5, ncol = 3, byrow = TRUE), 1, which)]
+  new <- pl != "keep" & yearly_done == 0
+  yearly_done[new] <- t; yearly_action[new] <- pl[new]
+  belief <- ifelse(coffee, (land$damage + rowSums(seen[, 1:t, drop = FALSE])) / (1 + t), 0)
+}
+
+m_f <- multi_year_model(land, truth, budgets, horizon)
+fore <- decode_years(m_f, solve_it(m_f)$x)
+
+six_years <- c(nothing_done   = true_income(land, truth, rep(0, 100), rep("", 100), horizon),
+               plan_once      = true_income(land, truth, once$year, once$action, horizon),
+               re_plan        = true_income(land, truth, done, done_action, horizon),
+               year_by_year   = true_income(land, truth, yearly_done, yearly_action, horizon),
+               foresight      = true_income(land, truth, fore$year, fore$action, horizon))
+round(six_years - six_years[["nothing_done"]], 2)          # gain over six years, $1,000
+```
+
+```{r}
+#| include: false
+g <- six_years - six_years[["nothing_done"]]
+gap <- g[["foresight"]] - g[["plan_once"]]
+recovered <- (g[["re_plan"]] - g[["plan_once"]]) / gap
+stopifnot(g[["plan_once"]] > 0, g[["re_plan"]] > g[["plan_once"]], g[["foresight"]] >= max(g[c("plan_once", "re_plan", "year_by_year")]) - 1e-9,
+          g[["year_by_year"]] > g[["plan_once"]], recovered > 0.3, recovered < 0.8)
+```
+
+Over six years every programme earns far more than doing nothing. Re-planning each year recovers `r round(100 * recovered)` per cent of the gap between planning once and foresight: $`r format(round(1000 * (g[["re_plan"]] - g[["plan_once"]])), big.mark = ",")` of $`r format(round(1000 * gap), big.mark = ",")`. The rest is what the planner could not know in time.
+
+Look at the year-by-year programme. It plans no further ahead than the money in hand, and here it does `r if (g[["year_by_year"]] >= g[["re_plan"]]) "at least as well as" else "almost as well as"` re-planning. That is not a fault of the code. The multi-year model plans years 2 and 3 as if today's map were the truth; it does not expect to learn. When the map changes, the combination it was aiming for is not the one it gets. Module C4 calls the difference between a plan and a policy exactly this, and module C12 shows how to test which rule does better before choosing one.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| A re-plan undoes last year's actions | Done actions were not passed back in | Fix them by their bounds before every solve |
+| Re-planning carries out the whole new plan at once | Only this year's part should be acted on | Act on actions dated this year; treat the rest as a forecast |
+| The model's value differs from the scored income | The constant income of the untouched landscape is left out of the objective | Add it back, and check against a plain scorer |
+| Rebuilding the model every year is slow | Building, not solving, is the bottleneck | Keep the model in the solver and change only what changed |
+| Re-planning does not beat simpler rules | The model does not expect to learn | Compare rules by simulation (module C12) before choosing |
+
+## Exercises
+
+**1. A better map.** Make the truth closer to the map: weights of `c(0.6, -0.5, 0.45)` instead of `c(1.0, -0.9, 0.8)`. How much is re-planning worth now?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+hidden_b <- rowSums(sapply(1:3, function(j) c(0.6, -0.5, 0.45)[j] * exp(-((land$col - cx[j])^2 + (land$row - cy[j])^2) / 9)))
+truth_b  <- ifelse(coffee, pmin(0.9, land$damage * exp(hidden_b)), 0)
+m_fb <- multi_year_model(land, truth_b, budgets, horizon); fore_b <- decode_years(m_fb, solve_it(m_fb)$x)
+c(plan_once = true_income(land, truth_b, once$year, once$action, horizon),
+  foresight = true_income(land, truth_b, fore_b$year, fore_b$action, horizon))
+```
+
+The gap between planning once and foresight shrinks: when the map in hand is good, there is less to learn, and so less for re-planning to recover. The value of re-planning is the value of what will be learned.
+
+</details>
+
+**2. All the money at once.** Give the whole $15,000 in year 1 instead (`budgets = c(15, 0, 0)`) and plan once with the map in hand. Score it on the truth. Is earlier money worth more than learning?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+m_all <- multi_year_model(land, land$damage, c(15, 0, 0), horizon)
+all_now <- decode_years(m_all, solve_it(m_all)$x)
+c(all_money_now = true_income(land, truth, all_now$year, all_now$action, horizon) - six_years[["nothing_done"]],
+  instalments_re_planned = g[["re_plan"]])
+```
+
+Money spent in year 1 works from year 2, so every action earns for longer. Against that, it is spent before anything is learned. Which effect wins depends on how long the benefits run and how much there is to learn.
+
+</details>
+
+```{r}
+#| include: false
+stopifnot(true_income(land, truth_b, fore_b$year, fore_b$action, horizon) - true_income(land, truth_b, once$year, once$action, horizon) < gap,
+          is.finite(true_income(land, truth, all_now$year, all_now$action, horizon)))
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"Re-planning means carrying out the new plan."* Only this year's part. The rest is revised next year.
+
+*"A re-plan can start from a blank page."* Money already spent and plots already changed are facts. Fix them, or the model will plan a world that no longer exists.
+
+*"Re-planning every year is always better than a simpler rule."* Here, deciding year by year did about as well, because the multi-year model does not expect to learn. Test rules before trusting one.
+
+*"A warm start always makes a MIP faster."* Reusing the model saves building time. Whether the search itself benefits depends on whether the solver accepts a starting plan, and on how good it is.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In year 2 of the rolling loop, how is a plot that was shaded in year 1 handled?
+
+- [It is left free, so the solver can choose again.]{.no why="Then the model could undo an action that has already been paid for and planted."}
+- [Its shade variable for year 1 is fixed at 1 and its other action variables at 0.]{.ok why="Bounds turn done actions into facts the next solve must respect."}
+- [It is removed from the landscape.]{.no why="It still protects its neighbours and still earns, so it must stay in the model."}
+:::
+
+::: {.quiz}
+Re-planning recovered part, not all, of the gap between planning once and foresight. What is the rest?
+
+- [A bug in the loop.]{.no why="The model was checked against a plain scorer, and each solve was proved optimal."}
+- [What could not be known in time: actions taken before the truth was learned, and a model that plans as if today's map were right.]{.ok why="Re-planning only helps from the moment something new is learned."}
+- [Rounding in the solver.]{.no why="Rounding is many orders of magnitude smaller than the gap."}
+:::
+
+::: {.quiz}
+What does keeping the model in the solver and changing only the objective and bounds save?
+
+- [The whole search of a mixed integer programme.]{.no why="The R interface used here does not pass a starting plan for a MIP, so the search starts afresh."}
+- [Building the model again, which on large models can take longer than solving it.]{.ok why="The matrix did not change; only some numbers did."}
+- [Nothing, because the answer is the same.]{.no why="The answer should be the same. The saving is in time, not in the answer."}
+:::
+
+::: {.onebreath}
+**In one breath.** A rolling programme solves a model with dated actions over the years that remain, carries out only this year's part, fixes what is done by its bounds, updates the inputs with what was learned, and solves again; keeping the model in the solver and changing only what changed avoids rebuilding it. Checked against a plain scorer and judged against a truth the planner never saw, re-planning recovered about half of what foresight would add, and a simpler year-by-year rule did about as well, because a model that does not expect to learn cannot plan for learning.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- The sources of [module C4](../03_practice/c04-reoptimising.qmd), which this lab puts into practice: rolling plans, learning, and the difference between a plan and a policy.
+- Ulvdal and colleagues (2026), [*Enabling stochastic programming for improved forest planning under uncertainty: moving from theory to practice*](https://doi.org/10.1080/02827581.2026.2672350). Long-term planning built into a working decision support system, where plans are revised as data change.
+
+**Training material**
+
+- The documentation of the [highs R package](https://cran.r-project.org/package=highs), for `highs_solver()` and the methods that change a model in place.
+- Replace the learning rule of step 3 (a plain average) with one that trusts recent years more, and see whether re-planning gains. Module C4's section on beliefs that change over time is the theory.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

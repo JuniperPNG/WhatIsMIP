@@ -1,0 +1,217 @@
+---
+title: "Anatomy of a model"
+subtitle: "Decision variables, an objective and constraints: the three parts every optimisation model has."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Three parts, always the same three
+
+Every optimisation model has the same three parts, whether it is a toy with twelve sites or a land-use plan for a continent.
+
+- **[Decision variables]{.g k="decision-variable"}**: what you are free to choose.
+- **An [objective]{.g}**: the one number that says how good a plan is.
+- **[Constraints]{.g k="constraint"}**: the rules any acceptable plan must obey.
+
+Everything else is fixed data, called [parameters]{.g k="parameter"}. Learning to read a model means learning to find these three parts in the algebra. This module does that with the smallest example that still behaves like a real one.
+
+## Handle one first
+
+A catchment group can buy some of twelve sites for restoration. Each site has a benefit score and a price. There is $10,000 to spend, and a funder's rule: at least one riverside site must be bought.
+
+```{r}
+#| echo: false
+#| results: asis
+benefit <- c(5, 8, 8, 4,   6, 9, 6, 6,   4, 2, 9, 6)   # benefit score of sites 1 to 12
+cost    <- c(4, 4, 3, 2,   5, 3, 3, 1,   3, 3, 4, 4)   # price in $1000
+river   <- c(0, 0, 0, 0,   0, 0, 0, 0,   1, 1, 1, 1)   # 1 = riverside (sites 9 to 12)
+budget  <- 10
+
+solve_sites <- function(with_rule) {
+  A   <- if (with_rule) rbind(cost, river) else rbind(cost)
+  lhs <- if (with_rule) c(-Inf, 1) else -Inf
+  rhs <- if (with_rule) c(budget, Inf) else budget
+  r <- highs::highs_solve(L = benefit, lower = rep(0, 12), upper = rep(1, 12), A = A, lhs = lhs, rhs = rhs,
+                          types = rep("I", 12), maximum = TRUE,
+                          control = highs::highs_control(log_to_console = FALSE))
+  stopifnot(r$status_message == "Optimal")
+  list(value = r$objective_value, plan = which(r$primal_solution > 0.5))
+}
+with_rule    <- solve_sites(TRUE)
+without_rule <- solve_sites(FALSE)
+stopifnot(with_rule$value == 28, without_rule$value == 29)   # the numbers quoted in the text
+
+embed_json(list(
+  sites = lapply(1:12, function(i) list(id = i, row = 3 - (i - 1) %/% 4, col = (i - 1) %% 4 + 1,
+                                        benefit = benefit[i], cost = cost[i], river = river[i] == 1)),
+  budget = budget, with_rule = with_rule, without_rule = without_rule), "anatomy-data")
+```
+
+::: {.mip-widget data-widget="model-anatomy" data-source="anatomy-data"}
+An interactive figure: twelve sites, each with a benefit and a price. Choosing sites updates the total benefit and shows whether the $10,000 budget and the riverside rule are obeyed. The best allowed plan is worth `r with_rule$value`.
+:::
+
+Try three things before reading on.
+
+1. Choose the sites with the largest benefits until the money runs out. Note the total.
+2. Press **Show the best plan** and compare.
+3. Untick **Require a riverside site** and press **Show the best plan** again.
+
+You have just used every idea in this module.
+
+- Each click set one decision variable to yes or no.
+- The total benefit is the objective.
+- The two checks on the right are the constraints. A plan that passes every check is [feasible]{.g}. One that fails any check is not allowed, however good its total.
+- The best feasible plan is the [optimal]{.g} one. With the riverside rule it is worth `r with_rule$value`. Without the rule it is worth `r without_rule$value`.
+
+That last point is general, and worth remembering: **adding a constraint can never make the best value better.** It removes plans from consideration. Either the old best plan survives, or the best must fall.
+
+## The same model in algebra
+
+Here is the model you were just handling, as it would be written in a paper.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{i=1}^{12} b_i\, x_i \\
+\text{subject to}\quad & \displaystyle\sum_{i=1}^{12} c_i\, x_i \le B \\
+                       & \displaystyle\sum_{i \in R} x_i \ge 1 \\
+                       & x_i \in \{0, 1\} \qquad \text{for } i = 1, \dots, 12
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum from i equals one to twelve of b i x i. Subject to: the sum from i equals one to twelve of c i x i is at most B. The sum over i in R of x i is at least one. And x i is zero or one, for i from one to twelve.]{.say} That is the literal reading. The table below gives the meaning of each line.
+:::
+
+Read it one line at a time.
+
+| The line | Say it as | In the figure |
+|---|---|---|
+| $x_i \in \{0, 1\}$ | "For each site $i$, $x_i$ is either 0 or 1." | Your clicks. $x_i = 1$ means site $i$ is bought. |
+| $\sum_{i=1}^{12} b_i\, x_i$ | "Add up, over all twelve sites, the benefit of the site times whether we buy it." | Total benefit. Sites not bought contribute $b_i \times 0 = 0$. |
+| $\sum_{i=1}^{12} c_i\, x_i \le B$ | "The prices of the sites we buy must add up to no more than the budget." | Constraint 1. |
+| $\sum_{i \in R} x_i \ge 1$ | "Among the riverside sites (the set $R$), at least one is bought." | Constraint 2. |
+
+::: {.jargon}
+**Jargon.** The symbol $\sum$ ("sigma") means "add up". The small letter underneath, here $i$, is an index that runs over the sites. $b_i$, $c_i$ and $B$ are parameters: data you supply. $x_i$ is a decision variable: the solver chooses it. The number to the right of a constraint, here $B$ and $1$, is called its [right-hand side]{.g k="rhs"}. A variable that can only be 0 or 1 is a [binary variable]{.g k="binary-variable"}.
+:::
+
+Notice what the model does *not* contain. There is no map, no coordinates, no notion of "site". The solver sees only numbers. All the geography has been folded into $b_i$, $c_i$ and the membership of $R$ before the solver starts. That folding is your job, and it is where spatial modelling skill goes.
+
+## What the solver actually receives
+
+A solver does not read algebra. It reads a list of numbers arranged in a fixed way: one row for each constraint and one column for each variable. This arrangement is called the [constraint matrix]{.g k="constraint-matrix"}.
+
+```{r}
+benefit <- c(5, 8, 8, 4,   6, 9, 6, 6,   4, 2, 9, 6)   # b: one number per site
+cost    <- c(4, 4, 3, 2,   5, 3, 3, 1,   3, 3, 4, 4)   # c: price in $1000
+river   <- c(0, 0, 0, 0,   0, 0, 0, 0,   1, 1, 1, 1)   # 1 if the site is riverside
+budget  <- 10
+
+A <- rbind(cost, river)     # the constraint matrix: 2 rows, 12 columns
+A
+```
+
+Each row of `A`, multiplied by the vector of decisions and added up, gives the left-hand side of one constraint. The solver also needs the limits for each row, and the type of each variable.
+
+```{r}
+library(highs)
+
+best <- highs_solve(
+  L       = benefit,            # objective: one coefficient per variable
+  A       = A,                  # constraint matrix
+  lhs     = c(-Inf, 1),         # row 1 has no lower limit; row 2 must be at least 1
+  rhs     = c(budget, Inf),     # row 1 must be at most 10; row 2 has no upper limit
+  lower   = rep(0, 12),         # every variable is between 0 ...
+  upper   = rep(1, 12),         # ... and 1 ...
+  types   = rep("I", 12),       # ... and must be a whole number, so it is 0 or 1
+  maximum = TRUE
+)
+
+best$status_message
+which(best$primal_solution > 0.5)   # the sites to buy
+best$objective_value                # their total benefit
+```
+
+That is a complete optimisation run. Modelling tools such as [ompr](https://dirkschumacher.github.io/ompr/) and [prioritizr](https://prioritizr.net/) let you write something closer to the algebra, but underneath they build exactly these objects and pass them to a solver. Knowing that removes most of the mystery, and it will matter in module B8, where building these objects turns out to be one of the slow steps.
+
+## Naming the family
+
+The kind of model is named after its variables and its formulas.
+
+| Name | Variables may be | Formulas are | How hard to solve |
+|---|---|---|---|
+| [Linear programme]{.g k="lp"} (LP) | Any value, fractions included | [Linear]{.g k="linear"} | Easy. Millions of variables are routine. |
+| [Integer programme]{.g k="ip"} (IP or ILP) | Whole numbers only | Linear | Hard in the worst case. |
+| [Mixed integer programme]{.g k="mip"} (MIP or MILP) | Some whole, some fractional | Linear | Hard in the worst case. |
+| [Quadratic programmes]{.g k="qp"} (QP, MIQP) | Either | Linear constraints; the objective may also multiply two variables | Easy if the objective is bowl-shaped and fractions are allowed; otherwise hard. See [module B9](b09-quadratic.qmd). |
+| Non-linear programmes (NLP, MINLP) | Either | Curves of any kind | Hardest. Often no guarantee of the best plan. |
+
+The model above has only yes-or-no variables, so it is an integer programme, and also a mixed integer programme in the loose way the term is normally used. Papers in conservation use ILP, MILP and MIP almost interchangeably.
+
+"Linear" is the word doing the work. It means each variable is multiplied by a fixed number and the results are added. Buying two sites gives the sum of their benefits, no more and no less. The moment the benefit of one site depends on whether its neighbour is also bought, the model is no longer linear, and you need the techniques in module B7.
+
+## Four words for how a model can turn out
+
+- **Feasible.** At least one plan obeys every constraint.
+- **[Infeasible]{.g}.** No plan can obey them all. In the figure, imagine a budget of $2,000 with the riverside rule on. The cheapest riverside site costs $3,000, so no plan exists. An infeasible result is information: two of your rules contradict each other.
+- **[Unbounded]{.g}.** The objective can be improved for ever. This cannot happen here, because there are only twelve sites, but it happens in practice when a constraint has been forgotten.
+- **Optimal.** A feasible plan that no other feasible plan beats.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A solution is the answer."* In optimisation writing, "solution" often means *any* setting of the variables, and a "feasible solution" is any allowed plan. The best one is the "optimal solution". When a solver log says it "found a solution", it usually means it found *a* feasible plan, with the best one still to come.
+
+*"Important things belong in the objective."* Not always. If something must hold, make it a constraint. If you want as much of it as possible, make it the objective. "Protect at least 30 per cent of each habitat" is a constraint. "Protect as much habitat as we can afford" is an objective. Swapping them changes the plan.
+
+*"The model knows about space."* It knows only what you encoded. If neighbouring sites should be favoured, you must write that in.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In the model above, which of these is a parameter?
+
+- [$x_3$]{.no why="That is a decision variable: whether site 3 is bought. The solver chooses it."}
+- [$c_3$]{.ok why="The price of site 3 is data you supply. The solver cannot change it."}
+- [$\sum_i b_i x_i$]{.no why="That is the objective: a formula built from parameters and variables."}
+:::
+
+::: {.quiz}
+You add a new constraint to a model and solve again. What can happen to the best value of a maximisation?
+
+- [It can go up or down.]{.no why="A new constraint only removes plans. It cannot create a better one."}
+- [It stays the same or goes down.]{.ok why="If the old best plan obeys the new rule, nothing changes. If not, the best that remains is worse or equal."}
+- [It always goes down.]{.no why="Not if the old best plan already obeyed the new rule."}
+:::
+
+::: {.quiz}
+A solver reports "infeasible". What is the most useful first reaction?
+
+- [The solver has a bug.]{.no why="Possible, but very rare. Solvers are reliable about this."}
+- [Run it for longer.]{.no why="Infeasible is a final answer, not a timeout."}
+- [Two or more of my constraints cannot all hold at once. Find which.]{.ok why="Infeasibility is information about your rules. Removing constraints one at a time shows which ones conflict."}
+:::
+
+::: {.onebreath}
+**In one breath.** A model is decision variables, an objective and constraints, plus data. A feasible plan obeys every constraint, and the optimal plan is the best feasible one. The solver sees none of the geography: only a vector of benefits, a matrix of constraint coefficients and their limits.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapters 1 and 3. The clearest account of what a model is and how to build one.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). The same three parts in a real planning model.
+
+**Training material**
+
+- The "Getting Started with highs" vignette of the [highs](https://cran.r-project.org/package=highs) R package, for the function used above.
+- The ["Package overview"](https://prioritizr.net/articles/package_overview.html) article in the prioritizr documentation. It builds a problem from objectives, targets, constraints, penalties and decisions: the three parts of this module, plus two that conservation planning adds.
+- Take a decision from your own work and write it in three lists: what is decided, what is aimed for, what limits apply. Do not write any algebra until the lists read sensibly.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

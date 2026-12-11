@@ -1,0 +1,28 @@
+WhatIsMIP: mixed integer programming for landscapes
+Copyright 2026 Juniper Kiss (https://juniperkiss.com)
+
+You may use, share and adapt this course for non-commercial purposes, under two licences.
+
+1. TEXT, FIGURES AND DATA
+   Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+   https://creativecommons.org/licenses/by-nc/4.0/
+   Full terms: https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+
+   Please give credit to Juniper Kiss, link to the course and to the licence, and say whether you
+   changed anything.
+
+2. CODE
+   PolyForm Noncommercial License 1.0.0
+   https://polyformproject.org/licenses/noncommercial/1.0.0
+
+   This covers the R, JavaScript, Python and style-sheet files, and the code shown on the pages.
+   If you pass the code on, pass on that address and the line below as well.
+
+Required Notice: Copyright 2026 Juniper Kiss (https://juniperkiss.com)
+
+WORK BY OTHERS
+   Noto Sans Math, the font for formulas, is under the SIL Open Font License 1.1: see
+   90_support/assets/fonts/OFL-NotoSansMath.txt. The libraries that Quarto adds to the built site, in
+   docs/site_libs/, keep the licences their authors gave them. Short passages quoted from other
+   sources, and the logs that solvers print, such as Gurobi's in lab D5, stay with their authors,
+   who are named where they appear.

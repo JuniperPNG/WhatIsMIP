@@ -1,0 +1,184 @@
+---
+title: "Research software others can rerun"
+subtitle: "How does a working analysis become software that someone else can install, test, rerun and cite?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+has_testthat <- requireNamespace("testthat", quietly = TRUE)
+```
+
+## Why this matters
+
+A plan is only as trustworthy as the code that produced it, and code that only its author can run cannot be checked. The pipeline of [module E1](e01-one-pipeline.qmd) passes through many hands: someone builds layers, someone writes the model, someone tests rules, someone explains the plan. Each hand-off is easier, and each mistake easier to find, when the code arrives in a form others can install, test and rerun.
+
+This course is itself an example. Its shared code lives in files such as `90_support/R/coffee.R`, its numbers are checked when every page is built, and `90_support/tests/test_coffee.R` fails if a shared function changes under a page that depends on it. This module turns those habits into a short method.
+
+## The idea in plain words
+
+Five layers, each building on the one before.
+
+1. **Functions, not scripts.** A script runs from top to bottom once. A function takes inputs and returns an answer, so it can be called again, tested and reused. Lab D3's model is `coffee_model()`, not a page of loose lines.
+2. **Tests that would fail.** A test states what the code must do and checks it. A good test would fail if the code broke in a way that matters.
+3. **Documentation next to the code.** What each function takes, returns and assumes, written where the function is.
+4. **A package with versions.** The functions, tests and documentation bundled so they can be installed, with a version number that changes when behaviour changes.
+5. **A record of how it ran.** Which versions of R and of each package produced a result, and an archived copy of the code that anyone can cite.
+
+## Functions with tests
+
+Take one function from this course: `coffee_score()`, the plain scorer that every coffee model is checked against. What must it do? Three things are easy to state.
+
+```{r}
+#| eval: !expr has_testthat
+library(testthat)
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+
+test_that("doing nothing costs nothing and removes no borer loss", {
+  s <- coffee_score(land, rep("keep", nrow(land)))
+  expect_equal(s$cost, 0)
+  expect_equal(s$saved, 0)
+})
+
+test_that("no coffee plot has more than the cap removed", {
+  everything <- ifelse(land$now == "coffee", "shade", "forest")
+  expect_true(all(coffee_score(land, everything)$share <= coffee_rules$cap + 1e-12))
+})
+
+test_that("shade on open land is refused, loudly", {
+  wrong <- rep("keep", nrow(land)); wrong[which(land$now == "open")[1]] <- "shade"
+  expect_error(coffee_score(land, wrong), "only coffee plots can be shaded")
+})
+```
+
+```{r}
+#| include: false
+if (has_testthat) {
+  r1 <- testthat::test_that("check", { testthat::expect_equal(coffee_score(land, rep("keep", nrow(land)))$cost, 0) })
+  stopifnot(isTRUE(r1))
+}
+```
+
+Each test names a behaviour and checks it. Ask of every test: **what change to the code would make it fail?** The third would fail if someone removed the check for shade on open land, which would let a model count habitat that cannot exist. A test that no plausible change could fail protects nothing.
+
+The most valuable tests in this course compare two independent ways of computing the same thing: the solver's value against the plain scorer (lab D3), the browser's arithmetic against R's (`90_support/tests/test_widgets.js`), the Sobol code against a function with known answers (lab D6). They catch the mistakes that a single computation cannot see in itself.
+
+## Documentation next to the code
+
+R's convention is a block of comments starting `#'` above each function, which the [roxygen2](https://roxygen2.r-lib.org/) package turns into help pages. The course's files already use the form.
+
+```r
+#' Score a plan: one action per plot, as a character vector in the order of land$id.
+#' Returns the yearly income, the money spent and what makes them up. This is the reference: every
+#' model of the landscape, in any package, must give a plan whose value equals this score.
+coffee_score <- function(land, plan, rules = coffee_rules) { ... }
+```
+
+In a package, add `@param` for each input, `@return` for the result and `@examples` with a call that runs, so the help page shows working code.
+
+## A package with versions
+
+A package is a folder with a fixed shape: `R/` for functions, `tests/` for tests, `DESCRIPTION` for its name, version and dependencies, `NAMESPACE` for what it exports. The [usethis](https://usethis.r-lib.org/) and [devtools](https://devtools.r-lib.org/) packages create and check one. Shown as typed, not run on this page, because creating a package writes files:
+
+```r
+usethis::create_package("coffeeplan")        # the folder, DESCRIPTION and NAMESPACE
+usethis::use_r("coffee")                     # R/coffee.R, for the functions
+usethis::use_testthat()                      # tests/testthat/
+usethis::use_test("coffee")                  # tests/testthat/test-coffee.R
+devtools::document()                         # help pages from the #' comments
+devtools::test()                             # run every test
+devtools::check()                            # the full check that CRAN would run
+```
+
+Give each release a version number of three parts, *major.minor.patch*, and change it by the meaning of the change: patch for a fix that changes no result, minor for something new that changes no existing result, major for anything that can change an existing result. A plan reported with "coffeeplan 1.2.0" can be reproduced; one reported with "my code from March" cannot.
+
+## A record of how it ran
+
+Every result should carry the versions that produced it. R prints them:
+
+```{r}
+si <- sessionInfo()
+c(R = paste(si$R.version$major, si$R.version$minor, sep = "."),
+  highs = as.character(packageVersion("highs")), ompr = as.character(packageVersion("ompr")))
+```
+
+Two tools go further. The `renv` package records the exact version of every package in a project, so the same environment can be rebuilt later; it is not installed on the computer that built this page, so the call is shown, not run. And an archive such as [Zenodo](https://zenodo.org/) gives a release of the code a permanent identifier, a DOI, so a paper can cite the exact code it used.
+
+```r
+renv::init()          # record the project's packages and their versions
+renv::snapshot()      # update the record after installing or upgrading
+renv::restore()       # on another computer, rebuild the same set
+```
+
+[Davis and colleagues (2024)](https://doi.org/10.3389/fevo.2024.1148895) built WiSDM, a semi-automated workflow for risk maps of invasive species, around this idea: every modelling step, parameter, evaluation statistic and output is saved in an R Markdown notebook, the data it uses are openly published, and the workflow can be used by people with a basic knowledge of R. A result arrives with the record of how it was made.
+
+Code that others will rely on also deserves a second reader before it is released. [Malik, Carver and Eisty (2026)](https://doi.org/10.1007/s10664-025-10785-0) studied peer code review in research software from the perspective of research software engineers; the paper is listed by its title, because no abstract was available to check.
+
+## What to weigh up
+
+**Challenges**
+
+- Packaging and testing take time that a deadline does not reward, until the day the code is reused or questioned.
+- Tests guard only against the mistakes their author imagined. Independent re-computations guard against more.
+- Solver results can differ between versions when several plans tie, as lab D2 saw; report values, not lists of sites.
+
+**Opportunities**
+
+- A tested package turns a thesis chapter into a tool others can apply to their own landscape.
+- Archived, versioned releases make results citable and checkable years later.
+- Tests let you change code with confidence: when they pass, the meaning has not changed.
+
+**Considerations**
+
+- Start with functions and a plain scorer on day one; packaging can come later, but a scorer cannot be added honestly after the results exist.
+- Record versions with every stored result, as the timings of labs D5 and D9 are.
+- Keep private data out of the package, and invented data in it, so the package can be shared.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The code ran, so it is right."* A model can solve and be wrong. Independent checks catch what running cannot.
+
+*"Tests are for software engineers."* They are for anyone whose results someone else will rely on, including a future you.
+
+*"Version numbers are bureaucracy."* They are how a result is tied to the code that made it.
+
+*"Sharing code means sharing data."* Share the code with invented or public data, and keep private data private.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Which test protects most?
+
+- [One that checks a function runs without an error.]{.no why="It would pass even if the function returned nonsense."}
+- [One that compares the function's answer with an independent computation of the same thing.]{.ok why="It would fail on most mistakes that matter, as the plain scorer does for every model in this course."}
+- [One that checks the output has the right number of rows.]{.no why="Useful, but it would pass with every value wrong."}
+:::
+
+::: {.quiz}
+A change makes an existing plan's income differ in the third decimal. Which part of the version number should change?
+
+- [None, it is a tiny change.]{.no why="Any change to an existing result breaks reproduction of that result."}
+- [The major part, because an existing result changed.]{.ok why="Changes that can alter existing results are major, however small they look."}
+- [The patch part, because it is a fix.]{.no why="A fix that changes results is not a patch in this sense."}
+:::
+
+::: {.onebreath}
+**In one breath.** Software others can rerun is built in layers: functions instead of scripts, tests that would fail if the code broke, documentation beside each function, a package with meaningful version numbers, and a record of the versions behind every result, with releases archived under a permanent identifier. The strongest tests compute the same thing two independent ways. Start with functions and a plain scorer from the first day, because they cannot be added honestly after the results exist.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Davis and colleagues (2024), [*Reproducible WiSDM: a workflow for reproducible invasive alien species risk maps under climate change scenarios using standardized open data*](https://doi.org/10.3389/fevo.2024.1148895). A workflow that saves every step, parameter and output, built for users with basic R.
+- Malik, Carver and Eisty (2026, online 2025), [*Peer code review in research software development: The research software engineer perspective*](https://doi.org/10.1007/s10664-025-10785-0). Listed by its title.
+
+**Training material**
+
+- The documentation of [usethis](https://usethis.r-lib.org/), [devtools](https://devtools.r-lib.org/), [roxygen2](https://roxygen2.r-lib.org/) and [testthat](https://testthat.r-lib.org/).
+- Turn lab D3's `90_support/R/coffee.R` into a package with the steps above, and move `90_support/tests/test_coffee.R` into its tests. Run `devtools::check()` until it passes.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

@@ -1,0 +1,3 @@
+"what","units","variables","seconds","status","income_on_fine_landscape","spent","fine_bound"
+"fine model",900,3195,30.61,"Optimal",3230.6898289092,134.9,3233.91860715865
+"coarse model, handed back",225,796,0.0799999999999983,"Optimal",3074.04080073366,134.8,NA

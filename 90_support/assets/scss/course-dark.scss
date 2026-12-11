@@ -1,0 +1,37 @@
+/*-- scss:defaults --*/
+
+// =================================================================================================
+// course-dark.scss — the DARK theme (the default). Layered over course.scss.
+// =================================================================================================
+// Only the page colours change here; every rule lives in course.scss.
+// The same sheet, printed in reverse:
+//   - the page takes its tint from the dark end of the viridis scale (purple-indigo, almost grey);
+//   - the text is the light theme's paper colour, slightly dimmed;
+//   - the accent moves to the other end of the scale: viridis yellow (1.0) instead of purple (0);
+//   - links take viridis green (0.75) instead of viridis blue (0.25).
+// Charts and interactive figures stay light "plates" (see the note in course.scss) and are only
+// dimmed a little, so that they do not glare.
+// Contrast of every text colour against its ground was checked with
+// 90_support/tools/check_contrast.js.
+// =================================================================================================
+
+$paper: #1a1620;          // the page
+$surface: #231e29;        // raised ground: self-check blocks, pop-ups, buttons
+$ink: #e9eae6;
+$ink-2: #c4c2c8;
+$muted: #9f9ba6;
+$rule: #37313f;
+$axis: #554e5f;
+$forest: #fde725;         // accent
+$on-accent: #1a1620;      // text that sits on the accent
+$forest-wash: #1d3036;    // quiet band: the next module, a right answer
+$link-blue: #5dc863;
+$contour: #27ad81;
+$highlight: #4a4512;
+$track: #332d3b;
+$wrong-bg: #2a2431;
+$code-color: #dedbe4;
+$code-bg: #2b2533;
+$code-block-bg: #211c27;
+$color-scheme: dark;
+$figure-filter: brightness(0.9);

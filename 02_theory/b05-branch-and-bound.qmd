@@ -1,0 +1,186 @@
+---
+title: "Branch-and-bound"
+subtitle: "How a solver searches billions of plans without looking at most of them."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## The problem to solve
+
+[Module B4](b04-integers.qmd) ended with a dilemma. Whole-number plans are separate dots, so there are no edges to walk along. And there are far too many dots to check one by one.
+
+The way out is to discard plans in enormous groups, with certainty, without ever looking at them. The method is called [branch-and-bound]{.g k="branch-and-bound"}. It was published by [Ailsa Land and Alison Doig in 1960](https://doi.org/10.2307/1910129), and it is still the core of every mixed integer [solver]{.g}.
+
+It rests on two moves.
+
+- **Branch.** Split the problem into two smaller problems that together still contain every whole-number plan.
+- **Bound.** For each smaller problem, work out a ceiling: the most any plan inside it could possibly be worth. If that ceiling is no better than a plan you already hold, throw the whole problem away.
+
+An everyday version: you are looking for the tallest person in a country, and you have already met someone 205 cm tall. If you could prove that nobody in an entire region is over 200 cm, you would skip that region without measuring anyone in it. Branch-and-bound proves such ceilings using the [LP relaxation]{.g k="lp-relaxation"}.
+
+## Watch a whole search
+
+This is the whole-parcels problem from module B4: maximise $3x + 4y$ with $5x + 2y \le 23$ and $5x + 8y \le 38$, in whole parcels.
+
+::: {.mip-widget .is-wide data-widget="bnb" data-instance="parcels_ip"}
+An interactive figure with three linked views: the feasible region, the search tree, and a chart of two numbers that approach each other. Searching the most promising sub-problem first, the solver examines 13 sub-problems. The ceiling falls from 20.8 to 19, and the best plan found rises from 18 to 19, where they meet.
+:::
+
+Press **Next step** and keep pressing. At each step, look at three things: which part of the region is shaded, what letter the node in the tree receives, and what the two lines at the bottom do.
+
+## Four things that can happen to a sub-problem
+
+Each step takes one sub-problem and solves its relaxation, which is an easy linear programme. Exactly one of four things follows.
+
+| Letter | What the relaxation shows | What the solver does |
+|---|---|---|
+| **X** | No plan satisfies the limits at all. | Discard. There is nothing here. |
+| **W** | The best relaxed plan is already in whole numbers. | Keep it if it is the best plan so far. This sub-problem is finished, because nothing in it can beat its own relaxation. |
+| **C** | The ceiling of this sub-problem is no higher than a plan already in hand. | Discard the entire sub-problem without looking inside. |
+| **B** | The best relaxed plan has a fraction in it, and the ceiling is still promising. | Pick a fractional variable and split in two. |
+
+**B** is the branching. If the relaxation says $y = 2.5$, then every whole-number plan has either $y \le 2$ or $y \ge 3$. So split the problem into those two. No whole-number plan is lost, and the fractional point 2.5 is excluded from both halves.
+
+**C** is the bounding, and it is where the power lies. One easy calculation can eliminate a region holding millions of plans.
+
+::: {.jargon}
+**Jargon.** Each sub-problem is a [node]{.g}, and together they form the [search tree]{.g k="search-tree"}. The first node is the [root node]{.g k="root-node"}. Discarding a node is called [pruning]{.g}. The best whole-number plan found so far is the [incumbent]{.g}. The ceiling over everything not yet examined is the best [bound]{.g}. Solver logs use exactly these words.
+:::
+
+## The two numbers
+
+The chart at the bottom of the figure is the most important picture in this course.
+
+- The **best plan found** (the incumbent) can only rise. It is a real plan that you could act on today.
+- The **ceiling** (the bound) can only fall. It is a proof that nothing better than this exists.
+
+The true best value is always trapped between them. The distance between them, as a share of the best plan found, is the [gap]{.g}:
+
+$$
+\text{gap} \;=\; \frac{\text{ceiling} - \text{best plan found}}{\text{best plan found}}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The gap equals the ceiling minus the best plan found, all over the best plan found.]{.say} A fraction is read "over". Saying "all over" tells the listener that the whole top line is divided, not only its last term.
+:::
+
+In the run above, after step 7 the solver holds a plan worth 18 under a ceiling of 19.6, a gap of about 9 per cent. After step 11 it holds 19 under a ceiling of 19.4. Two steps later the ceiling reaches 19, the gap is zero, and the plan is proven best.
+
+This gives you something no other kind of method offers. **You can stop whenever you like and know how good your plan is.** If a model has run for an hour and the gap is 0.5 per cent, you hold a plan that is provably within half a per cent of the best possible. Solvers stop by themselves once the gap falls below a [tolerance]{.g}, which by default is about a hundredth of a per cent in both [HiGHS](https://highs.dev/) and [Gurobi](https://www.gurobi.com/). You can set it wider, and for planning problems with uncertain data a gap of 1 per cent is often a sensible place to stop.
+
+## Search order matters
+
+Switch the figure to **Dive deep first** and run it again.
+
+- *Most promising first* always opens the sub-problem with the highest ceiling. It drives the ceiling down quickly, so it proves optimality in few steps. But it finds its first real plan late: step 7 here.
+- *Dive deep first* keeps going down one branch. It finds a real plan early, at step 3. But that plan is poor (17), and the ceiling stays stuck at its starting value for a long time. It needs 15 steps in total where the other order needs 13.
+
+Neither is right. A solver wants good plans early, so that the C rule has something to compare against, and a falling ceiling, so that it can stop. Real solvers blend the two and add many refinements. Which fractional variable to branch on matters just as much, and solvers put a great deal of effort into that choice.
+
+For you, the lesson is this: **the same model can take very different amounts of work depending on choices you never see**. That is one reason solving times are hard to predict, and why two solvers, or two versions of one solver, can behave so differently on the same model.
+
+## Why the answer can be trusted
+
+When the search ends, the plan is not "probably the best". It is proven. The argument is short.
+
+1. Every split keeps all whole-number plans. So the best plan is always inside some node.
+2. A node is only discarded when it is empty (X), when it has delivered its own best plan (W), or when its ceiling shows that nothing inside can beat the incumbent (C).
+3. So when no nodes are left, the incumbent has been compared, directly or by proof, with every plan there is.
+
+The same reasoning from [module B3](b03-shadow-prices.qmd) is at work: a ceiling lets you rule out plans without examining them.
+
+## What decides how much work it takes
+
+Everything depends on how often rule C fires, and that depends on two things.
+
+- **How low the ceilings are.** If the relaxation of each node sits close to the best whole-number plan inside it, branches are discarded early and the tree stays small. If the relaxations are loose, almost nothing can be discarded, and the tree grows towards the full explosion of module B4. How tight the relaxation is depends on how the model is written. That is the subject of module B7.
+- **How soon a good plan turns up.** A ceiling is only useful against a good incumbent.
+
+Modern solvers work hard on both. They tighten the ceilings with [cutting planes]{.g k="cutting-plane"} and they hunt for good plans with quick [heuristics]{.g k="primal-heuristic"}. The next module covers those additions.
+
+## See it in R
+
+HiGHS on the same problem, with a look at what it reports about the search.
+
+```{r}
+library(highs)
+
+whole <- highs_solve(
+  L = c(3, 4), A = rbind(c(5, 2), c(5, 8)), lhs = c(-Inf, -Inf), rhs = c(23, 38),
+  lower = c(0, 0), upper = c(Inf, Inf), types = c("I", "I"), maximum = TRUE
+)
+
+whole$primal_solution           # the plan
+whole$objective_value           # its value: the incumbent
+whole$info$mip_dual_bound       # the ceiling at the end
+whole$info$mip_gap              # the gap at the end
+whole$info$mip_node_count       # nodes examined
+```
+
+```{r}
+#| include: false
+stopifnot(isTRUE(all.equal(whole$objective_value, 19)), isTRUE(all.equal(whole$info$mip_dual_bound, 19)),
+          whole$info$mip_node_count <= 13)
+```
+
+The plan and the ceiling agree at 19, as they must. But HiGHS examined only `r whole$info$mip_node_count` node where the figure needed 13. It did not branch at all. A modern solver does several things before and during the search that plain branch-and-bound does not, and for this small problem they were enough to finish the job at the root. Those extras are next.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The solver tries every plan."* It tries almost none. Most are discarded in bulk by rule C.
+
+*"A gap of 2 per cent means the plan is 2 per cent wrong."* It means the plan is *at most* 2 per cent below the best possible. It may well be the best already. The gap measures what has been proved, not what is true.
+
+*"If the solver hits its time limit, the run failed."* If it has an incumbent, you have a usable plan and a guarantee. That is often all you need.
+
+*"The gap tells me how good my data are."* The gap is entirely about the search. It says nothing about the inputs.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A node's relaxation gives 18.4. The incumbent is worth 19. What happens to the node?
+
+- [It is branched, because 18.4 is fractional.]{.no why="The value is what matters here, not whether it is a whole number."}
+- [It is discarded. Nothing inside it can be worth more than 18.4, and a plan worth 19 is already in hand.]{.ok why="This is rule C. One calculation removes every plan in that sub-problem."}
+- [It becomes the new incumbent.]{.no why="18.4 is the value of a relaxed plan, and it is lower than 19 in any case."}
+:::
+
+::: {.quiz}
+A long run stops at its time limit with an incumbent of 940 and a best bound of 950, in a maximisation. What do you know?
+
+- [Nothing useful. The solver did not finish.]{.no why="You have a real plan and a proven limit on how much better any plan could be."}
+- [The best possible plan is worth 950.]{.no why="950 is a ceiling. The best plan lies somewhere from 940 to 950."}
+- [The plan in hand is within about 1 per cent of the best possible.]{.ok why="The gap is 10 on 940, a little over 1 per cent."}
+:::
+
+::: {.quiz}
+Why does branching on $y = 2.5$ into "$y \le 2$" and "$y \ge 3$" lose no whole-number plan?
+
+- [Because the solver checks $y = 2.5$ separately.]{.no why="2.5 is not a whole number, so no whole-number plan has it."}
+- [Because every whole number is either at most 2 or at least 3.]{.ok why="The two halves cover all whole-number values of y, and exclude only the fractions in between."}
+- [Because plans with $y$ between 2 and 3 are kept in a third branch.]{.no why="There is no third branch, and none is needed."}
+:::
+
+::: {.onebreath}
+**In one breath.** Branch-and-bound splits the problem into sub-problems and solves the easy relaxation of each. A relaxation gives a ceiling. Any sub-problem whose ceiling cannot beat the best plan in hand is discarded whole. The best plan found rises, the ceiling falls, and when they meet the plan is proven best. Stop earlier and the gap tells you how good the plan is.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Land and Doig (1960), [*An automatic method of solving discrete programming problems*](https://doi.org/10.2307/1910129). The original paper.
+- Wolsey (2020), [*Integer Programming*](https://doi.org/10.1002/9781119606475), chapter 7, for branch-and-bound in full.
+- Jünger and colleagues, editors (2010), [*50 Years of Integer Programming 1958–2008*](https://doi.org/10.1007/978-3-540-68279-0). Reprints key historical articles, then surveys of six topics of the modern field.
+
+**Training material**
+
+- Gurobi's [*Mixed-Integer Programming (MIP): The Complete FAQ Guide*](https://www.gurobi.com/resources/faq/mixed-integer-programming-mip). A web page that covers this module and the next in solver language.
+- Step through the figure above twice, once with each search order, and write down the step at which the first whole-number plan is found and the step at which the proof is complete.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

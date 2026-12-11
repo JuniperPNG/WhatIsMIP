@@ -1,0 +1,359 @@
+---
+title: "Scenarios and CVaR"
+subtitle: "How do you plan the coffee landscape for many possible borer years, what does protection against the bad ones cost, and does it beat planning for the average?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+suppressPackageStartupMessages(library(patchwork))
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+```
+
+## What this lab is for
+
+[Module B13](../02_theory/b13-stochastic-programming.qmd) ended with two findings about lab D3's coffee landscape. Planning across borer years gains nothing over planning for the average year, as long as the aim is the expected income. And a floor under income in a bad year changes the plan. This lab turns the second finding into a method you can use: plan for many plausible years at once, measure the bad years with [CVaR]{.g k="cvar"}, and trace what protection against them costs.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Years</strong><span>Thirty plausible borer years</span></li>
+  <li><strong>2. Score</strong><span>The average plan in each</span></li>
+  <li><strong>3. CVaR</strong><span>The bad tail as a linear model</span></li>
+  <li><strong>4. Price</strong><span>What protection costs</span></li>
+  <li><strong>5. Test</strong><span>On years it has not seen</span></li>
+</ol>
+```
+
+**Before you start.** You need the course files `90_support/R/course_helpers.R` and `90_support/R/coffee.R`, and the `highs` package. Every chunk ran when the page was built, with `r version_of("highs")`.
+
+## Step 1. Thirty plausible borer years
+
+```{r}
+source("90_support/R/course_helpers.R")
+source("90_support/R/coffee.R")
+
+land   <- make_coffee_landscape(seed = 3, n_side = 10)
+damage <- coffee_scenarios(land, n = 30, seed = 7)        # one row per plot, one column per year
+dim(damage)
+```
+
+`coffee_scenarios()` invents each year in two parts: how strong the borer is that year, usually near normal and now and then an outbreak, and a smooth pattern across the landscape, so that neighbouring plots tend to be hit alike. In real work these columns would be the plausible maps of [lab D4](d04-input-layers.qmd), drawn from a fitted model, perhaps combined with years of weather. Each year here is equally likely.
+
+```{r}
+coffee <- land$now == "coffee"
+strength <- colMeans(damage[coffee, ]) / mean(land$damage[coffee])   # each year's damage against the usual
+round(sort(strength), 2)
+```
+
+```{r}
+#| include: false
+stopifnot(all(dim(damage) == c(100, 30)), all(damage[!coffee, ] == 0), all(damage <= 0.9),
+          sum(strength > 1.6) >= 4, sum(strength < 0.9) >= 8, max(strength) > 2.5)
+n_bad <- sum(strength > 1.6)
+```
+
+Most years are within a fifth or so of the usual damage. `r n_bad` of the 30 are outbreaks, with damage 1.6 times the usual or more.
+
+## Step 2. Score the plan for the average year in every year
+
+Plan for the average damage, as module B13 showed is enough for the expected income, and see what that plan earns in each year.
+
+```{r}
+average <- land
+average$damage <- rowMeans(damage)
+plan_avg <- solve_coffee(average, budget = 15)
+
+years  <- lapply(seq_len(ncol(damage)), function(k) { l <- land; l$damage <- damage[, k]; l })
+income <- sapply(years, function(l) coffee_score(l, plan_avg$plan)$income)
+summary(income)
+```
+
+```{r}
+#| label: fig-incomes
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.2
+#| fig-height: 3.2
+#| fig-cap: "What the plan for the average year earns in each of the 30 years, from worst to best. The three worst years, a tenth of them, are the tail that CVaR measures: their average is marked by the dashed line."
+#| fig-alt: "A bar chart of thirty bars sorted from lowest to highest income, from about 247 to about 375 thousand dollars. The three lowest bars are darker. A dashed horizontal line marks their average, about 269 thousand."
+ranked <- data.frame(rank = seq_along(income), income = sort(income), tail = seq_along(income) <= 3)
+ggplot(ranked, aes(rank, income, fill = tail)) +
+  geom_col(width = 0.75, colour = course_cols$surface) +
+  geom_hline(yintercept = mean(sort(income)[1:3]), linetype = "22", colour = course_cols$ink2) +
+  scale_fill_manual(values = c(`TRUE` = course_cols$goal, `FALSE` = "#7ad151"), guide = "none") +
+  coord_cartesian(ylim = c(200, NA)) +
+  labs(x = "Years, from worst to best", y = "Income ($1,000 a year)")
+```
+
+```{r}
+#| include: false
+cvar_avg <- mean(sort(income)[1:3])
+stopifnot(min(income) < 250, max(income) > 370, round(mean(income), 2) == 343.86, round(cvar_avg, 2) == 269.02)
+```
+
+On average the plan earns $`r format(round(1000 * mean(income)), big.mark = ",")` a year. In its three worst years, a tenth of them, it averages $`r format(round(1000 * cvar_avg), big.mark = ",")`. That second number is the plan's [CVaR]{.g k="cvar"} at 10 per cent: the average of the worst tenth of outcomes. A farm cooperative that must repay a loan every year cares about it more than about the average.
+
+## Step 3. The bad tail as a linear model
+
+CVaR looks like a sorting problem, which a linear model cannot do. A trick of [Rockafellar and Uryasev](https://doi.org/10.21314/JOR.2000.038) (an older paper, kept because every CVaR model since rests on it) writes it without sorting. For incomes $I_k$ in $K$ equally likely years, and a share $\alpha$ of worst years:
+
+$$
+\text{CVaR}_\alpha \;=\; \max_{\eta}\;\Big( \eta \;-\; \frac{1}{\alpha K} \sum_{k} \max\big(0,\; \eta - I_k\big) \Big)
+$$
+
+::: {.aloud}
+**Say it aloud.** [CVaR at alpha equals the maximum over eta of: eta, minus one over alpha K times the sum over k of the larger of zero and eta minus I k.]{.say} The Greek letter $\eta$ is "eta". At the best $\eta$ it is the income of the boundary year, the [value at risk]{.g k="value-at-risk"}, and the sum adds up how far each worse year falls below it.
+:::
+
+The $\max(0, \cdot)$ becomes a variable $u_k \ge 0$ with $u_k \ge \eta - I_k$, and everything is [linear]{.g}. Each year's income $I_k$ is itself linear in the plan: it is lab D3's objective with that year's damage. So the whole model is one [mixed integer programme]{.g k="mip"}: D3's variables and constraints, one $\eta$, and one $u_k$ for each year.
+
+To trade the average against the tail, maximise a mix of the two, with a weight $\lambda$ between 0 (only the average counts) and 1 (only the bad tail counts):
+
+$$
+\text{maximise}\quad (1 - \lambda)\,\frac{1}{K}\sum_k I_k \;+\; \lambda\,\Big(\eta - \frac{1}{\alpha K}\sum_k u_k\Big)
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise one minus lambda times one over K times the sum over k of I k, plus lambda times, eta minus one over alpha K times the sum over k of u k.]{.say}
+:::
+
+In R, build on lab D3's matrix model.
+
+```{r}
+base <- coffee_model(land, budget = 15)                                  # lab D3's model, damage as usual
+rows <- do.call(rbind, lapply(years, function(l) coffee_model(l, budget = 15)$obj))  # income in each year
+rows[abs(rows) < 1e-9] <- 0                                              # clear rounding dust
+nz <- ncol(base$A); K <- nrow(rows)
+
+plan_with_cvar <- function(lambda, alpha = 0.1, rows_used = rows) {
+  K <- nrow(rows_used)
+  # variables: lab D3's (nz of them), then eta, then u_1 ... u_K
+  obj   <- c((1 - lambda) * colMeans(rows_used), lambda, rep(-lambda / (alpha * K), K))
+  A     <- rbind(cbind(base$A, matrix(0, nrow(base$A), 1 + K)),
+                 cbind(-rows_used, 1, -diag(K)))                          # eta - I_k - u_k <= 0
+  r <- solve_model(obj, A, lhs = c(base$lhs, rep(-Inf, K)), rhs = c(base$rhs, rep(0, K)),
+                   maximum = TRUE, types = c(base$types, rep("C", 1 + K)),
+                   lower = c(rep(0, nz), -Inf, rep(0, K)), upper = c(base$upper, rep(Inf, 1 + K)), rel_gap = 0)
+  z    <- r$x[seq_len(nz)]
+  plan <- coffee_actions[apply(matrix(z[1:300] > 0.5, ncol = 3, byrow = TRUE), 1, which)]
+  list(status = r$status, plan = plan, eta = r$x[nz + 1])
+}
+```
+
+The constraint rows say $\eta - I_k - u_k \le 0$, which is $u_k \ge \eta - I_k$. With $\lambda = 0$ the model is the plan for the expected income.
+
+## Step 4. What protection against bad years costs
+
+Solve for weights from 0 to 1, and score each plan in every year.
+
+```{r}
+tail_of <- function(x, alpha = 0.1) mean(sort(x)[seq_len(ceiling(alpha * length(x)))])
+frontier <- do.call(rbind, lapply(c(0, 0.1, 0.25, 0.5, 1), function(lambda) {
+  r <- plan_with_cvar(lambda)
+  inc <- sapply(years, function(l) coffee_score(l, r$plan)$income)
+  data.frame(lambda = lambda, status = r$status, average = mean(inc), worst_tenth = tail_of(inc),
+             worst_year = min(inc), shade = sum(r$plan == "shade"), forest = sum(r$plan == "forest"))
+}))
+frontier
+```
+
+```{r}
+#| include: false
+f0 <- frontier[frontier$lambda == 0, ]; f1 <- frontier[frontier$lambda == 1, ]
+stopifnot(all(frontier$status == "Optimal"), isTRUE(all.equal(f0$average, mean(income), tolerance = 1e-9)),
+          all(diff(frontier$average) <= 1e-9), all(diff(frontier$worst_tenth) >= -1e-9),
+          f1$worst_tenth > f0$worst_tenth + 2, f0$average - f1$average < 1.5, f1$shade > f0$shade)
+price <- f0$average - f1$average; bought <- f1$worst_tenth - f0$worst_tenth
+```
+
+```{r}
+#| label: fig-frontier
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 6.4
+#| fig-height: 3.6
+#| fig-cap: "Each point is the best plan for one weight on the bad tail. Moving up and to the left trades average income for income in the worst tenth of years. Several weights give the same plan, so there are fewer points than weights."
+#| fig-alt: "A scatter chart with average income on the horizontal axis and income in the worst tenth of years on the vertical axis. Three distinct points run from the lower right, the plan for the average, to the upper left, the most protective plan, which gives up under one thousand dollars of average income for about three thousand more in the worst years."
+pts <- unique(round(frontier[, c("average", "worst_tenth")], 6))
+ggplot(pts, aes(average, worst_tenth)) +
+  geom_line(colour = course_cols$goal, linewidth = 1) +
+  geom_point(shape = 21, size = 3.4, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.7) +
+  annotate("text", x = f0$average, y = f0$worst_tenth - 0.35, label = "plan for the average", hjust = 1, size = 3.4,
+           colour = course_cols$ink2, family = course_font()) +
+  annotate("text", x = f1$average, y = f1$worst_tenth + 0.35, label = "most protective", hjust = 0, size = 3.4,
+           colour = course_cols$ink2, family = course_font()) +
+  labs(x = "Average income ($1,000 a year)", y = "Average of the worst tenth of years")
+```
+
+The most protective plan gives up $`r format(round(1000 * price), big.mark = ",")` a year on average and gains $`r format(round(1000 * bought), big.mark = ",")` in the worst tenth of years. It does it as in module B13: more shade trees (`r f1$shade` plots against `r f0$shade`), which protect the plots that lose most when the borer breaks out, and less forest. Whether that trade is worth it is not a question for the model. It depends on who carries the bad years; the model's job is to put a price on the choice.
+
+This is the same mean-against-risk trade-off as [module B10](../02_theory/b10-portfolio.qmd), with the risk measured by the tail instead of the variance. CVaR is preferred in planning because it is linear, so it fits inside a mixed integer programme, and because it describes the bad years themselves instead of the spread on both sides.
+
+## Step 5. Does it hold in years the plan has not seen?
+
+A plan chosen on 30 years may fit those 30 years too well. Score both plans on 200 new years, invented the same way with another seed.
+
+```{r}
+new_damage <- coffee_scenarios(land, n = 200, seed = 99)
+new_years  <- lapply(seq_len(ncol(new_damage)), function(k) { l <- land; l$damage <- new_damage[, k]; l })
+protective <- plan_with_cvar(1)$plan
+score_new  <- function(plan) { inc <- sapply(new_years, function(l) coffee_score(l, plan)$income)
+                               c(average = mean(inc), worst_tenth = tail_of(inc)) }
+rbind(plan_for_average = score_new(plan_avg$plan), most_protective = score_new(protective))
+```
+
+```{r}
+#| include: false
+oos_avg <- score_new(plan_avg$plan); oos_pro <- score_new(protective)
+stopifnot(oos_pro[["worst_tenth"]] > oos_avg[["worst_tenth"]], oos_pro[["average"]] < oos_avg[["average"]],
+          oos_pro[["worst_tenth"]] - oos_avg[["worst_tenth"]] > 0.5 * bought)
+```
+
+On years it has not seen, the protective plan still does better in the bad tail, by $`r format(round(1000 * (oos_pro[["worst_tenth"]] - oos_avg[["worst_tenth"]])), big.mark = ",")` a year, and still costs a little on average. The [out-of-sample]{.g k="out-of-sample"} gain is smaller than the gain on the 30 years it was chosen on: some of that was luck of the draw. Always test a scenario plan on scenarios it was not built from.
+
+## Step 6. How many years are enough?
+
+```{r}
+by_count <- do.call(rbind, lapply(c(10, 30, 60), function(n_years) {
+  d <- coffee_scenarios(land, n = n_years, seed = 7)
+  ys <- lapply(seq_len(n_years), function(k) { l <- land; l$damage <- d[, k]; l })
+  r <- do.call(rbind, lapply(ys, function(l) coffee_model(l, budget = 15)$obj)); r[abs(r) < 1e-9] <- 0
+  t0 <- proc.time()[["elapsed"]]
+  plan <- plan_with_cvar(1, rows_used = r)$plan
+  data.frame(years = n_years, variables = nz + 1 + n_years, seconds = round(proc.time()[["elapsed"]] - t0, 2),
+             new_years_worst_tenth = score_new(plan)[["worst_tenth"]])
+}))
+by_count
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(by_count) == 3, all(diff(by_count$variables) > 0), all(by_count$seconds < 120),
+          length(unique(round(by_count$new_years_worst_tenth, 9))) == 1)
+```
+
+Each extra year adds one variable and one constraint, so this model grows gently. The question is how stable the plan is, and the last column answers it: the plans chosen on 10, 30 and 60 years do exactly as well on the 200 new years, because they are the same plan. The outbreaks in each set point to the same plots. Here ten years were already enough; with a different landscape they might not be, and this comparison is the test to run before trusting any number of scenarios. For models with recourse, every year adds a copy of the decisions that wait, and the growth is much steeper, as module B13 explained.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| The scenario plan is the same as the plan for the average | The objective is the expected value, and nothing waits | Expected; add a risk measure or a constraint for every scenario |
+| A protective plan that looks very good in its own years | Chosen on those years | Test on new scenarios |
+| [HiGHS](https://highs.dev/) warns about tiny matrix values | Rounding dust, such as 1e-16, in income rows | Set values below 1e-9 to zero before solving |
+| CVaR from the model differs from your own sort | $\alpha K$ is not a whole number, so the boundary year counts in part | Choose $\alpha$ so that $\alpha K$ is whole, or accept the fraction |
+| The trade-off curve has fewer points than weights | Several weights choose the same plan | Expected for an integer model: the curve is made of separate plans |
+
+## Exercises
+
+**1. A heavier tail.** Measure the worst 20 per cent instead of the worst 10. Does the most protective plan change?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+p20 <- plan_with_cvar(1, alpha = 0.2)
+inc20 <- sapply(years, function(l) coffee_score(l, p20$plan)$income)
+c(average = mean(inc20), worst_fifth = tail_of(inc20, 0.2), shade = sum(p20$plan == "shade"))
+```
+
+A wider tail looks at more moderate bad years as well as outbreaks. The plan it chooses balances them; compare its shade trees and its average with the plan for the worst tenth.
+
+</details>
+
+**2. Read the value at risk.** In the most protective plan, $\eta$ ends at the income of the boundary year. Check it against your own sort of the incomes.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+r1 <- plan_with_cvar(1)
+inc1 <- sapply(years, function(l) coffee_score(l, r1$plan)$income)
+c(eta = r1$eta, third_worst = sort(inc1)[3])
+```
+
+With 30 years and a tail of a tenth, the boundary is the third worst year, and $\eta$ sits there. This is the value at risk: the income below which the plan falls in a tenth of years.
+
+</details>
+
+**3. Price a floor.** Module B13 asked for a floor under income in an outbreak year. Here, require at least $249,000 in every one of the 30 years, without any CVaR term, and compare the average with the frontier.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+floor_fit <- solve_model(colMeans(rows), rbind(base$A, rows), c(base$lhs, rep(249, K)), c(base$rhs, rep(Inf, K)),
+                         maximum = TRUE, types = base$types, lower = 0, upper = base$upper, rel_gap = 0)
+floor_fit$status
+if (floor_fit$status == "Optimal") floor_fit$value
+```
+
+A floor is the bluntest kind of protection: every year must clear it, whatever it costs in the others. Compare its average with the points of the frontier. A floor of $255,000 is impossible here, and the model says so by reporting the problem infeasible. CVaR is gentler: it lets one very bad year be offset by improving the others.
+
+</details>
+
+```{r}
+#| include: false
+floor_255 <- solve_model(colMeans(rows), rbind(base$A, rows), c(base$lhs, rep(255, K)), c(base$rhs, rep(Inf, K)),
+                         maximum = TRUE, types = base$types, lower = 0, upper = base$upper, rel_gap = 0)
+stopifnot(p20$status == "Optimal", abs(r1$eta - sort(inc1)[3]) < 1e-6, floor_fit$status == "Optimal",
+          floor_fit$value <= f0$average + 1e-9, floor_255$status == "Infeasible")
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"Planning across scenarios is planning for risk."* With the expected value as the objective it is planning for the average, and gives the same plan. Risk enters through a risk measure or through constraints that hold in every scenario.
+
+*"CVaR is the worst case."* It is the average of a tail. The worst single year can be lower.
+
+*"The protective plan's gain in its own scenarios is what it will deliver."* Some of it is fitted to those scenarios. The gain on new years was smaller.
+
+*"The model decides how much protection is right."* It prices each level of protection. Choosing among them belongs to the people who carry the bad years.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A plan is optimised for expected income across 30 borer years. How does it compare with the plan optimised for the average year?
+
+- [It is safer in bad years.]{.no why="Expected income is linear in damage and nothing waits, so the two plans are the same."}
+- [It is the same plan, as module B13 showed.]{.ok why="Scenarios matter when risk, recourse or scenario-wise constraints enter."}
+- [It is better on average.]{.no why="It cannot be: the expected income of any plan equals its income in the average year here."}
+:::
+
+::: {.quiz}
+With 30 equally likely years and a tail of 10 per cent, what is the CVaR of a plan?
+
+- [Its income in the worst year.]{.no why="That is the worst case. CVaR averages the tail."}
+- [The average of its three worst years' incomes.]{.ok why="A tenth of 30 years is three."}
+- [Its income in the third worst year.]{.no why="That is the value at risk, the boundary of the tail."}
+:::
+
+::: {.quiz}
+The most protective plan gained more in the worst tenth of its own 30 years than in 200 new years. Why?
+
+- [Because the new years were milder.]{.no why="They were invented the same way; the difference is that the plan was not chosen on them."}
+- [Because part of the gain was fitted to the particular 30 years it was chosen on.]{.ok why="Testing on new scenarios removes that part of the gain."}
+- [Because HiGHS stopped early.]{.no why="Every solve was proved optimal with a gap of zero."}
+:::
+
+::: {.onebreath}
+**In one breath.** Write each plausible year's income as a linear function of the plan, add one variable for the value at risk and one for each year's shortfall below it, and CVaR, the average of the worst years, becomes part of a mixed integer programme. Weighing it against the average traces what protection against bad years costs; on the coffee landscape a little average income buys a few thousand dollars in the worst years, by shifting forest to shade. Planning for scenarios beats planning for the average only when risk or scenario-wise rules enter, and the gain must be checked on years the plan has not seen.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Gomes, Neves-Moreira, Soares, Amorim and Homayouni (2026), [*Risk-aware planning of forest-to-bioenergy supply chains under wildfire disturbance*](https://doi.org/10.1016/j.tfp.2026.101237). Fire-simulated scenarios, clustered, in a two-stage stochastic model with CVaR: the lowest total cost while all biomass was still processed in the most severe wildfire scenarios.
+- Nahorna, Noordermeer, Gobakken and Eyvindson (2024), [*Assessing the importance of detailed forest inventory information using stochastic programming*](https://doi.org/10.1139/cjfr-2023-0218). A stochastic programme that trades net present value against the CVaR of missing income targets, used to value inventory data.
+- Rockafellar and Uryasev (2000), [*Optimization of conditional value-at-risk*](https://doi.org/10.21314/JOR.2000.038). Older, and kept because step 3's linear form of CVaR comes from it.
+
+**Training material**
+
+- Replace the invented years with plausible maps from lab D4's fitted model, and plan across them. Then ask a farmer which tail matters: the worst year in ten, or the worst in five.
+- Rebuild the trade-off curve with a budget of $30,000 and see whether more money buys more protection or more average income.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

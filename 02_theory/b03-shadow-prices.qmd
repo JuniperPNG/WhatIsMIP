@@ -1,0 +1,193 @@
+---
+title: "Shadow prices"
+subtitle: "What one more dollar of budget is worth, read straight off the solution."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## A question every funder asks
+
+The cooperative from [module B2](b02-lp-geometry.qmd) has its plan: restore 6 hectares, convert 8 to agroforestry, for a benefit of 90. A funder then says: *we might find another $1,000. What would it buy?*
+
+You could change the budget and solve again. For a [linear programme]{.g k="lp"} you do not need to. The answer was computed as a by-product of the first solve, for every constraint at once. It is called a [shadow price]{.g k="shadow-price"}.
+
+## See it move
+
+::: {.mip-widget .is-wide data-widget="shadow-price" data-instance="farm_lp"}
+An interactive figure with two graphs. One shows the feasible region and the budget line. The other shows the best achievable benefit at every budget from $0 to $60,000: a line that rises steeply at first, then bends three times and flattens. At $40,000 the benefit is 90 and the slope is 1.5 per extra $1,000.
+:::
+
+The right-hand graph is the [value function]{.g k="value-function"}: the best benefit you can reach, at each possible budget. Slide the budget and watch three things.
+
+1. **The slope is the shadow price.** At $40,000 the curve rises by 1.5 for each extra $1,000. So the funder's $1,000 would add 1.5 benefit points.
+2. **The slope holds only on one straight piece.** The curve is made of straight pieces joined at bends. Each bend is a budget at which the best plan moves to a different kind of corner, with a different pair of [binding]{.g} constraints. The price of 1.5 is good from $30,000 to $46,667, and no further.
+3. **Each piece is flatter than the one before.** The first dollars buy the most. This is diminishing returns, and for a linear programme it always holds: loosening a constraint helps less and less.
+
+Past $46,667 the curve is flat. More money buys nothing, because labour and land have become the limits. The budget has [slack]{.g}, and its shadow price is zero.
+
+::: {.jargon}
+**Jargon.** The shadow price of a constraint is the change in the best objective value for each one-unit increase in that constraint's [right-hand side]{.g k="rhs"}, with everything else held fixed. It is also called a dual value. A constraint with slack always has a shadow price of zero: you are not using all of it, so more is worth nothing.
+:::
+
+## Why this is useful in planning
+
+Shadow prices turn a plan into an argument about limits.
+
+- **The price of the budget** is the benefit of the next dollar. It answers the funder directly.
+- **The price of labour** tells you whether to spend money on hiring. Here it is 1 benefit point per person-week.
+- **The price of a target**, such as "at least 30 per cent of each habitat", is what that rule costs you at the margin. A high price on one habitat's target tells you which rule is expensive to honour.
+- **A price of zero** identifies a limit that is not limiting. Nobody needs to argue over it.
+
+All of these arrive from one solve.
+
+## The proof in one line
+
+Shadow prices are more than a convenience. They are how the solver *proves* its plan is best. Here is the whole proof for the cooperative's problem.
+
+Take the budget constraint and the labour constraint:
+
+$$
+4x + 2y \le 40 \qquad\qquad x + 3y \le 30
+$$
+
+::: {.aloud}
+**Say it aloud.** [Four x plus two y is at most forty. x plus three y is at most thirty.]{.say}
+:::
+
+Multiply the first by its shadow price, 1.5, and the second by its shadow price, 1, and add them:
+
+$$
+1.5\,(4x + 2y) + 1\,(x + 3y) \;\le\; 1.5 \times 40 + 1 \times 30
+$$
+
+Tidy both sides:
+
+$$
+7x + 6y \;\le\; 90
+$$
+
+::: {.aloud}
+**Say it aloud.** [One point five times the quantity four x plus two y, plus one times the quantity x plus three y, is at most one point five times forty, plus one times thirty.]{.say} "The quantity" is how a bracket is spoken. Then: [seven x plus six y is at most ninety.]{.say}
+:::
+
+The left side is the objective. So *every* feasible plan is worth at most 90. The plan (6, 8) is worth exactly 90. Nothing can beat it.
+
+That is a complete proof that the plan is [optimal]{.g}, and it needs no search at all. The shadow prices are the multipliers that make it work. Finding them is called solving the dual problem, and the idea is called [duality]{.g}.
+
+Keep the shape of this argument in mind: *a combination of the constraints gives a ceiling on the objective*. In module B5 the same idea, a ceiling that no plan can beat, is what lets a solver discard billions of plans without looking at them.
+
+## See it in R
+
+[HiGHS](https://highs.dev/) returns the shadow prices with the solution.
+
+```{r}
+library(highs)
+
+A   <- rbind(budget = c(4, 2), labour = c(1, 3), land_x = c(1, 0), land_y = c(0, 1))
+rhs <- c(40, 30, 8, 9)
+
+solve_farm <- function(rhs) {
+  highs_solve(L = c(7, 6), A = A, lhs = rep(-Inf, 4), rhs = rhs,
+              lower = c(0, 0), upper = c(Inf, Inf), maximum = TRUE)
+}
+
+sol <- solve_farm(rhs)
+setNames(sol$solver_msg$row_dual, rownames(A))     # one shadow price per constraint
+```
+
+Check the budget's price the slow way, by adding $1,000 and solving again.
+
+```{r}
+more <- solve_farm(c(41, 30, 8, 9))
+more$objective_value - sol$objective_value          # gain from one more $1,000
+```
+
+```{r}
+#| include: false
+stopifnot(isTRUE(all.equal(sol$solver_msg$row_dual, c(1.5, 1, 0, 0))),
+          isTRUE(all.equal(more$objective_value - sol$objective_value, 1.5)))
+far <- solve_farm(c(50, 30, 8, 9))
+stopifnot(isTRUE(all.equal(far$objective_value, 100)))
+```
+
+The two agree. Now try a change that leaves the straight piece.
+
+```{r}
+far <- solve_farm(c(50, 30, 8, 9))                  # $10,000 more, not $1,000
+far$objective_value - sol$objective_value           # the actual gain
+10 * 1.5                                            # what the shadow price would predict
+```
+
+The shadow price predicted a gain of 15, and the true gain is 10. The price was right for the first $6,667 and then stopped applying, exactly as the bend in the figure shows. A shadow price is a statement about small changes.
+
+## Four cautions
+
+**It is local.** A shadow price holds only until the best plan changes character. Solvers can report the range over which each price is valid. Use it, or re-solve for big changes.
+
+**It is one change at a time.** The price of the budget assumes labour stays put. Change both and the prices no longer simply add.
+
+**It can be ambiguous at a bend.** Exactly at $30,000 the price is 1.75 looking down and 1.5 looking up. A solver reports one of them. Real models sit on such bends more often than you would expect.
+
+**It does not survive whole numbers.** This is the most important caution. Once some variables must be whole numbers, the value function becomes a staircase, and a staircase has no slope. [Mixed integer programmes]{.g k="mip"} do not come with shadow prices. Every what-if needs a fresh solve. Module B8 shows what that costs.
+
+::: {.jargon}
+**More jargon, for reading solver output.** Variables have a counterpart of the shadow price called the [reduced cost]{.g k="reduced-cost"}. For an action the best plan does not use at all, it is how much that action's payoff would need to improve before using it became worthwhile. [Sensitivity analysis]{.g k="sensitivity-analysis"} is the general name for asking how the plan responds to changes in the inputs.
+:::
+
+::: {.misread}
+**Common misreadings.**
+
+*"A shadow price is a market price."* It is the value of a resource *to this model*, in units of the objective. Here that is benefit points per $1,000, not dollars.
+
+*"A zero shadow price means the constraint does not matter."* It means the constraint is not limiting *this* plan. Tighten it enough and it will start to bind.
+
+*"A high shadow price means we should relax the constraint."* It means relaxing it would pay well in the model's terms. Whether you can or should is a separate question.
+:::
+
+## Check yourself
+
+::: {.quiz}
+At a budget of $40,000 the shadow price of the budget is 1.5. What is the best benefit at $42,000?
+
+- [93]{.ok why="$42,000 is still on the same straight piece, which runs to $46,667. Two more units at 1.5 each adds 3 to 90."}
+- [91.5]{.no why="That is the value at $41,000."}
+- [It cannot be known without solving again.]{.no why="For a small change inside the valid range, the shadow price gives it exactly."}
+:::
+
+::: {.quiz}
+A constraint has slack at the best plan. What is its shadow price?
+
+- [Zero.]{.ok why="Some of the resource is going unused, so one more unit of it changes nothing."}
+- [The same as the other constraints.]{.no why="Only binding constraints have a price above zero."}
+- [Negative.]{.no why="Loosening a limit cannot make the best value worse."}
+:::
+
+::: {.quiz}
+Why can a solver be certain that a linear programme's plan is the best, without checking the other corners?
+
+- [It tried a very large number of plans.]{.no why="It tried a handful. Certainty comes from a proof, not from sampling."}
+- [The shadow prices combine the constraints into a ceiling on the objective, and the plan reaches that ceiling.]{.ok why="No feasible plan can go above the ceiling, so a plan that touches it is best."}
+- [Linear programmes have only one feasible plan.]{.no why="They usually have infinitely many."}
+:::
+
+::: {.onebreath}
+**In one breath.** A shadow price says how much the best value improves when one constraint is loosened by one unit. It is the slope of the value function, it holds only on one straight piece, and it is zero for any constraint with slack. The same numbers give the solver its proof that the plan is best. Whole-number models do not have them.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapter 6, on interpreting the solution of a linear programme. Written for people who use models, not for mathematicians.
+- Vanderbei (2020), [*Linear Programming: Foundations and Extensions*](https://doi.org/10.1007/978-3-030-39415-8), chapters 5 and 7, for duality and sensitivity analysis in full.
+- Geoffrion and Nauss (1977), [*Parametric and postoptimality analysis in integer linear programming*](https://doi.org/10.1287/mnsc.23.5.453). Why none of this carries over cleanly once variables must be whole numbers.
+
+**Training material**
+
+- The [`highs` R package](https://cran.r-project.org/package=highs) has a vignette on both, "Warm-Starting and Sensitivity Analysis".
+- Repeat the proof above for a different budget. Slide the budget in the figure to 44, read off the shadow prices and the best value, and check that the same multiply-and-add argument gives that value.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

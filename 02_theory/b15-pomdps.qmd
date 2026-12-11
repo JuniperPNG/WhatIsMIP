@@ -1,0 +1,212 @@
+---
+title: "Partially observable Markov decision processes"
+subtitle: "How do you decide when you cannot see the state, only clues to it, and when is finding out worth what it costs?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/site.R")
+prob <- site_problem()
+vi   <- value_iteration(prob)
+hp   <- hidden_site(prob)
+al   <- pomdp_alpha(hp)
+gr   <- pomdp_grid(hp, step = 0.002)
+u_wait  <- belief_update(hp, 0.5, "wait", "none")
+u_none  <- belief_update(hp, 0.5, "survey", "not found")
+u_found <- belief_update(hp, 0.5, "survey", "found")
+reg  <- al$regions
+cut1 <- reg$to[1]; cut2 <- reg$to[2]
+al95 <- pomdp_alpha(hidden_site(prob, detect = 0.95))
+al60 <- pomdp_alpha(hidden_site(prob, survey_cost = 0.6))
+al00 <- pomdp_alpha(hidden_site(prob, detect = 0))
+seen_06 <- 0.4 * vi$V[["D"]] + 0.6 * vi$V[["Y"]]
+gap  <- max(abs(al$value(seq(0, 1, by = 0.1)) - stats::approx(gr$p, gr$V, xout = seq(0, 1, by = 0.1))$y))
+stopifnot(abs(u_wait - 0.25) < 1e-12, abs(u_none - 0.0625) < 1e-12, u_found == 1,
+          identical(reg$action, c("replant", "survey", "maintain")), cut1 > 0.2 && cut1 < 0.25, cut2 > 0.4 && cut2 < 0.45,
+          al$value(0) < vi$V[["D"]], al$value(0.6) < seen_06, gap < 1e-3,
+          al95$regions$to[2] - al95$regions$to[1] > cut2 - cut1, al60$regions$to[2] - al60$regions$to[1] < cut2 - cut1,
+          !("survey" %in% al00$regions$action))
+r2 <- function(x) format(round(x, 2), nsmall = 2)
+```
+
+## Why this matters for a landscape decision
+
+A year after planting, the seedlings are hidden in grass. From the track the site looks the same whether they are alive or dead; only a survey on foot can tell, and even a survey misses some. Should the crew replant, keep weeding, or pay for a survey first? The answer depends on how sure they are that the seedlings survived, and every year's news changes that.
+
+Conservation is full of decisions like this. A threatened species may still be present but unseen: [Chadès and colleagues (2008, older)](https://doi.org/10.1073/pnas.0805265105) asked when to stop managing or surveying such a species. An invasive species may survive control below the level of detection: [Waring and colleagues (2024)](https://doi.org/10.1111/2041-210x.14374) chose between monitoring and controlling an invasive ant, each decision resting on the estimate of abundance and its uncertainty. A [partially observable Markov decision process]{.g k="pomdp"} (POMDP) is the model for all of them: the [MDP of module B14](b14-markov-decision-processes.qmd), with the state hidden behind imperfect clues.
+
+## The idea in plain words
+
+**The hidden site.** The site of module B14, with one change: nobody can tell a young planting (Y) from a dead one (D) without a survey. The canopy (E), once it closes, is plain to see. While there is no canopy the crew can:
+
+- **wait**, at no cost;
+- **maintain**, weeding and guarding, cost 1, which helps only if the seedlings are alive;
+- **replant**, cost 3, which gives a dead site the usual 0.6 chance but wastes the money if the seedlings are alive;
+- **survey**, cost `r hp$cost[["survey"]]`, which finds living seedlings with chance `r hp$detect` and never reports a dead planting as alive; the year is otherwise a year left alone.
+
+**What is seen.** Each year brings news: whether a canopy has closed and, after a survey, whether seedlings were found. How likely each piece of news is in each true state is the [observation model]{.g k="observation-model"}.
+
+**The belief.** Everything the crew knows is summed up in one number, $p$, the chance that the seedlings are alive. This is the [belief state]{.g k="belief-state"}. A fresh planting starts at 0.6.
+
+**News moves the belief, by [Bayes' rule]{.g k="bayes-rule"}.** Take $p = 0.5$ and leave the site for a year. A dead planting stays dead with chance 0.95 (it regrows naturally with chance 0.05); live seedlings die back with chance 0.4, stay young with 0.4 and close into a canopy with 0.2. So next year the site is dead with chance $0.5 \times 0.95 + 0.5 \times 0.4 = 0.675$, young with $0.5 \times 0.05 + 0.5 \times 0.4 = 0.225$, and a canopy with $0.1$.
+
+- No canopy is seen, so the canopy is ruled out: the belief becomes $0.225 / (0.675 + 0.225) =$ `r u_wait`.
+- Had the crew surveyed instead and found nothing, young seedlings would have had to be missed (chance 0.2): the belief becomes $0.225 \times 0.2 / (0.675 + 0.225 \times 0.2) =$ `r u_none`.
+- Had the survey found seedlings, the belief becomes `r u_found`: a survey never finds seedlings on a dead site.
+
+**Deciding on a belief.** Treat the belief as the state, and the problem is an MDP again, the *belief MDP*, whose state is a number between 0 and 1. Its value has a special shape: it is the upper edge of a set of straight lines, so it is piecewise linear and convex. Each line is an [alpha vector]{.g k="alpha-vector"}: the value, as a function of the belief, of one way of carrying on (do this now, then that depending on the news). The best action at a belief is the one that starts the line on top there.
+
+## See it in a figure
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(site = list(states = prob$states, actions = prob$actions, P = lapply(prob$P, unname),
+                            benefit = as.list(prob$benefit), cost = as.list(prob$cost), gamma = prob$gamma),
+                hidden = list(actions = hp$actions, T = lapply(hp$T, unname), cost = as.list(hp$cost), detect = hp$detect,
+                              canopy_stays = prob$P$wait["E", "E"])), "b15-site")
+```
+
+::: {.mip-widget data-widget="belief-alphas" data-source="b15-site"}
+An interactive figure. Across: the belief that the seedlings are alive, from 0 to 1. Up: the value of the hidden site. Thin straight lines are the alpha vectors; the thick upper edge is the value, coloured by the action it starts with: replant at low beliefs, survey in the middle, maintain at high beliefs. Sliders set the survey's cost and its chance of finding living seedlings; buttons apply a year's news to a marked belief by Bayes' rule.
+:::
+
+With the survey as described, the best policy is to **replant** below a belief of `r r2(cut1)`, **survey** from `r r2(cut1)` to `r r2(cut2)`, and **maintain** above `r r2(cut2)`. Try the buttons from 0.6, a fresh planting: a year left alone with no canopy lowers the belief, because live seedlings can die unseen. Then make the survey better or dearer and watch the middle band widen or close.
+
+## The same thing in algebra
+
+Let $b(s)$ be the belief, the chance of each hidden state $s$; $o$ an observation, and $O(o \mid s', a)$ the chance of seeing $o$ when the state after action $a$ is $s'$. The rest is as in module B14.
+
+$$
+b'(s') \;=\; \frac{O(o \mid s', a) \displaystyle\sum_{s} P(s' \mid s, a)\, b(s)}{\Pr(o \mid b, a)}
+$$
+
+::: {.aloud}
+**Say it aloud.** [b prime of s prime equals O of o given s prime and a, times the sum over s of P of s prime given s and a times b of s, all divided by the probability of o given b and a.]{.say} The sum moves the belief forward one year; multiplying by $O$ weighs each state by how well it explains what was seen; dividing makes the new beliefs add up to 1. The worked example above is this formula with the canopy ruled out.
+:::
+
+$$
+V(b) \;=\; \max_{a} \Big[\, \sum_{s} b(s)\, r(s, a) \;+\; \gamma \sum_{o} \Pr(o \mid b, a)\, V\big(b'_{a, o}\big) \,\Big]
+\;=\; \max_{\alpha \in \Gamma}\; \sum_{s} \alpha(s)\, b(s)
+$$
+
+::: {.aloud}
+**Say it aloud.** [V of b equals the maximum over a of: the sum over s of b of s times r of s and a, plus gamma times the sum over o of the probability of o given b and a times V of b prime a o. That equals the maximum, over alpha in the set Gamma, of the sum over s of alpha of s times b of s.]{.say} The first form is the Bellman equation over beliefs. The second says the value is the upper edge of the alpha vectors $\Gamma$: each $\alpha$ assigns a value to each hidden state, and its value at a belief is their average weighted by the belief. With two hidden states, alive and dead, each $\alpha$ is a straight line over $p$.
+:::
+
+**Exact value iteration** builds the next set of alpha vectors from the current one: for each action and each way of answering the possible observations with a current vector, one new vector, and then discards every vector that is not on top anywhere. In general that makes $|A|\,|\Gamma|^{|O|}$ candidates a sweep before pruning, which is why exact methods only reach small problems. Here only one piece of news leaves the belief uncertain (a survey that finds nothing, or a year with no canopy); a survey that finds seedlings sends the belief to 1, so each sweep makes only $|A|\,|\Gamma|$ candidates. The canopy, being seen, needs no belief at all: once it closes the site is a known canopy, and its value is computed alongside.
+
+## See it in R
+
+`90_support/R/site.R` (shown in [module B14](b14-markov-decision-processes.qmd)) holds `hidden_site()`, `belief_update()` and `pomdp_alpha()`:
+
+```{r}
+hp <- hidden_site(prob)                      # survey cost 0.3, finds living seedlings with chance 0.8
+belief_update(hp, 0.5, "survey", "not found")
+al <- pomdp_alpha(hp)
+al$regions
+data.frame(action = al$alphas$action, aD = round(al$alphas$aD, 2), aY = round(al$alphas$aY, 2))
+```
+
+The value is the upper edge of `r nrow(al$alphas)` alpha vectors. As a check, the same problem solved on a fine grid of beliefs, with no alpha vectors, agrees to within `r format(signif(gap, 1), scientific = FALSE)` everywhere.
+
+## What not seeing costs, and what a survey is worth
+
+If the crew knows the planting is dead ($p = 0$), the hidden site is worth `r r2(al$value(0))`; the same degraded site in [module B14](b14-markov-decision-processes.qmd), where every later condition can be seen, is worth `r r2(vi$V[["D"]])`. The difference, `r r2(vi$V[["D"]] - al$value(0))` points, is what not seeing the seedlings costs over the long run: money spent on surveys, weeding of dead plantings, replanting of live ones. For a fresh planting ($p = 0.6$) the hidden site is worth `r r2(al$value(0.6))`, against `r r2(seen_06)` if its state could be seen from then on.
+
+A survey is a purchase of information, valued as in [module C5](../03_practice/c05-value-of-information.qmd): it is chosen exactly where what it is expected to change is worth more than it costs. That happens in the middle, where the crew is least sure. Near 0 the crew replants whatever a survey might say; near 1 it keeps weeding. A better survey (finding seedlings with chance 0.95) widens the band to `r r2(al95$regions$to[1])` to `r r2(al95$regions$to[2])`; a dearer one (0.6) narrows it to `r r2(al60$regions$to[1])` to `r r2(al60$regions$to[2])`; a survey that cannot find seedlings is never bought, and the policy is to replant below `r r2(al00$regions$to[1])` and maintain above.
+
+## Two kinds of not knowing
+
+**A hidden state.** The seedlings are alive or dead, and the truth changes from year to year; surveys see it imperfectly. This is imperfect detection, as for cryptic species and invasive ants.
+
+**Unknown dynamics.** In [lab D10](../04_labs/d10-decision-loops.qmd) nothing about the farm was hidden except one number, the chance that a planting takes. A number that never changes can be treated as a hidden state that stays put: the belief about it (there, a count of successes and failures) is updated by each outcome, and the same machinery applies. [Wang and colleagues (2025)](https://doi.org/10.1287/mnsc.2023.01753) handled both at once for threatened species: a POMDP with unknown parameters that sets survey and protection effort together, reduced to a belief of a few numbers, with a near-optimal policy that carries a performance guarantee, applied to the Hainan gibbon.
+
+**Passive and active learning.** A policy that learns only as a side effect of managing is passive [adaptive management]{.g k="adaptive-management"}; one that chooses actions partly for what they will teach is active ([McCarthy and Possingham 2007, older](https://doi.org/10.1111/j.1523-1739.2007.00677.x)). An exact POMDP policy is active by construction, because the value of every action includes what its news is worth later: the [dual-control]{.g k="dual-control"} idea of acting both to manage and to learn. On D10's farm planning to learn added nothing; here the survey is pure learning, bought only when it pays.
+
+**Seen and unseen together.** On this site the canopy is seen and the seedlings are not. Problems in which part of the state is observed and part hidden have [mixed observability]{.g k="mixed-observability"} ([Ong and colleagues 2010, older](https://doi.org/10.1177/0278364910369861)); keeping the seen part out of the belief, as this module does with the canopy, makes them much smaller.
+
+## How big it gets
+
+The belief has one number for each hidden state, less one: with two hidden states it is a point on a line, with three a point in a triangle, with $n$ a point in an $(n - 1)$-dimensional simplex. Exact methods soon become impractical as the states, actions and observations multiply. [Point-based solvers]{.g k="point-based-solver"} back up the value only at a set of beliefs the policy is likely to reach; SARSOP ([Kurniawati and colleagues 2008, older](https://doi.org/10.15607/RSS.2008.IV.009)) is one, bound for R in the [sarsop](https://cran.r-project.org/package=sarsop) package, and [pomdp](https://cran.r-project.org/package=pomdp) offers several solvers behind one interface. For the standard introduction from artificial intelligence, see [Kaelbling and colleagues (1998, older)](https://doi.org/10.1016/S0004-3702(98)00023-X).
+
+## How others have done it
+
+[Chadès and colleagues (2021, older)](https://doi.org/10.1111/2041-210X.13692) wrote a primer for ecologists covering both kinds of not knowing, with a repository of problems, and [Williams and Brown (2022, older)](https://doi.org/10.1002/ece3.9197) reviewed decisions under partial observability for practising ecologists. [Cho and colleagues (2026)](https://doi.org/10.1002/ajae.70095) modelled a farm's phosphorus decisions with the soil's legacy stock only partly observed, and worked out the value of testing. [Pascal and colleagues (2026)](https://doi.org/10.64898/2026.01.19.699800), a preprint, use the value of information to decide when a changing system must be modelled as changing. [Pascal and colleagues (2020, older)](https://doi.org/10.1111/2041-210x.13501) put the manage, survey or stop problem into an R app.
+
+## What to weigh up
+
+- **The belief needs an observation model.** How often a survey finds what is there must come from data; a wrong detection rate gives a confident wrong belief.
+- **Thresholds are easy to explain.** "Survey when you are between `r round(100 * cut1)` and `r round(100 * cut2)` per cent sure" is a rule a crew can follow, and it shows exactly where better data would change the action.
+- **Exact only for small problems.** Two or three hidden states and a handful of actions are fine; beyond that, point-based solvers, or a simpler loop that re-estimates each year, as in [lab D10](../04_labs/d10-decision-loops.qmd).
+- **Seeing has a value, and so does not seeing.** Report what perfect observation would add: here `r r2(vi$V[["D"]] - al$value(0))` points from a known dead planting, an upper limit on what any monitoring could be worth.
+
+## Exercises
+
+1. In the figure, set the survey's chance of finding seedlings to 0.95, then its cost to 0.6. Describe what happens to the survey band, and say why in terms of what a survey buys.
+2. Start at 0.6, a fresh planting, and press "Survey finds none" twice. Where is the belief, and what does the policy say now?
+3. Make the survey free in R. Is it then worth surveying at every belief? Why not?
+
+   ```r
+   free <- hidden_site(prob, survey_cost = 0)
+   pomdp_alpha(free)$regions
+   ```
+
+4. Write the belief update for a survey that sometimes reports seedlings on a dead site, with chance 0.05. What does "found" now do to the belief?
+
+## Check yourself
+
+::: {.quiz}
+A survey of the hidden site finds nothing. What happens to the belief that the seedlings are alive?
+
+- [It falls, but not to zero, because a survey misses living seedlings one time in five.]{.ok why="From 0.5 it falls to 0.0625: missed seedlings are still possible."}
+- [It falls to zero.]{.no why="Only a survey that never misses could rule them out."}
+- [It does not change, because surveys are imperfect.]{.no why="Imperfect news still moves the belief; it just moves it less."}
+:::
+
+::: {.quiz}
+Why is surveying chosen only for beliefs in the middle?
+
+- [Because only there can the result change the action enough to repay its cost.]{.ok why="Near 0 the crew replants and near 1 it maintains whatever the survey says."}
+- [Because surveys are cheaper in the middle.]{.no why="The cost is the same at every belief."}
+- [Because the model forbids surveying near 0 and 1.]{.no why="Every action is allowed at every belief; surveying is simply not the best there."}
+:::
+
+::: {.quiz}
+What is an alpha vector?
+
+- [The value, for each hidden state, of one way of carrying on; at a belief, its value is the belief-weighted average.]{.ok why="The value function is the upper edge of these, so it is piecewise linear and convex."}
+- [The probability of each observation.]{.no why="That is the observation model."}
+- [The best action at each belief.]{.no why="The best action is read off the alpha vector on top, but the vector itself holds values."}
+:::
+
+::: {.quiz}
+D10's farm did not know the chance that a planting takes, but could see everything else. How does a POMDP treat that?
+
+- [As a hidden state that never changes, whose belief is updated by every planting's outcome.]{.ok why="Unknown dynamics become a hidden constant; the belief (a count of successes and failures) is the state."}
+- [It cannot: POMDPs need a state that changes.]{.no why="A constant is a special case of a hidden state."}
+- [By guessing the rate and treating it as known.]{.no why="That is certainty-equivalent planning, which ignores the value of learning."}
+:::
+
+::: {.onebreath}
+**In one breath.** When the state is hidden, a POMDP decides on the belief, the chance of each state, which Bayes' rule moves with every piece of news; its value is the upper edge of straight lines called alpha vectors, so the best action changes at a few thresholds: on the hidden site, replant below `r r2(cut1)`, survey up to `r r2(cut2)`, maintain above; exact methods suit small problems, point-based solvers larger ones, and the same machinery handles a hidden constant, such as D10's unknown rate, as well as a hidden state.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Waring and colleagues (2024), [*When to monitor or control: informed invasive species management using a partially observable Markov decision process (POMDP) framework*](https://doi.org/10.1111/2041-210x.14374). Monitoring or controlling an invasive ant on a belief.
+- Wang and colleagues (2025), [*Optimal learning and management of threatened species*](https://doi.org/10.1287/mnsc.2023.01753). Surveys and protection planned together for the Hainan gibbon.
+- Cho and colleagues (2026), [*Evaluating optimal farm management of phosphorus fertilizer inputs with partial observability of legacy soil stocks*](https://doi.org/10.1002/ajae.70095). A farm decision with a partly seen soil.
+- Chadès and colleagues (2021, older), [*A primer on partially observable Markov decision processes (POMDPs)*](https://doi.org/10.1111/2041-210X.13692). The ecologist's introduction.
+- Chadès and colleagues (2008, older), [*When to stop managing or surveying cryptic threatened species*](https://doi.org/10.1073/pnas.0805265105). The question this module's hidden site echoes.
+
+**Training material**
+
+- Pascal and colleagues (2020, older), [*A Shiny R app to solve the problem of when to stop managing or surveying species under imperfect detection*](https://doi.org/10.1111/2041-210x.13501).
+- The CRAN pages of [sarsop](https://cran.r-project.org/package=sarsop) and [pomdp](https://cran.r-project.org/package=pomdp): write the hidden site in either and compare its policy with the thresholds above.
+- Next: [module B16](b16-reinforcement-learning.qmd) learns a policy without being given the chances at all.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

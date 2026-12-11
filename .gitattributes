@@ -1,0 +1,4 @@
+# Keep every file byte for byte as it was written and checked: Git must not change line ends on the way
+# in or out. Without this line, Git for Windows rewrites them, and a copy of the repository no longer
+# equals the files that were searched and tested
+* -text

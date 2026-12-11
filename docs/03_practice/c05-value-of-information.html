@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Value of information – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../03_practice/c06-benefit-numbers.html" rel="next">
+<link href="../03_practice/c04-reoptimising.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c05-value-of-information.html">Value of information</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#a-sharper-question-than-is-it-uncertain" id="toc-a-sharper-question-than-is-it-uncertain" class="nav-link active" data-scroll-target="#a-sharper-question-than-is-it-uncertain">A sharper question than “is it uncertain?”</a></li>
+  <li><a href="#a-small-example-by-hand" id="toc-a-small-example-by-hand" class="nav-link" data-scroll-target="#a-small-example-by-hand">A small example, by hand</a></li>
+  <li><a href="#three-questions-three-quantities" id="toc-three-questions-three-quantities" class="nav-link" data-scroll-target="#three-questions-three-quantities">Three questions, three quantities</a></li>
+  <li><a href="#when-is-information-worth-something" id="toc-when-is-information-worth-something" class="nav-link" data-scroll-target="#when-is-information-worth-something">When is information worth something?</a></li>
+  <li><a href="#worked-example-the-restoration-programme" id="toc-worked-example-the-restoration-programme" class="nav-link" data-scroll-target="#worked-example-the-restoration-programme">Worked example: the restoration programme</a></li>
+  <li><a href="#how-good-does-an-input-layer-need-to-be" id="toc-how-good-does-an-input-layer-need-to-be" class="nav-link" data-scroll-target="#how-good-does-an-input-layer-need-to-be">How good does an input layer need to be?</a></li>
+  <li><a href="#what-to-weigh-up" id="toc-what-to-weigh-up" class="nav-link" data-scroll-target="#what-to-weigh-up">What to weigh up</a></li>
+  <li><a href="#how-others-have-done-it" id="toc-how-others-have-done-it" class="nav-link" data-scroll-target="#how-others-have-done-it">How others have done it</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c05-value-of-information.html">Value of information</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Value of information</h1>
+<p class="subtitle lead">Which data are worth collecting before you decide, and how good an input layer needs to be.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="a-sharper-question-than-is-it-uncertain" class="level2">
+<h2 class="anchored" data-anchor-id="a-sharper-question-than-is-it-uncertain">A sharper question than “is it uncertain?”</h2>
+<p>Every proposal to collect data says it will reduce uncertainty. That is true of all of them, so it cannot be what separates a good proposal from a poor one.</p>
+<p><span class="g">Value of information</span> asks something sharper: <strong>if we knew, would we do anything differently, and how much better would the result be?</strong> Information earns its keep only through the decisions it changes. An input can be badly known and still not worth another day in the field. Another can be quite well known and worth a great deal, because the plan balances on it.</p>
+<p>This matters to anyone who produces input layers. It turns “how accurate should my layer be?” from a statistical question into a question about the decision the layer feeds.</p>
+</section>
+<section id="a-small-example-by-hand" class="level2">
+<h2 class="anchored" data-anchor-id="a-small-example-by-hand">A small example, by hand</h2>
+<p>A manager must choose between restoring in the lowland or in the upland. The upland is reliable. The lowland could turn out well or badly, and the two are thought equally likely.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Lowland turns out good (chance ½)</th>
+<th>Lowland turns out poor (chance ½)</th>
+<th>Average</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Restore the lowland</strong></td>
+<td>80</td>
+<td>20</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<td><strong>Restore the upland</strong></td>
+<td>55</td>
+<td>55</td>
+<td>55</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deciding now.</strong> Take the action with the best average: the upland, 55.</p>
+<p><strong>Finding out first.</strong> If the lowland is good, restore it and get 80. If it is poor, go to the upland and get 55. Before the answer is in, that averages to ½ × 80 + ½ × 55 = 67.5.</p>
+<p><strong>The difference</strong>, 67.5 − 55 = 12.5, is the most that finding out can be worth. It is called the expected value of perfect information, <span class="g">EVPI</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>payoff <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">restore_lowland =</span> <span class="fu">c</span>(<span class="at">good =</span> <span class="dv">80</span>, <span class="at">poor =</span> <span class="dv">20</span>),</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">restore_upland  =</span> <span class="fu">c</span>(<span class="at">good =</span> <span class="dv">55</span>, <span class="at">poor =</span> <span class="dv">55</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>chance <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">good =</span> <span class="fl">0.5</span>, <span class="at">poor =</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>averages       <span class="ot">&lt;-</span> <span class="fu">drop</span>(payoff <span class="sc">%*%</span> chance)               <span class="co"># each action's average: a matrix times a vector</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>choose_now     <span class="ot">&lt;-</span> <span class="fu">max</span>(averages)                         <span class="co"># the best of the averages</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>find_out_first <span class="ot">&lt;-</span> <span class="fu">sum</span>(chance <span class="sc">*</span> <span class="fu">apply</span>(payoff, <span class="dv">2</span>, max))   <span class="co"># the average of the best</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">choose_now =</span> choose_now, <span class="at">find_out_first =</span> find_out_first, <span class="at">EVPI =</span> find_out_first <span class="sc">-</span> choose_now)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     choose_now find_out_first           EVPI </span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;           55.0           67.5           12.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In symbols:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">EVPI</mtext><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">E</mi><mi>s</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munder><mi mathvariant="normal">max</mi><mi>a</mi></munder><mspace width="0.167em"></mspace><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><munder><mi mathvariant="normal">max</mi><mi>a</mi></munder><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">E</mi><mi>s</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\text{EVPI} \;=\; \mathrm{E}_s\Big[\max_a \, v(a, s)\Big] \;-\; \max_a \, \mathrm{E}_s\big[v(a, s)\big]
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">E V P I equals the expected value, over s, of the maximum over a of v of a and s; minus the maximum over a of the expected value, over s, of v of a and s.</span> Nobody says that twice. The version to remember is: <span class="say">the average of the best, minus the best of the averages.</span></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> is an action, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> is a <em>state</em>: one of the ways the world might turn out to be.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v(a, s)</annotation></semantics></math>, “v of a and s”, is the result of action <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> is the truth.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">E</mi><mi>s</mi></msub><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mo>⋅</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{E}_s[\,\cdot\,]</annotation></semantics></math>, “the expected value over s”, is an average over the states, each weighted by its chance. It is the <span class="g">expected value</span> of module C3.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mi>a</mi></msub><annotation encoding="application/x-tex">\max_a</annotation></semantics></math>, “the maximum over a”, picks the best action.</li>
+</ul>
+</div>
+<p>The average of the best can never be smaller than the best of the averages, so EVPI is never negative. Knowing more cannot hurt someone who is free to ignore it.</p>
+<p>Now change one number. Suppose the upland paid 85.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>payoff[<span class="st">"restore_upland"</span>, ] <span class="ot">&lt;-</span> <span class="dv">85</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">choose_now =</span> <span class="fu">max</span>(payoff <span class="sc">%*%</span> chance), <span class="at">find_out_first =</span> <span class="fu">sum</span>(chance <span class="sc">*</span> <span class="fu">apply</span>(payoff, <span class="dv">2</span>, max)))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     choose_now find_out_first </span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             85             85</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The upland is now the better choice whether the lowland is good or poor. EVPI is zero. <strong>The lowland is exactly as uncertain as it was before, and finding out about it is worth nothing</strong>, because no answer would change the choice.</p>
+<section id="move-the-numbers-yourself" class="level3">
+<h3 class="anchored" data-anchor-id="move-the-numbers-yourself">Move the numbers yourself</h3>
+<div class="mip-widget" data-widget="voi-table">
+<p>An interactive figure: the table of two actions and two outcomes, with one slider for the chance that the lowland turns out well and one for what the upland pays. It shows the value of deciding now, the value of finding out first, and the difference between them. With a chance of one half and an upland payoff of 55, finding out is worth 12.5.</p>
+</div>
+<p>Three things to try.</p>
+<ol type="1">
+<li><strong>Slide the chance from 0 to 100 per cent.</strong> The worth of finding out rises to a peak and falls back to zero at both ends. At the ends there is nothing left to learn.</li>
+<li><strong>Find the peak.</strong> It sits where the two actions tie when you have to decide now. Information is worth most when the decision is closest.</li>
+<li><strong>Raise the upland’s payoff to 80 or more.</strong> The worth drops to zero and stays there whatever the chance, because one action now wins in both outcomes.</li>
+</ol>
+</section>
+</section>
+<section id="three-questions-three-quantities" class="level2">
+<h2 class="anchored" data-anchor-id="three-questions-three-quantities">Three questions, three quantities</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>The question it answers</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>EVPI</strong>, perfect information</td>
+<td>What would it be worth to remove <em>all</em> the uncertainty?</td>
+<td>A ceiling. No study can be worth more. If the ceiling is low, stop here</td>
+</tr>
+<tr class="even">
+<td><strong>Partial EVPI</strong></td>
+<td>What would it be worth to know <em>this one input</em> exactly?</td>
+<td>Ranking inputs. Which layer deserves more work?</td>
+</tr>
+<tr class="odd">
+<td><strong><span class="g">EVSI</span></strong>, sample information</td>
+<td>What is <em>this particular study</em>, with this many samples, worth?</td>
+<td>Designing a study, and choosing its size</td>
+</tr>
+</tbody>
+</table>
+<p>All three are measured in the units of the goal: tonnes, dollars, species, benefit-years. To set one against the cost of a study, the cost has to be put in the same units.</p>
+</section>
+<section id="when-is-information-worth-something" class="level2">
+<h2 class="anchored" data-anchor-id="when-is-information-worth-something">When is information worth something?</h2>
+<p>Four things must all be true.</p>
+<ol type="1">
+<li><strong>Something is uncertain.</strong></li>
+<li><strong>The best action depends on it.</strong> At least one possible answer would change what you do.</li>
+<li><strong>Choosing wrongly costs something that matters.</strong></li>
+<li><strong>The study can tell the answers apart</strong>, in time for the decision, for less than the gain.</li>
+</ol>
+<p>Most arguments for more data rest on the first. The value comes from the other three.</p>
+</section>
+<section id="worked-example-the-restoration-programme" class="level2">
+<h2 class="anchored" data-anchor-id="worked-example-the-restoration-programme">Worked example: the restoration programme</h2>
+<p>This is the six-year programme of <a href="../03_practice/c04-reoptimising.html">module C4</a>: 100 candidate sites, a yearly budget, and two establishment rates that are not known for certain. The upland record is 14 of 20. The lowland record is 2 of 4.</p>
+<details class="code-fold">
+<summary>
+Show the programme’s code (the same as in module C4)
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># programme.R — a small restoration programme that runs for several years (modules C4 and C5)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># WHY      Modules C4 and C5 put two questions to one example: when should a plan be revised,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          and what is it worth to find something out before acting?</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># DATA     Invented. 100 candidate sites in two regions. A restored site either establishes or</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          fails. How often restoration establishes in each region is not known for certain.</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># NEEDS    90_support/R/course_helpers.R (for solve_model)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># CONTENTS 1. the sites and what is believed about them</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          2. the plan: which site in which year</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">#          3. running the programme forward, year by year</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># ==== 1. the sites and what is believed about them ===============================================</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">#' The programme: the sites, how long it runs, the yearly budget, and the starting beliefs.</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>make_programme <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">seed =</span> <span class="dv">7</span>, <span class="at">n_side =</span> <span class="dv">10</span>, <span class="at">horizon =</span> <span class="dv">6</span>, <span class="at">budget_share =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">col =</span> <span class="fu">seq_len</span>(n_side), <span class="at">row =</span> <span class="fu">seq_len</span>(n_side))</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  s<span class="sc">$</span>id     <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(s))</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  s<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s<span class="sc">$</span>col <span class="sc">&lt;=</span> n_side <span class="sc">/</span> <span class="dv">2</span>, <span class="st">"lowland"</span>, <span class="st">"upland"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># benefit per year once the restoration has established; lowland sites offer more</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  s<span class="sc">$</span>benefit <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">ifelse</span>(s<span class="sc">$</span>region <span class="sc">==</span> <span class="st">"lowland"</span>, stats<span class="sc">::</span><span class="fu">runif</span>(<span class="fu">nrow</span>(s), <span class="dv">6</span>, <span class="dv">10</span>),</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>                            stats<span class="sc">::</span><span class="fu">runif</span>(<span class="fu">nrow</span>(s), <span class="fl">4.5</span>, <span class="fl">7.5</span>)), <span class="dv">1</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  s<span class="sc">$</span>cost    <span class="ot">&lt;-</span> <span class="fu">round</span>(stats<span class="sc">::</span><span class="fu">runif</span>(<span class="fu">nrow</span>(s), <span class="dv">1</span>, <span class="dv">3</span>), <span class="dv">1</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">sites   =</span> s,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">horizon =</span> horizon,                                    <span class="co"># the programme runs for this many years</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">budget  =</span> <span class="fu">round</span>(budget_share <span class="sc">*</span> <span class="fu">sum</span>(s<span class="sc">$</span>cost), <span class="dv">1</span>),       <span class="co"># money available each year</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># What is believed about the chance that a restored site establishes, held as the number</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># of successes and failures seen so far. Upland is well known: 14 of 20 past sites</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># established. Lowland is barely known: 2 of 4.</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">prior   =</span> <span class="fu">list</span>(<span class="at">lowland =</span> <span class="fu">c</span>(<span class="at">success =</span> <span class="dv">2</span>, <span class="at">failure =</span> <span class="dv">2</span>), <span class="at">upland =</span> <span class="fu">c</span>(<span class="at">success =</span> <span class="dv">14</span>, <span class="at">failure =</span> <span class="dv">6</span>))</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="co"># The believed rate is simply successes divided by attempts.</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>believed_rate <span class="ot">&lt;-</span> <span class="cf">function</span>(belief) <span class="fu">vapply</span>(belief, <span class="cf">function</span>(b) b[[<span class="st">"success"</span>]] <span class="sc">/</span> <span class="fu">sum</span>(b), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co"># ==== 2. the plan: which site in which year ======================================================</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="co">#' One year's choice: the sites with the largest total expected benefit that the budget can buy.</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="co">#' A yes/no variable per site and one budget row, solved to proven optimality by HiGHS.</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>best_sites <span class="ot">&lt;-</span> <span class="cf">function</span>(sites, rate, budget) {</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(sites) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(<span class="fu">logical</span>(<span class="dv">0</span>))</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(sites<span class="sc">$</span>benefit <span class="sc">*</span> rate[sites<span class="sc">$</span>region], <span class="fu">matrix</span>(sites<span class="sc">$</span>cost, <span class="at">nrow =</span> <span class="dv">1</span>),</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lhs =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">rhs =</span> budget, <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> <span class="st">"I"</span>)</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (r<span class="sc">$</span>status <span class="sc">!=</span> <span class="st">"Optimal"</span>) <span class="fu">stop</span>(<span class="st">"FAIL-FAST: the yearly model was not solved ("</span>, r<span class="sc">$</span>status, <span class="st">")."</span>, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>  r<span class="sc">$</span>x <span class="sc">&gt;</span> <span class="fl">0.5</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co">#' The plan: which site in which of the remaining years.</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="co">#' A site restored in year t earns its benefit in every year from t to the last year, so the</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="co">#' best sites go first. The plan is built one year at a time: the best set for the first year,</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co">#' then the best set from what is left for the next year, and so on.</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="co">#'   sites   data frame with benefit, cost and region</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="co">#'   years   the years still to plan, for example 2:5</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="co">#'   rate    believed chance of establishing, c(lowland = , upland = )</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="co">#'   budget  money available each year (one number, or one per year)</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="co">#'   horizon the last year of the programme</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="co">#' Returns the year chosen for each site (NA = not restored) and the expected value of the plan.</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>plan_programme <span class="ot">&lt;-</span> <span class="cf">function</span>(sites, years, rate, budget, <span class="at">horizon =</span> <span class="fu">max</span>(years)) {</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>  budget <span class="ot">&lt;-</span> <span class="fu">rep_len</span>(budget, <span class="fu">length</span>(years))</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>  year   <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_integer_</span>, <span class="fu">nrow</span>(sites))</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(years)) {</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>    left <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">is.na</span>(year))</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    year[left[<span class="fu">best_sites</span>(sites[left, ], rate, budget[k])]] <span class="ot">&lt;-</span> years[k]</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">year =</span> year, <span class="at">value =</span> <span class="fu">plan_value</span>(sites, year, rate, horizon))</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a><span class="co">#' Expected benefit-years of a given plan under a given belief.</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>plan_value <span class="ot">&lt;-</span> <span class="cf">function</span>(sites, year, rate, horizon) {</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(sites<span class="sc">$</span>benefit <span class="sc">*</span> rate[sites<span class="sc">$</span>region] <span class="sc">*</span> (horizon <span class="sc">-</span> year <span class="sc">+</span> <span class="dv">1</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="co">#' The same plan as ONE model for all years at once (slower; used once, as a check).</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a><span class="co">#' Variables x[i, t] = 1 if site i is restored in year t.</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>plan_all_at_once <span class="ot">&lt;-</span> <span class="cf">function</span>(sites, years, rate, budget, <span class="at">horizon =</span> <span class="fu">max</span>(years), <span class="at">time_limit =</span> <span class="dv">30</span>) {</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(sites)</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>  K <span class="ot">&lt;-</span> <span class="fu">length</span>(years)</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>  worth <span class="ot">&lt;-</span> <span class="fu">outer</span>(sites<span class="sc">$</span>benefit <span class="sc">*</span> rate[sites<span class="sc">$</span>region], horizon <span class="sc">-</span> years <span class="sc">+</span> <span class="dv">1</span>)   <span class="co"># one column per year</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>  once  <span class="ot">&lt;-</span> Matrix<span class="sc">::</span><span class="fu">sparseMatrix</span>(<span class="at">i =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n), K), <span class="at">j =</span> <span class="fu">seq_len</span>(n <span class="sc">*</span> K), <span class="at">x =</span> <span class="dv">1</span>, <span class="at">dims =</span> <span class="fu">c</span>(n, n <span class="sc">*</span> K))</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>  money <span class="ot">&lt;-</span> Matrix<span class="sc">::</span><span class="fu">sparseMatrix</span>(<span class="at">i =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(K), <span class="at">each =</span> n), <span class="at">j =</span> <span class="fu">seq_len</span>(n <span class="sc">*</span> K),</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>                                <span class="at">x =</span> <span class="fu">rep</span>(sites<span class="sc">$</span>cost, K), <span class="at">dims =</span> <span class="fu">c</span>(K, n <span class="sc">*</span> K))</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(<span class="fu">as.vector</span>(worth), <span class="fu">rbind</span>(once, money), <span class="at">lhs =</span> <span class="fu">rep</span>(<span class="sc">-</span><span class="cn">Inf</span>, n <span class="sc">+</span> K),</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>                   <span class="at">rhs =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, n), <span class="fu">rep_len</span>(budget, K)), <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> <span class="st">"I"</span>,</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>                   <span class="at">time_limit =</span> time_limit)</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">matrix</span>(r<span class="sc">$</span>x <span class="sc">&gt;</span> <span class="fl">0.5</span>, n, K)</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">year =</span> <span class="fu">ifelse</span>(<span class="fu">rowSums</span>(x) <span class="sc">&gt;</span> <span class="dv">0</span>, years[<span class="fu">max.col</span>(x, <span class="at">ties.method =</span> <span class="st">"first"</span>)], <span class="cn">NA_integer_</span>),</span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>       <span class="at">value =</span> r<span class="sc">$</span>value, <span class="at">status =</span> r<span class="sc">$</span>status, <span class="at">seconds =</span> r<span class="sc">$</span>seconds)</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a><span class="co"># ==== 3. running the programme forward, year by year =============================================</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a><span class="co">#' Carry out the programme in one possible world.</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a><span class="co">#'   truth     the real chance of establishing, c(lowland = , upland = ), unknown to the planner</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a><span class="co">#'   strategy  "fixed"   plan once and never look again</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a><span class="co">#'             "yearly"  re-plan every year with what has been learnt</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a><span class="co">#'             "trigger" re-plan only when the current plan is expected to fall more than</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a><span class="co">#'                       `tolerance` (a share) short of the best plan available</span></span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a><span class="co">#'   luck      one random number per site, drawn once, so every strategy meets the same luck</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a><span class="co">#'   first     the plan made before year 1 (worked out here if not supplied)</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a><span class="co">#' Returns what the programme earned, how often the plan changed, and a year-by-year record.</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>run_programme <span class="ot">&lt;-</span> <span class="cf">function</span>(sites, truth, <span class="at">strategy =</span> <span class="fu">c</span>(<span class="st">"fixed"</span>, <span class="st">"yearly"</span>, <span class="st">"trigger"</span>), budget,</span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>                          horizon, prior, <span class="at">tolerance =</span> <span class="fl">0.02</span>,</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>                          <span class="at">luck =</span> stats<span class="sc">::</span><span class="fu">runif</span>(<span class="fu">nrow</span>(sites)), <span class="at">first =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>  strategy <span class="ot">&lt;-</span> <span class="fu">match.arg</span>(strategy)</span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(sites)</span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>  establishes <span class="ot">&lt;-</span> luck <span class="sc">&lt;</span> truth[sites<span class="sc">$</span>region]</span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>  belief  <span class="ot">&lt;-</span> prior</span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>  tried   <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">FALSE</span>, n)</span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>  plan    <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.null</span>(first)) {</span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plan_programme</span>(sites, <span class="fu">seq_len</span>(horizon), <span class="fu">believed_rate</span>(belief), budget, horizon)<span class="sc">$</span>year</span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> first</span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>  earned  <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>  record  <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, horizon)</span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(horizon)) {</span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>    rate      <span class="ot">&lt;-</span> <span class="fu">believed_rate</span>(belief)</span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>    shortfall <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>    replanned <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>    changed   <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (t <span class="sc">&gt;</span> <span class="dv">1</span> <span class="sc">&amp;&amp;</span> strategy <span class="sc">!=</span> <span class="st">"fixed"</span>) {</span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>      open  <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="sc">!</span>tried)</span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>      fresh <span class="ot">&lt;-</span> <span class="fu">plan_programme</span>(sites[open, ], t<span class="sc">:</span>horizon, rate, budget, horizon)</span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>      <span class="co"># how far the plan in hand is expected to fall short of the best plan, as a share</span></span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>      shortfall <span class="ot">&lt;-</span> (fresh<span class="sc">$</span>value <span class="sc">-</span> <span class="fu">plan_value</span>(sites[open, ], plan[open], rate, horizon)) <span class="sc">/</span> fresh<span class="sc">$</span>value</span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (strategy <span class="sc">==</span> <span class="st">"yearly"</span> <span class="sc">||</span> shortfall <span class="sc">&gt;</span> tolerance) {</span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>        changed   <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">mapply</span>(identical, plan[open], fresh<span class="sc">$</span>year))</span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>        replanned <span class="ot">&lt;-</span> changed <span class="sc">&gt;</span> <span class="dv">0</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>        plan[open] <span class="ot">&lt;-</span> fresh<span class="sc">$</span>year</span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>    now <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="sc">!</span><span class="fu">is.na</span>(plan) <span class="sc">&amp;</span> plan <span class="sc">==</span> t)</span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>    tried[now] <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>    earned <span class="ot">&lt;-</span> earned <span class="sc">+</span> <span class="fu">sum</span>(sites<span class="sc">$</span>benefit[now] <span class="sc">*</span> establishes[now]) <span class="sc">*</span> (horizon <span class="sc">-</span> t <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>    record[[t]] <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>      <span class="at">year =</span> t, <span class="at">lowland_rate =</span> rate[[<span class="st">"lowland"</span>]], <span class="at">upland_rate =</span> rate[[<span class="st">"upland"</span>]],</span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>      <span class="at">lowland_seen =</span> <span class="fu">sum</span>(belief<span class="sc">$</span>lowland), <span class="at">shortfall =</span> shortfall, <span class="at">replanned =</span> replanned,</span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>      <span class="at">moved =</span> changed, <span class="at">lowland_sites =</span> <span class="fu">sum</span>(sites<span class="sc">$</span>region[now] <span class="sc">==</span> <span class="st">"lowland"</span>), <span class="at">sites =</span> <span class="fu">length</span>(now)</span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (g <span class="cf">in</span> <span class="fu">names</span>(belief)) {</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>      seen <span class="ot">&lt;-</span> now[sites<span class="sc">$</span>region[now] <span class="sc">==</span> g]</span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>      belief[[g]] <span class="ot">&lt;-</span> belief[[g]] <span class="sc">+</span> <span class="fu">c</span>(<span class="fu">sum</span>(establishes[seen]), <span class="fu">sum</span>(<span class="sc">!</span>establishes[seen]))</span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>  record <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, record)</span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">earned =</span> earned, <span class="at">replans =</span> <span class="fu">sum</span>(record<span class="sc">$</span>replanned), <span class="at">moved =</span> <span class="fu">sum</span>(record<span class="sc">$</span>moved),</span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>       <span class="at">lowland_tried =</span> <span class="fu">sum</span>(record<span class="sc">$</span>lowland_sites), <span class="at">record =</span> record, <span class="at">belief =</span> belief)</span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>prog     <span class="ot">&lt;-</span> <span class="fu">make_programme</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sites    <span class="ot">&lt;-</span> prog<span class="sc">$</span>sites</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>horizon  <span class="ot">&lt;-</span> prog<span class="sc">$</span>horizon</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>budget   <span class="ot">&lt;-</span> prog<span class="sc">$</span>budget</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>belief   <span class="ot">&lt;-</span> prog<span class="sc">$</span>prior</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>rate_now <span class="ot">&lt;-</span> <span class="fu">believed_rate</span>(belief)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>years    <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(horizon)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The best plan depends only on how the lowland rate compares with the upland rate. Double both</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># and every site is worth twice as much, so the same plan stays best. One sweep over that ratio</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># therefore gives the value of the best plan for ANY pair of rates.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ratios <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">1.6</span>, <span class="at">by =</span> <span class="fl">0.05</span>), <span class="fu">seq</span>(<span class="fl">1.8</span>, <span class="dv">3</span>, <span class="at">by =</span> <span class="fl">0.2</span>), rate_now[[<span class="st">"lowland"</span>]] <span class="sc">/</span> rate_now[[<span class="st">"upland"</span>]])))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>plans  <span class="ot">&lt;-</span> <span class="fu">lapply</span>(ratios, <span class="cf">function</span>(r) <span class="fu">plan_programme</span>(sites, years, <span class="fu">c</span>(<span class="at">lowland =</span> r, <span class="at">upland =</span> <span class="dv">1</span>), budget, horizon))</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>curve  <span class="ot">&lt;-</span> <span class="fu">approxfun</span>(ratios, <span class="fu">vapply</span>(plans, <span class="cf">function</span>(p) p<span class="sc">$</span>value, <span class="fu">numeric</span>(<span class="dv">1</span>)), <span class="at">rule =</span> <span class="dv">2</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>best_value <span class="ot">&lt;-</span> <span class="cf">function</span>(lowland, upland) upland <span class="sc">*</span> <span class="fu">curve</span>(lowland <span class="sc">/</span> upland)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>first     <span class="ot">&lt;-</span> <span class="fu">plan_programme</span>(sites, years, rate_now, budget, horizon)     <span class="co"># the plan under today's beliefs</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>value_now <span class="ot">&lt;-</span> first<span class="sc">$</span>value</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>value_now</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 673</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>best_value()</code> is the programme’s version of “the best”: for any pair of rates, the value of the plan an optimiser would choose if it knew them.</p>
+<section id="the-picture-value-comes-from-the-bend" class="level3">
+<h3 class="anchored" data-anchor-id="the-picture-value-comes-from-the-bend">The picture: value comes from the bend</h3>
+<p>Hold the upland rate where it is believed to be, and let the lowland rate run from 0 to 1.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-bend" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Upper chart: a straight dashed line rising from left to right, and a solid curve that touches it at a lowland rate of 0.5 and lifts above it on both sides, more so at the extremes. The gap between them is shaded. Lower chart: a low, wide hump centred on 0.5, the belief about the lowland rate.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c05-value-of-information_files/figure-html/fig-bend-1.png" class="img-fluid figure-img" alt="Upper chart: a straight dashed line rising from left to right, and a solid curve that touches it at a lowland rate of 0.5 and lifts above it on both sides, more so at the extremes. The gap between them is shaded. Lower chart: a low, wide hump centred on 0.5, the belief about the lowland rate." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Why knowing the lowland rate is worth something. Solid: the best plan for each rate. Dashed: today’s plan, kept whatever the rate turns out to be. The shaded gap is what knowing would add. Below: how likely each rate is believed to be.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The dashed line is today’s plan. Its value rises with the lowland rate, because it contains lowland sites, but the plan itself is fixed, so the line is straight.</p>
+<p>The solid curve is the best plan for each rate. It bends upwards, because at every rate the optimiser is free to pick a different plan. The two touch where today’s belief sits.</p>
+<p><strong>The value of knowing the lowland rate is the shaded gap, averaged over the belief in the lower panel.</strong> No bend, no value: if one plan were best at every rate, the curve would be a straight line and lie on top of the dashed one.</p>
+<div class="yourmodel">
+<p><strong>The same curve, read two ways.</strong> The shaded gap is the <em>shortfall</em> of <a href="../03_practice/c04-reoptimising.html">module C4</a>, in benefit-years rather than per cent. There it answered “how wrong may I be before the plan should change?”. Here its average answers “what would I gain by knowing?”. Thresholds and value of information come out of one calculation.</p>
+</div>
+</section>
+<section id="the-ceiling-and-which-input-holds-it" class="level3">
+<h3 class="anchored" data-anchor-id="the-ceiling-and-which-input-holds-it">The ceiling, and which input holds it</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 400 equally likely values of the lowland rate and 200 of the upland rate, taken from the beliefs</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>lowland_values <span class="ot">&lt;-</span> <span class="fu">qbeta</span>((<span class="fu">seq_len</span>(<span class="dv">400</span>) <span class="sc">-</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">400</span>, low[[<span class="st">"success"</span>]], low[[<span class="st">"failure"</span>]])</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>upland_values  <span class="ot">&lt;-</span> <span class="fu">qbeta</span>((<span class="fu">seq_len</span>(<span class="dv">200</span>) <span class="sc">-</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">200</span>, up[[<span class="st">"success"</span>]],  up[[<span class="st">"failure"</span>]])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>know_both    <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">outer</span>(lowland_values, upland_values, best_value)) <span class="sc">-</span> value_now   <span class="co"># EVPI</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>know_lowland <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">best_value</span>(lowland_values, rate_now[[<span class="st">"upland"</span>]])) <span class="sc">-</span> value_now   <span class="co"># partial EVPI</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>know_upland  <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">best_value</span>(rate_now[[<span class="st">"lowland"</span>]], upland_values)) <span class="sc">-</span> value_now   <span class="co"># partial EVPI</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">if_we_knew =</span> <span class="fu">c</span>(<span class="st">"both rates"</span>, <span class="st">"the lowland rate only"</span>, <span class="st">"the upland rate only"</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">worth_in_benefit_years =</span> <span class="fu">round</span>(<span class="fu">c</span>(know_both, know_lowland, know_upland), <span class="dv">1</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">share_of_plan_value =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(know_both, know_lowland, know_upland) <span class="sc">/</span> value_now))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;              if_we_knew worth_in_benefit_years share_of_plan_value</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1            both rates                   43.0                6.4%</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 the lowland rate only                   39.3                5.8%</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  the upland rate only                    4.5                0.7%</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each line is “the average of the best, minus the best of the averages”, with <code>best_value()</code> supplying the best.</p>
+<ul>
+<li><strong>The ceiling is 6.4 per cent of the plan’s value.</strong> No amount of research into establishment rates can add more than that to this programme.</li>
+<li><strong>Nearly all of it sits in the lowland rate.</strong> Knowing it is worth 39.3. Knowing the upland rate is worth 4.5. The upland is uncertain too, but its record of 14 of 20 leaves little room for an answer that would change the plan.</li>
+<li><strong>A check from another direction.</strong> In the 200 simulated worlds of module C4, a planner who knew both rates from the start earned 41.6 more than the fixed plan. That simulation was estimating this same quantity.</li>
+</ul>
+<div class="jargon">
+<p><strong>Why one rate can be held at its believed value.</strong> For “the lowland rate only”, the upland rate was simply fixed at 0.70. That is exact here, because the plan’s value is a straight-line function of each rate, and the two rates are unrelated. Where an input enters through a threshold or a product, the other inputs have to be averaged over properly, which takes an inner loop of solves.</p>
+</div>
+</section>
+<section id="what-is-a-pilot-worth" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-a-pilot-worth">What is a pilot worth?</h3>
+<p>Perfect knowledge is not for sale. A pilot is: before the programme starts, restore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> small lowland plots and count how many establish.</p>
+<p>Suppose 4 plots are tried and 3 establish. The lowland record goes from 2 of 4 to 5 of 8, and the believed rate from 0.50 to 0.63. The plan would then be re-made at 0.63. A pilot’s value is the average of that improvement over every result it might give, each weighted by its chance as seen today.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pilot_value <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  k      <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span>n                                                              <span class="co"># every possible result</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  chance <span class="ot">&lt;-</span> <span class="fu">choose</span>(n, k) <span class="sc">*</span> <span class="fu">beta</span>(low[[<span class="st">"success"</span>]] <span class="sc">+</span> k, low[[<span class="st">"failure"</span>]] <span class="sc">+</span> n <span class="sc">-</span> k) <span class="sc">/</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">beta</span>(low[[<span class="st">"success"</span>]], low[[<span class="st">"failure"</span>]])                         <span class="co"># its chance, as seen today</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  after  <span class="ot">&lt;-</span> (low[[<span class="st">"success"</span>]] <span class="sc">+</span> k) <span class="sc">/</span> (<span class="fu">sum</span>(low) <span class="sc">+</span> n)                          <span class="co"># the believed rate after it</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(chance <span class="sc">*</span> <span class="fu">best_value</span>(after, rate_now[[<span class="st">"upland"</span>]])) <span class="sc">-</span> value_now</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>pilot <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">plots =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">40</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>pilot<span class="sc">$</span>value <span class="ot">&lt;-</span> <span class="fu">vapply</span>(pilot<span class="sc">$</span>plots, pilot_value, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># what the pilot costs, in the same units: money taken from the first year's budget</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>shrunk      <span class="ot">&lt;-</span> <span class="fu">plan_programme</span>(sites, years, rate_now, <span class="fu">c</span>(budget <span class="sc">-</span> <span class="dv">2</span>, <span class="fu">rep</span>(budget, horizon <span class="sc">-</span> <span class="dv">1</span>)), horizon)<span class="sc">$</span>value</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>money_worth <span class="ot">&lt;-</span> (value_now <span class="sc">-</span> shrunk) <span class="sc">/</span> <span class="dv">2</span>          <span class="co"># benefit-years lost per unit of money removed</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>plot_cost   <span class="ot">&lt;-</span> <span class="fl">0.1</span>                               <span class="co"># a pilot plot costs a twentieth of a typical site</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>pilot<span class="sc">$</span>cost  <span class="ot">&lt;-</span> pilot<span class="sc">$</span>plots <span class="sc">*</span> plot_cost <span class="sc">*</span> money_worth</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>pilot<span class="sc">$</span>net   <span class="ot">&lt;-</span> pilot<span class="sc">$</span>value <span class="sc">-</span> pilot<span class="sc">$</span>cost</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>best_pilot <span class="ot">&lt;-</span> pilot[<span class="fu">which.max</span>(pilot<span class="sc">$</span>net), ]</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(pilot[pilot<span class="sc">$</span>plots <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>), ], <span class="dv">1</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  plots value cost   net</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      1   8.6  1.7   6.9</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      2  14.5  3.4  11.1</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      4  20.9  6.8  14.1</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      8  27.4 13.6  13.7</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     16  32.2 27.3   5.0</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     32  35.4 54.5 -19.1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-pilot" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Three lines against the number of pilot plots from 0 to 40. The value of the pilot rises steeply at first and flattens below a dashed ceiling. The cost is a straight rising line. The net value, value minus cost, rises to a peak at a small number of plots, marked with a point, then falls and turns negative.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pilot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c05-value-of-information_files/figure-html/fig-pilot-1.png" class="img-fluid figure-img" alt="Three lines against the number of pilot plots from 0 to 40. The value of the pilot rises steeply at first and flattens below a dashed ceiling. The cost is a straight rising line. The net value, value minus cost, rises to a peak at a small number of plots, marked with a point, then falls and turns negative." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pilot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: What a lowland pilot is worth, by its size. The value climbs quickly and then flattens towards the ceiling. The cost climbs steadily. The best pilot is where the gap between them is widest.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Three things to take from the curve.</p>
+<ul>
+<li><strong>The first few observations are worth the most.</strong> Four plots deliver 53 per cent of what perfect knowledge would. It takes sixteen to reach 82 per cent. This flattening is general, and it is why “more data” is a weak argument on its own.</li>
+<li><strong>There is a best size.</strong> With plots at this price it is 6 plots, worth 14.7 benefit-years after cost. Beyond that, each extra plot costs more than it tells you.</li>
+<li><strong>The answer moves with the price of data.</strong> If a plot cost five times as much, the best pilot would shrink to 1.</li>
+</ul>
+<div class="misread">
+<p><strong>What this calculation leaves out.</strong> It assumes the plan is made once, after the pilot. A programme that revises its plan as results come in (module C4) gets part of this information free, simply by restoring sites and watching. In C4’s simulation that recovered about half of the ceiling. A pilot is then worth less than the curve says. What it still buys is knowledge <em>before</em> the money is committed, and protection against the unlucky start of C4’s world C.</p>
+</div>
+</section>
+<section id="where-on-the-map-does-it-matter" class="level3">
+<h3 class="anchored" data-anchor-id="where-on-the-map-does-it-matter">Where on the map does it matter?</h3>
+<p>A partial EVPI ranks inputs. A map can show <em>where</em> the plan hangs on what is unknown. For each site, ask: across everything the two rates might be, how often is this site in the best plan?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pairs   <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">lowland =</span> lowland_values, <span class="at">upland =</span> upland_values)     <span class="co"># 80,000 equally likely pairs</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>nearest <span class="ot">&lt;-</span> <span class="fu">findInterval</span>(pairs<span class="sc">$</span>lowland <span class="sc">/</span> pairs<span class="sc">$</span>upland, (<span class="fu">head</span>(ratios, <span class="sc">-</span><span class="dv">1</span>) <span class="sc">+</span> <span class="fu">tail</span>(ratios, <span class="sc">-</span><span class="dv">1</span>)) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>weight  <span class="ot">&lt;-</span> <span class="fu">tabulate</span>(nearest, <span class="at">nbins =</span> <span class="fu">length</span>(ratios)) <span class="sc">/</span> <span class="fu">nrow</span>(pairs)           <span class="co"># how likely each swept ratio is</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>in_plan <span class="ot">&lt;-</span> <span class="fu">vapply</span>(plans, <span class="cf">function</span>(p) <span class="sc">!</span><span class="fu">is.na</span>(p<span class="sc">$</span>year), <span class="fu">logical</span>(<span class="fu">nrow</span>(sites)))   <span class="co"># sites (rows) by ratios (columns)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>sites<span class="sc">$</span>chosen <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(in_plan <span class="sc">%*%</span> weight)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>sites<span class="sc">$</span>status <span class="ot">&lt;-</span> <span class="fu">cut</span>(sites<span class="sc">$</span>chosen, <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="fl">0.05</span>, <span class="fl">0.95</span>, <span class="cn">Inf</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"never in the plan"</span>, <span class="st">"depends on the rates"</span>, <span class="st">"always in the plan"</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sites<span class="sc">$</span>status, sites<span class="sc">$</span>region)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                       </span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                        lowland upland</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   never in the plan         20     14</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   depends on the rates      29     28</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   always in the plan         1      8</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-where" class="quarto-float quarto-figure quarto-figure-left anchored" alt="A ten by ten grid of sites, lowland on the left half and upland on the right. A handful of sites are very dark, about a third are very pale, and most are in intermediate shades, scattered through both regions.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-where-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c05-value-of-information_files/figure-html/fig-where-1.png" class="img-fluid figure-img" alt="A ten by ten grid of sites, lowland on the left half and upland on the right. A handful of sites are very dark, about a third are very pale, and most are in intermediate shades, scattered through both regions." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-where-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: How often each site is in the best plan, across everything the two rates might be. The darkest sites are chosen whatever happens, and the palest never. The sites in between are where the plan depends on what is not yet known.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>9 sites are in the best plan whatever the rates turn out to be, and 34 are never in it. Better data cannot change the decision about either group. The other 57 are where knowledge and decision meet.</p>
+<p>This map is a quick indicator, not a value of information. It costs almost nothing once the plans exist, and it tells a field team where a visit could change something.</p>
+</section>
+</section>
+<section id="how-good-does-an-input-layer-need-to-be" class="level2">
+<h2 class="anchored" data-anchor-id="how-good-does-an-input-layer-need-to-be">How good does an input layer need to be?</h2>
+<p>The same reasoning applies to a covariate layer, and it gives an answer that no accuracy statistic can: <strong>a layer is good enough when making it better would not change the plan enough to matter.</strong></p>
+<p>Some errors change nothing at all. Take the benefit layer of this programme and make it 30 per cent too high, everywhere.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>inflated <span class="ot">&lt;-</span> sites</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>inflated<span class="sc">$</span>benefit <span class="ot">&lt;-</span> <span class="fl">1.3</span> <span class="sc">*</span> sites<span class="sc">$</span>benefit</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>same_plan <span class="ot">&lt;-</span> <span class="fu">identical</span>(<span class="fu">plan_programme</span>(inflated, years, rate_now, budget, horizon)<span class="sc">$</span>year, first<span class="sc">$</span>year)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(same_plan)        <span class="co"># the text and a self-check question below rely on this</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>same_plan</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The plan is identical. An error that every candidate shares does not alter the comparison between them, and a budget-limited plan is built from comparisons. (It would matter if the layer were set against a fixed target, or added to a second layer in different units.)</p>
+<p>Other errors change a great deal. To find out which, the layer was spoiled on purpose in two ways, at increasing sizes, 30 times each. Every spoiled layer was used to make a plan, and every plan was scored with the true layer.</p>
+<details class="code-fold">
+<summary>
+Show the script that spoiled the layer
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># c5_layer_error.R — how much error can an input layer carry before the plan suffers? (module C5)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ROLE     Takes the restoration programme of 90_support/R/programme.R and spoils its benefit layer on</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          purpose, in two ways and at nine sizes, then plans with the spoiled layer and scores</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">#          the plan with the true one.</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">#            "each site on its own"     every site gets its own error</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co">#            "shared within a region"   all lowland sites share one error, all upland sites another</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">#          For each plan it records what was lost, how many sites moved, and how far the plan's</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">#          own claim ran ahead of what it delivered.</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># USAGE    Rscript 90_support/R/simulations/c5_layer_error.R  (from the course folder; about 2 minutes)</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co"># OUTPUT   90_support/data/sim/c5_layer_error.csv   one row per error kind, error size and repeat</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">     Errors are relative: an error of 0.2 means the layer is typically 20 per cent off.</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># =================================================================================================</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/course_helpers.R"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"90_support/R/programme.R"</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>sizes   <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">0.40</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>repeats <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>prog  <span class="ot">&lt;-</span> <span class="fu">make_programme</span>()</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>sites <span class="ot">&lt;-</span> prog<span class="sc">$</span>sites</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(prog<span class="sc">$</span>horizon)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>rate  <span class="ot">&lt;-</span> <span class="fu">believed_rate</span>(prog<span class="sc">$</span>prior)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>best  <span class="ot">&lt;-</span> <span class="fu">plan_programme</span>(sites, years, rate, prog<span class="sc">$</span>budget, prog<span class="sc">$</span>horizon)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>t0   <span class="ot">&lt;-</span> <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]]</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (kind <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"each site on its own"</span>, <span class="st">"shared within a region"</span>)) {</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (size <span class="cf">in</span> sizes) {</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_len</span>(repeats)) {</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>      error <span class="ot">&lt;-</span> <span class="cf">if</span> (kind <span class="sc">==</span> <span class="st">"each site on its own"</span>) {</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>        stats<span class="sc">::</span><span class="fu">rnorm</span>(<span class="fu">nrow</span>(sites), <span class="dv">0</span>, size)</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> {</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>        stats<span class="sc">::</span><span class="fu">rnorm</span>(<span class="dv">2</span>, <span class="dv">0</span>, size)[<span class="fu">match</span>(sites<span class="sc">$</span>region, <span class="fu">c</span>(<span class="st">"lowland"</span>, <span class="st">"upland"</span>))]</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>      spoiled <span class="ot">&lt;-</span> sites</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>      spoiled<span class="sc">$</span>benefit <span class="ot">&lt;-</span> sites<span class="sc">$</span>benefit <span class="sc">*</span> <span class="fu">pmax</span>(<span class="dv">1</span> <span class="sc">+</span> error, <span class="fl">0.05</span>)       <span class="co"># a layer cannot go negative</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>      plan      <span class="ot">&lt;-</span> <span class="fu">plan_programme</span>(spoiled, years, rate, prog<span class="sc">$</span>budget, prog<span class="sc">$</span>horizon)</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>      delivered <span class="ot">&lt;-</span> <span class="fu">plan_value</span>(sites, plan<span class="sc">$</span>year, rate, prog<span class="sc">$</span>horizon)   <span class="co"># scored with the true layer</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>      rows[[<span class="fu">length</span>(rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>        <span class="at">kind =</span> kind, <span class="at">error_size =</span> size, <span class="at">repeat_id =</span> k,</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>        <span class="at">lost_percent      =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> delivered <span class="sc">/</span> best<span class="sc">$</span>value), <span class="dv">3</span>),</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>        <span class="at">overclaim_percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (plan<span class="sc">$</span>value <span class="sc">/</span> delivered <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">3</span>),</span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>        <span class="at">sites_moved       =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">mapply</span>(identical, plan<span class="sc">$</span>year, best<span class="sc">$</span>year))</span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"[c5] %s done, %.0f s"</span>, kind, <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0))</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, rows)</span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>), <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(rows, <span class="fu">file.path</span>(<span class="st">"90_support"</span>, <span class="st">"data"</span>, <span class="st">"sim"</span>, <span class="st">"c5_layer_error.csv"</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a><span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"[c5] %d plans, %.0f s -&gt; 90_support/data/sim/c5_layer_error.csv"</span>, <span class="fu">nrow</span>(rows), <span class="fu">proc.time</span>()[[<span class="st">"elapsed"</span>]] <span class="sc">-</span> t0))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>spoiled <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"90_support/data/sim/c5_layer_error.csv"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>typical <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(lost_percent, overclaim_percent, sites_moved) <span class="sc">~</span> kind <span class="sc">+</span> error_size, <span class="at">data =</span> spoiled, <span class="at">FUN =</span> mean)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>own     <span class="ot">&lt;-</span> typical[typical<span class="sc">$</span>kind <span class="sc">==</span> <span class="st">"each site on its own"</span>, ]</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">typical_error =</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> own<span class="sc">$</span>error_size), <span class="at">value_lost_percent =</span> <span class="fu">round</span>(own<span class="sc">$</span>lost_percent, <span class="dv">1</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">promised_beyond_delivered_percent =</span> <span class="fu">round</span>(own<span class="sc">$</span>overclaim_percent, <span class="dv">1</span>), <span class="at">sites_moved =</span> <span class="fu">round</span>(own<span class="sc">$</span>sites_moved))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   typical_error value_lost_percent promised_beyond_delivered_percent sites_moved</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1            0%                0.0                               0.0           0</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2            5%                0.4                               0.6          18</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3           10%                1.3                               2.6          26</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4           15%                3.1                               6.3          32</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5           20%                5.2                              10.2          36</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6           25%                6.7                              16.0          38</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7           30%                8.6                              21.0          40</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8           35%                9.8                              26.8          40</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9           40%               12.3                              34.5          44</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-layer" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Two rising lines against the typical size of the error, from 0 to 40 per cent. The line for errors that differ from site to site rises steadily to about 12 per cent of value lost. The line for errors shared within a region stays lower until large errors, then climbs steeply. A dashed line marks 2 per cent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-layer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c05-value-of-information_files/figure-html/fig-layer-1.png" class="img-fluid figure-img" alt="Two rising lines against the typical size of the error, from 0 to 40 per cent. The line for errors that differ from site to site rises steadily to about 12 per cent of value lost. The line for errors shared within a region stays lower until large errors, then climbs steeply. A dashed line marks 2 per cent." width="1036">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-layer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: What an error in the benefit layer costs the plan. Lines are averages over 30 spoiled layers, and small points are the individual layers. Dashed: a tolerance of 2 per cent.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Read the table and figure for what a producer of layers needs to know.</p>
+<ul>
+<li><strong>A required accuracy can be read off.</strong> To keep this plan within 2 per cent of the best, errors that differ from site to site have to stay under about 12 per cent. That number comes from the decision, and you can compute its equivalent for your own layer and your own model.</li>
+<li><strong>Site-by-site error does the most damage to the choice of sites.</strong> At the same typical size it costs more than an error shared across a region, because it reshuffles the ranking of individual sites, and the ranking is what the optimiser acts on. A shared error can be tolerated up to about 21 per cent on average, though its worst cases are severe.</li>
+<li><strong>Noisy layers make plans that over-promise.</strong> With a 20 per cent site-by-site error, the plan claims 10 per cent more than it delivers. The optimiser picks the sites whose errors happened to be favourable. This is the optimiser’s curse of <a href="../01_orientation/a02-pros-and-cons.html">module A2</a>, now with a size attached.</li>
+</ul>
+<div class="yourmodel">
+<p><strong>Two different jobs for two kinds of error.</strong> This can look like the opposite of <a href="../03_practice/c03-uncertainty.html">module C3</a>, where shared errors were the dangerous ones. Both are true, about different things.</p>
+<ul>
+<li>Errors that <strong>differ between competing sites</strong> decide whether the plan picks the <em>right sites</em>.</li>
+<li>Errors that sites <strong>share</strong> decide whether you know <em>what the plan will deliver</em>.</li>
+</ul>
+<p>A layer for optimisation needs the first to be small and the second to be reported honestly.</p>
+</div>
+<p><strong>A procedure you can follow for any layer</strong></p>
+<ol type="1">
+<li>Write down the decision the layer feeds: the actions, the goal, the limits.</li>
+<li>Carry the layer’s uncertainty as whole-map draws (<a href="../03_practice/c03-uncertainty.html">module C3</a>).</li>
+<li>Solve across the draws. Map how often each unit is chosen, as above. The “sometimes” units are where the layer matters.</li>
+<li>Spoil the layer on purpose, as above, to find the size and kind of error the plan can tolerate.</li>
+<li>Rank the uncertain inputs by partial EVPI. Work on the one at the top.</li>
+<li>For the study you have in mind, work out its EVSI at a few sample sizes, and compare with its cost.</li>
+<li>Stop improving the layer when the next improvement is worth less than it costs. Record why.</li>
+</ol>
+</section>
+<section id="what-to-weigh-up" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-weigh-up">What to weigh up</h2>
+<p><strong>Challenges</strong></p>
+<ul>
+<li><strong>It needs a decision.</strong> Value of information is defined for a stated goal, a stated set of actions and stated beliefs. Leave out the action that new data would favour, and the data will look worthless.</li>
+<li><strong>It needs beliefs you can defend.</strong> The ceiling above rests on “2 of 4”. Beliefs drawn from experts or thin data should be varied to see whether the ranking of inputs survives.</li>
+<li><strong>The cost in solves.</strong> Each value above is an average over many re-optimisations. With a slow model this is the bottleneck of <a href="../02_theory/b08-bottleneck.html">module B8</a> again, and a study’s EVSI adds another loop on top. The shortcuts used here (one sweep, then interpolation) depended on the structure of this problem.</li>
+<li><strong>It values the average.</strong> EVPI as defined here is for someone who cares only about expected results. Information that narrows the range of outcomes, without changing the average, is worth nothing to it and a good deal to a cautious manager (<a href="../03_practice/c03-uncertainty.html">module C3</a>).</li>
+<li><strong>Time.</strong> Waiting for data delays action, and delay has a cost: benefit-years forgone, forest lost meanwhile. A fair comparison charges the study for the wait.</li>
+<li><strong>Wider value is not counted.</strong> A study may inform other programmes, or later decisions. This calculation sees only the one in front of it.</li>
+</ul>
+<p><strong>Opportunities</strong></p>
+<ul>
+<li><strong>Fieldwork and modelling effort aimed where they change something.</strong> For a thesis that produces input layers, this is a way to decide which layer to refine.</li>
+<li><strong>A stopping rule.</strong> “Good enough” becomes a number that can be defended to a supervisor or a funder.</li>
+<li><strong>Often, good news.</strong> Published cases repeatedly find that less new information is needed than assumed, which frees money for action.</li>
+<li><strong>A defensible monitoring budget.</strong> The ceiling says what monitoring could be worth, before anyone designs it.</li>
+</ul>
+<p><strong>Considerations</strong></p>
+<ul>
+<li>Work out the ceiling first. It is the cheapest number here, and if it is small the rest is unnecessary.</li>
+<li>Ask of every uncertain input: is there any value it could take that would change the plan?</li>
+<li>Compare like with like. Put the study’s cost and its delay in the units of the goal.</li>
+<li>Report what the plan would lose if the layer were wrong, not only how wrong the layer might be.</li>
+</ul>
+</section>
+<section id="how-others-have-done-it" class="level2">
+<h2 class="anchored" data-anchor-id="how-others-have-done-it">How others have done it</h2>
+<ul>
+<li><strong>Koalas, and a low ceiling.</strong> <a href="https://doi.org/10.1111/1365-2664.12373">Maxwell and colleagues (2015)</a> asked what resolving uncertainty about a declining koala population would be worth. No more than 1.7 per cent of the management budget, they found, because the best actions did not depend on the uncertain rates. The value was up to forty times higher when the competing actions were similar in cost-efficiency. Both halves of that result are the bend in the curve above.</li>
+<li><strong>The biggest driver is not always the one that matters.</strong> <a href="https://doi.org/10.1111/j.1523-1739.2012.01907.x">Moore and Runge (2012)</a> studied control of an invasive willow in alpine Victoria. Fire frequency drove the invasion most strongly. The uncertainty that mattered most for the decision was a different one: how far the seed disperses.</li>
+<li><strong>Choosing what an adaptive programme should test.</strong> <a href="https://doi.org/10.1016/j.biocon.2010.12.020">Runge, Converse and Lyons (2011)</a> asked experts for competing explanations of breeding failure in reintroduced whooping cranes, and used the expected value of perfect information to find which uncertainties were most worth resolving.</li>
+<li><strong>A primer with worked cases.</strong> <a href="https://doi.org/10.1111/2041-210X.12423">Canessa and colleagues (2015)</a> take the reader through EVPI and EVSI with two examples: testing for disease when managing a frog, and learning demographic rates before reintroducing a turtle.</li>
+<li><strong>The state of the field.</strong> <a href="https://doi.org/10.1111/brv.12471">Bolam and colleagues (2019)</a> reviewed applications in conservation. They found use growing, reporting uneven, and room to apply the method to research priorities and to the design of protected areas.</li>
+</ul>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“The most uncertain input is the one to study.”</em> Only if the decision depends on it. The upland rate above is uncertain, and knowing it is worth almost nothing.</p>
+<p><em>“More data always improve the plan.”</em> More data improve the estimate. The plan improves only when the estimate moves across a point where a different plan becomes best.</p>
+<p><em>“The ceiling was low, so uncertainty does not matter.”</em> It was low for the average result, for the actions you listed. It says nothing about the spread of outcomes, or about options you left out.</p>
+<p><em>“That is just a sensitivity analysis.”</em> A sensitivity analysis shows how far the answer moves. Value of information weights each movement by how likely it is and by what it would cost to be on the wrong side of it.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>Two actions. Action A pays 70 or 30 depending on an unknown, each with chance one half. Action B pays 45 either way. What is the EVPI?</p>
+<ul>
+<li><span class="no" data-why="That is the gap between the two averages, 50 and 45. EVPI compares finding out first with choosing now.">5.</span></li>
+<li><span class="ok" data-why="Choosing now gives the best average, 50. Finding out first gives half of 70 plus half of 45, which is 57.5. The difference is 7.5.">7.5.</span></li>
+<li><span class="no" data-why="That would be the gain in the good state alone, without weighting by its chance.">20.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>An input is very uncertain, but every plausible value of it leads to the same best plan. What is knowing it worth to this decision?</p>
+<ul>
+<li><span class="no" data-why="Uncertainty alone is not enough. No answer would change the choice.">A great deal, because it is very uncertain.</span></li>
+<li><span class="ok" data-why="Information has value only through the decisions it changes.">Nothing.</span></li>
+<li><span class="no" data-why="It can: the average of the best equals the best of the averages, so the difference is zero.">It cannot be worked out.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>Your benefit layer may be 30 per cent too high in every cell. The plan maximises benefit within a budget. What does that error do to the plan?</p>
+<ul>
+<li><span class="no" data-why="The plan is built from comparisons between cells, and a shared factor leaves every comparison unchanged.">It makes the plan about 30 per cent worse.</span></li>
+<li><span class="ok" data-why="Only the reported total is wrong. The choice of sites is unaffected.">Nothing. The same sites are chosen.</span></li>
+<li><span class="no" data-why="Costs and benefits keep the same order of preference when every benefit is scaled alike.">It moves the plan towards cheaper sites.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> Information is worth what it adds to the decision: the average of the best, minus the best of the averages. Work out the ceiling first, then which input holds most of it, then what a real study of a given size would capture, and set that against its cost. For a layer, find the error the plan can tolerate by spoiling the layer on purpose, and stop refining when the next improvement would not change the plan enough to matter.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>Canessa and colleagues (2015), <a href="https://doi.org/10.1111/2041-210X.12423"><em>When do we need more data? A primer on calculating the value of information for applied ecologists</em></a>. Start here. It is written for people who have not met the notation.</li>
+<li>Runge, Converse and Lyons (2011), <a href="https://doi.org/10.1016/j.biocon.2010.12.020"><em>Which uncertainty? Using expert elicitation and expected value of information to design an adaptive program</em></a>. Expected value of information used to decide what an adaptive programme for whooping cranes should test.</li>
+<li>Maxwell and colleagues (2015), <a href="https://doi.org/10.1111/1365-2664.12373"><em>How much is new information worth? Evaluating the financial benefit of resolving management uncertainty</em></a>. Value of information expressed as a share of a budget.</li>
+<li>Moore and Runge (2012), <a href="https://doi.org/10.1111/j.1523-1739.2012.01907.x"><em>Combining structured decision making and value-of-information analyses to identify robust management strategies</em></a>.</li>
+<li>Bolam and colleagues (2019), <a href="https://doi.org/10.1111/brv.12471"><em>Using the value of information to improve conservation decision making</em></a>. A review, with proposed reporting standards.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>Work the two examples in <a href="https://doi.org/10.1111/2041-210X.12423">Canessa and colleagues (2015)</a> by hand, then reproduce them in R. The table at the top of this page is the same calculation at its smallest.</li>
+<li>Hemming and colleagues (2022), <a href="https://doi.org/10.1111/cobi.13868"><em>An introduction to decision science for conservation</em></a>, places value of information among the other tools of the field.</li>
+<li>Re-run <code>90_support/R/simulations/c5_layer_error.R</code> after changing the budget share in <code>make_programme()</code>. A tighter budget makes the competition between sites fiercer. See what that does to the accuracy the layer needs.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../03_practice/c04-reoptimising.html" class="pagination-link" aria-label="Re-optimising through time">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Re-optimising through time</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../03_practice/c06-benefit-numbers.html" class="pagination-link" aria-label="Where benefit numbers come from">
+        <span class="nav-page-text">Where benefit numbers come from</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

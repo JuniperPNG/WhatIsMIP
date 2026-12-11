@@ -1,0 +1,187 @@
+---
+title: "Explaining a plan"
+subtitle: "When someone asks why their plot got its action, what is an honest answer, and how do you compute it?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+e4 <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "e4_explanations.json"))
+p  <- e4$plots
+```
+
+## Why this matters
+
+A plan reaches people one plot at a time. The farmer whose coffee is marked for shade trees, the owner whose pasture is marked for forest, the neighbour whose land is left alone: each asks why. "The solver said so" is not an answer anyone should accept, and it hides mistakes that an honest answer would reveal.
+
+A linear programme carries some explanation for free: the [shadow prices]{.g k="shadow-price"} of [module B3](../02_theory/b03-shadow-prices.qmd) say what each constraint is worth. A mixed integer programme does not. Its answer is a set of yes-or-no choices with no gradient to read off. Explaining it takes deliberate work, and this module shows two kinds that are honest because they come from the model itself.
+
+## The idea in plain words
+
+A [counterfactual explanation]{.g k="counterfactual-explanation"} says what would have to be different for the answer to be different. For a plot in a plan, two kinds are useful.
+
+- **The cost of overruling it.** Force the plot to its best other action, let the solver re-plan everything else, and measure what the landscape loses. A large number says the plot matters to the plan; a number near zero says another plan does almost as well without it, which is [module C10](../03_practice/c10-near-optimal.qmd)'s near-optimal freedom, seen from one plot.
+- **The tipping point.** Change one of the plot's own numbers, here its cost of restoration, until the plan gives it another action. That says how firm the choice is, in the plot's own terms.
+
+Both come from re-solving the model, so they respect everything the model knows: the budget, the neighbours, the cap. That matters. General explanation tools from machine learning treat the solver as a black box and fit a simple local approximation to it. [Otto, Kurtz and Birbil (2027 volume, online 2026)](https://doi.org/10.1016/j.orl.2026.107549) point out that tools such as LIME ignore the structure of an optimisation problem and can give unreliable explanations, and propose a method that explains objective values and decisions consistently with the problem's structure. Re-solving is the simplest way to stay consistent.
+
+## See it in a figure
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(budget = e4$budget, n_side = e4$n_side, plots = p), "why-plot-data")
+acted <- p[p$action != "keep", ]
+stopifnot(nrow(p) == 100, sum(p$action == "forest") == 5, sum(p$action == "shade") == 4, all(p$override >= -1e-9))
+```
+
+::: {.mip-widget data-widget="why-plot" data-source="why-plot-data"}
+An interactive map of lab D3's best plan for $15,000. Plots are shaded by what it would cost the landscape each year to overrule their action, and marked S for shade trees and F for forest. Selecting a plot gives its explanation in words: its action, the cost of overruling it, and where it exists, the cost of restoration at which its action would change. Overruling the plans' actions costs between $`r round(1000 * min(acted$override))` and $`r format(round(1000 * max(acted$override)), big.mark = ",")` a year.
+:::
+
+Three things to try.
+
+1. **Select the darkest plot.** Its choice matters most: forcing anything else on it costs the most income.
+2. **Select a restored plot with a light colour.** Overruling it costs little, and its tipping point sits a dollar above its present cost. Step 4 explains why.
+3. **Select coffee plots left as they are.** Some would be restored if restoration were cheaper; others not even if it were free.
+
+## The same thing in R
+
+The script `90_support/R/simulations/e4_explanations.R` computes both explanations for every plot, each by re-solving lab D3's model: once for each other action the plot could take, and about a dozen times more for each tipping point, halving the search interval each time.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/e4_explanations.R", "Show the explanations, 90_support/R/simulations/e4_explanations.R")
+```
+
+Check one explanation here, from scratch: overrule the darkest plot.
+
+```{r}
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+best <- solve_coffee(land, 15)
+top  <- p[which.max(p$override), ]
+m <- coffee_model(land, 15)
+lower <- rep(0, length(m$obj))
+for (a in coffee_actions) m$upper[m$xi(top$plot, a)] <- 0
+m$upper[m$xi(top$plot, top$best_other)] <- 1; lower[m$xi(top$plot, top$best_other)] <- 1
+forced <- solve_model(m$obj, m$A, m$lhs, m$rhs, maximum = TRUE, types = m$types, lower = lower, upper = m$upper, rel_gap = 0)
+c(plot = top$plot, action = top$action, forced_to = top$best_other, cost_of_overruling = best$value - forced$value)
+```
+
+```{r}
+#| include: false
+stopifnot(abs((best$value - forced$value) - top$override) < 1e-6, abs(best$value - e4$best) < 1e-9)
+```
+
+The recomputed cost of overruling equals the stored one: $`r format(round(1000 * top$override), big.mark = ",")` a year for plot `r top$plot`.
+
+## Reading the explanations
+
+```{r}
+#| include: false
+knife <- p[p$action == "forest" & !is.na(p$tipping_cost) & (p$tipping_cost - p$cost_forest) < 0.01, ]
+keep_tip <- p[p$action == "keep" & !is.na(p$tipping_cost), ]
+never <- p[p$action == "keep" & p$now == "open" & is.na(p$tipping_cost), ]
+spent <- coffee_score(land, best$plan)$cost
+stopifnot(nrow(knife) >= 1, abs(spent - 15) < 1e-9, nrow(keep_tip) >= 10)
+```
+
+**Some choices hang on the budget, not on the plot.** `r nrow(knife)` restored `r if (nrow(knife) == 1) "plot tips" else "plots tip"` at a cost barely above `r if (nrow(knife) == 1) "its" else "their"` present one: plot `r knife$plot[1]` would stop being restored if restoring it cost more than $`r format(round(1000 * knife$tipping_cost[1]), big.mark = ",")`, against $`r format(round(1000 * knife$cost_forest[1]), big.mark = ",")` now. The reason is not the plot. The plan spends $`r format(round(1000 * spent), big.mark = ",")` of the $15,000 budget, every dollar, so any rise in a chosen plot's cost forces the plan to change somewhere. An honest explanation says so: "your plot is in because the money fits exactly; if its cost rises, the plan must be redone." Telling the owner only that the plot is "highly ranked" would be false.
+
+**Some plots are near misses.** `r nrow(keep_tip)` plots left as they are would be restored if restoring them were cheaper. Their tipping costs say by how much, which is exactly what a programme negotiating prices with landholders needs to know.
+
+**Some plots are out whatever the price.** For `r nrow(never)` open plots, even free restoration would not bring them in: they protect too little coffee. That is a firm answer, and a useful one.
+
+**The cost of overruling ranks the choices.** A plot that costs little to overrule is a free choice; [module C10](../03_practice/c10-near-optimal.qmd) showed how many such choices a plan has. A plot that costs a lot is part of the backbone. Present the backbone with confidence and the free choices as open for discussion.
+
+## Explanations for a group
+
+People rarely ask about one plot alone. A cooperative asks about its members' plots together; an agency asks about a region. [Carrizosa, Ramírez-Ayerbe and Romero Morales (2024)](https://doi.org/10.1016/j.ejor.2024.01.002) take this stakeholder perspective for classification models: optimisation models that find counterfactual explanations for a group of cases at once, under different rules for which explanation serves which case, with open research challenges for operations research. The same question for a plan is: what is the smallest change that would bring a group of plots in, or take them out? It is a model about the model, and it is solved the same way, by optimisation.
+
+## Writing it for people
+
+An explanation is only useful if it can be read by the person it is for. The figure turns each plot's numbers into sentences with one function, tested in `90_support/tests/test_widgets.js`, so that every explanation has the same form:
+
+> *Open plot 23 gets forest. Leaving it as it is instead, and re-planning everything else, would cost the landscape $1,679 a year. It would stop being restored if restoring it cost more than about $3,101, against $1,800 now.*
+
+```{r}
+#| include: false
+p23 <- p[p$plot == 23, ]
+stopifnot(p23$action == "forest", p23$best_other == "keep", round(1000 * p23$override) == 1679, round(1000 * p23$tipping_cost) == 3101, round(1000 * p23$cost_forest) == 1800)
+```
+
+Three rules for writing them.
+
+- **Say what would have to change**, in the reader's own terms: their plot's cost, their coffee's value, the budget.
+- **Say what the choice depends on beyond the plot**, such as a budget spent to the last dollar or a neighbour's forest.
+- **Say how firm it is.** A choice that costs little to overrule should be presented as one option among several, not as a verdict.
+
+## What to weigh up
+
+**Challenges**
+
+- Every explanation costs solves: here two for the cost of overruling a plot, and a dozen more for each tipping point.
+- Explanations describe the model. If the model is wrong, its explanations are faithfully wrong; module C13 is about getting its numbers right.
+- People ask about many things at once, and group explanations are harder to compute and to present.
+
+**Opportunities**
+
+- Explanations reveal mistakes: a plot chosen for a reason nobody can accept points to a wrong number or a missing rule.
+- Tipping points are negotiation information: what price would bring a landholder in.
+- Explanations of the backbone and of the free choices together make a plan discussable rather than imposed.
+
+**Considerations**
+
+- Compute explanations by re-solving, not by fitting a general explanation tool to the solver.
+- State what an explanation holds fixed, such as the budget, and what it lets re-plan.
+- Test the sentences that turn numbers into words, as you test any code.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A plot in the plan is a highly valuable plot."* It may be in because the money fits exactly. Here some restored plots tipped at a dollar above their cost.
+
+*"The shadow prices explain an integer plan."* Shadow prices of the linear relaxation describe a different problem. Re-solving explains the real one.
+
+*"A general explanation tool works on any model."* Tools that treat the solver as a black box ignore its structure and can mislead.
+
+*"An explanation proves the plan right."* It shows why the model chose it. Whether the model is right is a separate question.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Overruling a plot's action costs the landscape almost nothing. What does that tell its owner?
+
+- [That the plot is unimportant for nature.]{.no why="It says only that another plan does almost as well without this plot's action."}
+- [That the choice is a free one: other good plans differ here, so it is open for discussion.]{.ok why="Near-zero cost of overruling is near-optimal freedom, seen from one plot."}
+- [That the solver made a mistake.]{.no why="The plan is proved best; it is just not the only good one."}
+:::
+
+::: {.quiz}
+A restored plot would stop being restored if its cost rose by one dollar. What is the honest explanation?
+
+- [It is barely worth restoring.]{.no why="It may be well worth restoring; the budget is spent to the last dollar, so any cost rise forces a change."}
+- [Its place depends on the money fitting exactly; if its cost rises, the plan must be redone.]{.ok why="The tipping point reflects the binding budget, not the plot."}
+- [It is the most important plot.]{.no why="Its tipping point says nothing about how important it is; the cost of overruling does."}
+:::
+
+::: {.onebreath}
+**In one breath.** An honest explanation of an integer plan says what would have to be different for a plot's action to change, and it is computed by re-solving the model: the cost of overruling the plot, with everything else re-planned, and the tipping point of the plot's own numbers. Both respect the budget, the neighbours and every other rule, which general explanation tools do not. Here they showed a backbone of costly choices, free choices open for discussion, and choices that hung on a budget spent to the last dollar, which an honest explanation must say.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Otto, Kurtz and Birbil (2027 volume, online 2026), [*Coherent local explanations for mathematical optimization*](https://doi.org/10.1016/j.orl.2026.107549). Why general explanation tools can be unreliable for optimisation, and a method that respects the problem's structure.
+- Carrizosa, Ramírez-Ayerbe and Romero Morales (2024), [*Mathematical optimization modelling for group counterfactual explanations*](https://doi.org/10.1016/j.ejor.2024.01.002). Counterfactual explanations for groups, from a stakeholder's perspective.
+
+**Training material**
+
+- Extend `90_support/R/simulations/e4_explanations.R` with a tipping point on a coffee plot's value instead of its cost of restoration. Which plots' choices are firmest?
+- Write the explanation for one plot of your own model, using the three rules above, and give it to someone who has not seen the model. What did they ask next?
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

@@ -1,0 +1,206 @@
+---
+title: "Why integers change everything"
+subtitle: "Whole-number decisions, why rounding fails, and how fast the possibilities grow."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Parcels come whole
+
+In [module B2](b02-lp-geometry.qmd) the cooperative chose *hectares*, and 6.3 hectares is a perfectly good decision. Most planning decisions are not like that.
+
+- Buy this property, or do not.
+- This grid cell becomes restoration, agroforestry or stays as it is. Exactly one.
+- Build the nursery, or do not.
+
+These are whole-number decisions, most often yes-or-no. A model with such variables is a [mixed integer programme]{.g k="mip"}. The only change from a linear programme is one extra line, "these variables must be whole numbers", and that one line changes the difficulty of the problem completely. This module shows why.
+
+## The same kind of problem, in whole parcels
+
+A cooperative can fund whole parcels of two kinds.
+
+| | Restoration parcel | Agroforestry parcel | Available |
+|---|---|---|---|
+| Benefit points per parcel | 3 | 4 | |
+| Cost per parcel ($1,000) | 5 | 2 | 23 |
+| Labour per parcel (person-weeks) | 5 | 8 | 38 |
+
+With $x$ restoration parcels and $y$ agroforestry parcels:
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & 3x + 4y \\
+\text{subject to}\quad & 5x + 2y \le 23 && \text{(budget)}\\
+                       & 5x + 8y \le 38 && \text{(labour)}\\
+                       & x,\; y \ge 0 \text{ and whole numbers}
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise three x plus four y. Subject to: five x plus two y is at most twenty-three. Five x plus eight y is at most thirty-eight. And x and y are at least zero, and whole numbers.]{.say}
+:::
+
+::: {.mip-widget data-widget="integer-lattice" data-instance="parcels_ip"}
+An interactive graph. The shaded region is what would be allowed if parcels could be split. Nineteen dots inside it mark the plans made of whole parcels. The best fractional plan is (3.6, 2.5), worth 20.8. The best whole-number plan is (1, 4), worth 19.
+:::
+
+Work through the three steps in the figure.
+
+**Step 1: relax.** Drop the whole-number rule and you have a linear programme, which is easy. Its best plan is 3.6 restoration parcels and 2.5 agroforestry parcels, worth 20.8. This easier problem is called the [LP relaxation]{.g k="lp-relaxation"}.
+
+**Step 2: round.** The obvious move is to round 3.6 and 2.5 to whole numbers. It fails. The nearest whole plan, (4, 3), breaks both constraints. Of the four whole plans surrounding the fractional answer, only (3, 2) is allowed, and it is worth 17.
+
+**Step 3: the truth.** The best whole plan is (1, 4), worth 19. It is on the other side of the picture. Rounding would have cost more than a tenth of the achievable benefit, and nothing about the rounded plan would have warned you.
+
+## Three ways rounding goes wrong
+
+1. **The rounded plan may not be allowed.** It can break a constraint, as (4, 3) does.
+2. **An allowed rounded plan may be far from best.** As (3, 2) is.
+3. **With yes-or-no variables, rounding can be meaningless.** If the relaxation says "buy 0.5 of every site", rounding gives "buy everything" or "buy nothing". Both are useless.
+
+Rounding sometimes works well, mostly when the numbers are large. Rounding 1,203.6 hectares to 1,204 hardly matters. It is at its worst exactly where planning lives: yes-or-no choices.
+
+## What was lost
+
+Look at the figure again and compare it with the linear programme.
+
+In the linear programme the allowed plans formed a solid shape with no dents. A solver could walk along its edges, and a corner that beat its neighbours beat everything.
+
+Now the allowed plans are separate dots. There are no edges to walk along. And a dot that beats its neighbours need not be best: (3, 2) is the best whole plan *near* the fractional optimum, yet (1, 4) beats it from far away. The property that made linear programming dependable, no false summits, is gone.
+
+So why not simply check every dot? Here there are only nineteen.
+
+## The explosion
+
+::: {.mip-widget data-widget="explosion"}
+An interactive chart of how many plans exist as the number of sites grows. With yes-or-no decisions, 30 sites give about a billion plans, 55 sites give more than a computer could check in a year, and 89 sites give more than it could check in the age of the universe.
+:::
+
+Every yes-or-no decision doubles the number of plans. Slide the number of sites and watch the three reference lines go by.
+
+- With **30** sites, a computer checking a billion plans a second needs about a second.
+- With **55** sites, it needs about a year.
+- With **89** sites, it needs longer than the universe has existed.
+
+A real planning problem has thousands of sites, often with three or four possible actions each. Checking every plan is not slow. It is impossible, and no future computer will change that. This multiplying of possibilities is called [combinatorial explosion]{.g k="combinatorial-explosion"}.
+
+::: {.jargon}
+**Jargon.** Mixed integer programming is [NP-hard]{.g k="np-hard"}. In plain words: nobody knows a method that is guaranteed to stay fast on every instance as the problem grows, and most researchers believe none exists. This is a statement about the *worst case*. It does not say your model will be slow. Many models with a million yes-or-no variables solve in seconds, and some with two hundred never finish. What makes the difference is the structure of the model far more than its size, which is the subject of module B7.
+:::
+
+## What the relaxation is still good for
+
+The fractional answer of 20.8 is not a plan, but it is not useless. It is a **ceiling**.
+
+Every whole-number plan is also allowed in the relaxed problem. So the best whole-number plan cannot be worth more than the best relaxed plan. Whatever the true answer is, it is at most 20.8. Since the benefits are whole numbers here, it is at most 20.
+
+Now suppose you have found the plan (1, 4), worth 19. You know two things without any more searching:
+
+- there is a real plan worth 19, and
+- no plan is worth more than 20.8.
+
+The truth is trapped between a plan you hold and a ceiling you have proved. This is the single most important idea in the course. A [bound]{.g} lets you judge a plan *without* comparing it with all the others. The distance between the two numbers is the [gap]{.g}.
+
+The difference between the relaxation's best value and the true best, here 20.8 against 19, is the [integrality gap]{.g k="integrality-gap"}. When it is small the problem is usually easy. When it is large the solver has a great deal of work to do.
+
+The next module, on [branch-and-bound]{.g k="branch-and-bound"}, shows how a solver squeezes the ceiling down until it meets the best plan.
+
+## When whole numbers come for free
+
+Some models are lucky. Their constraints have a special structure in which every corner of the relaxed region already has whole-number coordinates. The linear programme then gives a whole-number answer by itself, and the model is as easy as a linear programme. Assigning each site to exactly one of several uses, with no other constraints, is like this. So are many transport and network-flow problems. The property is called [total unimodularity]{.g k="total-unimodularity"}.
+
+You do not need the theory. You need the habit of noticing: if a relaxation keeps coming out in whole numbers, your model has this structure and will scale well. Adding a single budget constraint usually destroys it.
+
+## See it in R
+
+The same model solved twice. The only difference is `types`.
+
+```{r}
+library(highs)
+
+A   <- rbind(budget = c(5, 2), labour = c(5, 8))
+rhs <- c(23, 38)
+
+relaxed <- highs_solve(L = c(3, 4), A = A, lhs = c(-Inf, -Inf), rhs = rhs,
+                       lower = c(0, 0), upper = c(Inf, Inf), maximum = TRUE,
+                       types = c("C", "C"))      # C: continuous, fractions allowed
+
+whole   <- highs_solve(L = c(3, 4), A = A, lhs = c(-Inf, -Inf), rhs = rhs,
+                       lower = c(0, 0), upper = c(Inf, Inf), maximum = TRUE,
+                       types = c("I", "I"))      # I: integer, whole numbers only
+
+rbind(relaxed = c(relaxed$primal_solution, value = relaxed$objective_value),
+      whole   = c(whole$primal_solution,   value = whole$objective_value))
+```
+
+```{r}
+#| include: false
+inst <- read_instance("parcels_ip")
+stopifnot(isTRUE(all.equal(relaxed$primal_solution, c(inst$expect$relaxed$x, inst$expect$relaxed$y))),
+          isTRUE(all.equal(relaxed$objective_value, inst$expect$relaxed$value)),
+          isTRUE(all.equal(whole$primal_solution, c(inst$expect$x, inst$expect$y))),
+          isTRUE(all.equal(whole$objective_value, inst$expect$value)))
+```
+
+Two letters changed, and the solver switched from a walk along edges to a search. How that search works is next.
+
+::: {.misread}
+**Common misreadings.**
+
+*"An integer programme is a linear programme with rounding at the end."* The best whole plan can be far from the fractional one, as (1, 4) is from (3.6, 2.5).
+
+*"More variables means a harder problem."* Size matters much less than structure. A well-written model with a million variables can be easier than a badly written one with a thousand.
+
+*"NP-hard means it cannot be solved."* It means there is no guarantee. In practice modern solvers handle a great many large models, and when they cannot finish, they still report a plan and a gap.
+
+*"The fractional answer is worthless."* It is the ceiling that makes everything else possible.
+:::
+
+## Check yourself
+
+::: {.quiz}
+The LP relaxation of a maximisation problem has a best value of 20.8. What does that tell you about the best whole-number plan?
+
+- [It is worth exactly 20.8.]{.no why="Only if the relaxation happened to come out in whole numbers."}
+- [It is worth at most 20.8.]{.ok why="Every whole-number plan is allowed in the relaxed problem too, so none can beat the relaxed best."}
+- [It is worth at least 20.8.]{.no why="Removing plans, by demanding whole numbers, can only lower the best value."}
+:::
+
+::: {.quiz}
+A relaxation says "buy 0.5 of each of 40 sites". Why is rounding useless here?
+
+- [Rounding 0.5 is ambiguous, and either way gives "all" or "none".]{.ok why="With yes-or-no variables the fractional answer often carries almost no information about which sites to pick."}
+- [Because 40 sites is too many to round.]{.no why="The number of sites is not the problem. The fractions are."}
+- [It is not useless. Round them all up.]{.no why="Buying all 40 sites would almost certainly break the budget."}
+:::
+
+::: {.quiz}
+You add ten more yes-or-no sites to a model. How does the number of possible plans change?
+
+- [It rises by 10.]{.no why="Each new site doubles the count."}
+- [It rises about a thousandfold.]{.ok why="Ten doublings multiply the count by 1,024."}
+- [It rises tenfold.]{.no why="Tenfold would need only a little over three new sites."}
+:::
+
+::: {.onebreath}
+**In one breath.** Requiring whole numbers turns a solid region into separate dots. Rounding the fractional answer can be disallowed or far from best, and the dots are too many to check. But the fractional answer gives a ceiling that no whole-number plan can beat, and a ceiling lets you judge a plan without seeing all the others.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Wolsey (2020), [*Integer Programming*](https://doi.org/10.1002/9781119606475), chapters 1 and 2. The standard first text.
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapters 8 to 10, on what whole-number variables let you model.
+- Land and Doig (1960), [*An automatic method of solving discrete programming problems*](https://doi.org/10.2307/1910129). The paper that introduced the search described in the next module.
+- Karp (1972), [*Reducibility among combinatorial problems*](https://doi.org/10.1007/978-1-4684-2001-2_9). Where problems of this kind were first shown to be among the hard ones.
+
+**Training material**
+
+- [MIT OpenCourseWare 15.053, *Optimization Methods in Management Science*](https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/pages/lecture-notes/), taught by James Orlin in 2013. Free lecture notes: number 10, "Introduction to integer programming", goes with this module, and number 12, "Branch and bound", with the next.
+- In the figure above, try every way of rounding (3.6, 2.5) and write down what goes wrong with each. Then find the best whole-number plan by eye before revealing it.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

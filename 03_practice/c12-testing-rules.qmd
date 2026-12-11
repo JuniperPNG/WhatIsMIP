@@ -1,0 +1,224 @@
+---
+title: "Testing re-planning rules"
+subtitle: "How do you choose a rule for when to re-plan before using it, when monitoring misreads and plans are only partly carried out?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/programme.R")
+source("90_support/R/closed_loop.R")
+```
+
+## Why this matters for a landscape decision
+
+[Module C4](c04-reoptimising.qmd) offered rules for when to revise a plan: every year, or only when the plan in hand is expected to fall more than some share short of the best plan available. [Lab D8](../04_labs/d08-rolling.qmd) found that a simple year-by-year rule did as well as careful re-planning. Which rule is better, and with which setting, is not something to decide by argument. It can be tested, in a simulated world, many times over, before any real money is spent.
+
+Two things make the test honest. The simulated world must contain the frictions of the real one: monitoring that sometimes records the wrong outcome, and crews that do not reach every site planned for the year. And every rule must meet the same worlds, so that differences come from the rules and not from luck.
+
+## The idea in plain words
+
+Fisheries scientists call this [management strategy evaluation]{.g k="mse"}: testing a whole way of managing, not a single plan, in a loop that runs many times. The loop has four parts.
+
+1. **The world as it really is.** The true establishment rates, drawn from what is believed, so that the test covers the worlds the planner thinks possible. Fisheries call this the operating model.
+2. **What monitoring sees.** The outcomes as recorded, with mistakes.
+3. **The rule and the model it uses.** Here: re-solve module C4's restoration plan with what monitoring has recorded, every year or only when the plan in hand looks a given share short.
+4. **What actually gets done.** Only part of each year's plan, when crews cannot reach every site.
+
+Run the loop for the whole programme in one world, score what really happened, repeat in many worlds, and compare rules by their scores.
+
+```{r}
+#| label: fig-loop
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3
+#| fig-cap: "The loop of a management strategy evaluation. Only the outcome in the real world is scored; the rule sees the world only through monitoring, and acts on it only through what gets done."
+#| fig-alt: "Four boxes in a ring joined by arrows. The world as it is leads to monitoring, which leads to the rule and its model, which leads to what gets done, which leads back to the world. A label beside the world says that its outcome is what is scored."
+boxes <- data.frame(label = c("The world as it is\n(true rates)", "Monitoring\n(sometimes misreads)", "The rule and its model\n(re-plan or keep)", "What gets done\n(part of the plan)"),
+                    x = c(1, 3.6, 3.6, 1), y = c(2, 2, 0.6, 0.6))
+arrows <- data.frame(x = c(1.75, 3.6, 2.85, 1), y = c(2, 1.72, 0.6, 0.88), xend = c(2.85, 3.6, 1.75, 1), yend = c(2, 0.88, 0.6, 1.72))
+ggplot() +
+  geom_segment(data = arrows, aes(x, y, xend = xend, yend = yend), linewidth = 0.9, colour = course_cols$goal,
+               arrow = arrow(length = unit(2.6, "mm"), type = "closed")) +
+  geom_tile(data = boxes, aes(x, y), width = 1.45, height = 0.55, fill = course_cols$surface, colour = course_cols$ink, linewidth = 0.6) +
+  geom_text(data = boxes, aes(x, y, label = label), size = 3.4, family = course_font(), colour = course_cols$ink, lineheight = 0.95) +
+  annotate("text", x = 0.2, y = 2.45, label = "scored here", hjust = 0, size = 3.3, colour = course_cols$ink2, family = course_font()) +
+  coord_cartesian(xlim = c(0.15, 4.45), ylim = c(0.2, 2.6)) + theme_void()
+```
+
+## See it in a figure
+
+Module C4's six-year restoration programme was run in 60 simulated worlds under each of four conditions, and five rules were run in every world, with the same luck.
+
+```{r}
+#| echo: false
+#| results: asis
+runs <- utils::read.csv(file.path("90_support", "data", "sim", "c12_rules.csv"))
+summary12 <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "c12_summary.json"))
+embed_json(list(rows = runs[, c("world", "misread", "carried_out", "rule", "tolerance", "earned", "replans")]), "rule-tester-data")
+at <- function(rule, misread, carried) summary12[summary12$rule == rule & summary12$misread == misread & summary12$carried_out == carried, ]
+stopifnot(nrow(runs) == 60 * 4 * 5, nrow(summary12) == 20)
+```
+
+::: {.mip-widget data-widget="rule-tester" data-source="rule-tester-data"}
+An interactive chart of five rules: plan once, re-plan when the plan in hand is expected to fall 10, 5 or 2 per cent short, and re-plan every year. For each, it shows the mean gain over planning once across 60 simulated worlds, with two standard errors, and the mean gain in the worst tenth of worlds. Buttons switch between monitoring that is always right or misreads one outcome in five, and crews that do every planned site or 70 per cent of them. With perfect monitoring and every site done, re-planning every year gains `r round(at("yearly", 0, 1)$mean_gain, 1)` benefit-years on average; with 70 per cent done it gains `r round(at("yearly", 0, 0.7)$mean_gain, 1)`.
+:::
+
+Three things to try.
+
+1. **Switch to 70 per cent done.** Every rule that looks again gains about twice as much. A plan that is carried out only in part needs revising, because the sites missed this year are lost unless someone plans them again.
+2. **Switch on misreads.** The loosest trigger loses most: with wrong records it changes the plan less often when it should, and the plan it changes to is built on wrong beliefs.
+3. **Look at the diamonds.** In a tenth of the worlds, re-planning every year does worse than planning once. Learning from a few sites can mislead.
+
+## The same thing in R
+
+The simulation is module C4's `run_programme()` with two additions: what monitoring records, and what crews actually do. With no misreads and every site done, it must give exactly C4's answer, and it does.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/closed_loop.R", "Show the simulation with friction, run_with_friction()")
+```
+
+```{r}
+pr    <- make_programme()
+truth <- c(lowland = 0.8, upland = 0.6)
+set.seed(1); luck <- runif(nrow(pr$sites))
+no_friction <- run_with_friction(pr$sites, truth, "yearly", pr$budget, pr$horizon, pr$prior,
+                                 luck = luck, luck_read = rep(1, nrow(pr$sites)),      # nothing misread
+                                 luck_do = matrix(0, nrow(pr$sites), pr$horizon))      # every site done
+c(with_friction_switched_off = no_friction$earned,
+  module_C4 = run_programme(pr$sites, truth, "yearly", pr$budget, pr$horizon, pr$prior, luck = luck)$earned)
+```
+
+```{r}
+#| include: false
+stopifnot(no_friction$earned == run_programme(pr$sites, truth, "yearly", pr$budget, pr$horizon, pr$prior, luck = luck)$earned)
+```
+
+A check like this is the simulation's own plain scorer: a new piece of code that can be switched back to the old one should reproduce it exactly. The full test, 1,200 runs, is in a script whose results are stored, because it takes about ten minutes.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c12_rules.R", "Show the test of five rules in 60 worlds, 90_support/R/simulations/c12_rules.R")
+```
+
+```{r}
+summary12[, c("misread", "carried_out", "rule", "mean_gain", "se", "worst_tenth", "replans")] |>
+  transform(mean_gain = round(mean_gain, 1), se = round(se, 1), worst_tenth = round(worst_tenth, 1), replans = round(replans, 2))
+```
+
+```{r}
+#| include: false
+look_again <- c("trigger_0.1", "trigger_0.05", "trigger_0.02", "yearly")
+g_full <- sapply(look_again, function(r) at(r, 0, 1)$mean_gain); g_part <- sapply(look_again, function(r) at(r, 0, 0.7)$mean_gain)
+fixed_full <- mean(runs$earned[runs$rule == "fixed" & runs$misread == 0 & runs$carried_out == 1])
+fixed_part <- mean(runs$earned[runs$rule == "fixed" & runs$misread == 0 & runs$carried_out == 0.7])
+loose_clean <- at("trigger_0.1", 0, 1)$mean_gain; loose_noisy <- at("trigger_0.1", 0.2, 1)$mean_gain
+tight <- at("trigger_0.02", 0, 1); yearly <- at("yearly", 0, 1)
+stopifnot(all(g_part > 1.7 * g_full), fixed_part < 0.75 * fixed_full, loose_noisy < 0.6 * loose_clean,
+          abs(tight$mean_gain - yearly$mean_gain) < yearly$se, tight$replans < 0.5 * yearly$replans,
+          all(sapply(c(0, 0.2), function(a) sapply(c(1, 0.7), function(b) at("yearly", a, b)$worst_tenth < 0))),
+          all(summary12$mean_gain[summary12$rule != "fixed"] > 0))
+```
+
+Four findings, each checked against the stored results when this page was built.
+
+- **Follow-through matters most.** When crews reach 70 per cent of planned sites, planning once earns `r round(fixed_part)` benefit-years against `r round(fixed_full)` with every site done, and every rule that re-plans gains at least 1.7 times what it gains with full follow-through: missed sites are picked up again.
+- **Misreads hurt the loosest rule.** With one outcome in five recorded wrongly, the 10 per cent trigger's gain falls from `r round(loose_clean, 1)` to `r round(loose_noisy, 1)`.
+- **A tight trigger matches yearly re-planning with fewer changes.** With perfect monitoring and full follow-through, re-planning only when 2 per cent short gains `r round(tight$mean_gain, 1)` against `r round(yearly$mean_gain, 1)` for every year, a difference smaller than one standard error, while changing the plan `r round(tight$replans, 1)` times instead of `r round(yearly$replans, 1)`. Every change of plan has costs that this simulation does not count: crews retrained, landholders told, trust spent.
+- **Re-planning can backfire.** In the worst tenth of worlds, re-planning every year does worse than planning once, in every condition. On average it gains; in a particular world it may not. Which matters more is a question for the people who carry the risk.
+
+## Tuning a rule
+
+The 10, 5 and 2 per cent thresholds are three points on a dial. Finding the best setting means running the whole simulation at many settings, and each setting here took minutes. Two ways to spend less:
+
+- **Search, do not sweep.** [Module B12](../02_theory/b12-bayesian-optimisation.qmd)'s Bayesian optimisation chooses the next setting to try from the results so far.
+- **Rule out settings early.** [Spence (2025)](https://doi.org/10.1139/cjfas-2024-0191) used an [emulator]{.g k="surrogate"}, a fast statistical stand-in for the simulation, to discard settings of a fishery's harvest control rule that were very unlikely to be best. It typically found the best setting after evaluating 9 per cent of the grid, in 12 per cent of the time, and did better than hill climbing, simulated annealing and a genetic algorithm.
+
+Whatever the search, test the chosen setting in worlds the search did not use, as [lab D7](../04_labs/d07-scenarios-cvar.qmd) did for scenarios.
+
+## How others have done it
+
+- [Sorel and colleagues (2026)](https://doi.org/10.1111/csp2.70309) evaluated habitat restoration and hatchery supplementation for endangered Chinook salmon by simulation. Raising survival in both natal streams and downstream areas had compounding benefits; the marginal benefit of more hatchery fish fell as juvenile survival improved; and meeting the recovery target for abundance would need juvenile survival to rise by more than 150 per cent, unless survival improved elsewhere in the life cycle.
+- Module C4's examples set triggers from simulation: [Willacy and colleagues (2025)](https://doi.org/10.1111/1365-2664.14878) for a seabird after cat eradication on Christmas Island, and [Leys and colleagues (2026)](https://doi.org/10.1071/rj25051) for ground cover in rangelands, where the trigger warned four to eight months ahead in 89 per cent of years.
+- A warning about the world inside the loop: [Botelho and colleagues (2025)](https://doi.org/10.1111/ele.70034) calibrated models to 110 experimental ecosystems and found that several divergent parameter sets fitted equally well and predicted the responses to management poorly. A rule tested in one simulated world is tested against one model's opinion. Test rules across several plausible models, as this page tested them across plausible rates.
+
+## What to weigh up
+
+**Challenges**
+
+- The simulated world is a model too, and the rule that wins in it may lose in a world the model cannot represent.
+- Friction is hard to measure: how often monitoring misreads, and how much of a plan gets done, are themselves uncertain.
+- Testing rules is slow. Each world runs the optimisation many times.
+
+**Opportunities**
+
+- Rules can be compared before they are used, on the same worlds, which no field trial can do.
+- The test shows what matters most. Here it was follow-through, not the choice of trigger: money spent on getting plans carried out may be worth more than money spent on better rules.
+- A rule chosen this way can be explained: it was the best of those tried, in worlds like these, by this measure.
+
+**Considerations**
+
+- Include in the simulated world the frictions that the real one has, even roughly.
+- Compare rules on common random numbers, and report the spread across worlds, not only the mean.
+- Count the costs of changing a plan, or at least report how often each rule changes it.
+
+::: {.misread}
+**Common misreadings.**
+
+*"The rule that re-plans most is the most adaptive, so it is best."* Here a rule that re-planned less than half as often did as well.
+
+*"Re-planning always helps."* On average it helped; in a tenth of the worlds it did worse than planning once.
+
+*"A rule tested in simulation will work in the field."* It worked in the simulated worlds. Test it across several plausible models of the world, and keep monitoring how it performs.
+
+*"Better monitoring is the first thing to buy."* Here, getting plans carried out mattered more than reading outcomes correctly. Which matters more is a result of the test, not an assumption.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Why is every rule run in the same simulated worlds, with the same random numbers?
+
+- [To make the simulation faster.]{.no why="It does not save time. It makes the comparison fair."}
+- [So that differences between rules come from the rules, not from luck.]{.ok why="Common random numbers remove the noise of different worlds from the comparison."}
+- [Because the rules need the same data to be compared at all.]{.no why="They could be run in different worlds; the comparison would just be much noisier."}
+:::
+
+::: {.quiz}
+Crews reach only 70 per cent of each year's planned sites. What happens to the value of re-planning?
+
+- [It falls, because less is done anyway.]{.no why="It rose: re-planning picks up the missed sites, which planning once loses."}
+- [It roughly doubles, because re-planning reschedules the sites that were missed.]{.ok why="Every rule that looked again gained at least 1.7 times as much."}
+- [It does not change, because the rule is the same.]{.no why="The rule is the same, but the world it acts in changed."}
+:::
+
+::: {.quiz}
+A tight trigger and yearly re-planning gain about the same. How do you choose?
+
+- [Pick yearly re-planning, because it looks most often.]{.no why="It changes the plan more than twice as often, and each change has costs the simulation did not count."}
+- [Pick the trigger, unless the costs of changing a plan are negligible.]{.ok why="Equal gains, fewer changes. The costs of change tip the balance."}
+- [It does not matter.]{.no why="It matters to the people who must carry out each change of plan."}
+:::
+
+::: {.onebreath}
+**In one breath.** A re-planning rule is chosen by testing it: simulate the programme many times, in worlds drawn from what is believed, with monitoring that misreads and crews that do only part of the plan, and compare rules on the same worlds. Here, follow-through mattered most, misreads hurt the loosest trigger, a tight trigger matched yearly re-planning with fewer changes, and re-planning did worse than planning once in a tenth of worlds. Tuning a rule is a search over settings that can be sped up with emulators, and its result should be tested in worlds the search did not use.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Sorel, Zabel, Murdoch and Converse (2026), [*Management strategy evaluation for salmon habitat restoration and hatchery supplementation*](https://doi.org/10.1111/csp2.70309). Restoration and hatchery actions compared by simulation against recovery objectives.
+- Spence (2025), [*Using history matching to speed up management strategy evaluation grid searches*](https://doi.org/10.1139/cjfas-2024-0191). An emulator that rules out settings early, finding the best setting of a harvest rule with a fraction of the runs.
+- Botelho, Jeynes-Smith, Vollert and Bode (2025), [*Calibrated Ecosystem Models Cannot Predict the Consequences of Conservation Management Decisions*](https://doi.org/10.1111/ele.70034). Why one calibrated model is not enough to test a rule.
+- The examples of module C4 that set triggers by simulation: [Willacy and colleagues (2025)](https://doi.org/10.1111/1365-2664.14878) and [Leys and colleagues (2026)](https://doi.org/10.1071/rj25051).
+
+**Training material**
+
+- Rerun `90_support/R/simulations/c12_rules.R` with a misread rate of 40 per cent, or with crews that reach half the sites. Which finding changes first?
+- Add a cost for each change of plan to the score, and see at what cost the tight trigger beats yearly re-planning outright.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

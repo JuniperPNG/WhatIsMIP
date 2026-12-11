@@ -1,0 +1,330 @@
+---
+title: "Use-case gallery"
+subtitle: "Eight real conservation and land-use decisions, each as variables, an objective and constraints."
+---
+
+## How to read this page
+
+Every optimisation model has the same anatomy ([module B1](../02_theory/b01-anatomy.qmd)): things to decide, something to aim for, and limits to respect. The eight decisions below look very different on the ground. Set out in those three parts, they turn out to be close relatives.
+
+Each case gives a published example, then recent work from 2022 onwards. Every reference has been checked against its record. Read the page once for the range, then return to the cases nearest your own work.
+
+| | The decision | What is new in the model |
+|---|---|---|
+| 1 | Where to add protected areas | The basic model: yes or no for each site |
+| 2 | Where to restore | Benefits that are not yet there, and several goals |
+| 3 | Restoring for a service that flows to crops | A benefit that depends on the neighbours |
+| 4 | Allocating land among competing uses | Several possible actions for each place |
+| 5 | Connecting habitat | The chosen places must form a connected whole |
+| 6 | Controlling an invasion | Space and time together |
+| 7 | Scheduling harvests or fuel treatments | Neighbours that must *not* be chosen together |
+| 8 | Choosing which projects to fund | No map at all |
+
+## 1. Where to add protected areas {.mip-case}
+
+A parks agency has money or political room for a limited expansion and wants every habitat or species represented.
+
+::: {.mip-case-grid}
+Who decides
+:   A conservation agency, usually with landholders and other users of the land or sea.
+
+Decide
+:   For each [planning unit]{.g}: protect it, yes or no.
+
+Aim
+:   The least total cost, or the least loss to other users.
+
+Limits
+:   Each [feature]{.g} reaches its [target]{.g}. Existing reserves stay in. Land that cannot be had stays out.
+
+What makes it hard
+:   Thousands of units. Targets that pull in different directions. A wish for reserves in a few large pieces, not many fragments.
+
+Published example
+:   The rezoning of the Great Barrier Reef Marine Park ([Fernandes and colleagues 2005](https://doi.org/10.1111/j.1523-1739.2005.00302.x)) set numerical rules of exactly this kind: at least 20 per cent of every bioregion in no-take areas, and minimum sizes for those areas. No-take areas rose from 4.5 per cent of the park to more than 33 per cent. [Hanson and colleagues (2025)](https://doi.org/10.1111/cobi.14376) show the same problem solved with [prioritizr](https://prioritizr.net/) for birds in Washington State, with land costs, existing reserves and fragmentation all in the model.
+
+Since 2022
+:   [Norris, Scheele and Cardillo (2026)](https://doi.org/10.1111/cobi.70143) planned protected-area growth for the mammals of the Australian monsoon tropics under four scenarios. Every scenario leaned heavily on Indigenous lands, and how much pastoral land was needed depended on which species were put first. [Cavalcante and colleagues (2025)](https://doi.org/10.1016/j.biocon.2025.111368) compared this case's target-based model with a ranking that spreads protection across all features, for the same area on five datasets. The ranking gave higher average coverage, nearly twice as high with the datasets pooled; only the targets guaranteed that every feature reached its level.
+
+In this course
+:   [Module C2](c02-reserve-selection.qmd) works this case in full.
+:::
+
+## 2. Where to restore {.mip-case}
+
+A government has pledged to restore a stated area of forest. Where restoration goes changes how much it achieves and what it costs.
+
+::: {.mip-case-grid}
+Who decides
+:   A national or state government, a restoration fund, or a large NGO.
+
+Decide
+:   For each cell: how much of it to restore. This can be a share between 0 and 1, which keeps the model a linear programme.
+
+Aim
+:   Usually several things at once: species benefit, carbon stored, and cost. They are combined with weights, or one is optimised while the others are held to minimum levels.
+
+Limits
+:   The total area pledged. A budget. Often a minimum for each region, so that no region is left out.
+
+What makes it hard
+:   The benefit of restoring a hectare depends on how much habitat a species already has, so benefits are curved, not straight. The goals conflict, so there is a whole frontier of good answers, not one.
+
+Published example
+:   [Strassburg and colleagues (2019)](https://doi.org/10.1038/s41559-018-0743-8) planned restoration in Brazil's Atlantic Forest and reported that strategic placement can triple conservation gains and halve costs. [Gourevitch and colleagues (2016)](https://doi.org/10.1088/1748-9326/11/11/114027) did the equivalent for Uganda's national restoration pledge, mapping how different weights on [ecosystem services]{.g} move restoration around the country. [Strassburg and colleagues (2020)](https://doi.org/10.1038/s41586-020-2784-9) took the same question to the whole world.
+
+Since 2022
+:   [Silva and colleagues (2023)](https://doi.org/10.1111/1365-2664.14395) ranked restoration options by cost-effectiveness, with stakeholders, across 181,000 hectares of semi-arid south-eastern Spain. Restoring the least degraded sites gave more for the money than restoring the most degraded. [Fu and colleagues (2025)](https://doi.org/10.1038/s43247-025-02649-8) counted the water that restored vegetation uses as a cost when prioritising restoration in China's drylands. Compared with planning on money alone, the average cumulative water cost fell by 27 per cent.
+
+In this course
+:   Curved benefits are handled with the piecewise recipe of [module B7](../02_theory/b07-formulation.qmd). Several goals are a roadmap module.
+:::
+
+## 3. Restoring for a service that flows to crops {.mip-case}
+
+Restored forest houses wild bees. The bees raise yields in nearby coffee. Restoration takes land out of production and pays some of it back, later, through the neighbours.
+
+::: {.mip-case-grid}
+Who decides
+:   Landholders, a cooperative, or a programme that pays for restoration.
+
+Decide
+:   For each cell: keep it in coffee, or restore it.
+
+Aim
+:   Collective profit over several decades, counting the yield gained in neighbouring coffee and the land given up.
+
+Limits
+:   Up-front money. Production that must not fall below a floor. Conservation goals such as a minimum forest cover.
+
+What makes it hard
+:   The benefit of a restored cell lies in *other* cells, and falls away with distance. It also arrives years after the cost. A single "benefit layer" cannot carry either fact.
+
+Published example
+:   [López-Cubillos and colleagues (2023)](https://doi.org/10.1371/journal.pbio.3002107) planned restoration in a Costa Rican coffee landscape with pollination flowing from restored vegetation into crops, over 40 years. Strategic restoration raised forest cover by about 20 per cent while doubling collective landholder profits, even after counting the land taken out of production.
+
+Since 2022
+:   The example above is itself recent. [Torchio and colleagues (2024)](https://doi.org/10.1007/s10980-024-01993-y) asked whether restoring only marginal land, such as abandoned fields and field edges, could give crop fields in Quebec at least 20 per cent semi-natural habitat within one kilometre, the minimum estimated to sustain wild bees. More than half of the region still fell short: a limit set per field, on its neighbourhood. [Neyret and colleagues (2025)](https://doi.org/10.1016/j.biocon.2024.110946) found in virtual landscapes that small natural patches spread through farmland favoured production and climate adaptation, while large aggregated ones favoured biodiversity. A plan for crops and a plan for species pull the map in different directions.
+
+In this course
+:   [Module C1](c01-model-inputs.qmd) builds this kind of neighbour effect into a model, using biocontrol. [Module C4](c04-reoptimising.qmd) deals with benefits that take years.
+:::
+
+## 4. Allocating land among competing uses {.mip-case}
+
+A region has to fit farming, forestry, carbon and biodiversity onto one map. Each parcel can go to one of several uses.
+
+::: {.mip-case-grid}
+Who decides
+:   Regional planners, with every sector at the table.
+
+Decide
+:   For each parcel and each possible use: is this parcel given to this use? A grid of yes-or-no variables, one row per parcel.
+
+Aim
+:   Production or profit, with the other goals as limits. Or the reverse.
+
+Limits
+:   Each parcel gets exactly one use. Targets for carbon, timber and species. Rules about which uses are allowed where.
+
+What makes it hard
+:   Five possible uses means five times the variables. Every sector has its own goal, so the useful output is the trade-off curve between them, which takes many solves.
+
+Published example
+:   [Law and colleagues (2017)](https://doi.org/10.1111/1365-2664.12666) compared ten policy strategies for a contested landscape in Central Kalimantan, including [land sparing]{.g}, land sharing and mixtures. All ten could meet every stakeholder's target, provided 29 to 37 per cent of the landscape went to conservation, and mixed strategies left the most room to manoeuvre. [Kennedy and colleagues (2016)](https://doi.org/10.1016/j.biocon.2016.10.039) traced the frontier between farm profit, biodiversity and water quality in the Brazilian Cerrado, and found that planning at the scale of the landscape did much better than applying the same legal rule farm by farm. For tropical forests, [Runting and colleagues (2019)](https://doi.org/10.1038/s41893-018-0203-0) found larger gains from improving how land is managed than from the choice between sparing and sharing.
+
+Since 2022
+:   [Wesemeyer and colleagues (2023)](https://doi.org/10.1016/j.agee.2022.108316) used multi-objective spatial optimisation to place woody features such as hedgerows and to change field sizes in farmland. Restructuring only 5 per cent of the landscape could raise farmland bird abundance by 2 per cent and earn about €2 million more in net returns. At the scale of the planet, [Bayer, Lautenbach and Arneth (2023)](https://doi.org/10.1073/pnas.2220371120) found land-use allocations that could raise crop production by 83 per cent, available runoff by 8 per cent and carbon storage by 3 per cent, all at once, compared with today's.
+
+In this course
+:   "Exactly one use" is a one-line constraint from [module B7](../02_theory/b07-formulation.qmd). Why the trade-off curve is expensive is [module B8](../02_theory/b08-bottleneck.qmd).
+:::
+
+## 5. Connecting habitat {.mip-case}
+
+Reserves that are islands lose species. A corridor between them has to be an unbroken chain of parcels, and parcels cost money.
+
+::: {.mip-case-grid}
+Who decides
+:   A conservation agency or land trust buying or contracting land.
+
+Decide
+:   For each parcel: acquire it, yes or no.
+
+Aim
+:   The best [connectivity]{.g} for one or several species between core areas.
+
+Limits
+:   A budget. The chosen parcels must *connect* the core areas.
+
+What makes it hard
+:   "Connected" is not a property of one parcel or of a pair. It is a property of the whole set, and saying it with linear constraints takes either a flow of imaginary traffic through the network or a very large family of constraints. These are among the hardest spatial models to solve.
+
+Published example
+:   [Dilkina and colleagues (2017)](https://doi.org/10.1111/cobi.12814) designed corridors in western Montana for grizzly bears and wolverines together. Planning for both species under one budget gave corridors within 14 and 11 per cent of the best possible for each species alone, and saved 75 per cent of the cost.
+
+Since 2022
+:   [Brunel and colleagues (2024)](https://doi.org/10.1016/j.apm.2024.06.001) wrote a mixed-integer linear programme whose reserve is connected, compact and free of gaps all at once, using a multicommodity flow, and tested it on Fernando de Noronha. Tools such as [Marxan](https://marxansolutions.org/) and prioritizr, they note, encourage compactness only indirectly, through a penalty on the perimeter. [van Mantgem and colleagues (2023)](https://doi.org/10.3389/fevo.2023.1149571) built Coco, an open-source tool that puts connectivity measures directly into an integer linear programme. On data from the Great Barrier Reef and British Columbia it beat Marxan Connect on both run time and solution quality.
+
+In this course
+:   [Module C7](c07-spatial-structure.qmd) builds boundary penalties, neighbour rules and the flow formulation for connected plans. The idea behind them, a helper variable that links decisions, starts in [module B7](../02_theory/b07-formulation.qmd).
+:::
+
+## 6. Controlling an invasion {.mip-case}
+
+A weed or pest is spreading. Control costs money now. Not controlling costs more later, and in more places.
+
+::: {.mip-case-grid}
+Who decides
+:   A biosecurity agency, or neighbouring landholders acting together.
+
+Decide
+:   For each cell and each year: control here, yes or no.
+
+Aim
+:   The least total of control cost and damage, summed over the years.
+
+Limits
+:   A yearly budget. The rule of spread: a cell is invaded next year if a neighbour is invaded this year and nothing was done.
+
+What makes it hard
+:   Every year adds a full copy of the map to the model. The rule of spread ties each cell to its neighbours and to its own past, so the copies cannot be solved separately.
+
+Published example
+:   [Epanchin-Niell and Wilen (2012)](https://doi.org/10.1016/j.jeem.2011.10.003) modelled spread across a two-dimensional landscape in discrete steps of space and time, and solved for where and when control should happen. The best strategy depended on the shape of the invasion and of the landscape. Shortening the invasion's exposed edge, for example, could pay because it lowers the long-run cost of containing it. [Büyüktahtakın and Haight (2018)](https://doi.org/10.1007/s10479-017-2670-5) review the wider family of such models.
+
+Since 2022
+:   [Hudgins and colleagues (2024)](https://doi.org/10.1111/csp2.13087) put a dispersal model of the emerald ash borer inside a mixed integer programme to protect street trees in the United States. Optimised strategies beat the rules of thumb, potentially protecting nearly a million more trees and saving $629 million, and the best strategies spent 98 to 99 per cent of the budget on quarantines. [Salgado-Rojas, Hermoso and Álvarez-Miranda (2025)](https://doi.org/10.1111/2041-210x.70092) plan where and when to act against a spreading threat over several periods, with a [warm start]{.g k="warm-start"} to find good plans quickly, and apply it to 31 freshwater fish species in part of northern Australia's Mitchell River catchment.
+
+In this course
+:   Decisions through time are [module C4](c04-reoptimising.qmd). Why models over space and time grow so fast is [module B8](../02_theory/b08-bottleneck.qmd).
+:::
+
+## 7. Scheduling harvests or fuel treatments {.mip-case}
+
+A forest is divided into stands. Each can be harvested, or burnt to reduce fuel, in one of several periods. Doing two neighbours at once creates an opening that is too large, or a fire break in the wrong place.
+
+::: {.mip-case-grid}
+Who decides
+:   A forest manager or a fire agency.
+
+Decide
+:   For each stand and each period: treat it, yes or no.
+
+Aim
+:   Timber value, or the least exposure to large fires.
+
+Limits
+:   A yearly budget or workforce. Regrowth: a treated stand becomes flammable or harvestable again after some years. Adjacency: neighbouring stands must not be treated together beyond a maximum area.
+
+What makes it hard
+:   Adjacency is the mirror image of case 5: places that must *not* be chosen together. There are many ways to write it, some far easier for a solver than others. This is where a tight formulation pays most.
+
+Published example
+:   [Goycoolea and colleagues (2005)](https://doi.org/10.1287/opre.1040.0169) studied harvest scheduling where no opening may exceed a set area, typically 49 hectares, and showed that a stronger formulation makes exact solution practical. [Minas, Hearne and Martell (2014)](https://doi.org/10.1016/j.ejor.2013.07.026) scheduled fuel treatments across a landscape over several periods to limit wildfire impacts.
+
+Since 2022
+:   [Nguyen and colleagues (2024)](https://doi.org/10.1371/journal.pone.0313591) built a mixed integer programme that chooses where to treat fuel within Southern California's network of fuel breaks, scored against a large set of simulated wildfires. It gave significantly better plans than a rule-based simulation approach, in reasonable solving times. [Della Croce, Ghirardi and Scatamacchia (2022)](https://doi.org/10.1016/j.cie.2022.108139) proved that scheduling fuel treatments on a grid under a budget, keeping neighbouring cells from growing old together, is strongly NP-complete: no shortcut is expected to solve every case quickly. A stronger integer formulation still solved reasonably large cases.
+
+In this course
+:   Tight and weak formulations are [module B7](../02_theory/b07-formulation.qmd).
+:::
+
+## 8. Choosing which projects to fund {.mip-case}
+
+An agency has a list of recovery projects for threatened species and money for some of them. Projects share actions: one predator fence helps four species.
+
+::: {.mip-case-grid}
+Who decides
+:   A threatened-species programme with a fixed budget.
+
+Decide
+:   For each action: fund it, yes or no. A project goes ahead only if all its actions are funded.
+
+Aim
+:   The greatest expected number of species kept, sometimes weighted by how distinct they are.
+
+Limits
+:   The budget. The link between actions and projects.
+
+What makes it hard
+:   Shared actions mean a project's cost depends on what else is funded. That is complementarity again, in money instead of species, and it defeats any ranking by cost-effectiveness.
+
+Published example
+:   [Hanson and colleagues (2019)](https://doi.org/10.1111/2041-210X.13264) compared exact optimisation with cost-effectiveness ranking for recovery projects covering 62 of New Zealand's threatened birds. Ranking left funds unallocated and lost far more expected evolutionary history. The longest exact solve took under three minutes.
+
+Since 2022
+:   [Camaclang and colleagues (2025)](https://doi.org/10.1002/2688-8319.70143) applied Priority Threat Management in the Lake Simcoe–Rideau ecoregion of Ontario. Without more investment, 13 of 16 species groups had less than an even chance of persisting to 2050. The full set of strategies would give 12 of the 16 at least a 60 per cent chance, at CA$113 million a year for 27 years. [Ward and colleagues (2022)](https://doi.org/10.1111/cobi.13936) chose recovery actions after the 2019–2020 Australian megafires by complementarity rather than by species richness alone. To reduce 95 per cent of the threats to the 290 threatened species affected, that saved more than AU$300 million.
+
+In this course
+:   Why ranking fails is [module A1](../01_orientation/a01-predicting-vs-deciding.qmd). Outcomes that are probabilities are [module C3](c03-uncertainty.qmd).
+:::
+
+## What the cases share
+
+Go back over the eight and the same few building blocks keep appearing.
+
+| Building block | Cases | Where it is taught |
+|---|---|---|
+| Yes or no for each unit | all | [B4](../02_theory/b04-integers.qmd) |
+| One of several actions for each unit | 2, 4 | [B7](../02_theory/b07-formulation.qmd) |
+| Effects that reach the neighbours | 3, 5, 6, 7 | [C1](c01-model-inputs.qmd), B7 |
+| Decisions linked through time | 3, 6, 7 | [C4](c04-reoptimising.qmd) |
+| More than one goal | 2, 4 | [B8](../02_theory/b08-bottleneck.qmd), roadmap |
+| Inputs that are uncertain | all, in truth | [C3](c03-uncertainty.qmd), [C5](c05-value-of-information.qmd) |
+
+A new problem is usually a new combination of these blocks, not a new kind of mathematics. That is the practical reason to learn them one at a time.
+
+::: {.yourmodel}
+**Placing your own problem.** A study of restoration in coffee landscapes sits closest to case 3, with parts of 2 and 4. The decision is a land use for each cell. Biocontrol and pollination reach the neighbours. Trees take years to matter. The effect sizes come from other models, with error. Each of those is one block from the table, and each has a module.
+:::
+
+::: {.misread}
+**Common misreadings.**
+
+*"These are all the same model with different names."* They share an anatomy. The constraints that carry space and time differ a great deal, and they decide whether a model solves in seconds or not at all.
+
+*"A published optimisation means an implemented plan."* Some of these were adopted, as on the Great Barrier Reef. Many were analyses that informed a debate. A model's reach depends on who was in the room when its goals were set.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In which case must the chosen sites form an unbroken chain?
+
+- [Case 7, scheduling harvests.]{.no why="There the rule is the opposite: neighbours must not be chosen together."}
+- [Case 5, connecting habitat.]{.ok why="A corridor is useful only if it is connected, and that is a property of the whole set of parcels."}
+- [Case 8, choosing projects.]{.no why="That case has no map."}
+:::
+
+::: {.quiz}
+Case 4 has five possible uses for each of 10,000 parcels. How many yes-or-no variables is that?
+
+- [10,000.]{.no why="That would be one decision per parcel. Here there is one for every parcel and use."}
+- [50,000.]{.ok why="One variable for each pairing of parcel and use, with a constraint that each parcel gets exactly one."}
+- [10,005.]{.no why="The uses multiply the parcels. They are not added to them."}
+:::
+
+::: {.onebreath}
+**In one breath.** Protecting, restoring, zoning, connecting, controlling, scheduling and funding all reduce to the same three parts: what to decide, what to aim for, what limits apply. What differs is how space and time enter the constraints, and that is what makes a model easy or hard to solve.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Giakoumi and colleagues (2025), [*Advances in systematic conservation planning to meet global biodiversity goals*](https://doi.org/10.1016/j.tree.2024.12.002). Where the field stands: faster and more exact algorithms, several actions at once, climate-smart planning, and how to close the gap between planning science and practice.
+- Alagador and Cerdeira (2022), [*Operations research applicability in spatial conservation planning*](https://doi.org/10.1016/j.jenvman.2022.115172). The past, present and future challenges of operations-research models in spatial conservation planning.
+- Billionnet (2013), [*Mathematical optimization ideas for biodiversity conservation*](https://doi.org/10.1016/j.ejor.2013.03.025). A survey of optimisation models across many of these cases: reserve selection, corridors, forestry, invasive species and genetic diversity.
+- Polasky and colleagues (2008), [*Where to put things? Spatial land management to sustain biodiversity and economic returns*](https://doi.org/10.1016/j.biocon.2008.03.022). A classic example of case 4, and of a trade-off curve.
+- Büyüktahtakın and Haight (2018), [*A review of operations research models in invasive species management*](https://doi.org/10.1007/s10479-017-2670-5). A review of operations research models for case 6.
+- Önal and Briers (2006), [*Optimal selection of a connected reserve network*](https://doi.org/10.1287/opre.1060.0272), and Wang and Önal (2016), [*Optimal design of compact and connected nature reserves for multiple species*](https://doi.org/10.1111/cobi.12629). How the "connected" of case 5 is written with linear constraints.
+- The example papers named in each case above. Read the one nearest your own problem with a pencil, and write down its variables, objective and constraints.
+
+**Training material**
+
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), fifth edition. Dozens of worked problems outside ecology. The skill of turning a description into a model transfers completely.
+- Moilanen, Wilson and Possingham, editors (2009), [*Spatial Conservation Prioritization: Quantitative Methods and Computational Tools*](https://academic.oup.com/book/53408). The standard book for cases 1, 2 and 5.
+- Take one case and write its model in the notation of [module A3](../01_orientation/a03-maths-symbols.qmd), without looking at the paper. Then compare.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

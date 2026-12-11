@@ -1,0 +1,92 @@
+---
+title: "Further reading"
+subtitle: "Every reference the course recommends, with a link to it and a line on what it is good for."
+toc-depth: 2
+execute:
+  freeze: false   # built from the YAML files in 90_support/data/, so it must re-run on every build
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R")
+esc      <- htmltools::htmlEscape
+readings <- yaml::read_yaml(file.path("90_support", "data", "readings.yml"))
+modules  <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))$modules
+
+fld      <- function(e, field) if (is.null(e[[field]])) "" else as.character(e[[field]])
+tier     <- vapply(readings, function(e) e$tier, character(1))
+missing  <- vapply(readings, function(e) is.null(e$verified) || !nzchar(e$verified), logical(1))
+if (any(missing)) stop("FAIL-FAST: a reading has no `verified` note: ", fld(readings[[which(missing)[1]]], "title"), call. = FALSE)
+
+# ---- which modules cite each reading? worked out from the module texts, so it cannot go stale ----
+ready     <- Filter(function(m) identical(m$status, "ready"), modules)
+page_text <- vapply(ready, function(m) {
+  paste(readLines(sub("\\.html$", ".qmd", m$href), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+}, character(1))
+names(page_text) <- vapply(ready, function(m) m$id, character(1))
+cited_in <- function(e) {
+  phrases <- c(fld(e, "title"), unlist(e$match))
+  surname <- sub("[ ,].*$", "", fld(e, "authors"))
+  # "Ando and Mallory (2012)" or "(Watts and colleagues 2009)"
+  by_year <- sprintf("%s[^()\n]{0,60}[( ]%s\\)", surname, fld(e, "year"))
+  hit <- vapply(page_text, function(txt) {
+    any(vapply(phrases, function(p) grepl(p, txt, fixed = TRUE), logical(1))) || grepl(by_year, txt, perl = TRUE)
+  }, logical(1))
+  names(page_text)[hit]
+}
+cited   <- lapply(readings, cited_in)
+orphans <- vapply(readings[lengths(cited) == 0], function(e) fld(e, "title"), character(1))
+if (length(orphans) > 0) message("[further reading] listed but not cited in any module: ", paste(orphans, collapse = " | "))
+
+no_link <- vapply(readings, function(e) !nzchar(fld(e, "link")), logical(1))
+if (any(no_link)) stop("FAIL-FAST: a reading has no `link`: ", fld(readings[[which(no_link)[1]]], "title"), call. = FALSE)
+blurb <- c(
+  "Start here" = "Seven pieces that give the most for the least effort. Read these before anything else on the page.",
+  "Textbooks" = "For when a module leaves you wanting the full argument.",
+  "How solvers work, and how they got fast" = "The founding papers are short and worth seeing once. The later ones measure what has changed.",
+  "Writing models well" = "Formulation is the skill that most decides whether a model solves.",
+  "Conservation planning" = "In order of publication, so the list can be read as a history.",
+  "Land use, restoration and ecosystem services" = "Worked applications. Most are cited in the use-case gallery.",
+  "Uncertainty, re-planning and value of information" = "The reading behind modules C3, C4 and C5.",
+  "Maths, notation and reading it aloud" = "Companions to the three maths modules.",
+  "Courses, tutorials and software" = "Things to work through, not only to read.",
+  "Choosing a model (module C15)" = "The studies behind the model-choice chart of module C15, each checked on its abstract or text when the chart was made and against its DOI record since."
+)
+stopifnot(all(unique(tier) %in% names(blurb)))
+```
+
+This page lists `r length(readings)` references in `r length(unique(tier))` groups. Each module's own reading section points here for the full details.
+
+Four things to know about the list.
+
+- **Every title is a link** to the paper, the book's own page or the course.
+- **Only checked references are listed.** For most, the title and the DOI were matched against the open bibliographic database [OpenAlex](https://openalex.org/) on 23 November 2026. How each one was checked is recorded in `90_support/data/readings.yml`.
+- **Volume and page numbers are left out.** They were not checked, and the DOI link finds the paper without them.
+- **Years are those of the journal issue**, as the papers are usually cited. About fifteen of them appeared online the year before, and OpenAlex records that earlier year. The issue years were not checked against a second source.
+
+```{r}
+#| echo: false
+#| results: asis
+module_link <- function(id) {
+  m <- Filter(function(x) identical(x$id, id), modules)[[1]]
+  if (identical(m$status, "ready")) sprintf('<a href="../%s" title="%s">%s</a>', m$href, esc(m$title), toupper(id)) else toupper(id)
+}
+for (group in unique(tier)) {
+  cat("## ", group, "\n\n", blurb[[group]], "\n\n```{=html}\n<ul class=\"mip-reading\">\n", sep = "")
+  for (k in which(tier == group)) {
+    e    <- readings[[k]]
+    link <- fld(e, "link")
+    when <- if (identical(fld(e, "year"), "online")) "" else sprintf(" (%s)", esc(fld(e, "year")))
+    used <- if (length(cited[[k]]) > 0) sprintf(" Cited in %s.", paste(vapply(cited[[k]], module_link, character(1)), collapse = ", ")) else ""
+    stop_mark <- if (grepl("[?!.]$", fld(e, "title"))) "" else "."      # no full stop after a title ending in ? or !
+    cat(sprintf('<li><span class="mip-ref">%s%s. <a href="%s"><em>%s</em></a>%s %s.</span><span class="mip-why">%s%s</span></li>\n',
+                esc(fld(e, "authors")), when, esc(link), esc(fld(e, "title")), stop_mark, esc(fld(e, "venue")),
+                esc(fld(e, "why")), used))
+  }
+  cat("</ul>\n```\n\n")
+}
+```
+
+## What is not here, and why
+
+A few works that are often recommended were left out because they could not be checked at the time of writing. If you add a reference, add it to `90_support/data/readings.yml` with its web address and a note on how you checked it. The page stops rendering if either is missing. Then run `python 90_support/tools/link_references.py --write`, which puts the link on every mention of it in the modules.

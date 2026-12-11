@@ -1,0 +1,515 @@
+---
+title: "Building input layers"
+subtitle: "How do rasters and a fitted model become the table a solver needs, and which mistakes on the way change the plan?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+source("90_support/R/layers.R")
+suppressPackageStartupMessages({ library(patchwork); library(exactextractr); library(mgcv) })
+version_of <- function(p) paste(p, as.character(utils::packageVersion(p)))
+built_with <- paste(vapply(c("terra", "sf", "exactextractr", "mgcv", "highs"), version_of, character(1)), collapse = ", ")
+```
+
+## What this lab is for
+
+[Module C1](../03_practice/c01-model-inputs.qmd) listed what a solver needs from a layer, and [lab D3](d03-coffee-landscape.qmd) wrote a model that takes a table: one row for each plot, with its land use, coffee value, borer damage and costs. Between the two sits the work this lab does by hand. Rasters of different kinds, and a model fitted to field samples, are turned into that table. Then the table is checked, and the plan it produces is scored against the truth, which in an invented world we happen to know.
+
+```{=html}
+<ol class="mip-flow" aria-label="The steps of this lab">
+  <li><strong>1. Rasters</strong><span>Five layers of 10 m cells</span></li>
+  <li><strong>2. Units</strong><span>Plots as polygons</span></li>
+  <li><strong>3. Aggregate</strong><span>Amounts, rates and classes</span></li>
+  <li><strong>4. Predict</strong><span>From field samples to a map</span></li>
+  <li><strong>5. Table</strong><span>Check it, solve it, score it</span></li>
+</ol>
+```
+
+**Before you start.** You need the packages `terra`, `sf`, `exactextractr` and `mgcv`, and the course files `90_support/R/coffee.R` (lab D3's model) and `90_support/R/layers.R` (this lab's invented world). Every chunk ran when the page was built, with `r built_with`.
+
+## Step 1. The world as rasters
+
+```{r}
+source("90_support/R/course_helpers.R")
+source("90_support/R/coffee.R")      # lab D3's model: solve_coffee() and coffee_score()
+source("90_support/R/layers.R")      # this lab's invented world
+library(terra)
+library(sf)
+
+world <- make_layer_world(seed = 21, n_side = 10)
+layers <- world$rasters
+layers
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(layers) == 100, ncol(layers) == 100, all(res(layers) == c(10, 10)), nlyr(layers) == 5,
+          all(names(layers) == c("coffee", "elevation", "value", "cost_forest", "true_damage")),
+          as.vector(ext(layers)) == c(0, 1000, 0, 1000))
+```
+
+A [raster]{.g} is a grid of cells, each holding a number. Here there are five grids of 100 by 100 cells, each cell 10 metres across, so the whole square is one kilometre on a side.
+
+| Layer | Holds | Unit |
+|---|---|---|
+| `coffee` | 1 where the cell is coffee, 0 where it is open land | a class |
+| `elevation` | height above the sea | metres |
+| `value` | what the coffee earns with no borer | $1,000 per hectare per year |
+| `cost_forest` | what restoring the land to forest costs | $1,000 per hectare, once |
+| `true_damage` | the share of coffee the borer really takes | a share, 0 to 1 |
+
+The last layer is the one nobody has. In real work you never see the true damage; you see field samples, and a model fitted to them. The lab keeps the truth only to score plans at the end. Infestation here falls with elevation, as [Moreno-Ramírez and colleagues (2026)](https://doi.org/10.1016/j.agee.2025.109944) found on Colombian farms.
+
+```{r}
+#| label: fig-rasters
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 3.4
+#| fig-cap: "Three of the five layers, cell by cell. Left: coffee and open land. Middle: elevation, rising to the north. Right: what the coffee would earn per hectare with no borer; open land earns nothing."
+#| fig-alt: "Three square maps of 100 by 100 cells. The first shows coffee in several irregular patches with ragged edges. The second is a smooth gradient of elevation from about 1,320 metres in the south to about 1,700 in the north. The third shows coffee value per hectare in shades, between about 2.5 and 15 thousand dollars, and blank where there is no coffee."
+cells <- as.data.frame(layers, xy = TRUE, na.rm = FALSE)
+rtheme <- theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+                panel.grid.major = element_blank(), legend.position = "bottom", legend.title = element_text(size = 9),
+                plot.title = element_text(size = 11))
+rbar <- guide_colourbar(barwidth = 6.5, barheight = 0.45, title.position = "top")
+q1 <- ggplot(cells, aes(x, y, fill = ifelse(coffee == 1, "Coffee", "Open land"))) + geom_raster() +
+  scale_fill_manual(values = c("Coffee" = course_cols$goal, "Open land" = course_cols$whole), name = NULL) +
+  guides(fill = guide_legend(nrow = 2)) + coord_equal(expand = FALSE) + labs(title = "Land cover") + rtheme
+q2 <- ggplot(cells, aes(x, y, fill = elevation)) + geom_raster() +
+  scale_fill_gradientn(colours = course_seq, name = "Metres", guide = rbar) +
+  coord_equal(expand = FALSE) + labs(title = "Elevation") + rtheme
+q3 <- ggplot(cells, aes(x, y, fill = ifelse(coffee == 1, value, NA))) + geom_raster() +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", name = "$1,000 per ha a year", limits = c(0, NA), guide = rbar) +
+  coord_equal(expand = FALSE) + labs(title = "Coffee value") + rtheme
+q1 + q2 + q3
+```
+
+## Step 2. The planning units
+
+The model decides plot by plot, and a plot is a polygon, not a cell. [sf]{.g} is R's package for polygons and other shapes.
+
+```{r}
+plots <- world$plots
+plots[1:3, ]
+st_area(plots[1:3, ])         # square metres: each plot is one hectare
+```
+
+```{r}
+#| include: false
+stopifnot(nrow(plots) == 100, all(abs(as.numeric(st_area(plots)) - 10000) < 1e-6),
+          isTRUE(all.equal(as.vector(st_bbox(plots)), c(0, 0, 1000, 1000))))
+```
+
+Before any number moves from the rasters to the plots, check that the two can meet.
+
+```{r}
+c(raster_extent = as.vector(ext(layers)), plots_extent = as.vector(st_bbox(plots))[c(1, 3, 2, 4)])
+100 / res(layers)             # cells across one plot: a whole number, so no cell is split
+crs(layers) == ""             # no map projection: this invented world is metres from a corner
+```
+
+Three things are checked here.
+
+- **The same extent.** The plots cover exactly the area the rasters cover.
+- **Cells that nest in plots.** A plot is 100 metres across and a cell 10, so every cell lies inside exactly one plot. When they do not nest, some cells straddle a boundary, and step 3 shows how to handle that.
+- **The same [coordinate reference system]{.g k="crs"}.** Real layers come in different map projections, and a layer in degrees laid over plots in metres gives nonsense without an error. Here both have none, because the place is invented. With real data, compare them with `terra::same.crs()` and reproject one of them, once, before anything else.
+
+## Step 3. Aggregate: amounts, rates and classes
+
+[Zonal statistics]{.g k="zonal-statistics"} summarise the cells inside each polygon. [exactextractr]{.g} computes them exactly, weighting each cell by the share of it that lies inside the polygon. The summary to ask for depends on what the layer holds.
+
+```{r}
+library(exactextractr)
+
+coffee_share <- exact_extract(layers$coffee,      plots, "mean", progress = FALSE)  # a class: share of the plot
+value        <- exact_extract(layers$value,       plots, "mean", progress = FALSE)  # per hectare, and a plot is 1 ha
+cost_forest  <- exact_extract(layers$cost_forest, plots, "mean", progress = FALSE)
+
+head(round(cbind(coffee_share, value, cost_forest), 2), 4)
+```
+
+**Amounts and rates.** `value` is in dollars *per hectare*, a rate. A plot's value is its average rate times its area. The plot is one hectare, so the mean is the answer. Asking for the sum instead adds up 100 cells' rates, as if each cell were a hectare:
+
+```{r}
+value_wrong <- exact_extract(layers$value, plots, "sum", progress = FALSE)
+summary(value_wrong[value > 0] / value[value > 0])
+```
+
+```{r}
+#| include: false
+stopifnot(all(abs(value_wrong[value > 0] / value[value > 0] - 100) < 1e-4))
+```
+
+A hundred times too much, on every plot. Nothing would fail: the solver would simply find coffee a hundred times more precious than restoration, and plan accordingly. Write the unit of every layer next to it, as in the table of step 1, and check that the number that reaches the model has the unit the model expects.
+
+**Classes.** The mean of a 0-and-1 layer is the share of the plot in that class. Lab D3's model wants each plot to be coffee or open land, so a rule is needed.
+
+```{r}
+now <- ifelse(coffee_share > 0.5, "coffee", "open")
+table(now)
+sum(coffee_share > 0.2 & coffee_share < 0.8)      # plots that are clearly mixed
+```
+
+```{r}
+#| include: false
+n_coffee <- sum(now == "coffee"); n_mixed <- sum(coffee_share > 0.2 & coffee_share < 0.8)
+stopifnot(n_coffee > 40, n_coffee < 70, n_mixed >= 5)
+```
+
+`r n_mixed` plots are mixed: between a fifth and four fifths coffee. The majority rule calls each of them one thing. Their value is already right, because the value layer is zero on open cells, so a plot that is 60 per cent coffee has 60 per cent of a full plot's value. The label is the only thing the rule changes. It decides whether the plot may be shaded, which is lab D3's [eligibility]{.g} rule. A finer model would split such plots, at the price of more [planning units]{.g k="planning-unit"}.
+
+**Edges.** When cells do not nest inside plots, the means above still work: [exactextractr](https://isciences.gitlab.io/exactextractr/) weights each cell by the share of it inside the polygon. A simpler tool that takes only cells whose centre falls inside a polygon miscounts along every edge. With nesting cells, as here, the two agree.
+
+## Step 4. From field samples to a map
+
+The damage layer is the one that has to be estimated. A survey counted infested berries in `r 60` coffee cells.
+
+```{r}
+samples <- sample_borer(world, n = 60, seed = 5)
+head(samples, 4)
+```
+
+Fit a model of the share infested, with elevation and position as [covariates]{.g k="covariate"}. A [generalised additive model]{.g k="gam"} fits a smooth curve for each, and the binomial family treats the counts as so many berries out of 100.
+
+```{r}
+library(mgcv)
+fit <- gam(cbind(infested, berries - infested) ~ s(elevation, k = 5) + s(x, y, k = 12),
+           family = binomial, data = samples, method = "REML")
+summary(fit)$s.table
+```
+
+Predict it for every cell, with its standard error.
+
+```{r}
+every_cell <- as.data.frame(crds(layers, na.rm = FALSE))          # x and y of every cell, in order
+every_cell$elevation <- values(layers$elevation)[, 1]
+link <- predict(fit, newdata = every_cell, type = "link", se.fit = TRUE)
+
+predicted <- layers$coffee                                        # a raster of the right shape
+values(predicted) <- ifelse(values(layers$coffee)[, 1] == 1, plogis(link$fit), NA)
+names(predicted) <- "predicted_damage"
+damage_pred <- exact_extract(predicted, plots, "mean", progress = FALSE)   # mean over the coffee cells
+```
+
+```{r}
+#| include: false
+damage_true <- exact_extract(layers$true_damage, plots, "mean", progress = FALSE)
+err <- (damage_pred - damage_true)[now == "coffee"]
+stopifnot(summary(fit)$s.table["s(elevation)", "p-value"] < 0.001, all(!is.na(damage_pred[now == "coffee"])),
+          mean(abs(err)) < 0.03, cor(damage_pred[now == "coffee"], damage_true[now == "coffee"]) > 0.9)
+```
+
+`plogis()` turns the model's scale back into a share. A damage share is a rate, so the plot's figure is the mean over its coffee cells, and the open cells, which are `NA`, are left out of the mean.
+
+```{r}
+#| label: fig-prediction
+#| code-fold: true
+#| code-summary: "Show the code that draws this figure"
+#| fig-width: 7.6
+#| fig-height: 3.4
+#| fig-cap: "Left: the 60 field samples, sized by the share of berries infested, over the elevation map. Middle: the damage the fitted model predicts for each coffee cell. Right: the truth, which only an invented world can show."
+#| fig-alt: "Three square maps. The first shows sixty dots over an elevation gradient, with larger dots, meaning more infestation, mostly in the lower south. The second and third show damage on the coffee cells, high in the south and low in the north; the predicted map is smoother than the true one but has the same broad pattern."
+cells$predicted <- values(predicted)[, 1]
+dmg_lim <- range(c(cells$predicted, cells$true_damage), na.rm = TRUE)
+dbar <- guide_colourbar(barwidth = 6.5, barheight = 0.45, title.position = "top")
+r1 <- ggplot(cells, aes(x, y)) + geom_raster(aes(fill = elevation)) +
+  scale_fill_gradientn(colours = c("#f1f2ee", "#c9cdc5"), guide = "none") +
+  geom_point(data = samples, aes(size = infested / berries), shape = 21, fill = course_cols$goal, colour = course_cols$surface, stroke = 0.4) +
+  scale_size_area(max_size = 3.6, name = "Share infested", breaks = c(0.1, 0.3, 0.5)) +
+  coord_equal(expand = FALSE) + labs(title = "Field samples") + rtheme
+r2 <- ggplot(cells, aes(x, y, fill = predicted)) + geom_raster() +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", limits = dmg_lim, name = "Share lost", guide = dbar) +
+  coord_equal(expand = FALSE) + labs(title = "Predicted damage") + rtheme
+r3 <- ggplot(cells, aes(x, y, fill = true_damage)) + geom_raster() +
+  scale_fill_gradientn(colours = course_seq, na.value = "#e9ebe6", limits = dmg_lim, name = "Share lost", guide = dbar) +
+  coord_equal(expand = FALSE) + labs(title = "True damage") + rtheme
+r1 + r2 + r3
+```
+
+The prediction catches the broad pattern: more damage low down, less up the hill. Plot by plot it is off by `r round(100 * mean(abs(err)), 1)` percentage points on average, and by `r round(100 * max(abs(err)), 1)` at worst. Whether that matters is a question about the plan, which step 5 answers.
+
+### Keep the uncertainty as maps, not as error bars
+
+A standard error for each cell says how far each prediction may be off. It does not say whether neighbouring cells tend to be off in the same direction, and for a plan that matters: a whole valley wrong in one direction moves a plan more than scattered errors that cancel. Plausible maps keep that. Draw coefficients from the fitted model's uncertainty, and predict once with each draw.
+
+```{r}
+set.seed(11)
+X     <- predict(fit, newdata = every_cell, type = "lpmatrix")     # one row per cell, one column per coefficient
+coefs <- MASS::mvrnorm(30, coef(fit), vcov(fit))                  # 30 plausible sets of coefficients
+maps  <- plogis(X %*% t(coefs))                                   # 30 plausible damage maps, one per column
+maps[values(layers$coffee)[, 1] != 1, ] <- NA
+
+draws <- rast(layers, nlyrs = 30)
+values(draws) <- maps
+plot_draws <- as.matrix(exact_extract(draws, plots, "mean", progress = FALSE))   # plots by draws
+dim(plot_draws)
+```
+
+```{r}
+#| include: false
+sd_plot <- apply(plot_draws[now == "coffee", ], 1, sd)
+stopifnot(all(dim(plot_draws) == c(100, 30)), all(!is.na(plot_draws[now == "coffee", ])),
+          max(sd_plot) > 2 * min(sd_plot), max(sd_plot) < 0.05)
+```
+
+Each column is one plausible damage table for the 100 plots. The spread across a row is the uncertainty for that plot: from `r round(100 * min(sd_plot), 1)` to `r round(100 * max(sd_plot), 1)` percentage points, depending on the plot. Keep the columns. Lab D7 plans across exactly this kind of set of [scenarios]{.g k="scenario"}, and module C3 explains why their average is not enough.
+
+[Keshtkar and colleagues (2026)](https://doi.org/10.1038/s41598-026-67728-y) used the same idea the other way round: disagreement among an ensemble of models, mapped, as a filter that keeps only the places where suitability is high and the models agree.
+
+## Step 5. The decision table
+
+Put the pieces into the table that lab D3's model reads, one row for each plot.
+
+```{r}
+build_table <- function(damage) {
+  data.frame(col = plots$col, row = plots$row, id = plots$id, now = now,
+             value       = ifelse(now == "coffee", value, 0),
+             damage      = ifelse(now == "coffee", damage, 0),
+             cost_shade  = ifelse(now == "coffee", 1.2, NA),       # a flat price for shade trees
+             cost_forest = cost_forest)
+}
+table_pred <- build_table(damage_pred)
+head(table_pred, 4)
+```
+
+Check it before a solver sees it. A short function that stops on the mistakes that do not raise errors by themselves is worth more than any amount of looking.
+
+```{r}
+check_table <- function(tab) {
+  coffee <- tab$now == "coffee"
+  problems <- c(
+    "a number is missing"                      = anyNA(tab[, c("value", "damage", "cost_forest")]) || anyNA(tab$cost_shade[coffee]),
+    "a damage share is outside 0 to 1"         = any(tab$damage < 0 | tab$damage > 1),
+    "open land has a coffee value"             = any(tab$value[!coffee] != 0),
+    "a coffee value looks like a sum of cells" = any(tab$value > 50),          # no hectare earns $50,000 here
+    "a cost is zero or negative"               = any(tab$cost_forest <= 0),
+    "plot ids are not 1, 2, 3, ..."            = !identical(tab$id, seq_len(nrow(tab))))
+  if (any(problems)) stop("FAIL-FAST: ", paste(names(problems)[problems], collapse = "; "), call. = FALSE)
+  invisible(TRUE)
+}
+check_table(table_pred)
+```
+
+```{r}
+#| error: true
+broken <- table_pred
+broken$value <- ifelse(now == "coffee", value_wrong, 0)        # step 3's mistake
+check_table(broken)
+```
+
+```{r}
+#| include: false
+stopifnot(isTRUE(check_table(table_pred)),
+          grepl("sum of cells", tryCatch(check_table(broken), error = conditionMessage)))
+```
+
+The check catches step 3's mistake by its size. It would not catch a value that was wrong by a factor of two: a check guards against the mistakes you thought of, and a second person reading the table guards against the others.
+
+### Solve, then score against the truth
+
+```{r}
+damage_true <- exact_extract(layers$true_damage, plots, "mean", progress = FALSE)
+table_true  <- build_table(damage_true)          # the table we could build if we knew the truth
+
+plan_pred <- solve_coffee(table_pred, budget = 15)
+plan_true <- solve_coffee(table_true, budget = 15)
+
+c(promised           = plan_pred$value,
+  delivered          = coffee_score(table_true, plan_pred$plan)$income,
+  best_possible      = plan_true$value)
+sum(plan_pred$plan != plan_true$plan)          # plots whose action differs
+```
+
+```{r}
+#| include: false
+delivered_pred <- coffee_score(table_true, plan_pred$plan)$income
+lost_pred <- plan_true$value - delivered_pred
+n_diff <- sum(plan_pred$plan != plan_true$plan)
+stopifnot(plan_pred$status == "Optimal", plan_true$status == "Optimal", lost_pred >= -1e-9, lost_pred < 1, n_diff >= 1)
+```
+
+The plan built from the predicted table differs from the best plan on `r n_diff` plots, and delivers $`r format(round(1000 * lost_pred), big.mark = ",")` a year less than the best plan the truth allowed. Small, here: the survey was good, and the prediction got the broad pattern right. The gap between what the plan promised and what it delivers is the subject of [module C6](../03_practice/c06-benefit-numbers.qmd).
+
+## Step 6. Three ways to lose information on the way
+
+The pipeline above kept as much as it could. Here are three common shortcuts, each scored against the truth.
+
+**A threshold.** Maps are often handed over as "high" and "low" rather than as numbers, because a two-class map is easier to read. [Abdel Moniem and colleagues (2026)](https://doi.org/10.1111/2041-210x.70226) found that a simple threshold at the mean predicted abundance worked as well as complex methods for mapping habitat area in land-use planning. A map for reading and an input for a solver are different things, though. Give the solver two classes, each with its average damage.
+
+```{r}
+cut_at  <- mean(damage_pred[now == "coffee"])
+high    <- damage_pred > cut_at
+two_cls <- ifelse(high, mean(damage_pred[now == "coffee" & high]), mean(damage_pred[now == "coffee" & !high]))
+plan_thr <- solve_coffee(build_table(two_cls), budget = 15)
+```
+
+**A layer that is out of place.** Suppose the value raster arrived shifted by half a plot, a common result of mixing up cell corners and cell centres, or of two projections.
+
+```{r}
+value_shifted <- exact_extract(shift(layers$value, dx = 50), plots, "mean", progress = FALSE)
+shifted_tab <- table_pred
+shifted_tab$value <- ifelse(now == "coffee", value_shifted, 0)
+plan_shift <- solve_coffee(shifted_tab, budget = 15)
+```
+
+**One number for the whole landscape.** Replace every plot's damage with the landscape average.
+
+```{r}
+plan_flat <- solve_coffee(build_table(ifelse(now == "coffee", mean(damage_pred[now == "coffee"]), 0)), budget = 15)
+```
+
+```{r}
+delivered <- function(plan) coffee_score(table_true, plan$plan)$income
+lost <- plan_true$value - c(predicted_map = delivered(plan_pred), two_classes = delivered(plan_thr),
+                            value_shifted = delivered(plan_shift), one_number = delivered(plan_flat))
+round(1000 * lost)          # dollars a year below the best plan the truth allowed
+```
+
+```{r}
+#| include: false
+stopifnot(all(lost >= -1e-9), lost[["two_classes"]] > lost[["predicted_map"]], lost[["one_number"]] > lost[["predicted_map"]],
+          lost[["value_shifted"]] > lost[["predicted_map"]], plan_thr$status == "Optimal", plan_shift$status == "Optimal",
+          plan_flat$status == "Optimal", names(which.max(lost)) == "one_number",
+          lost[["one_number"]] > 5 * max(lost[c("predicted_map", "two_classes", "value_shifted")]))
+```
+
+Every shortcut costs income, and none of them raised an error or a warning. The predicted map, kept as numbers, loses least. By far the costliest is one number for the whole landscape, which loses $`r format(round(1000 * lost[["one_number"]]), big.mark = ",")` a year: it throws away the very differences between plots that a plan exists to use. The sizes depend on the landscape; the lesson does not. Information thrown away before the solver cannot be used by it, and a solver given a wrong table proves the best answer to the wrong question.
+
+## Things that bite
+
+| What you see | Why | What to do |
+|---|---|---|
+| Values a hundred times too large | A rate per hectare was summed over cells | Write each layer's unit; use the mean times the area |
+| A plot's damage is `NA` | The mean was taken over cells where the crop is absent, and all were absent | Decide what damage means on open land (here: nothing to lose) |
+| Edges of plots look wrong | Cells counted by their centres only | Use exact coverage weights (exactextractr) |
+| Two layers disagree about where things are | Different projections, or corners mixed up with centres | Compare the systems first; reproject once |
+| A plausible plan from a table nobody checked | The solver accepts any numbers | A checking function, and a second reader |
+| One standard error per plot, and nothing else | Errors that move together were lost | Keep plausible maps as scenarios |
+
+## Exercises
+
+**1. Fewer samples.** Fit the model with 20 samples instead of 60. How far off are the predictions now, and what does the plan built from them lose?
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+few  <- sample_borer(world, n = 20, seed = 5)
+fit20 <- gam(cbind(infested, berries - infested) ~ s(elevation, k = 5), family = binomial, data = few, method = "REML")
+values(predicted) <- ifelse(values(layers$coffee)[, 1] == 1, plogis(predict(fit20, newdata = every_cell)), NA)
+damage20 <- exact_extract(predicted, plots, "mean", progress = FALSE)
+plan20 <- solve_coffee(build_table(damage20), budget = 15)
+c(mean_error = mean(abs(damage20 - damage_true)[now == "coffee"]),
+  lost_dollars = round(1000 * (plan_true$value - delivered(plan20))))
+```
+
+With 20 samples the model keeps only elevation: a smooth surface over position needs more samples than that. The errors grow; what the plan loses may grow less, because the plan depends on the order of the plots more than on the exact numbers. Module C5 asks when better data are worth paying for.
+
+</details>
+
+**2. Value-weighted damage.** The plot's damage was the plain mean over its coffee cells. But a cell of valuable coffee loses more dollars at the same share. Compute the damage weighted by value, and compare.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+weighted <- exact_extract(c(layers$true_damage, layers$value), plots, function(df) {
+  ok <- !is.na(df$true_damage)
+  if (!any(ok)) return(NA_real_)
+  sum(df$true_damage[ok] * df$value[ok] * df$coverage_fraction[ok]) / sum(df$value[ok] * df$coverage_fraction[ok])
+}, summarize_df = TRUE, progress = FALSE)
+max(abs(weighted - damage_true), na.rm = TRUE)
+```
+
+The difference is small here, because value and damage vary smoothly within a plot. When they vary together within a plot, the weighted mean is the right one: the model multiplies damage by value, and the mean of a product is not the product of the means.
+
+</details>
+
+**3. Write the table out, and read it back.** A decision table is the hand-over between whoever builds layers and whoever builds the model. Write it to a CSV file with its units in the column names, read it back, and check it.
+
+<details class="code-fold">
+<summary>Show an answer</summary>
+
+```{r}
+out <- table_pred
+names(out)[names(out) == "value"]       <- "value_k_dollars_per_year"
+names(out)[names(out) == "cost_forest"] <- "cost_forest_k_dollars"
+path <- tempfile(fileext = ".csv")
+write.csv(out, path, row.names = FALSE)
+back <- read.csv(path)
+names(back)[names(back) == "value_k_dollars_per_year"] <- "value"
+names(back)[names(back) == "cost_forest_k_dollars"]    <- "cost_forest"
+check_table(back)
+isTRUE(all.equal(back$damage, table_pred$damage))
+```
+
+Units in the column names travel with the file. A table that arrives as `value` alone invites step 3's mistake at the other end.
+
+</details>
+
+```{r}
+#| include: false
+stopifnot(mean(abs(damage20 - damage_true)[now == "coffee"]) > mean(abs(err)), plan20$status == "Optimal",
+          max(abs(weighted - damage_true), na.rm = TRUE) < 0.02, isTRUE(check_table(back)),
+          isTRUE(all.equal(back$damage, table_pred$damage)))
+```
+
+::: {.misread}
+**Common misreadings.**
+
+*"The layer looks right on a map, so it is right for the model."* A map shows pattern. The model uses magnitudes and units, which no map shows. Check the numbers that reach the model.
+
+*"exactextractr's sum is the total for the plot."* Only for a layer that holds amounts per cell. For a rate per hectare it is a hundred times too large here.
+
+*"A standard error per plot carries the uncertainty."* It loses whether errors move together. Keep whole plausible maps.
+
+*"A two-class map is a simpler input."* It is a simpler picture. For the solver it is less information, and here it cost income.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A raster holds coffee value in dollars per hectare, in 10 m cells. A plot is one hectare. Which summary gives the plot's value?
+
+- [The sum of its cells.]{.no why="That adds up 100 rates per hectare, as if each cell were a hectare: 100 times too much."}
+- [The mean of its cells, times the plot's area in hectares.]{.ok why="A rate is averaged and then multiplied by the area. Here the area is 1."}
+- [The value at the plot's centre.]{.no why="That is one cell out of a hundred. It ignores the rest of the plot."}
+:::
+
+::: {.quiz}
+Why keep 30 plausible damage maps rather than one map of means and one of standard errors?
+
+- [Because 30 maps are more accurate than one.]{.no why="Their average is close to the single prediction. The point is what they keep about the errors."}
+- [Because they keep how errors move together across plots, which a plan feels more than scattered errors.]{.ok why="A whole area wrong in one direction moves a plan; errors that cancel do not."}
+- [Because the solver needs 30 inputs.]{.no why="The model of lab D3 takes one table. Lab D7 uses the set of maps to plan across scenarios."}
+:::
+
+::: {.quiz}
+A colleague offers the damage map as "high" and "low" classes, because it is easier to read. What should you ask for?
+
+- [Nothing more: two classes are enough for planning.]{.no why="Here two classes cost income against the continuous map."}
+- [The continuous predictions, and the plausible maps behind them.]{.ok why="Keep the two-class map for reading. Give the solver the numbers."}
+- [A third class.]{.no why="Better than two, but still less than the numbers the model was fitted to give."}
+:::
+
+::: {.onebreath}
+**In one breath.** Rasters become a decision table through zonal statistics on the planning units: means times area for rates, sums only for amounts, shares for classes, with a rule for mixed plots and exact weights at the edges. A fitted model turns field samples into a predicted layer, and plausible maps drawn from its uncertainty keep how errors move together. Check the table with a function that stops on silent mistakes, solve it, and where possible score the plan against something better than the table. Every shortcut on the way, from a threshold to a shifted layer, loses income without an error.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Abdel Moniem and colleagues (2026, online 2025), [*Thresholding species distribution models: Simple approaches for land-use planning in multifunctional landscapes*](https://doi.org/10.1111/2041-210x.70226). Predictions for 103 boreal bird species turned into habitat maps by several thresholds. The threshold chosen can change the map profoundly, and a simple threshold at the mean did as well as complex ones. Read it for when a map is for people.
+- Keshtkar, Bagheri Bodaghabadi, Rimal and Izadi (2026), [*An uncertainty-aware spatial overlay framework for prioritizing conservation planning*](https://doi.org/10.1038/s41598-026-67728-y). Disagreement among an ensemble of models, mapped and used as a filter in planning. A different use of the plausible maps of step 4.
+- Moreno-Ramírez and colleagues (2026, online 2025), [*Coffee berry borer infestations and natural enemy communities shaped by altitude, shade, and management practices*](https://doi.org/10.1016/j.agee.2025.109944). Infestation fell with altitude on 24 Colombian farms, the pattern this lab's invented world copies.
+
+**Training material**
+
+- The documentation of [terra](https://rspatial.github.io/terra/) and of [exactextractr](https://isciences.gitlab.io/exactextractr/). Read about `exact_extract()` with a summary function, as in exercise 2: it is how any custom summary reaches the plots.
+- Take one layer from your own work and write, for it, the five lines of this lab: its unit, whether it is an amount, a rate or a class, the summary it needs, what it means where the crop is absent, and how uncertain it is.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

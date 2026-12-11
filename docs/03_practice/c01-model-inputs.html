@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-AU" xml:lang="en-AU"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>From spatial layers to model inputs – WhatIsMIP</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../03_practice/c02-reserve-selection.html" rel="next">
+<link href="../03_practice/c00-gallery.html" rel="prev">
+<link href="../90_support/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-da9df3d2432977b11d674e6e7e29f196.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0e6bc83839ab6616390ba8db0db2317c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a7b3e4e0e10bbc1ed2c1f149e5cab69c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-48631d85d47025bf63fffda114ef19e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../90_support/assets/css/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../90_support/assets/img/whatismip-mark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo light-content">
+    <img src="../90_support/assets/img/whatismip-mark-dark.svg" alt="WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">WhatIsMIP</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Course map</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/01-glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/02-further-reading.html"> 
+<span class="menu-text">Further reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../06_shelf/03-roadmap.html"> 
+<span class="menu-text">Roadmap</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c01-model-inputs.html">From spatial layers to model inputs</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">A. Orientation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a01-predicting-vs-deciding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicting versus deciding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a02-pros-and-cons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pros, cons, and when not to use it</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a03-maths-symbols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 1: symbols, sums and sets</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a04-maths-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Maths toolkit 2: vectors and matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../01_orientation/a05-saying-it-aloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saying it aloud</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">B. Theory</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b01-anatomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anatomy of a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b02-lp-geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The geometry of linear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b03-shadow-prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shadow prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b04-integers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why integers change everything</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b05-branch-and-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Branch-and-bound</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b06-solvers-and-logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cuts, presolve, and reading a solver log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b07-formulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b08-bottleneck.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why optimisation becomes the bottleneck</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b09-quadratic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quadratic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b10-portfolio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Portfolio theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b11-minlp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mixed integer nonlinear programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b12-bayesian-optimisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b13-stochastic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b14-markov-decision-processes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b15-pomdps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Partially observable Markov decision processes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../02_theory/b16-reinforcement-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reinforcement learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">C. Practice</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c00-gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use-case gallery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c01-model-inputs.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">From spatial layers to model inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c02-reserve-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c03-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Carrying uncertainty through</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c04-reoptimising.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Re-optimising through time</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c05-value-of-information.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Value of information</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c06-benefit-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where benefit numbers come from</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c07-spatial-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spatial structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c08-land-use.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Land-use allocation and restoration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c09-trade-offs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trade-offs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c10-near-optimal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Near-optimal alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c11-beyond-mip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Beyond MIP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c12-testing-rules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing re-planning rules</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c13-effects-of-actions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Effects of actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c14-who-decides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who decides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../03_practice/c15-choosing-a-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I build?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">D. R labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d01-three-ways.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A first LP and MIP, three ways</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d02-prioritizr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reserve selection with prioritizr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d03-coffee-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A toy coffee landscape, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d04-input-layers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building input layers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d05-logs-gaps-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs, gaps and time limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d06-sweeps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sensitivity sweeps that finish</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d07-scenarios-cvar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scenarios and CVaR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d08-rolling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rolling re-optimisation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d09-scaling-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scaling up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../04_labs/d10-decision-loops.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Three decision loops</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">E. Responsible pipelines</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e01-one-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One pipeline, many fields</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e02-research-software.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Research software others can rerun</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e03-ai-in-the-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI in the pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e04-explaining-a-plan.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explaining a plan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e05-tools-with-users.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tools built with their users</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e06-accountable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Accountable models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../05_pipelines/e07-another-field.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Taking it to another field</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Shelf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/02-further-reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Further reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../06_shelf/03-roadmap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Roadmap</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-solver-eats-a-table" id="toc-the-solver-eats-a-table" class="nav-link active" data-scroll-target="#the-solver-eats-a-table">The solver eats a table</a></li>
+  <li><a href="#six-things-an-input-layer-must-be" id="toc-six-things-an-input-layer-must-be" class="nav-link" data-scroll-target="#six-things-an-input-layer-must-be">Six things an input layer must be</a></li>
+  <li><a href="#worked-example-folding-a-biocontrol-effect-into-a-mip" id="toc-worked-example-folding-a-biocontrol-effect-into-a-mip" class="nav-link" data-scroll-target="#worked-example-folding-a-biocontrol-effect-into-a-mip">Worked example: folding a biocontrol effect into a MIP</a></li>
+  <li><a href="#questions-to-ask-of-any-layer" id="toc-questions-to-ask-of-any-layer" class="nav-link" data-scroll-target="#questions-to-ask-of-any-layer">Questions to ask of any layer</a></li>
+  <li><a href="#how-big-will-it-be" id="toc-how-big-will-it-be" class="nav-link" data-scroll-target="#how-big-will-it-be">How big will it be?</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#recommended-reading-and-training" id="toc-recommended-reading-and-training" class="nav-link" data-scroll-target="#recommended-reading-and-training">Recommended reading and training</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../03_practice/c00-gallery.html">C. Practice</a></li><li class="breadcrumb-item"><a href="../03_practice/c01-model-inputs.html">From spatial layers to model inputs</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">From spatial layers to model inputs</h1>
+<p class="subtitle lead">What a MIP needs from your covariate layers, and how a neighbour effect such as biocontrol folds in.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="the-solver-eats-a-table" class="level2">
+<h2 class="anchored" data-anchor-id="the-solver-eats-a-table">The solver eats a table</h2>
+<p><a href="../02_theory/b01-anatomy.html">Module B1</a> ended with a blunt fact: the solver sees no map. It receives a vector of payoffs, a matrix of constraint coefficients and a list of limits. Everything you know about the landscape has to arrive as one of those numbers.</p>
+<p>So the real question behind “what data does a MIP need?” is this: <strong>for every place and every action you might take there, what does the action cost, and what does it contribute to each goal and each limit?</strong></p>
+<p>Written out, that is a <span class="g" data-k="decision-table">decision table</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Planning unit</th>
+<th>Action</th>
+<th>Cost ($1,000)</th>
+<th>Benefit to objective</th>
+<th>Labour used</th>
+<th>Counts towards target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>17</td>
+<td>keep as coffee</td>
+<td>0</td>
+<td>8.2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>17</td>
+<td>agroforestry</td>
+<td>2.1</td>
+<td>9.6</td>
+<td>3</td>
+<td>0.4</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>restore</td>
+<td>4.0</td>
+<td>1.5</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>keep as coffee</td>
+<td>0</td>
+<td>7.9</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>Each column to the right of “Action” becomes a row of the <span class="g" data-k="constraint-matrix">constraint matrix</span> or the objective. Each row becomes a <span class="g" data-k="decision-variable">variable</span>. If your covariate layers can fill in a table like this, they can feed a MIP. Your job as a producer of layers is to fill it in truthfully.</p>
+<p>This module sets out what “truthfully” requires, and then works through the hardest common case, a benefit that spills over onto neighbouring land.</p>
+</section>
+<section id="six-things-an-input-layer-must-be" class="level2">
+<h2 class="anchored" data-anchor-id="six-things-an-input-layer-must-be">Six things an input layer must be</h2>
+<section id="about-an-action-not-about-the-state-of-the-world" class="level3">
+<h3 class="anchored" data-anchor-id="about-an-action-not-about-the-state-of-the-world">1. About an action, not about the state of the world</h3>
+<p>This is the requirement that is most often missed.</p>
+<p>A map of coffee berry borer damage tells you where the pest is bad. It does not tell you what restoring a patch of forest would <em>do</em> about it. A MIP chooses actions, so every number it uses must describe the consequence of an action:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">effect of the action</mtext><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">outcome if we act</mtext><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">outcome if we do not</mtext></mrow><annotation encoding="application/x-tex">
+\text{effect of the action} \;=\; \text{outcome if we act} \;-\; \text{outcome if we do not}
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">The effect of the action equals the outcome if we act, minus the outcome if we do not.</span></p>
+</div>
+<p>A layer of this kind is an <span class="g">effect</span> layer. Producing it usually takes a model that can be run twice, once with the action and once without, or a model whose coefficients estimate the difference directly. A prediction of current conditions, however accurate, is only half of it.</p>
+<p>Three versions of the same idea, in increasing usefulness:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The layer says</th>
+<th>Useful to a MIP?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Borer damage here is 25 per cent</td>
+<td>No.&nbsp;It describes the present</td>
+</tr>
+<tr class="even">
+<td>Sites near forest have 8 points less damage</td>
+<td>Partly. It is an association, and may not be caused by the forest</td>
+</tr>
+<tr class="odd">
+<td>Restoring this cell would cut damage in the coffee within 300 m by 8 points</td>
+<td>Yes. It is the effect of an action</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="on-the-planning-units" class="level3">
+<h3 class="anchored" data-anchor-id="on-the-planning-units">2. On the planning units</h3>
+<p>Every layer must be expressed on the same <span class="g" data-k="planning-unit">planning units</span>, whatever its native resolution. The size and shape a number refers to is called its <span class="g">support</span>.</p>
+<p>Bringing a raster to the planning units is mostly routine, with one rule that matters:</p>
+<ul>
+<li><strong>amounts are added</strong>: hectares of habitat, tonnes of carbon, dollars of cost;</li>
+<li><strong>rates are averaged</strong>, weighted by area: yield per hectare, probability of survival, per cent cover.</li>
+</ul>
+<p>Adding a rate, or averaging an amount, gives numbers that look reasonable and are wrong. If a rate is needed as an amount, multiply by area first.</p>
+<p>The choice of planning unit is also the main lever on model size. Halving the cell size quadruples the number of variables and roughly quadruples the number of neighbouring pairs.</p>
+</section>
+<section id="in-comparable-units" class="level3">
+<h3 class="anchored" data-anchor-id="in-comparable-units">3. In comparable units</h3>
+<p>Everything added together in the objective must be in one unit. If the objective mixes dollars of profit, tonnes of carbon and numbers of species, each needs a stated weight or price, and that weight is a value judgement that belongs in plain sight.</p>
+<p>Each constraint keeps its own unit: dollars for the budget, person-weeks for labour, seedlings for the nursery.</p>
+<p>Keep the numbers themselves on a human scale too. Dollars in thousands and areas in hectares are better than dollars in cents and areas in square metres. A <span class="g">solver</span> that has to work with 0.000004 beside 2,500,000 loses accuracy, as the “coefficient ranges” of <a href="../02_theory/b06-solvers-and-logs.html">module B6</a> show.</p>
+</section>
+<section id="additive-or-made-additive" class="level3">
+<h3 class="anchored" data-anchor-id="additive-or-made-additive">4. Additive, or made additive</h3>
+<p>A linear model assumes benefits are <span class="g">additive</span>: the benefit of a plan is the sum of the benefits of its parts. One number for each unit and action is enough only if that is true.</p>
+<p>It often is not. Restoring forest helps the coffee <em>next to it</em>. Two patches near the same coffee overlap in what they deliver. A corridor is worth nothing until its last link is in place. In these cases a single layer cannot carry the information, and you must hand over the <em>structure</em> instead: who affects whom, by how much, and where the effect levels off.</p>
+<p>The worked example below does exactly this.</p>
+</section>
+<section id="honest-about-uncertainty-and-about-time" class="level3">
+<h3 class="anchored" data-anchor-id="honest-about-uncertainty-and-about-time">5. Honest about uncertainty and about time</h3>
+<p>A single map is a single guess. Where the guess matters, supply the layer as an <span class="g">ensemble</span>: many equally credible versions, drawn jointly so that errors which rise and fall together across the map stay together. <a href="../03_practice/c03-uncertainty.html">Module C3</a> shows what goes wrong otherwise.</p>
+<p>Benefits also arrive over time. A restored patch delivers little for years. Either fold the time profile into one discounted number per unit and action, or keep a year index on the layer.</p>
+</section>
+<section id="complete-and-traceable" class="level3">
+<h3 class="anchored" data-anchor-id="complete-and-traceable">6. Complete and traceable</h3>
+<ul>
+<li>No missing values. A solver cannot use “NA”. Decide what a gap means: zero, ineligible, or filled by a model.</li>
+<li>Eligibility as its own layer: where each action is physically, legally and socially possible.</li>
+<li>Provenance: for every layer, the source, the date, the method and the unit. When a plan surprises someone, this is how you find out why.</li>
+</ul>
+</section>
+</section>
+<section id="worked-example-folding-a-biocontrol-effect-into-a-mip" class="level2">
+<h2 class="anchored" data-anchor-id="worked-example-folding-a-biocontrol-effect-into-a-mip">Worked example: folding a biocontrol effect into a MIP</h2>
+<p>A coffee farm is laid out on a 12 by 12 grid. Some cells are coffee. The others are open land that could be restored to forest. Birds, bats and ants living in forest eat coffee berry borers, so restored forest protects nearby coffee, less and less with distance. There is a budget for restoration. Where should it go?</p>
+<p>All the data below are invented. The method is the point.</p>
+<section id="the-layers-that-arrive" class="level3">
+<h3 class="anchored" data-anchor-id="the-layers-that-arrive">The layers that arrive</h3>
+<p>Suppose three spatial models have each delivered one layer.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code that invents the farm</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>make_farm <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">seed =</span> <span class="dv">4</span>, <span class="at">n_side =</span> <span class="dv">12</span>) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">col =</span> <span class="fu">seq_len</span>(n_side), <span class="at">row =</span> <span class="fu">seq_len</span>(n_side))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  g<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(g))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  bump <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {      <span class="co"># a smooth random surface</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    cx <span class="ot">&lt;-</span> <span class="fu">runif</span>(k, <span class="dv">1</span>, n_side); cy <span class="ot">&lt;-</span> <span class="fu">runif</span>(k, <span class="dv">1</span>, n_side); w <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rowSums</span>(<span class="fu">sapply</span>(<span class="fu">seq_len</span>(k), <span class="cf">function</span>(j) w[j] <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>((g<span class="sc">$</span>col <span class="sc">-</span> cx[j])<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (g<span class="sc">$</span>row <span class="sc">-</span> cy[j])<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">10</span>)))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  s1 <span class="ot">&lt;-</span> <span class="fu">bump</span>(<span class="dv">6</span>); s2 <span class="ot">&lt;-</span> <span class="fu">bump</span>(<span class="dv">6</span>); s3 <span class="ot">&lt;-</span> <span class="fu">bump</span>(<span class="dv">6</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  g<span class="sc">$</span>use         <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s1 <span class="sc">&gt;</span> <span class="fu">quantile</span>(s1, <span class="fl">0.42</span>), <span class="st">"coffee"</span>, <span class="st">"candidate"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  g<span class="sc">$</span>yield_value <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">pmax</span>(<span class="dv">2</span>, <span class="dv">9</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> <span class="fu">scale</span>(s2)[, <span class="dv">1</span>] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(g), <span class="dv">0</span>, <span class="fl">0.8</span>)), <span class="dv">1</span>)   <span class="co"># $1000 a year</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  g<span class="sc">$</span>damage      <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">pmin</span>(<span class="fl">0.5</span>, <span class="fu">pmax</span>(<span class="fl">0.05</span>, <span class="fl">0.22</span> <span class="sc">+</span> <span class="fl">0.1</span> <span class="sc">*</span> <span class="fu">scale</span>(s3)[, <span class="dv">1</span>])), <span class="dv">2</span>)        <span class="co"># share lost to borer</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  g<span class="sc">$</span>cost        <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">pmax</span>(<span class="dv">1</span>, <span class="dv">4</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">scale</span>(<span class="sc">-</span>s2)[, <span class="dv">1</span>] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(g), <span class="dv">0</span>, <span class="fl">0.5</span>)), <span class="dv">1</span>) <span class="co"># $1000 to restore</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  g</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>farm   <span class="ot">&lt;-</span> <span class="fu">make_farm</span>()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>coffee <span class="ot">&lt;-</span> farm[farm<span class="sc">$</span>use <span class="sc">==</span> <span class="st">"coffee"</span>, ]       <span class="co"># 83 cells</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>cand   <span class="ot">&lt;-</span> farm[farm<span class="sc">$</span>use <span class="sc">==</span> <span class="st">"candidate"</span>, ]    <span class="co"># 61 cells that could be restored</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-layers" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Three maps of a twelve by twelve grid. The first shows coffee cells and cells open to restoration in two colours. The second shades coffee cells by yearly loss to borer. The third shades open cells by the cost of restoring them.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-layers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c01-model-inputs_files/figure-html/fig-layers-1.png" class="img-fluid figure-img" alt="Three maps of a twelve by twelve grid. The first shows coffee cells and cells open to restoration in two colours. The second shades coffee cells by yearly loss to borer. The third shades open cells by the cost of restoring them." width="1094">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-layers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The three layers a MIP would be handed. Left: what each cell is now. Middle: the value of coffee lost to borer each year in each coffee cell. Right: the cost of restoring each open cell.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The middle layer is already the product of two others: the value of the crop in each cell, and the share of it lost to borer. That product, the dollars at risk, is what biocontrol can save.</p>
+</section>
+<section id="the-fourth-input-is-not-a-layer" class="level3">
+<h3 class="anchored" data-anchor-id="the-fourth-input-is-not-a-layer">The fourth input is not a layer</h3>
+<p>The biocontrol model’s real output is not a map. It is a rule for how protection fades with distance from forest, called a <span class="g" data-k="kernel">distance kernel</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>e0     <span class="ot">&lt;-</span> <span class="fl">0.35</span>     <span class="co"># share of borer damage removed in a coffee cell right at a restored cell</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>phi    <span class="ot">&lt;-</span> <span class="fl">1.5</span>      <span class="co"># how fast the effect fades, in cell widths</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>radius <span class="ot">&lt;-</span> <span class="dv">3</span>        <span class="co"># no effect beyond this distance</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>cap    <span class="ot">&lt;-</span> <span class="fl">0.5</span>      <span class="co"># biocontrol can remove at most half of the damage, however much forest is near</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>kernel <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">ifelse</span>(d <span class="sc">&lt;=</span> radius, e0 <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>d <span class="sc">/</span> phi), <span class="dv">0</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">kernel</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.41</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="fl">3.2</span>)), <span class="dv">3</span>)   <span class="co"># next door, diagonal, two cells, three cells, beyond</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.180 0.137 0.092 0.047 0.000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The last parameter, the <code>cap</code>, says the effect levels off. One patch of forest helps. A fifth patch around the same coffee adds almost nothing, because the predators can only eat so many borers. This is where additivity fails.</p>
+<p>From the kernel we can compute, for every pair of one coffee cell and one candidate cell, how much of that coffee cell’s damage that restoration would remove. That is a table with 83 rows and 61 columns, not a map.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">outer</span>(coffee<span class="sc">$</span>col, cand<span class="sc">$</span>col, <span class="st">"-"</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">outer</span>(coffee<span class="sc">$</span>row, cand<span class="sc">$</span>row, <span class="st">"-"</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>E <span class="ot">&lt;-</span> <span class="fu">kernel</span>(d)                               <span class="co"># E[i, j]: effect of restoring candidate j on coffee cell i</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(E)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 83 61</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(E <span class="sc">&gt;</span> <span class="dv">0</span>)                                  <span class="co"># share of pairs within range: the table is mostly zeros</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.0782145</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>at_risk <span class="ot">&lt;-</span> coffee<span class="sc">$</span>yield_value <span class="sc">*</span> coffee<span class="sc">$</span>damage   <span class="co"># $1000 a year lost to borer in each coffee cell</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A benefit that lands somewhere other than where the action is taken is a <span class="g">spillover</span>. The table <code>E</code> is its structure.</p>
+</section>
+<section id="fold-1-squash-it-into-a-single-layer" class="level3">
+<h3 class="anchored" data-anchor-id="fold-1-squash-it-into-a-single-layer">Fold 1: squash it into a single layer</h3>
+<p>The tempting move is to turn the spillover into one benefit number for each candidate cell, by adding up everything it would save in the coffee around it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>benefit_layer <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(at_risk <span class="sc">%*%</span> E)   <span class="co"># for each candidate: dollars saved in all coffee within range</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(<span class="at">unit =</span> cand<span class="sc">$</span>id, <span class="at">action =</span> <span class="st">"restore"</span>, <span class="at">cost =</span> cand<span class="sc">$</span>cost,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">benefit =</span> <span class="fu">round</span>(benefit_layer, <span class="dv">2</span>)), <span class="dv">4</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   unit  action cost benefit</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1   10 restore  5.4    0.15</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2   11 restore  5.2    0.05</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3   12 restore  5.5    0.01</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4   22 restore  4.8    0.20</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>That is a decision table with one benefit column, and the MIP is the simplest kind there is: maximise total benefit within the budget.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>budget <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fold1  <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(<span class="at">obj =</span> benefit_layer, <span class="at">A =</span> <span class="fu">matrix</span>(cand<span class="sc">$</span>cost, <span class="at">nrow =</span> <span class="dv">1</span>), <span class="at">lhs =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">rhs =</span> budget,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> <span class="st">"I"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>plan1  <span class="ot">&lt;-</span> fold1<span class="sc">$</span>x <span class="sc">&gt;</span> <span class="fl">0.5</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cells_restored =</span> <span class="fu">sum</span>(plan1), <span class="at">benefit_the_model_reports =</span> <span class="fu">round</span>(fold1<span class="sc">$</span>value, <span class="dv">1</span>))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;            cells_restored benefit_the_model_reports </span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                      14.0                      44.7</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The single layer was built by adding up effects as if they never overlap. It has quietly ignored the cap.</p>
+</section>
+<section id="fold-2-hand-over-the-structure" class="level3">
+<h3 class="anchored" data-anchor-id="fold-2-hand-over-the-structure">Fold 2: hand over the structure</h3>
+<p>The honest version keeps the table <code>E</code> and adds one helper variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> for each coffee cell: the share of its damage that is removed.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximise</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>r</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>i</mi></msub></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(dollars saved: at-risk value times share removed)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mi>i</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>j</mi></msub><mspace width="1.0em"></mspace><mo>∀</mo><mspace width="0.167em"></mspace><mi>i</mi></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(protection comes only from restored cells in range)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mi>i</mi></msub><mo>≤</mo><mn>0.5</mn><mspace width="1.0em"></mspace><mo>∀</mo><mspace width="0.167em"></mspace><mi>i</mi></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(and it levels off at the cap)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>c</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>j</mi></msub><mo>≤</mo><mi>B</mi></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(budget)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mi>j</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\text{maximise}\quad   &amp; \displaystyle\sum_{i} r_i\, s_i &amp;&amp; \text{(dollars saved: at-risk value times share removed)}\\
+\text{subject to}\quad &amp; s_i \le \displaystyle\sum_{j} E_{ij}\, x_j \quad \forall\, i &amp;&amp; \text{(protection comes only from restored cells in range)}\\
+                       &amp; s_i \le 0.5 \quad \forall\, i &amp;&amp; \text{(and it levels off at the cap)}\\
+                       &amp; \displaystyle\sum_{j} c_j\, x_j \le B &amp;&amp; \text{(budget)}\\
+                       &amp; x_j \in \{0, 1\}
+\end{aligned}
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">Maximise the sum over i of r i times s i. Subject to: s i is at most the sum over j of E i j times x j, for all i. s i is at most one half, for all i. The sum over j of c j x j is at most B. And x j is zero or one.</span></p>
+</div>
+<p>Everything is still <span class="g">linear</span>. The cap costs one extra variable and two constraints for each coffee cell, which is the “levels off” recipe from <a href="../02_theory/b07-formulation.html">module B7</a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n_coffee <span class="ot">&lt;-</span> <span class="fu">nrow</span>(coffee)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n_cand   <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cand)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># variables: x (one per candidate cell), then s (one per coffee cell)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>obj <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, n_cand), at_risk)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>A   <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(<span class="sc">-</span>E, <span class="fu">diag</span>(n_coffee)),            <span class="co"># s_i - sum_j E_ij x_j &lt;= 0</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>             <span class="fu">c</span>(cand<span class="sc">$</span>cost, <span class="fu">rep</span>(<span class="dv">0</span>, n_coffee)))       <span class="co"># budget</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fold2 <span class="ot">&lt;-</span> <span class="fu">solve_model</span>(obj, A, <span class="at">lhs =</span> <span class="fu">rep</span>(<span class="sc">-</span><span class="cn">Inf</span>, n_coffee <span class="sc">+</span> <span class="dv">1</span>), <span class="at">rhs =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, n_coffee), budget),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                     <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">types =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">"I"</span>, n_cand), <span class="fu">rep</span>(<span class="st">"C"</span>, n_coffee)),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, n_cand), <span class="fu">rep</span>(cap, n_coffee)))</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>plan2 <span class="ot">&lt;-</span> fold2<span class="sc">$</span>x[<span class="fu">seq_len</span>(n_cand)] <span class="sc">&gt;</span> <span class="fl">0.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="what-each-plan-really-delivers" class="level3">
+<h3 class="anchored" data-anchor-id="what-each-plan-really-delivers">What each plan really delivers</h3>
+<p>Score both plans with the true rule, cap included.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>real_benefit <span class="ot">&lt;-</span> <span class="cf">function</span>(plan) <span class="fu">sum</span>(at_risk <span class="sc">*</span> <span class="fu">pmin</span>(cap, <span class="fu">as.numeric</span>(E <span class="sc">%*%</span> plan)))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">input_given_to_the_MIP =</span> <span class="fu">c</span>(<span class="st">"one benefit layer (fold 1)"</span>, <span class="st">"kernel table with cap (fold 2)"</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">cells_restored         =</span> <span class="fu">c</span>(<span class="fu">sum</span>(plan1), <span class="fu">sum</span>(plan2)),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">benefit_model_reports  =</span> <span class="fu">round</span>(<span class="fu">c</span>(fold1<span class="sc">$</span>value, fold2<span class="sc">$</span>value), <span class="dv">1</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">benefit_really_delivered =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">real_benefit</span>(plan1), <span class="fu">real_benefit</span>(plan2)), <span class="dv">1</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;           input_given_to_the_MIP cells_restored benefit_model_reports benefit_really_delivered</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     one benefit layer (fold 1)             14                  44.7                     33.8</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 kernel table with cap (fold 2)             12                  36.6                     36.6</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Two things went wrong with the single layer.</p>
+<ol type="1">
+<li><strong>It overstated the benefit by 32 per cent.</strong> The model reported 44.7 and the plan delivers 33.8. Overlapping effects were counted more than once.</li>
+<li><strong>It chose a worse plan.</strong> The plan built from the full table delivers 8.2 per cent more for the same budget, and shares only 9 restored cells with the first.</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-plans" class="quarto-float quarto-figure quarto-figure-left anchored" alt="Two maps of the farm. In the left map the restored cells are packed closely around one group of coffee cells, many of which are at the maximum shade. In the right map the restored cells are more spread out and more coffee cells receive some protection.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-plans-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="c01-model-inputs_files/figure-html/fig-plans-1.png" class="img-fluid figure-img" alt="Two maps of the farm. In the left map the restored cells are packed closely around one group of coffee cells, many of which are at the maximum shade. In the right map the restored cells are more spread out and more coffee cells receive some protection." width="1094">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-plans-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The two plans. Outlined cells are restored. Coffee cells are shaded by the share of their borer damage that the plan removes, which cannot exceed one half.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The first plan piles restoration around the most valuable coffee, far past the point where it helps. The second spreads it to where each new patch still adds protection.</p>
+<p><strong>The lesson for a producer of layers.</strong> The biocontrol model was the same in both cases. What changed was the <em>form</em> in which its result was handed over. Reduced to one number per cell, it misled the optimiser. Delivered as a kernel with its cap, it did not. When your effect depends on neighbours or levels off, the deliverable is the kernel and the saturation rule, with the layers they act on.</p>
+<p>The same pattern covers pollination from forest into crops, shade, pest pressure spreading between farms, and sediment trapped by riparian strips. <a href="https://doi.org/10.1371/journal.pbio.3002107">López-Cubillos and colleagues (2023)</a> used a distance-decay pollination kernel in exactly this way when planning restoration in a Costa Rican coffee landscape.</p>
+</section>
+<section id="try-it-yourself" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h3>
+<script type="application/json" id="kernel-map-data">{"n_side":12,"cap":0.5,"budget":25,"at_risk":[1.242,1.323,0.954,0.78,0.828,0.531,0.402,0.205,0.225,1.364,0.84,0.848,0.715,0.558,0.402,0.385,0.26,0.235,1.056,1.254,0.816,1.079,0.72,0.576,0.345,0.36,1.078,1.22,1.296,1.224,1.376,1.36,1.148,0.78,1.15,1.144,1.344,1.65,2.346,2.675,1.848,1.38,2.016,2.366,1.272,2.1,1.525,2.5,2.889,1.89,1.296,1.344,2.15,3.302,4.368,2.24,2.201,1.344,1.68,2.15,3.3,4.186,5.544,2.7,2.485,1.32,1.656,1.944,3.525,4.325,5.4,5.51,3.002,2.183,1.44,1.68,2.568,2.88,3.825,4.264,5.544,5.053,1.98],"cells":[{"col":1,"row":1,"use":"coffee","k":0},{"col":2,"row":1,"use":"coffee","k":1},{"col":3,"row":1,"use":"coffee","k":2},{"col":4,"row":1,"use":"coffee","k":3},{"col":5,"row":1,"use":"coffee","k":4},{"col":6,"row":1,"use":"coffee","k":5},{"col":7,"row":1,"use":"coffee","k":6},{"col":8,"row":1,"use":"coffee","k":7},{"col":9,"row":1,"use":"coffee","k":8},{"col":10,"row":1,"use":"candidate","k":0,"cost":5.4},{"col":11,"row":1,"use":"candidate","k":1,"cost":5.2},{"col":12,"row":1,"use":"candidate","k":2,"cost":5.5},{"col":1,"row":2,"use":"coffee","k":9},{"col":2,"row":2,"use":"coffee","k":10},{"col":3,"row":2,"use":"coffee","k":11},{"col":4,"row":2,"use":"coffee","k":12},{"col":5,"row":2,"use":"coffee","k":13},{"col":6,"row":2,"use":"coffee","k":14},{"col":7,"row":2,"use":"coffee","k":15},{"col":8,"row":2,"use":"coffee","k":16},{"col":9,"row":2,"use":"coffee","k":17},{"col":10,"row":2,"use":"candidate","k":3,"cost":4.8},{"col":11,"row":2,"use":"candidate","k":4,"cost":5.5},{"col":12,"row":2,"use":"candidate","k":5,"cost":6.1},{"col":1,"row":3,"use":"coffee","k":18},{"col":2,"row":3,"use":"coffee","k":19},{"col":3,"row":3,"use":"coffee","k":20},{"col":4,"row":3,"use":"coffee","k":21},{"col":5,"row":3,"use":"coffee","k":22},{"col":6,"row":3,"use":"coffee","k":23},{"col":7,"row":3,"use":"coffee","k":24},{"col":8,"row":3,"use":"coffee","k":25},{"col":9,"row":3,"use":"candidate","k":6,"cost":5.2},{"col":10,"row":3,"use":"candidate","k":7,"cost":6.6},{"col":11,"row":3,"use":"candidate","k":8,"cost":6.4},{"col":12,"row":3,"use":"candidate","k":9,"cost":5.1},{"col":1,"row":4,"use":"coffee","k":26},{"col":2,"row":4,"use":"coffee","k":27},{"col":3,"row":4,"use":"coffee","k":28},{"col":4,"row":4,"use":"coffee","k":29},{"col":5,"row":4,"use":"coffee","k":30},{"col":6,"row":4,"use":"coffee","k":31},{"col":7,"row":4,"use":"coffee","k":32},{"col":8,"row":4,"use":"coffee","k":33},{"col":9,"row":4,"use":"candidate","k":10,"cost":5.5},{"col":10,"row":4,"use":"candidate","k":11,"cost":4.6},{"col":11,"row":4,"use":"candidate","k":12,"cost":5.9},{"col":12,"row":4,"use":"candidate","k":13,"cost":5.3},{"col":1,"row":5,"use":"coffee","k":34},{"col":2,"row":5,"use":"coffee","k":35},{"col":3,"row":5,"use":"coffee","k":36},{"col":4,"row":5,"use":"coffee","k":37},{"col":5,"row":5,"use":"coffee","k":38},{"col":6,"row":5,"use":"coffee","k":39},{"col":7,"row":5,"use":"candidate","k":14,"cost":2.9},{"col":8,"row":5,"use":"candidate","k":15,"cost":3.6},{"col":9,"row":5,"use":"candidate","k":16,"cost":4.4},{"col":10,"row":5,"use":"candidate","k":17,"cost":4.8},{"col":11,"row":5,"use":"candidate","k":18,"cost":5.1},{"col":12,"row":5,"use":"candidate","k":19,"cost":5.6},{"col":1,"row":6,"use":"coffee","k":40},{"col":2,"row":6,"use":"coffee","k":41},{"col":3,"row":6,"use":"coffee","k":42},{"col":4,"row":6,"use":"coffee","k":43},{"col":5,"row":6,"use":"candidate","k":20,"cost":2.7},{"col":6,"row":6,"use":"candidate","k":21,"cost":3.2},{"col":7,"row":6,"use":"candidate","k":22,"cost":2.7},{"col":8,"row":6,"use":"candidate","k":23,"cost":3.2},{"col":9,"row":6,"use":"candidate","k":24,"cost":4.2},{"col":10,"row":6,"use":"candidate","k":25,"cost":4.9},{"col":11,"row":6,"use":"candidate","k":26,"cost":5.2},{"col":12,"row":6,"use":"candidate","k":27,"cost":4.8},{"col":1,"row":7,"use":"candidate","k":28,"cost":4.8},{"col":2,"row":7,"use":"coffee","k":44},{"col":3,"row":7,"use":"coffee","k":45},{"col":4,"row":7,"use":"candidate","k":29,"cost":4.2},{"col":5,"row":7,"use":"candidate","k":30,"cost":2.2},{"col":6,"row":7,"use":"candidate","k":31,"cost":2.4},{"col":7,"row":7,"use":"candidate","k":32,"cost":2.4},{"col":8,"row":7,"use":"candidate","k":33,"cost":2.7},{"col":9,"row":7,"use":"candidate","k":34,"cost":2.9},{"col":10,"row":7,"use":"candidate","k":35,"cost":4},{"col":11,"row":7,"use":"candidate","k":36,"cost":5.5},{"col":12,"row":7,"use":"candidate","k":37,"cost":5.5},{"col":1,"row":8,"use":"candidate","k":38,"cost":5.4},{"col":2,"row":8,"use":"coffee","k":46},{"col":3,"row":8,"use":"coffee","k":47},{"col":4,"row":8,"use":"coffee","k":48},{"col":5,"row":8,"use":"candidate","k":39,"cost":2.7},{"col":6,"row":8,"use":"candidate","k":40,"cost":1.5},{"col":7,"row":8,"use":"candidate","k":41,"cost":2.1},{"col":8,"row":8,"use":"candidate","k":42,"cost":2.4},{"col":9,"row":8,"use":"candidate","k":43,"cost":3},{"col":10,"row":8,"use":"candidate","k":44,"cost":3.9},{"col":11,"row":8,"use":"candidate","k":45,"cost":3.4},{"col":12,"row":8,"use":"coffee","k":49},{"col":1,"row":9,"use":"coffee","k":50},{"col":2,"row":9,"use":"coffee","k":51},{"col":3,"row":9,"use":"coffee","k":52},{"col":4,"row":9,"use":"coffee","k":53},{"col":5,"row":9,"use":"coffee","k":54},{"col":6,"row":9,"use":"candidate","k":46,"cost":1},{"col":7,"row":9,"use":"candidate","k":47,"cost":1},{"col":8,"row":9,"use":"candidate","k":48,"cost":1},{"col":9,"row":9,"use":"candidate","k":49,"cost":2.3},{"col":10,"row":9,"use":"candidate","k":50,"cost":4.4},{"col":11,"row":9,"use":"coffee","k":55},{"col":12,"row":9,"use":"coffee","k":56},{"col":1,"row":10,"use":"coffee","k":57},{"col":2,"row":10,"use":"coffee","k":58},{"col":3,"row":10,"use":"coffee","k":59},{"col":4,"row":10,"use":"coffee","k":60},{"col":5,"row":10,"use":"coffee","k":61},{"col":6,"row":10,"use":"coffee","k":62},{"col":7,"row":10,"use":"candidate","k":51,"cost":1},{"col":8,"row":10,"use":"candidate","k":52,"cost":1},{"col":9,"row":10,"use":"candidate","k":53,"cost":2.1},{"col":10,"row":10,"use":"candidate","k":54,"cost":3.2},{"col":11,"row":10,"use":"coffee","k":63},{"col":12,"row":10,"use":"coffee","k":64},{"col":1,"row":11,"use":"coffee","k":65},{"col":2,"row":11,"use":"coffee","k":66},{"col":3,"row":11,"use":"coffee","k":67},{"col":4,"row":11,"use":"coffee","k":68},{"col":5,"row":11,"use":"coffee","k":69},{"col":6,"row":11,"use":"coffee","k":70},{"col":7,"row":11,"use":"coffee","k":71},{"col":8,"row":11,"use":"candidate","k":55,"cost":1},{"col":9,"row":11,"use":"candidate","k":56,"cost":2.1},{"col":10,"row":11,"use":"candidate","k":57,"cost":3.7},{"col":11,"row":11,"use":"coffee","k":72},{"col":12,"row":11,"use":"coffee","k":73},{"col":1,"row":12,"use":"coffee","k":74},{"col":2,"row":12,"use":"coffee","k":75},{"col":3,"row":12,"use":"coffee","k":76},{"col":4,"row":12,"use":"coffee","k":77},{"col":5,"row":12,"use":"coffee","k":78},{"col":6,"row":12,"use":"coffee","k":79},{"col":7,"row":12,"use":"coffee","k":80},{"col":8,"row":12,"use":"coffee","k":81},{"col":9,"row":12,"use":"candidate","k":58,"cost":2.6},{"col":10,"row":12,"use":"candidate","k":59,"cost":4.2},{"col":11,"row":12,"use":"candidate","k":60,"cost":4.2},{"col":12,"row":12,"use":"coffee","k":82}],"effects":[[[6,0.0473673491328144],[7,0.0922589983405044],[8,0.179695991661407],[16,0.0788242877446543],[17,0.136336229837576],[25,0.0531073359037839]],[[7,0.0473673491328144],[8,0.0922589983405044],[17,0.0788242877446543]],[[8,0.0473673491328144]],[[7,0.0788242877446543],[8,0.136336229837576],[15,0.0473673491328144],[16,0.0922589983405044],[17,0.179695991661407],[25,0.0788242877446543],[33,0.0531073359037839]],[[8,0.0788242877446543],[16,0.0473673491328144],[17,0.0922589983405044]],[[17,0.0473673491328144]],[[6,0.0531073359037839],[7,0.0788242877446543],[8,0.0922589983405044],[15,0.0788242877446543],[16,0.136336229837576],[17,0.179695991661407],[23,0.0473673491328144],[24,0.0922589983405044],[25,0.179695991661407],[32,0.0788242877446543],[33,0.136336229837576]],[[7,0.0531073359037839],[8,0.0788242877446543],[16,0.0788242877446543],[17,0.136336229837576],[24,0.0473673491328144],[25,0.0922589983405044],[33,0.0788242877446543]],[[8,0.0531073359037839],[17,0.0788242877446543],[25,0.0473673491328144]],[],[[8,0.0473673491328144],[15,0.0531073359037839],[16,0.0788242877446543],[17,0.0922589983405044],[24,0.0788242877446543],[25,0.136336229837576],[31,0.0473673491328144],[32,0.0922589983405044],[33,0.179695991661407]],[[16,0.0531073359037839],[17,0.0788242877446543],[25,0.0788242877446543],[32,0.0473673491328144],[33,0.0922589983405044]],[[17,0.0531073359037839],[33,0.0473673491328144]],[],[[15,0.0473673491328144],[22,0.0531073359037839],[23,0.0788242877446543],[24,0.0922589983405044],[25,0.0788242877446543],[30,0.0788242877446543],[31,0.136336229837576],[32,0.179695991661407],[33,0.136336229837576],[37,0.0473673491328144],[38,0.0922589983405044],[39,0.179695991661407]],[[16,0.0473673491328144],[23,0.0531073359037839],[24,0.0788242877446543],[25,0.0922589983405044],[31,0.0788242877446543],[32,0.136336229837576],[33,0.179695991661407],[38,0.0473673491328144],[39,0.0922589983405044]],[[17,0.0473673491328144],[24,0.0531073359037839],[25,0.0788242877446543],[32,0.0788242877446543],[33,0.136336229837576],[39,0.0473673491328144]],[[25,0.0531073359037839],[33,0.0788242877446543]],[],[[49,0.0473673491328144]],[[22,0.0473673491328144],[28,0.0531073359037839],[29,0.0788242877446543],[30,0.0922589983405044],[31,0.0788242877446543],[32,0.0531073359037839],[36,0.0788242877446543],[37,0.136336229837576],[38,0.179695991661407],[39,0.136336229837576],[41,0.0473673491328144],[42,0.0922589983405044],[43,0.179695991661407],[45,0.0788242877446543],[47,0.0531073359037839],[48,0.0788242877446543],[54,0.0473673491328144]],[[23,0.0473673491328144],[29,0.0531073359037839],[30,0.0788242877446543],[31,0.0922589983405044],[32,0.0788242877446543],[33,0.0531073359037839],[37,0.0788242877446543],[38,0.136336229837576],[39,0.179695991661407],[42,0.0473673491328144],[43,0.0922589983405044],[48,0.0531073359037839]],[[24,0.0473673491328144],[30,0.0531073359037839],[31,0.0788242877446543],[32,0.0922589983405044],[33,0.0788242877446543],[38,0.0788242877446543],[39,0.136336229837576],[43,0.0473673491328144]],[[25,0.0473673491328144],[31,0.0531073359037839],[32,0.0788242877446543],[33,0.0922589983405044],[39,0.0788242877446543]],[[32,0.0531073359037839],[33,0.0788242877446543]],[[33,0.0531073359037839],[49,0.0531073359037839]],[[49,0.0788242877446543],[55,0.0473673491328144]],[[49,0.0922589983405044],[56,0.0473673491328144]],[[26,0.0473673491328144],[34,0.0922589983405044],[35,0.0788242877446543],[36,0.0531073359037839],[40,0.179695991661407],[41,0.136336229837576],[42,0.0788242877446543],[44,0.179695991661407],[45,0.0922589983405044],[46,0.136336229837576],[47,0.0788242877446543],[50,0.0922589983405044],[51,0.0788242877446543],[52,0.0531073359037839],[57,0.0473673491328144]],[[29,0.0473673491328144],[35,0.0531073359037839],[36,0.0788242877446543],[37,0.0922589983405044],[38,0.0788242877446543],[39,0.0531073359037839],[41,0.0788242877446543],[42,0.136336229837576],[43,0.179695991661407],[44,0.0922589983405044],[45,0.179695991661407],[46,0.0788242877446543],[47,0.136336229837576],[48,0.179695991661407],[51,0.0531073359037839],[52,0.0788242877446543],[53,0.0922589983405044],[54,0.0788242877446543],[60,0.0473673491328144]],[[30,0.0473673491328144],[36,0.0531073359037839],[37,0.0788242877446543],[38,0.0922589983405044],[39,0.0788242877446543],[42,0.0788242877446543],[43,0.136336229837576],[44,0.0473673491328144],[45,0.0922589983405044],[47,0.0788242877446543],[48,0.136336229837576],[52,0.0531073359037839],[53,0.0788242877446543],[54,0.0922589983405044],[61,0.0473673491328144]],[[31,0.0473673491328144],[37,0.0531073359037839],[38,0.0788242877446543],[39,0.0922589983405044],[43,0.0788242877446543],[45,0.0473673491328144],[48,0.0788242877446543],[53,0.0531073359037839],[54,0.0788242877446543],[62,0.0473673491328144]],[[32,0.0473673491328144],[38,0.0531073359037839],[39,0.0788242877446543],[54,0.0531073359037839]],[[33,0.0473673491328144],[39,0.0531073359037839]],[[55,0.0531073359037839]],[[49,0.0788242877446543],[55,0.0788242877446543],[56,0.0531073359037839]],[[49,0.136336229837576],[55,0.0922589983405044],[56,0.0788242877446543],[63,0.0473673491328144]],[[49,0.179695991661407],[55,0.0788242877446543],[56,0.0922589983405044],[64,0.0473673491328144]],[[34,0.0473673491328144],[40,0.0922589983405044],[41,0.0788242877446543],[42,0.0531073359037839],[44,0.136336229837576],[45,0.0788242877446543],[46,0.179695991661407],[47,0.0922589983405044],[48,0.0473673491328144],[50,0.179695991661407],[51,0.136336229837576],[52,0.0788242877446543],[57,0.0922589983405044],[58,0.0788242877446543],[59,0.0531073359037839],[65,0.0473673491328144]],[[38,0.0473673491328144],[42,0.0531073359037839],[43,0.0788242877446543],[45,0.0788242877446543],[46,0.0473673491328144],[47,0.0922589983405044],[48,0.179695991661407],[52,0.0788242877446543],[53,0.136336229837576],[54,0.179695991661407],[59,0.0531073359037839],[60,0.0788242877446543],[61,0.0922589983405044],[62,0.0788242877446543],[69,0.0473673491328144]],[[39,0.0473673491328144],[43,0.0531073359037839],[47,0.0473673491328144],[48,0.0922589983405044],[53,0.0788242877446543],[54,0.136336229837576],[60,0.0531073359037839],[61,0.0788242877446543],[62,0.0922589983405044],[70,0.0473673491328144]],[[48,0.0473673491328144],[54,0.0788242877446543],[61,0.0531073359037839],[62,0.0788242877446543],[71,0.0473673491328144]],[[62,0.0531073359037839]],[[49,0.0473673491328144],[55,0.0788242877446543],[63,0.0531073359037839]],[[49,0.0922589983405044],[55,0.136336229837576],[56,0.0788242877446543],[63,0.0788242877446543],[64,0.0531073359037839]],[[49,0.179695991661407],[55,0.179695991661407],[56,0.136336229837576],[63,0.0922589983405044],[64,0.0788242877446543],[72,0.0473673491328144]],[[48,0.0788242877446543],[52,0.0473673491328144],[53,0.0922589983405044],[54,0.179695991661407],[60,0.0788242877446543],[61,0.136336229837576],[62,0.179695991661407],[68,0.0531073359037839],[69,0.0788242877446543],[70,0.0922589983405044],[71,0.0788242877446543],[79,0.0473673491328144]],[[53,0.0473673491328144],[54,0.0922589983405044],[61,0.0788242877446543],[62,0.136336229837576],[69,0.0531073359037839],[70,0.0788242877446543],[71,0.0922589983405044],[80,0.0473673491328144]],[[54,0.0473673491328144],[55,0.0473673491328144],[62,0.0788242877446543],[70,0.0531073359037839],[71,0.0788242877446543],[81,0.0473673491328144]],[[55,0.0922589983405044],[56,0.0473673491328144],[63,0.0788242877446543],[71,0.0531073359037839],[72,0.0531073359037839]],[[49,0.0788242877446543],[55,0.179695991661407],[56,0.0922589983405044],[63,0.136336229837576],[64,0.0788242877446543],[72,0.0788242877446543],[73,0.0531073359037839]],[[54,0.0788242877446543],[60,0.0473673491328144],[61,0.0922589983405044],[62,0.179695991661407],[69,0.0788242877446543],[70,0.136336229837576],[71,0.179695991661407],[78,0.0531073359037839],[79,0.0788242877446543],[80,0.0922589983405044],[81,0.0788242877446543]],[[61,0.0473673491328144],[62,0.0922589983405044],[63,0.0473673491328144],[70,0.0788242877446543],[71,0.136336229837576],[79,0.0531073359037839],[80,0.0788242877446543],[81,0.0922589983405044]],[[55,0.0788242877446543],[62,0.0473673491328144],[63,0.0922589983405044],[64,0.0473673491328144],[71,0.0788242877446543],[72,0.0788242877446543],[80,0.0531073359037839],[81,0.0788242877446543]],[[49,0.0531073359037839],[55,0.136336229837576],[56,0.0788242877446543],[63,0.179695991661407],[64,0.0922589983405044],[72,0.136336229837576],[73,0.0788242877446543],[81,0.0531073359037839],[82,0.0531073359037839]],[[62,0.0788242877446543],[69,0.0473673491328144],[70,0.0922589983405044],[71,0.179695991661407],[72,0.0473673491328144],[79,0.0788242877446543],[80,0.136336229837576],[81,0.179695991661407]],[[55,0.0531073359037839],[63,0.0788242877446543],[70,0.0473673491328144],[71,0.0922589983405044],[72,0.0922589983405044],[73,0.0473673491328144],[80,0.0788242877446543],[81,0.136336229837576]],[[55,0.0788242877446543],[56,0.0531073359037839],[63,0.136336229837576],[64,0.0788242877446543],[71,0.0473673491328144],[72,0.179695991661407],[73,0.0922589983405044],[81,0.0788242877446543],[82,0.0788242877446543]],[[63,0.0531073359037839],[71,0.0788242877446543],[72,0.0788242877446543],[79,0.0473673491328144],[80,0.0922589983405044],[81,0.179695991661407],[82,0.0473673491328144]],[[63,0.0788242877446543],[64,0.0531073359037839],[72,0.136336229837576],[73,0.0788242877446543],[80,0.0473673491328144],[81,0.0922589983405044],[82,0.0922589983405044]],[[55,0.0473673491328144],[63,0.0922589983405044],[64,0.0788242877446543],[72,0.179695991661407],[73,0.136336229837576],[81,0.0473673491328144],[82,0.179695991661407]]],"plans":{"fold1":[20,30,31,39,40,46,47,48,51,52,53,55,56,58],"fold2":[14,20,29,30,39,46,47,51,52,54,55,56]}}</script>
+<div class="mip-widget" data-widget="kernel-map" data-source="kernel-map-data">
+<p>An interactive map of the farm. Selecting an open cell restores it, and the coffee cells within reach darken as more of their borer damage is removed, up to the cap of one half. Two totals are shown side by side: what adding effects up promises, and what is really delivered. For the plan built from one benefit layer these are 44.7 and 33.8 thousand dollars a year. For the plan built from the kernel table they are 41.4 and 36.6.</p>
+</div>
+<p>Three things to try.</p>
+<ol type="1">
+<li><strong>Restore one cell.</strong> Look at how far its protection reaches and how it fades with distance. That shape is the kernel.</li>
+<li><strong>Restore a second cell beside the first.</strong> The coffee between them darkens further, until it reaches the cap. From that moment the two totals part: adding effects up keeps counting, and the coffee has stopped responding.</li>
+<li><strong>Load the two solver plans in turn.</strong> Compare what each promises with what it delivers.</li>
+</ol>
+</section>
+</section>
+<section id="questions-to-ask-of-any-layer" class="level2">
+<h2 class="anchored" data-anchor-id="questions-to-ask-of-any-layer">Questions to ask of any layer</h2>
+<p>Use this as a checklist when a layer arrives, or before you send one.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ask</th>
+<th>Why the MIP cares</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Is it the effect of an action, or a description of the present?</td>
+<td>Only effects can be chosen between</td>
+</tr>
+<tr class="even">
+<td>Which action, exactly, and compared with what?</td>
+<td>“Restoration” against “leave as pasture” differs from “restoration” against “plant coffee”</td>
+</tr>
+<tr class="odd">
+<td>What is the unit, and is it an amount or a rate?</td>
+<td>Decides whether to add or to average, and what it can be added to</td>
+</tr>
+<tr class="even">
+<td>What area does each value refer to?</td>
+<td>It must be brought to the planning units</td>
+</tr>
+<tr class="odd">
+<td>Does the effect depend on what happens in other cells?</td>
+<td>If so, a kernel or a pair table is needed, not a layer</td>
+</tr>
+<tr class="even">
+<td>Does it level off, or switch on only above a threshold?</td>
+<td>Needs extra variables. One number will overstate or understate</td>
+</tr>
+<tr class="odd">
+<td>When does the benefit arrive, and for how long?</td>
+<td>Decides discounting, or a year index</td>
+</tr>
+<tr class="even">
+<td>How uncertain is it, and do errors move together across the map?</td>
+<td>Decides whether means are enough, or an ensemble is needed</td>
+</tr>
+<tr class="odd">
+<td>Where is the action impossible or not allowed?</td>
+<td>An eligibility mask, separate from the benefit</td>
+</tr>
+<tr class="even">
+<td>What do missing values mean?</td>
+<td>The solver needs a number everywhere</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-big-will-it-be" class="level2">
+<h2 class="anchored" data-anchor-id="how-big-will-it-be">How big will it be?</h2>
+<p>Count before building. The number of coefficients grows by multiplication, just as the number of solves did in <a href="../02_theory/b08-bottleneck.html">module B8</a>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">variables</mtext><mo>≈</mo><mtext mathvariant="normal">units</mtext><mo>×</mo><mtext mathvariant="normal">actions</mtext><mo>×</mo><mtext mathvariant="normal">years</mtext><mspace width="2.0em"></mspace><mspace width="1.0em"></mspace><mtext mathvariant="normal">pair terms</mtext><mo>≈</mo><mtext mathvariant="normal">units</mtext><mo>×</mo><mtext mathvariant="normal">neighbours within range</mtext></mrow><annotation encoding="application/x-tex">
+\text{variables} \approx \text{units} \times \text{actions} \times \text{years} \qquad\quad
+\text{pair terms} \approx \text{units} \times \text{neighbours within range}
+</annotation></semantics></math></p>
+<div class="aloud">
+<p><strong>Say it aloud.</strong> <span class="say">The number of variables is roughly units times actions times years. The number of pair terms is roughly units times neighbours within range.</span> The wavy equals sign <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> is read “is roughly” or “is approximately”.</p>
+</div>
+<p>A 100 by 100 grid with 3 actions and 10 decision years is 300,000 variables. A kernel reaching 3 cells touches about 28 neighbours, so the pair table has about 280,000 entries for each year. Doubling the kernel’s reach roughly quadruples that. Resolution and kernel radius are modelling choices, and they are the two largest levers on whether the model can be solved.</p>
+<div class="misread">
+<p><strong>Common misreadings.</strong></p>
+<p><em>“A good suitability map is a good input.”</em> Suitability describes a place. A MIP needs what an action there would change.</p>
+<p><em>“More layers make a better model.”</em> Each layer added to the objective needs a unit, a weight and a defence. Four well-understood layers beat fifteen that nobody can explain.</p>
+<p><em>“Finer resolution is more accurate.”</em> It is a bigger model built on the same underlying data. Often the extra cells carry no extra information.</p>
+<p><em>“The optimiser will sort out double counting.”</em> It cannot see it. It adds up whatever it is given.</p>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz">
+<p>A colleague offers a 30 m raster of “probability that coffee leaf rust is present”. Can it go into the objective as the benefit of shade-tree planting?</p>
+<ul>
+<li><span class="no" data-why="It describes where rust is. It says nothing about what planting shade trees would change.">Yes, higher probability means higher benefit.</span></li>
+<li><span class="ok" data-why="The model needs the effect of the action: the outcome with planting minus the outcome without.">No.&nbsp;It describes the present. What is needed is the change in rust, or in yield, caused by planting.</span></li>
+<li><span class="no" data-why="Aggregating fixes the support. It does not turn a state into an effect.">Yes, once it is aggregated to the planning units.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>You aggregate a raster of “seedling survival probability” to farm-sized planning units. How?</p>
+<ul>
+<li><span class="no" data-why="Survival is a rate. Adding rates gives a number that grows with farm size and means nothing.">Add up the cell values in each farm.</span></li>
+<li><span class="ok" data-why="Rates are averaged. Amounts are added.">Take the area-weighted mean in each farm.</span></li>
+<li><span class="no" data-why="That would describe the best spot on the farm, not the farm.">Take the maximum in each farm.</span></li>
+</ul>
+</div>
+<div class="quiz">
+<p>In the worked example, why did the single benefit layer overstate what the plan would deliver?</p>
+<ul>
+<li><span class="no" data-why="Both versions used the same kernel.">The kernel was estimated wrongly.</span></li>
+<li><span class="ok" data-why="The benefit is not additive once it levels off. A single number per cell cannot carry that.">It added the effects of nearby patches as if they never overlap, ignoring the cap.</span></li>
+<li><span class="no" data-why="Both plans had the same budget.">The budget was too small.</span></li>
+</ul>
+</div>
+<div class="onebreath">
+<p><strong>In one breath.</strong> A MIP is built from a decision table: for every unit and action, its cost and its contributions. A layer can fill that table only if it describes the effect of an action, sits on the planning units, has comparable units, and is additive. When an effect spills onto neighbours or levels off, the input is no longer a layer. It is a kernel and a cap, and handing over only a summary layer both overstates the benefit and misplaces the action.</p>
+</div>
+</section>
+<section id="recommended-reading-and-training" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-reading-and-training">Recommended reading and training</h2>
+<p><strong>Publications</strong></p>
+<ul>
+<li>López-Cubillos, McDonald-Madden, Mayfield and Runting (2023), <a href="https://doi.org/10.1371/journal.pbio.3002107"><em>Optimal restoration for pollination services increases forest cover while doubling agricultural profits</em></a>. A spillover, a distance kernel and time lags, all folded into one optimisation for a coffee landscape.</li>
+<li>Villarreal-Rosas and colleagues (2020), <a href="https://doi.org/10.1016/j.tree.2020.08.016"><em>Advancing systematic conservation planning for ecosystem services</em></a>. Why a service must be traced from where it is supplied to where it is used before it can be planned for.</li>
+<li>Beyer, Dujardin, Watts and Possingham (2016), <a href="https://doi.org/10.1016/j.ecolmodel.2016.02.005"><em>Solving conservation planning problems with integer linear programming</em></a>. How non-additive terms are made linear.</li>
+<li>Hanson and colleagues (2025), <a href="https://doi.org/10.1111/cobi.14376"><em>Systematic conservation prioritization with the prioritizr R package</em></a>. The data formats a mature tool expects.</li>
+</ul>
+<p><strong>Training material</strong></p>
+<ul>
+<li>Ardron, Possingham and Klein (2010), <a href="https://espace.library.uq.edu.au/view/UQ:aeb96f4"><em>Marxan Good Practices Handbook</em></a>, version 2. Written for <a href="https://marxansolutions.org/">Marxan</a>. The Marxan team’s own page on <a href="https://marxansolutions.org/planning-units/">planning units</a> sends readers to it for more. The link is a library record; it has no copy of the book.</li>
+<li>The <a href="https://prioritizr.net/articles/package_overview.html">“Package overview”</a> article in the <a href="https://prioritizr.net/">prioritizr</a> documentation, for how planning units, features and costs are laid out as data.</li>
+<li>Lovelace, Nowosad and Muenchow, <a href="https://r.geocompx.org"><em>Geocomputation with R</em></a>, free to read online. The handling of rasters and vectors that comes before any of this: getting every layer onto one grid, in one projection.</li>
+</ul>
+<p>Full references are on the <a href="../06_shelf/02-further-reading.html">further reading</a> page.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Course script loader. Works at any folder depth, from disk and from a sub-path:
+   it finds the site root from the path Quarto itself used for site_libs/. */
+(function () {
+  var base = './';
+  var probe = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (probe) {
+    var ref = probe.getAttribute('src') || probe.getAttribute('href');
+    base = ref.slice(0, ref.indexOf('site_libs/'));
+  }
+  window.MIP = window.MIP || {};
+  window.MIP.base = base;
+  ['course-data.js', 'lp2d.js', 'svgkit.js', 'course.js'].forEach(function (name) {
+    var s = document.createElement('script');
+    s.src = base + '90_support/assets/js/' + name;
+    s.async = false;                      /* keep this order */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+<noscript>
+  <p class="mip-noscript">The interactive figures, the pop-up definitions and the progress tracker need
+  JavaScript. The text of every lesson reads fine without it.</p>
+</noscript>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../03_practice/c00-gallery.html" class="pagination-link" aria-label="Use-case gallery">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Use-case gallery</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../03_practice/c02-reserve-selection.html" class="pagination-link" aria-label="Reserve selection">
+        <span class="nav-page-text">Reserve selection</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course was built with <a href="https://claude.com/claude-code">Claude Code</a> (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student’s self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Published and designed by <a href="https://juniperkiss.com">Juniper Kiss</a></p>
+<p>Text, figures and data: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,266 @@
+# =================================================================================================
+# methods.yml — the families of method in module C11, and the questions of its chooser
+# =================================================================================================
+# One table drives both the "families at a glance" table on the C11 page and the chooser figure, so
+# the two cannot disagree. 90_support/R/build_site_data.R copies it into
+# 90_support/assets/js/course-data.js.
+#   questions  id, text, options (value, label). The first option is the starting answer.
+#   standing   how mixed integer programming stands. Each rule has a level, the answers that must
+#              all hold (`when`) and a sentence. The page shows the most serious level that holds
+#              (not-needed, then not-yet, reshaped, core-plus, core) and every sentence that holds;
+#              with none, the level is "core". A sentence never claims a level itself ("Still the
+#              core" under "Not needed here" would contradict the heading). A rule at level "core"
+#              adds a sentence without changing the level; such a sentence speaks for using a MIP,
+#              so it is shown only while the MIP is in play: not under a level marked `mip: false`
+#              ("Not needed here", "Not yet"). A family trigger marked `while_mip: true` follows
+#              the same rule. 90_support/tests/test_widgets.js checks all 4,096 combinations of
+#              answers: every change brings a sentence, every level below "core" brings at least one
+#              family, and nothing speaks for the MIP under a heading that sets it aside.
+#   families   key, name, when (reach for it when), gives_up, link_text, href, triggers. A family is
+#              shown when one of its triggers holds; each trigger's reason says why.
+# Answer values are plain words, never yes or no: YAML would read those as true and false.
+# The C11 page states that the table is the course's own summary; its sections give the evidence.
+# =================================================================================================
+
+questions:
+  - id: decision
+    text: "Is there a decision to make yet?"
+    options:
+      - { value: choose, label: "Yes, a choice between actions" }
+      - { value: describe, label: "Not yet: first, what is there or what will happen?" }
+  - id: framed
+    text: "Can the people involved state the goal and the limits?"
+    options:
+      - { value: stated, label: "Yes" }
+      - { value: unclear, label: "Not yet" }
+  - id: plans
+    text: "How many distinct plans could you write down?"
+    options:
+      - { value: many, label: "Too many to list" }
+      - { value: few, label: "A handful" }
+  - id: scale
+    text: "How many places does the plan cover?"
+    options:
+      - { value: many, label: "Many sites or cells" }
+      - { value: one, label: "One site or one population" }
+  - id: time
+    text: "Is the decision made again as you learn?"
+    options:
+      - { value: once, label: "Once, or on a fixed schedule" }
+      - { value: learn, label: "Yes, as monitoring arrives" }
+  - id: outcome
+    text: "How are a plan's outcomes worked out?"
+    options:
+      - { value: formula, label: "With formulas: sums and limits" }
+      - { value: simulation, label: "Only by running a simulation" }
+  - id: shape
+    text: "Do the outcomes follow straight lines, or can they be cut into straight pieces?"
+    options:
+      - { value: linear, label: "Yes, or nearly" }
+      - { value: curved, label: "No: thresholds and interactions throughout" }
+  - id: output
+    text: "What must you hand over?"
+    options:
+      - { value: plan, label: "A plan, for a stated budget" }
+      - { value: ranking, label: "A priority ranking of a whole region, finely mapped" }
+  - id: futures
+    text: "Can people agree on probabilities for the futures?"
+    options:
+      - { value: agreed, label: "Yes, roughly" }
+      - { value: deep, label: "No" }
+  - id: people
+    text: "Will others change what they do because of the plan?"
+    options:
+      - { value: fixed, label: "No, or not in ways that matter" }
+      - { value: respond, label: "Yes: landholders, firms, other agencies" }
+  - id: data
+    text: "How good are the data?"
+    options:
+      - { value: good, label: "Good enough to tell plans apart" }
+      - { value: rough, label: "So rough that any sensible plan would do" }
+  - id: proof
+    text: "Must you show how close the plan is to the best possible?"
+    options:
+      - { value: proof, label: "Yes" }
+      - { value: enough, label: "No: good is good enough" }
+
+levels:
+  - { level: not-needed, label: "Not needed here", mip: false }
+  - { level: not-yet, label: "Not yet", mip: false }
+  - { level: reshaped, label: "Possible, reshaped" }
+  - { level: core-plus, label: "The core, with other methods around it" }
+  - { level: core, label: "The right core" }
+
+standing:
+  - level: not-needed
+    when: { decision: describe }
+    text: "There is no choice to make yet, so a predictive model comes first (module A1)."
+  - level: not-yet
+    when: { framed: unclear }
+    text: "Without a stated goal and limits there is nothing to optimise: frame the problem first."
+  - level: not-needed
+    when: { plans: few }
+    text: "With a handful of plans a solver adds nothing: compare them directly."
+  - level: not-needed
+    when: { scale: one, time: learn }
+    text: "One system managed as you learn is what dynamic programming is built for."
+  - level: core
+    when: { scale: one, time: once, plans: many }
+    text: "One site or population: if its actions combine in more ways than you could list, picking the best combination within a budget is a small integer program."
+  - level: not-needed
+    when: { output: ranking }
+    text: "A ranking method is built to rank a whole region at fine resolution."
+  - level: not-needed
+    when: { data: rough }
+    text: "When any sensible plan would do, a simple rule will, and the effort is better spent on data."
+  - level: reshaped
+    when: { outcome: simulation }
+    text: "Optimise a simplified model and test its plan in the simulation, or search the simulator directly."
+  - level: reshaped
+    when: { shape: curved, outcome: formula }
+    text: "Cut the curves into straight pieces (B7, B11), or use a method that takes them as they are."
+  - level: core-plus
+    when: { scale: many, time: learn }
+    text: "Plan to revise as evidence arrives, with a rule for when (module C4)."
+  - level: core-plus
+    when: { futures: deep }
+    text: "Test the plans across many possible futures, not one forecast."
+  - level: core-plus
+    when: { people: respond }
+    text: "Add a model of how people will respond to the plan."
+  - level: core
+    when: { proof: enough, plans: many }
+    text: "No proof is needed, so a solver may stop at a gap you allow (lab D1), and a heuristic would also do. In one head-to-head comparison on a linear planning problem, exact integer programming still gave cheaper plans, faster."
+
+families:
+  - key: mip
+    name: "Mixed integer programming"
+    when: "Many places, yes-or-no or how-much choices, limits that must hold, outcomes that are sums"
+    gives_up: "Curves must be cut into straight pieces; solving time is hard to predict; it sees only what is written down"
+    link_text: "This course"
+    href: "../index.html"
+    triggers: []
+  - key: predictive
+    name: "A predictive model, first"
+    when: "The question is what is there, or what will happen"
+    gives_up: "It describes; it does not choose"
+    link_text: "A1"
+    href: "../01_orientation/a01-predicting-vs-deciding.html"
+    triggers:
+      - when: { decision: describe }
+        reason: "There is no choice to make yet."
+  - key: framing
+    name: "Structured decision making"
+    when: "Goals, limits or options are still unclear or contested"
+    gives_up: "People's time; its scores are coarser than a model's"
+    link_text: "Comparing a handful of plans"
+    href: "#compare"
+    triggers:
+      - when: { framed: unclear }
+        reason: "The goal and the limits are not yet stated."
+  - key: compare
+    name: "Comparing a handful of plans"
+    when: "The plans can be listed, and several values have to be weighed"
+    gives_up: "It finds only the best of the plans listed, and the weights decide which"
+    link_text: "Comparing a handful of plans"
+    href: "#compare"
+    triggers:
+      - when: { plans: few }
+        reason: "You can list the plans, so score them directly."
+  - key: ranking
+    name: "Priority ranking"
+    when: "A ranking of a whole region is needed, for every budget, at fine resolution"
+    gives_up: "No guarantee that every target is met"
+    link_text: "Priority ranking"
+    href: "#ranking"
+    triggers:
+      - when: { output: ranking }
+        reason: "What is needed is a ranking, not one plan."
+  - key: simple
+    name: "A simple rule, then better data"
+    when: "The data cannot tell plans apart"
+    gives_up: "Nothing, if the data really are that rough"
+    link_text: "C5"
+    href: "c05-value-of-information.html"
+    triggers:
+      - when: { data: rough }
+        reason: "The data cannot tell plans apart; finding out may be worth more."
+  - key: heuristic
+    name: "Heuristic search"
+    when: "Plans can be scored but not written down for a solver, or the model is too large to solve"
+    gives_up: "Any proof of how good the plan is; its settings need tuning"
+    link_text: "Heuristic search"
+    href: "#heuristic"
+    triggers:
+      - when: { proof: enough, plans: many }
+        reason: "No proof is needed."
+        while_mip: true
+      - when: { shape: curved, proof: enough }
+        reason: "It can take the curves as they are."
+      - when: { outcome: simulation, proof: enough }
+        reason: "A simulation can score plans one at a time."
+  - key: cp
+    name: "Constraint programming"
+    when: "Rules or landscape measures that are awkward to write as linear sums, with guarantees still wanted"
+    gives_up: "A separate modelling language and solver to learn"
+    link_text: "Constraint programming"
+    href: "#cp"
+    triggers:
+      - when: { shape: curved, outcome: formula }
+        reason: "Curved measures that are still formulas, such as landscape indices."
+  - key: pieces
+    name: "Straight pieces, or a nonlinear solver"
+    when: "A few curves in an otherwise linear model"
+    gives_up: "Extra variables and some approximation, or a harder solve"
+    link_text: "B11"
+    href: "../02_theory/b11-minlp.html"
+    triggers:
+      - when: { shape: curved, outcome: formula }
+        reason: "The curves may be cut into straight pieces."
+  - key: simulator
+    name: "Searching a simulator"
+    when: "Outcomes come only from a slow simulation, with a few settings to choose"
+    gives_up: "Any proof; it handles a few settings at a time, not thousands of choices"
+    link_text: "Searching a simulator"
+    href: "#simulator"
+    triggers:
+      - when: { outcome: simulation }
+        reason: "Only a simulation can say how a plan does."
+  - key: resolve
+    name: "Re-solving the MIP, with a trigger"
+    when: "Many places, revised as evidence arrives"
+    gives_up: "The value of learning, unless it is added; a rule for when is needed"
+    link_text: "C4"
+    href: "c04-reoptimising.html"
+    triggers:
+      - when: { scale: many, time: learn }
+        reason: "Many places, revised as you learn."
+  - key: sequence
+    name: "Dynamic programming, POMDPs and reinforcement learning"
+    when: "Decisions in sequence, learning as you go, for one system or a simplified version of many"
+    gives_up: "Exact answers only for small problems; learned policies need careful testing"
+    link_text: "Decisions in sequence"
+    href: "#sequence"
+    triggers:
+      - when: { scale: one, time: learn }
+        reason: "One system, decided again as you learn."
+      - when: { scale: many, time: learn }
+        reason: "To value learning on a simplified version of the problem."
+  - key: robust
+    name: "Stress tests: robust decision making and info-gap"
+    when: "No agreed probabilities for the futures"
+    gives_up: "Some average performance, in return for robustness"
+    link_text: "When no one can agree on probabilities"
+    href: "#deep"
+    triggers:
+      - when: { futures: deep }
+        reason: "No one can agree on probabilities for the futures."
+  - key: people
+    name: "Agent-based models, experiments and games"
+    when: "Others respond to the plan"
+    gives_up: "Behaviour is hard to pin down; results rest on assumed rules"
+    link_text: "When people respond"
+    href: "#people"
+    triggers:
+      - when: { people: respond }
+        reason: "Others will respond to the plan."

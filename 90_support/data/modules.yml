@@ -1,0 +1,415 @@
+# =================================================================================================
+# modules.yml — the course registry. The dashboard, the progress bar and "next up" all read this.
+# =================================================================================================
+# To add a module: write the .qmd page, add an entry here, and add the page to the sidebar in
+# _quarto.yml. `href` is the RENDERED path from the site root (.html, forward slashes).
+# status: ready (page exists, counts towards progress) | coming (listed on the map, not yet built)
+# The front page lays out five parts (.mip-index in 90_support/assets/scss/course.scss). A sixth
+# part needs the grid rules there changed too.
+# =================================================================================================
+
+parts:
+  - id: a
+    title: Orientation
+    blurb: Where optimisation sits, and the maths you need to read it.
+  - id: b
+    title: Theory
+    blurb: How the mathematics works, one picture at a time.
+  - id: c
+    title: Practice
+    blurb: Data in, uncertainty through, plans that adapt, and real use cases.
+  - id: d
+    title: R labs
+    blurb: Hands on the keyboard, from a first model to a full sweep.
+  - id: e
+    title: Responsible pipelines
+    blurb: Plans that other people can explain, rerun, use and hold to account.
+
+modules:
+  # ---- A. Orientation ---------------------------------------------------------------------------
+  - id: a1
+    part: a
+    title: Predicting versus deciding
+    blurb: How an optimisation model differs from the predictive and scoring models you already build.
+    href: 01_orientation/a01-predicting-vs-deciding.html
+    minutes: 30
+    status: ready
+  - id: a2
+    part: a
+    title: Pros, cons, and when not to use it
+    blurb: What MIP is good at, where it hurts, and how to tell which situation you are in.
+    href: 01_orientation/a02-pros-and-cons.html
+    minutes: 25
+    status: ready
+  - id: a3
+    part: a
+    title: "Maths toolkit 1: symbols, sums and sets"
+    blurb: The notation every model is written in, from the very beginning, each piece beside its R equivalent.
+    href: 01_orientation/a03-maths-symbols.html
+    minutes: 40
+    status: ready
+  - id: a4
+    part: a
+    title: "Maths toolkit 2: vectors and matrices"
+    blurb: What a vector and a matrix are, how they multiply, and what A x is at most b means.
+    href: 01_orientation/a04-maths-matrices.html
+    minutes: 40
+    status: ready
+  - id: a5
+    part: a
+    title: Saying it aloud
+    blurb: How to read formulas out loud in English, symbol by symbol, with a button to hear each one.
+    href: 01_orientation/a05-saying-it-aloud.html
+    minutes: 30
+    status: ready
+
+  # ---- B. Theory --------------------------------------------------------------------------------
+  - id: b1
+    part: b
+    title: Anatomy of a model
+    blurb: Decision variables, an objective and constraints, the three parts every model has.
+    href: 02_theory/b01-anatomy.html
+    minutes: 30
+    status: ready
+  - id: b2
+    part: b
+    title: The geometry of linear programming
+    blurb: Why the best plan always sits at a corner, and how a solver finds that corner.
+    href: 02_theory/b02-lp-geometry.html
+    minutes: 40
+    status: ready
+  - id: b3
+    part: b
+    title: Shadow prices
+    blurb: What one more dollar of budget is worth, read straight off the solution.
+    href: 02_theory/b03-shadow-prices.html
+    minutes: 35
+    status: ready
+  - id: b4
+    part: b
+    title: Why integers change everything
+    blurb: Whole-number decisions, why rounding fails, and how fast the possibilities grow.
+    href: 02_theory/b04-integers.html
+    minutes: 35
+    status: ready
+  - id: b5
+    part: b
+    title: Branch-and-bound
+    blurb: How a solver searches billions of plans without looking at most of them.
+    href: 02_theory/b05-branch-and-bound.html
+    minutes: 45
+    status: ready
+  - id: b6
+    part: b
+    title: Cuts, presolve, and reading a solver log
+    blurb: What a modern solver adds to the search, and how to read what it prints.
+    href: 02_theory/b06-solvers-and-logs.html
+    minutes: 40
+    status: ready
+  - id: b7
+    part: b
+    title: Formulation
+    blurb: Big-M, linearisation tricks, and why two correct models can differ enormously in speed.
+    href: 02_theory/b07-formulation.html
+    minutes: 45
+    status: ready
+  - id: b8
+    part: b
+    title: Why optimisation becomes the bottleneck
+    blurb: Three separate causes of slowness, each measured, and what to do about each.
+    href: 02_theory/b08-bottleneck.html
+    minutes: 40
+    status: ready
+  - id: b9
+    part: b
+    title: Quadratic programming
+    blurb: What changes when the objective curves, which curved problems stay easy, and how to keep a model linear.
+    href: 02_theory/b09-quadratic.html
+    minutes: 45
+    status: ready
+  - id: b10
+    part: b
+    title: Portfolio theory
+    blurb: Why spreading effort across places that do not fail together lowers risk, and how to choose the split.
+    href: 02_theory/b10-portfolio.html
+    minutes: 45
+    status: ready
+  - id: b11
+    part: b
+    title: Mixed integer nonlinear programming
+    blurb: What happens when curves meet whole numbers, how solvers search, and when straight pieces will do.
+    href: 02_theory/b11-minlp.html
+    minutes: 45
+    status: ready
+  - id: b12
+    part: b
+    title: Bayesian optimisation
+    blurb: How to find a good setting when each try is a slow simulation, by learning where to try next.
+    href: 02_theory/b12-bayesian-optimisation.html
+    minutes: 45
+    status: ready
+  - id: b13
+    part: b
+    title: Stochastic programming
+    blurb: One plan for many possible futures, decisions that wait until more is known, and what modelling the uncertainty gains against what removing it would be worth.
+    href: 02_theory/b13-stochastic-programming.html
+    minutes: 50
+    status: ready
+  - id: b14
+    part: b
+    title: Markov decision processes
+    blurb: "A policy for every condition a site can be in when change comes by chance: the Bellman equation, value and policy iteration, and the linear programme that takes a budget as one more row."
+    href: 02_theory/b14-markov-decision-processes.html
+    minutes: 60
+    status: ready
+  - id: b15
+    part: b
+    title: Partially observable Markov decision processes
+    blurb: "Deciding on a belief when the state is hidden: Bayes' rule, alpha vectors, when a survey is worth its cost, and a hidden state against an unknown rate."
+    href: 02_theory/b15-pomdps.html
+    minutes: 60
+    status: ready
+  - id: b16
+    part: b
+    title: Reinforcement learning
+    blurb: "Learning a policy by trial from a simulator: temporal-difference learning, Q-learning and SARSA, exploration, the conditions for convergence, and how to test what was learnt."
+    href: 02_theory/b16-reinforcement-learning.html
+    minutes: 60
+    status: ready
+
+  # ---- C. Practice ------------------------------------------------------------------------------
+  - id: c0
+    part: c
+    title: Use-case gallery
+    blurb: Real conservation and land-use decisions, each as variables, an objective and constraints, with published examples old and new.
+    href: 03_practice/c00-gallery.html
+    minutes: 40
+    status: ready
+  - id: c1
+    part: c
+    title: From spatial layers to model inputs
+    blurb: What a MIP needs from your covariate layers, and how a neighbour effect such as biocontrol folds in.
+    href: 03_practice/c01-model-inputs.html
+    minutes: 50
+    status: ready
+  - id: c2
+    part: c
+    title: Reserve selection
+    blurb: The founding problem of conservation planning, and a game you can lose to a solver.
+    href: 03_practice/c02-reserve-selection.html
+    minutes: 40
+    status: ready
+  - id: c3
+    part: c
+    title: Carrying uncertainty through
+    blurb: Where uncertainty gets lost between the data and the plan, and four ways to keep it.
+    href: 03_practice/c03-uncertainty.html
+    minutes: 50
+    status: ready
+  - id: c4
+    part: c
+    title: Re-optimising through time
+    blurb: Rolling plans, learning as you go, thresholds that say when a plan should be reconsidered, the theory underneath, and open research questions.
+    href: 03_practice/c04-reoptimising.html
+    minutes: 75
+    status: ready
+  - id: c5
+    part: c
+    title: Value of information
+    blurb: Which uncertainty is worth paying to reduce, and which data would change nothing.
+    href: 03_practice/c05-value-of-information.html
+    minutes: 40
+    status: ready
+  - id: c6
+    part: c
+    title: Where benefit numbers come from
+    blurb: How predictions become coefficients, why the plan a solver picks promises more than it delivers, and what to do about it.
+    href: 03_practice/c06-benefit-numbers.html
+    minutes: 50
+    status: ready
+  - id: c7
+    part: c
+    title: Spatial structure
+    blurb: How neighbours, compactness and connectivity get into a model that only sees numbers, and what each costs.
+    href: 03_practice/c07-spatial-structure.html
+    minutes: 50
+    status: ready
+  - id: c8
+    part: c
+    title: Land-use allocation and restoration
+    blurb: Several possible actions per site, sparing against sharing, and benefits that take years.
+    href: 03_practice/c08-land-use.html
+    minutes: 50
+    status: ready
+  - id: c9
+    part: c
+    title: Trade-offs
+    blurb: More than one objective, and how to trace the frontier between them.
+    href: 03_practice/c09-trade-offs.html
+    minutes: 45
+    status: ready
+  - id: c10
+    part: c
+    title: Near-optimal alternatives
+    blurb: Why the single best plan is rarely the answer, and how to generate good alternatives.
+    href: 03_practice/c10-near-optimal.html
+    minutes: 45
+    status: ready
+  - id: c11
+    part: c
+    title: Beyond MIP
+    blurb: The other families of method, when to reach for each, what each gives up, and the openings in combining them.
+    href: 03_practice/c11-beyond-mip.html
+    minutes: 60
+    status: ready
+  - id: c12
+    part: c
+    title: Testing re-planning rules
+    blurb: Monitoring, re-planning and acting simulated many times over, with monitoring that misreads and plans only partly carried out, to choose and tune a rule.
+    href: 03_practice/c12-testing-rules.html
+    minutes: 50
+    status: ready
+  - id: c13
+    part: c
+    title: Effects of actions
+    blurb: Why a coefficient must say what an action would cause, not what merely goes with it, and how diagrams of causes and field experiments settle it.
+    href: 03_practice/c13-effects-of-actions.html
+    minutes: 50
+    status: ready
+  - id: c14
+    part: c
+    title: Who decides
+    blurb: When others carry out the plan, framing the decision with them, eliciting numbers from experts with less bias, and planning incentives rather than land use.
+    href: 03_practice/c14-who-decides.html
+    minutes: 50
+    status: ready
+  - id: c15
+    part: c
+    title: Which model should I build?
+    blurb: "The model-choice chart to click through: questions that lead to one of 37 kinds of model, each with what it fits, R code and packages, recent studies, the maths read aloud, and where the course teaches it or comes closest."
+    href: 03_practice/c15-choosing-a-model.html
+    minutes: 60
+    status: ready
+
+  # ---- D. R labs --------------------------------------------------------------------------------
+  - id: d1
+    part: d
+    title: A first LP and MIP, three ways
+    blurb: The same small model as a raw matrix for HiGHS, in ompr, and in prioritizr.
+    href: 04_labs/d01-three-ways.html
+    minutes: 50
+    status: ready
+  - id: d2
+    part: d
+    title: Reserve selection with prioritizr
+    blurb: Build, solve and inspect a prioritisation step by step, then compare it with greedy and ranking rules.
+    href: 04_labs/d02-prioritizr.html
+    minutes: 60
+    status: ready
+  - id: d3
+    part: d
+    title: A toy coffee landscape, from scratch
+    blurb: Several actions per site, a budget, and neighbour effects, written line by line.
+    href: 04_labs/d03-coffee-landscape.html
+    minutes: 60
+    status: ready
+  - id: d4
+    part: d
+    title: Building input layers
+    blurb: From rasters and model predictions to a decision table a solver can use.
+    href: 04_labs/d04-input-layers.html
+    minutes: 60
+    status: ready
+  - id: d5
+    part: d
+    title: Logs, gaps and time limits
+    blurb: Run the same model on three solvers, learn to steer by the log, and compare runs fairly when solve times vary from run to run.
+    href: 04_labs/d05-logs-gaps-time.html
+    minutes: 50
+    status: ready
+  - id: d6
+    part: d
+    title: Sensitivity sweeps that finish
+    blurb: Warm starts, caching and parallel runs, choosing what is worth sweeping, and global sensitivity analysis, which varies every input at once.
+    href: 04_labs/d06-sweeps.html
+    minutes: 55
+    status: ready
+  - id: d7
+    part: d
+    title: Scenarios and CVaR
+    blurb: A stochastic version of the landscape model, what protection against bad years costs, and whether planning for scenarios beats planning for the average.
+    href: 04_labs/d07-scenarios-cvar.html
+    minutes: 55
+    status: ready
+  - id: d8
+    part: d
+    title: Rolling re-optimisation
+    blurb: Re-solve as data arrive, with warm starts and decisions already made locked in.
+    href: 04_labs/d08-rolling.html
+    minutes: 55
+    status: ready
+  - id: d9
+    part: d
+    title: Scaling up
+    blurb: Sparse matrices, direct solver interfaces, aggregation, and how to spread many runs across a cluster.
+    href: 04_labs/d09-scaling-up.html
+    minutes: 50
+    status: ready
+  - id: d10
+    part: d
+    title: Three decision loops
+    blurb: "One farm turning sun coffee into shade agroforestry, re-planned three ways as its plantings take or fail: a rolling MIP, an exact Markov decision process and Q-learning, and what each can guarantee."
+    href: 04_labs/d10-decision-loops.html
+    minutes: 75
+    status: ready
+
+  # ---- E. Responsible pipelines -----------------------------------------------------------------
+  - id: e1
+    part: e
+    title: One pipeline, many fields
+    blurb: The chain that runs from evidence to a plan in use, the modules that serve each link, and how its steps appear in forest, fishery and energy planning.
+    href: 05_pipelines/e01-one-pipeline.html
+    minutes: 30
+    status: ready
+  - id: e2
+    part: e
+    title: Research software others can rerun
+    blurb: Turning a working analysis into tested, documented R packages and a pipeline that reruns from raw data, with each release archived and citable.
+    href: 05_pipelines/e02-research-software.html
+    minutes: 40
+    status: ready
+  - id: e3
+    part: e
+    title: AI in the pipeline
+    blurb: Where machine learning and language models earn a place, from mapped input layers to code they help write, how to check what they produce, and how to report their use.
+    href: 05_pipelines/e03-ai-in-the-pipeline.html
+    minutes: 45
+    status: ready
+  - id: e4
+    part: e
+    title: Explaining a plan
+    blurb: Why a solver chose a plan, what would have to change for a site to get another action, and why general explanation tools can mislead for optimisation models.
+    href: 05_pipelines/e04-explaining-a-plan.html
+    minutes: 45
+    status: ready
+  - id: e5
+    part: e
+    title: Tools built with their users
+    blurb: Designing an interface on a model with the people who will use it, testing it with them and handing it over, once the decision itself has been framed with them in module C14.
+    href: 05_pipelines/e05-tools-with-users.html
+    minutes: 40
+    status: ready
+  - id: e6
+    part: e
+    title: Accountable models
+    blurb: A short record for every model released, giving its purpose, data, assumptions, tests, known failures and who answers for it, and the habits that keep it current.
+    href: 05_pipelines/e06-accountable-models.html
+    minutes: 35
+    status: ready
+  - id: e7
+    part: e
+    title: Taking it to another field
+    blurb: Module E4's explanations rebuilt for a toy heat network, with a record of what carried over and what had to change, from the formulation to the people.
+    href: 05_pipelines/e07-another-field.html
+    minutes: 45
+    status: ready

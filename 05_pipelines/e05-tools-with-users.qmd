@@ -1,0 +1,166 @@
+---
+title: "Tools built with their users"
+subtitle: "How do you put a model in front of the people who will use it, so that they can use it, trust it, and keep using it after you have gone?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/coffee.R")
+e4 <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "e4_explanations.json"))
+```
+
+## Why this matters
+
+[Module C14](../03_practice/c14-who-decides.qmd) framed the decision with the people who own it: their objectives, the numbers only they know, the incentives they respond to. This module is about the tool those people will then use: the screen, the report or the app through which the model reaches them. A good model with a tool nobody uses changes nothing.
+
+Users say plainly what they need. When [Iakovidis and colleagues (2025)](https://doi.org/10.1007/s10668-024-04743-x) asked 29 farmers, advisors, extension officers, policy makers and industry representatives in Greece what agricultural decision support tools should offer, the answers included user-friendly interfaces, accurate and reliable data, flexibility and adaptability, and training and support. When [Ulvdal and colleagues (2026)](https://doi.org/10.1080/02827581.2026.2672350) showed potential users stochastic programming inside a forest decision support system, the users saw its benefits and worried about the added complexity of setting it up and reading its results; the authors recommend intuitive visualisations and simplified summary statistics. Neither list mentions the solver.
+
+## The idea in plain words
+
+Build the tool in short cycles with the people who will use it, and hand it over deliberately.
+
+1. **Start from their questions.** List the questions each kind of user will bring. A planner asks what the landscape earns and where the money goes; a farmer asks what happens to their plot, why, and what it means for their income.
+2. **Prototype the smallest useful thing.** A paper sketch or a clickable mock-up first, before any code that runs a model.
+3. **Test it with them, on their tasks.** Watch real users try real tasks, and note where they hesitate, misread or give up. Asking "do you like it?" tests politeness, not the tool.
+4. **Revise and repeat.** Each cycle removes the worst problem found.
+5. **Hand it over.** Say who owns the tool, who maintains it, how it is updated when data change, how users are trained, and when it will be retired.
+
+[Zellner (2024)](https://doi.org/10.1016/j.landurbplan.2024.105063) explains why this collaborative way of working, participatory modelling, is still not mainstream in landscape planning: it is hard to standardise, because it must be tailored to each problem and its stakeholders, and it is onerous, needing long commitment and a broad range of skills. Her research agenda includes interface design and model biases, value elicitation and inclusion, and facilitation. None of these is solved by better optimisation.
+
+## See it in a figure
+
+The same plan, lab D3's best plan for $15,000 with module E4's explanations, in two views.
+
+```{r}
+#| echo: false
+#| results: asis
+spent <- coffee_score(make_coffee_landscape(seed = 3, n_side = 10), unlist(e4$plan))$cost
+embed_json(list(n_side = e4$n_side, budget = e4$budget, best = e4$best, spent = spent, start = 22, plots = e4$plots), "two-views-data")
+stopifnot(abs(spent - 15) < 1e-9, nrow(e4$plots) == 100)
+```
+
+::: {.mip-widget data-widget="two-views" data-source="two-views-data"}
+An interactive figure with two views of one plan. The planner's view shows the landscape's map and totals: yearly income, money spent, and how many plots get shade trees or forest. The farmer's view shows one plot's card in plain words: what the plan suggests for it, why, how firm the choice is, and what would change it, with whom to ask.
+:::
+
+Three things to try.
+
+1. **Compare the two views of one plot.** The planner sees an F on a map; the farmer sees a suggestion, a reason, and a price at which it would change.
+2. **Find a plot whose card says the choice is one of several good options.** That sentence invites a conversation rather than announcing a verdict; module C10 explains why it is true.
+3. **Look for what is missing from the farmer's card.** Most likely: what the farmer would be paid, and who pays. Those come from the programme, not the model, and a real card would need them.
+
+## A tool that runs the model
+
+A static page, like this one, can show stored results and do light arithmetic in the browser, as every figure in the course does. A tool that re-solves the model when a user moves a slider needs R running somewhere. [Shiny](https://shiny.posit.co/) builds such apps in R. The smallest useful one for lab D3's model, shown as typed: a static site cannot run it.
+
+```r
+library(shiny)
+source("90_support/R/course_helpers.R"); source("90_support/R/coffee.R")
+land <- make_coffee_landscape(seed = 3, n_side = 10)
+
+ui <- fluidPage(
+  sliderInput("budget", "Budget ($1,000)", min = 0, max = 40, value = 15, step = 2.5),
+  textOutput("summary")
+)
+server <- function(input, output) {
+  plan <- reactive(solve_coffee(land, input$budget))
+  output$summary <- renderText(sprintf("Best yearly income: $%s, with %d plots shaded and %d restored.",
+    format(round(1000 * plan()$value), big.mark = ","), sum(plan()$plan == "shade"), sum(plan()$plan == "forest")))
+}
+shinyApp(ui, server)
+```
+
+Running it on a server makes it reachable by others, and makes it something someone must keep running. Before building one, ask whether users need to re-solve at all. Often a few precomputed plans, as in [module C9](../03_practice/c09-trade-offs.qmd)'s frontier or [module C10](../03_practice/c10-near-optimal.qmd)'s alternatives, answer their questions, and a static page never goes down.
+
+## Testing it with users
+
+A test session is short and specific.
+
+| Part | What happens | What to record |
+|---|---|---|
+| Task | "Find out why your plot is marked for shade trees." | Whether they succeed, and how long it takes |
+| Thinking aloud | They say what they are looking for as they look | Where they hesitate or misread |
+| Questions after | "What would you do with this?" "What is missing?" | What they would decide, and what they needed |
+| Your notes | Problems, ranked by how many users met them | The one problem to fix first |
+
+Test with people like the real users, not with colleagues who know the model. Fix the worst problem, and test again. Record what was tested, with whom and what changed: that record is part of the tool's documentation, and module E6 asks for it.
+
+## Handing it over
+
+A tool outlives the project that built it only if someone is ready to own it. Agree, in writing, before the end:
+
+- **Who owns it**, and who users ask when it is wrong.
+- **How it is updated**: who refreshes the data, how often, and how they check that the model still gives sensible plans (module E2's tests do this).
+- **How users are trained**, and who trains new staff.
+- **What it must not be used for**: questions the model was never built to answer.
+- **When it will be reviewed or retired.**
+
+## What to weigh up
+
+**Challenges**
+
+- Working with users is slow and demanding, and it does not fit a short project.
+- Users' first requests are often for features; their real needs show up in testing, not in asking.
+- A tool that re-solves models needs a server and a maintainer, long after the project's funding.
+
+**Opportunities**
+
+- A tool shaped by its users is used, and its users' questions improve the model.
+- Plain-language explanations, such as the farmer's card, carry the model's reasoning to people who will never see its algebra.
+- Precomputed plans and static pages can meet most needs with almost no maintenance.
+
+**Considerations**
+
+- Design each view for its user's questions; the planner's and the farmer's are different.
+- Test with real users on real tasks, and record what changed.
+- Agree the handover before building more features.
+
+::: {.misread}
+**Common misreadings.**
+
+*"A good model sells itself."* Users judge the tool they see, and they ask for ease, reliable data, flexibility and support before anything about the model.
+
+*"Users can tell you what they need."* They can tell you what they think they need. Watching them use a prototype shows what they actually need.
+
+*"An interactive app is always better."* It is better when users must explore. When a few plans answer their questions, a static page is simpler and lasts longer.
+
+*"The tool is finished when the project ends."* It is finished when someone else can keep it running.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Which is the better test of a prototype?
+
+- [Show it to users and ask whether they like it.]{.no why="Users are polite. Liking a screen is not the same as being able to use it."}
+- [Ask users to complete a real task with it while they think aloud, and note where they struggle.]{.ok why="Watching real tasks shows real problems."}
+- [Ask colleagues who built the model to try it.]{.no why="They know the model too well to stumble where users will."}
+:::
+
+::: {.quiz}
+A farmer's card should say first:
+
+- [The plot's shadow price.]{.no why="That answers a planner's question, in a planner's terms."}
+- [What the plan suggests for their plot, and why, in plain words.]{.ok why="It answers the farmer's first questions in their own terms."}
+- [The solver's status.]{.no why="It matters to the analyst; the farmer needs the suggestion and the reason."}
+:::
+
+::: {.onebreath}
+**In one breath.** A model reaches people through a tool, and the tool is built with them: start from each user's questions, prototype the smallest useful thing, test it on real tasks while users think aloud, revise, and hand it over with an owner, an update routine, training and limits on its use. Users ask for ease, reliable data, flexibility and support, and for simple presentation, before anything about the solver. Different users need different views of the same plan, and a few precomputed plans on a static page often serve better than an app that must be kept running.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Zellner (2024), [*Participatory modeling for collaborative landscape and environmental planning: From potential to realization*](https://doi.org/10.1016/j.landurbplan.2024.105063). Why participatory modelling is not yet mainstream, and an agenda that includes interface design, inclusion and facilitation.
+- Iakovidis, Gadanakis, Campos-Gonzalez and Park (2025, online 2024), [*Optimising decision support tools for the agricultural sector*](https://doi.org/10.1007/s10668-024-04743-x). What 29 stakeholders asked of decision support tools.
+- Ulvdal and colleagues (2026), [*Enabling stochastic programming for improved forest planning under uncertainty: moving from theory to practice*](https://doi.org/10.1080/02827581.2026.2672350). Users' view of an advanced method inside a working tool.
+
+**Training material**
+
+- The [Shiny documentation](https://shiny.posit.co/), for building and deploying apps in R.
+- Draw, on paper, the farmer's card for one plot of your own model. Show it to someone outside your field and ask them to tell you, in their words, what the card suggests and why.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

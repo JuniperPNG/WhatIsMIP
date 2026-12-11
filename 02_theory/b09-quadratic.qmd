@@ -1,0 +1,346 @@
+---
+title: "Quadratic programming"
+subtitle: "What changes when the objective curves, which curved problems stay easy, and how to keep a model linear."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## When the objective curves
+
+In a [linear programme]{.g k="lp"} each [decision variable]{.g} is multiplied by a fixed number and the results are added up ([module B1](b01-anatomy.qmd)). A [quadratic programme]{.g k="qp"} keeps every constraint linear, but its [objective]{.g} may also multiply two variables together. That can be a variable times itself, a square, or two different variables, a cross term.
+
+$$
+\text{objective} \;=\; \sum_{j} c_j\, x_j \;+\; \sum_{j}\sum_{k} q_{jk}\, x_j\, x_k
+$$
+
+::: {.aloud}
+**Say it aloud.** "The objective is the sum over j of c j times x j, plus the sum over every pair j and k of q j k times x j times x k."
+:::
+
+The table of numbers $q_{jk}$ says how strongly each pair of variables interacts. Where $j$ and $k$ are the same variable, the term is a square such as $x_1^2$.
+
+Solvers write the same thing more compactly, with the vectors and matrices of [module A4](../01_orientation/a04-maths-matrices.qmd):
+
+$$
+\tfrac{1}{2}\, x^\top Q\, x \;+\; c^\top x
+$$
+
+::: {.aloud}
+**Say it aloud.** "One half x transpose Q x, plus c transpose x."
+:::
+
+"x transpose Q x" is shorthand for the double sum above: every pair of variables, multiplied together and by their entry in $Q$, all added up. The one half is a convention that keeps the calculus tidy. [HiGHS](https://highs.dev/) follows it, so the $Q$ you hand to HiGHS holds twice the numbers in the $q$ table. The code later on this page relies on that.
+
+## Where curved objectives come from
+
+Four sources turn up in planning models.
+
+1. **Risk, measured as a spread.** When the benefits of sites are uncertain, and partly rise and fall together, the [variance]{.g} of the total benefit is
+$$
+\text{variance of the total} \;=\; \sum_{j}\sum_{k} \sigma_{jk}\, x_j\, x_k
+$$
+where $\sigma_{jk}$ is the [covariance]{.g} of the benefits of sites $j$ and $k$.
+
+   ::: {.aloud}
+   **Say it aloud.** "The variance of the total is the sum over every pair j and k of sigma j k times x j times x k."
+   :::
+
+   Trading expected benefit against this spread is [Modern Portfolio Theory]{.g k="portfolio-theory"}, borrowed from finance. Ando and Mallory (2012), [*Optimal portfolio design to reduce climate-related conservation uncertainty in the Prairie Pothole Region*](https://doi.org/10.1073/pnas.1114653109), used it to spread wetland conservation across subregions under an uncertain climate. Against simple diversification, their plans gave 15% more conservation value per dollar for the same level of risk. Runting and colleagues (2018), [*Reducing risk in reserve selection using Modern Portfolio Theory: coastal planning under sea-level rise*](https://doi.org/10.1111/1365-2664.13190), extended the idea to choosing individual sites, with several objectives and connectivity.
+
+2. **Diminishing returns.** A benefit that flattens as more is added, such as $b\,a - d\,a^2$ for $a$ hectares. Each extra hectare adds less than the one before. This is [diminishing returns]{.g}.
+
+   ::: {.aloud}
+   **Say it aloud.** "b times a, minus d times a squared."
+   :::
+
+3. **Pairs of sites.** "Both neighbours chosen" is the product $x_i\,x_j$. A reward for clumping, or a boundary length to keep short, is quadratic as written. [Module B7](b07-formulation.qmd) showed how to rewrite it; [module C7](../03_practice/c07-spatial-structure.qmd) builds spatial structure from it.
+
+4. **Fitting under rules.** Least squares, the method behind most regression, minimises a sum of squared errors. If the fitted values must obey limits, that is a quadratic programme too.
+
+## The best plan leaves the corner
+
+Go back to the farm of [module B2](b02-lp-geometry.qmd). Restoration earns 7 per hectare and agroforestry 6, and the budget, labour and land limit both. Now suppose those benefits are uncertain. Restoration is steady, with a spread (standard deviation) of 1.5 per hectare. Agroforestry swings with coffee prices, with a spread of 3. The two move together a little: their correlation is 0.2.
+
+A planner who dislikes risk maximises expected benefit minus a penalty for variance:
+
+$$
+\max\;\; 7x + 6y \;-\; \lambda\,\big(2.25\,x^2 + 1.8\,xy + 9\,y^2\big)
+$$
+
+::: {.aloud}
+**Say it aloud.** "Maximise seven x plus six y, minus lambda times the quantity two point two five x squared, plus one point eight x y, plus nine y squared."
+:::
+
+The bracket is the variance of the total. The numbers are $1.5^2$, $2 \times 0.2 \times 1.5 \times 3$ and $3^2$. The Greek letter $\lambda$, "lambda", sets how much you dislike risk: it is the benefit you would give up to remove one unit of variance. With $\lambda = 0$ this is B2's linear programme.
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(instance = "farm_lp", mu = c(7, 6), sd = c(1.5, 3), rho = 0.2, lambda_max = 0.5), "qp-bowl-data")
+```
+
+::: {.mip-widget data-widget="qp-bowl" data-source="qp-bowl-data"}
+An interactive graph of the farm region. A slider sets the penalty for risk. With no penalty the best plan is the corner at 6 hectares of restoration and 8 of agroforestry. As the penalty grows, the best plan slides along the budget edge to the corner at 8 and 4, then down the restoration edge, and finally into the inside of the region. A switch requires the whole budget to be spent. A small second graph shows expected benefit against risk for every best plan.
+:::
+
+Move the slider slowly from left to right.
+
+- **No penalty.** The best plan is B2's corner: 6 hectares of restoration and 8 of agroforestry. The contour lines are straight.
+- **A light penalty.** The contours become ellipses round the top of a dome. The best plan slides along the budget edge towards restoration, the steadier option. It now sits on an edge, between two corners. A linear programme stops there only in a tie.
+- **More.** It reaches the corner at 8 and 4, then moves down the edge set by the restorable land.
+- **A heavy penalty.** It leaves every edge and sits inside the region. With only "at most" limits, the cautious answer is to do less: budget left unspent carries no risk.
+- **Now tick "The whole budget must be spent".** The plans allowed shrink to the budget line. Caution can only change the mix, and the best plan stops at 8 and 4.
+
+The small graph shows expected benefit against risk for every best plan. Each point on its curve is the right plan for some attitude to risk. This curve is the basic picture of portfolio theory.
+
+### The same problem in R
+
+HiGHS solves this as a quadratic programme. The R interface takes the matrix $Q$ and builds in the one half, so a penalty of $\lambda$ times the variance is passed as $Q = -2\lambda S$, where $S$ is the covariance table.
+
+```{r}
+inst <- read_instance("farm_lp")
+A   <- do.call(rbind, lapply(inst$cons, function(k) as.numeric(k$a)))   # budget, labour, two land limits
+b   <- vapply(inst$cons, function(k) as.numeric(k$b), numeric(1))
+mu  <- c(7, 6)        # expected benefit per hectare
+sdv <- c(1.5, 3)      # spread of the benefit per hectare: restoration is the steadier
+rho <- 0.2            # how far the two rise and fall together
+S   <- diag(sdv) %*% matrix(c(1, rho, rho, 1), 2) %*% diag(sdv)   # covariance table
+
+best_plan <- function(lambda, spend_all = FALSE) {
+  lhs <- rep(-Inf, nrow(A))
+  if (spend_all) lhs[1] <- b[1]                    # the budget row becomes "exactly 40"
+  r <- highs_solve(Q = if (lambda > 0) -2 * lambda * S else NULL, L = mu,
+                   lower = c(0, 0), upper = c(Inf, Inf), A = A, lhs = lhs, rhs = b,
+                   maximum = TRUE, control = highs_control(log_to_console = FALSE))
+  stopifnot(r$status_message == "Optimal")       # read the status before any number
+  x <- r$primal_solution
+  c(lambda = lambda, restoration = x[1], agroforestry = x[2],
+    expected = sum(mu * x), risk = sqrt(drop(t(x) %*% S %*% x)))
+}
+
+lambdas <- c(0, 0.03, 0.05, 0.1, 0.3)
+free  <- t(sapply(lambdas, best_plan))
+spent <- t(sapply(lambdas, best_plan, spend_all = TRUE))
+round(free, 2)
+round(spent, 2)
+```
+
+```{r}
+#| include: false
+near <- function(a, b, tol = 1e-5) isTRUE(all(abs(a - b) < tol))
+xb <- (684 - 5 / 0.03) / 69.3                     # worked by hand along the budget edge
+stopifnot(near(free[1, 2:4], c(6, 8, 90)), near(free[2, 2:3], c(xb, 20 - 2 * xb)),
+          near(free[3, 2:4], c(8, 4, 80)), near(free[4, 2:3], c(8, (60 - 14.4) / 18)),
+          near(free[5, 2:3], c(57.6, 7.2) / 19.44 / 0.6),
+          near(round(free[4, 4:5], 1), c(71.2, 15.4), 1e-9),
+          near(spent[4, 2:3], c(8, 4)), near(spent[5, 2:3], c(8, 4)),
+          near(round(spent[4, 4:5], 1), c(80, 18.6), 1e-9))
+```
+
+The rows match the figure. With $\lambda = 0.1$ and the budget free, the best plan is 8 hectares of restoration and 2.53 of agroforestry: an expected benefit of 71.2, with a risk (standard deviation) of 15.4. When the budget must be spent, the best plan is 8 and 4: an expected 80, with a risk of 18.6. Both are right. They answer different questions: may money be left unspent?
+
+### Why the corner rule breaks
+
+In B2 the contour lines of the objective were straight, so the best plan was always at a corner, and the [simplex method]{.g k="simplex"} could walk from corner to corner. A curved objective has curved contours. The best plan is wherever the highest contour touches the region, which can be a corner, a point along an edge, or the inside. Solvers for quadratic programmes therefore use other methods. HiGHS, for instance, keeps track of which limits are currently touching the plan.
+
+## Easy and hard curves
+
+Curvature makes a problem harder only when it has the wrong shape.
+
+```{r}
+#| label: fig-valleys
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 3
+#| fig-cap: "Left: a convex objective has one valley, so any bottom a search finds is the bottom. Right: a non-convex objective has two valleys. A search that starts on the right stops in the shallower valley, a false bottom."
+#| fig-alt: "Two curves. The left is a single smooth valley with its lowest point marked as the best plan. The right has two valleys of different depths; the deeper one is marked as the best plan and the shallower one as a false bottom."
+ts <- seq(-3.2, 3.2, length.out = 400)
+g  <- function(t) 0.15 * (t^2 - 4)^2 + 0.4 * t
+left  <- optimize(g, c(-3.5, 0))
+right <- optimize(g, c(0, 3.5))
+curves <- rbind(
+  data.frame(panel = "One valley (convex)", t = ts, f = 0.35 * (ts - 0.6)^2 - 0.3),
+  data.frame(panel = "Two valleys (non-convex)", t = ts, f = g(ts)))
+marks <- data.frame(
+  panel = c("One valley (convex)", "Two valleys (non-convex)", "Two valleys (non-convex)"),
+  t = c(0.6, left$minimum, right$minimum), f = c(-0.3, left$objective, right$objective),
+  what = c("best plan", "best plan", "false bottom"))
+ggplot(curves, aes(t, f)) +
+  geom_line(colour = course_cols$goal, linewidth = 0.9) +
+  geom_point(data = marks, aes(fill = what), shape = 21, size = 3.4, colour = course_cols$ink, stroke = 0.6) +
+  geom_text(data = marks, aes(label = what), vjust = 2.1, size = 3.6, colour = course_cols$ink2, family = course_font()) +
+  scale_fill_manual(values = c("best plan" = course_cols$goal, "false bottom" = course_cols$surface), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0.2, 0.05))) +   # room under each valley for its label
+  facet_wrap(~panel) +
+  labs(x = "a plan, drawn along one line", y = "objective (to minimise)") +
+  theme(axis.text = element_blank(), panel.grid.major = element_blank())
+```
+
+```{r}
+#| include: false
+stopifnot(left$objective < right$objective, left$minimum < 0, right$minimum > 0)
+```
+
+- A [convex objective]{.g k="convex-objective"} is a bowl when you minimise it, or a dome when you maximise it. It has one valley, so any best plan a search finds nearby is the best plan overall. With a convex region, as every linear set of constraints gives ([module B2](b02-lp-geometry.qmd)), the problem is nearly as easy as a linear programme.
+- A [non-convex]{.g k="non-convex"} objective has several valleys. A search can stop at a [local optimum]{.g k="local-optimum"}, a plan better than everything near it but not the best. Proving the best plan then means searching the whole space, and there is no fast general method.
+
+Which shapes are which:
+
+| Easy (convex) | Hard (non-convex) |
+|---|---|
+| Minimising variance | Maximising variance |
+| Expected benefit minus a multiple of variance, maximised | Expected benefit plus a multiple of variance, maximised |
+| A benefit with diminishing returns, maximised | A reward for pairs of neighbouring sites, with fractions of a site allowed |
+
+The last row matters for spatial models. Rewarding both of two neighbours is a product of two variables, and with fractions allowed that product is not a dome. With yes-or-no variables it can be rewritten exactly, as the next section shows.
+
+### What HiGHS does with the hard kinds
+
+HiGHS's own documentation says it solves quadratic programmes whose objective is a bowl (for minimising) and none with whole-number variables. It is worth seeing what that means in practice.
+
+```{r}
+quiet <- highs_control(log_to_console = FALSE)
+
+# the farm with a risk penalty, but whole hectares only
+r_int <- highs_solve(Q = -2 * 0.1 * S, L = mu, lower = c(0, 0), upper = c(Inf, Inf),
+                     A = A, lhs = rep(-Inf, 4), rhs = b, types = c("I", "I"),
+                     maximum = TRUE, control = quiet)
+# risk rewarded instead of penalised: maximising an upside-down dome
+r_nc <- highs_solve(Q = 2 * 0.1 * S, L = mu, lower = c(0, 0), upper = c(Inf, Inf),
+                    A = A, lhs = rep(-Inf, 4), rhs = b, maximum = TRUE, control = quiet)
+
+rbind(whole_numbers = c(status = r_int$status_message, x = toString(r_int$primal_solution)),
+      non_convex    = c(status = r_nc$status_message,  x = toString(r_nc$primal_solution)))
+```
+
+```{r}
+#| include: false
+stopifnot(r_int$status_message == "Not Set", all(r_int$primal_solution == 0),
+          r_nc$status_message == "Not Set", all(r_nc$primal_solution == 0))
+```
+
+Neither call raises an error. Both return the [status]{.g k="solver-status"} "Not Set" and a plan of zero hectares, which is not a solution of anything. A script that reads the plan without the status would report 0 hectares as the answer. Read the status first, as [module B6](b06-solvers-and-logs.qmd) says.
+
+Models that need whole numbers together with a quadratic objective (MIQP) need a solver built for them, or one of the rewritings below.
+
+## Staying linear
+
+In conservation models the curvature can usually be removed. That keeps the model a MIP that HiGHS solves.
+
+**Products of yes-or-no variables are exact.** "Both chosen" becomes a new variable $w$ with linear limits ([module B7](b07-formulation.qmd)). If the objective rewards $w$, two limits are enough:
+
+$$
+w \le x_i \qquad\qquad w \le x_j
+$$
+
+::: {.aloud}
+**Say it aloud.** "w is less than or equal to x i. w is less than or equal to x j."
+:::
+
+If the objective penalises $w$, one limit is enough: $w \ge x_i + x_j - 1$, "w is greater than or equal to x i plus x j minus one". A boundary-length penalty uses the first kind. An edge shared by two chosen sites shortens the boundary, so the model rewards it.
+
+**Diminishing returns become straight pieces.** Replace the curve by a chain of straight segments, a [piecewise linear]{.g} curve. Because each segment pays less than the one before, a maximising solver uses them in order by itself, and no whole-number variables are needed. Here three sites have diminishing returns, $b\,a - d\,a^2$, and share a budget. The exact quadratic answer is compared with straight-piece versions.
+
+```{r}
+bb     <- c(10, 8, 6)        # benefit of the first hectare at each site
+dd     <- c(0.5, 0.3, 0.15)  # how fast the benefit falls off
+amax   <- c(10, 12, 15)      # hectares available at each site
+cost   <- c(3, 2, 1.5)       # cost per hectare
+budget <- 40
+true_benefit <- function(a) sum(bb * a - dd * a^2)
+
+exact <- highs_solve(Q = diag(-2 * dd), L = bb, lower = rep(0, 3), upper = amax,
+                     A = matrix(cost, 1), lhs = -Inf, rhs = budget, maximum = TRUE, control = quiet)
+stopifnot(exact$status_message == "Optimal")
+
+pieces <- function(K) {                                  # K equal segments per site
+  w <- amax / K
+  slope <- unlist(lapply(1:3, function(i) {
+    ends <- (0:K) * w[i]
+    diff(bb[i] * ends - dd[i] * ends^2) / w[i]           # each segment's benefit per hectare
+  }))
+  site <- rep(1:3, each = K)
+  r <- highs_solve(L = slope, lower = rep(0, 3 * K), upper = rep(w, each = K),
+                   A = matrix(cost[site], 1), lhs = -Inf, rhs = budget, maximum = TRUE, control = quiet)
+  a <- tapply(r$primal_solution, site, sum)              # hectares per site
+  c(segments = K, benefit_of_plan = true_benefit(a), short_of_best = exact$objective_value - true_benefit(a))
+}
+round(t(sapply(c(1, 2, 4, 8, 16), pieces)), 3)
+```
+
+```{r}
+#| include: false
+pw <- t(sapply(c(1, 2, 4, 8, 16), pieces))
+stopifnot(abs(exact$objective_value - 116.33) < 0.005, all(diff(pw[, 3]) < 0),
+          abs(pw[2, 3] - 0.90) < 0.005, pw[5, 3] < 0.04)
+```
+
+The best plan with the true curve is worth 116.33. With 2 straight pieces per site, the plan falls 0.90 short of it. With 16 pieces it falls less than 0.04 short. Each piece adds one variable per site.
+
+**Variance stays quadratic, or becomes scenarios.** If the plan can take fractions, keep the quadratic programme: HiGHS solves it, as above. With whole numbers, describe the uncertainty by a set of [scenarios]{.g k="scenario"} and protect against the bad ones with [CVaR]{.g k="cvar"}, which stays linear ([module C3](../03_practice/c03-uncertainty.qmd)).
+
+## What to weigh up
+
+- **The covariance table is data you rarely have.** The spreads and correlations of benefits between sites must be estimated from climate scenarios, repeated surveys or a model's own spread. Treat them as an input layer, with the same questions as [module C1](../03_practice/c01-model-inputs.qmd).
+- **Variance counts good surprises as risk.** A plan is penalised for upside as much as for downside. If only bad years matter, a measure of the bad tail such as CVaR says so directly.
+- **The opportunity is correlation.** Places whose outcomes do not fail together are worth holding together. Ando and Mallory note that this works especially where outcomes are negatively correlated between subregions. [Module B10](b10-portfolio.qmd) takes portfolio theory further.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Quadratic means hard."* Only some quadratics. A bowl, with fractions allowed, is nearly as easy as a linear programme.
+
+*"If the solver returns numbers, it solved the problem."* HiGHS returned a plan of zero hectares for two problems it did not solve.
+
+*"Penalising risk makes a plan diversify."* With only "at most" limits it can also make the plan do less.
+
+*"The best plan is always at a corner."* Only when the objective is linear.
+:::
+
+## Check yourself
+
+::: {.quiz}
+In the figure, with a heavy penalty for risk and the budget free, the best plan sits inside the region. Why?
+
+- [The solver failed to find the boundary.]{.no why="The plan is exact. The top of the dome is a feasible plan, so nothing pushes the best plan out to a limit."}
+- [The top of the dome lies inside the region. Leaving budget unspent lowers risk by more than it costs in expected benefit.]{.ok why="With only 'at most' limits, doing less is allowed, and a cautious enough planner prefers it."}
+- [The budget limit changed.]{.no why="The limits are the same throughout. Only the penalty for risk changes."}
+:::
+
+::: {.quiz}
+Which of these can HiGHS solve as written?
+
+- [Maximise expected benefit minus a multiple of variance, with fractions allowed.]{.ok why="This is a dome to be maximised, a convex quadratic programme."}
+- [The same, with whole hectares only.]{.no why="HiGHS does not solve quadratic objectives with whole-number variables. It returned the status Not Set."}
+- [Maximise a reward for pairs of neighbouring sites, with fractions of a site allowed.]{.no why="That product is not a dome. With yes-or-no variables it can be rewritten as linear instead."}
+:::
+
+::: {.quiz}
+Your model has yes-or-no variables and a benefit with diminishing returns, and you want to solve it with HiGHS. What do you do?
+
+- [Write the benefit as a quadratic term.]{.no why="HiGHS cannot combine a quadratic objective with whole-number variables."}
+- [Replace the curve by straight pieces, each paying less than the one before.]{.ok why="The model stays linear and needs no extra whole-number variables. Sixteen pieces came within 0.04 of the best plan here."}
+- [Leave the diminishing returns out.]{.no why="The model would then overvalue putting everything in one place."}
+:::
+
+::: {.onebreath}
+**In one breath.** A quadratic programme lets the objective multiply two variables, so the best plan can sit on an edge or inside the region, not only at a corner. The shape decides how hard it is: a bowl, or a dome, with fractions allowed is nearly as easy as a linear programme, and HiGHS solves it. Several valleys, or whole numbers, make it hard, and HiGHS answers "Not Set". In conservation models, products of yes-or-no variables and diminishing returns are usually rewritten as linear, which keeps the model a MIP.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Boyd and Vandenberghe (2004), [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/), section 4.4, "Quadratic optimization problems". The standard text on the easy kind of curved problem. Its authors keep the whole book free to read online.
+- Ando and Mallory (2012), [*Optimal portfolio design to reduce climate-related conservation uncertainty in the Prairie Pothole Region*](https://doi.org/10.1073/pnas.1114653109). Portfolio theory applied to where to conserve wetlands under an uncertain climate.
+- Runting, Beyer, Dujardin, Lovelock, Bryan and Rhodes (2018), [*Reducing risk in reserve selection using Modern Portfolio Theory: coastal planning under sea-level rise*](https://doi.org/10.1111/1365-2664.13190). Risk-sensitive choice of individual sites, with connectivity.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). Products of yes-or-no variables rewritten as linear, boundary length included.
+
+**Training material**
+
+- The [HiGHS documentation](https://ergo-code.github.io/HiGHS/dev/), for what each of its solvers accepts.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

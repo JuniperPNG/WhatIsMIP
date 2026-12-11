@@ -1,0 +1,273 @@
+---
+title: "Where benefit numbers come from"
+subtitle: "How predictions become coefficients, why the plan a solver picks promises more than it delivers, and what to do about it."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## The numbers the solver takes on trust
+
+In a model that maximises $\sum_i c_i\,x_i$, each $c_i$ is one fixed number for site $i$, or for a site and an action. The same holds for the amounts in a target, $\sum_i a_{ij}\,x_i \ge t_j$.
+
+::: {.aloud}
+**Say it aloud.** "Maximise the sum over sites i of c i times x i." Then: "the sum over sites i of a i j times x i is at least the target t j."
+:::
+
+The solver treats these numbers as exact. Whatever made them uncertain, or spatial, happened before it started ([module B1](../02_theory/b01-anatomy.qmd)). They come from many places: measured areas of habitat, expert scores, costs from land prices or lost profit, process models such as the biocontrol kernel of [module C1](c01-model-inputs.qmd), and statistical [predictive models]{.g k="predictive-model"}: species distribution models, yield models, models of where clearing is likely.
+
+Predictive models are among the most common sources. This module is about what has to be true for a prediction to make a good coefficient.
+
+## A coefficient is an effect
+
+C1's first rule for an input layer is that it must describe an action, not the state of the world. The coefficient is an [effect]{.g}: the difference between the world with the action and without it.
+
+$$
+c_i \;=\; \mathrm{E}\big[\text{outcome} \mid \text{act at } i\big] \;-\; \mathrm{E}\big[\text{outcome} \mid \text{do not act at } i\big]
+$$
+
+::: {.aloud}
+**Say it aloud.** "c i equals the expected outcome if we act at site i, minus the expected outcome if we do not."
+:::
+
+Here is the difference it makes. A coffee landscape has two blocks of forest, a band of coffee, and pasture that could be restored. Pollinators come from the forest, so coffee far from forest gets fewer visits. Thirty coffee cells are surveyed, and a model of visits against distance to forest is fitted to the counts. Then the pasture cells are ranked in two ways:
+
+- **by state**: the pollination the cell itself gets now, which is highest next to the forest;
+- **by effect**: what restoring the cell would add to the coffee around it, worked out by running the fitted model twice, before and after.
+
+```{r}
+set.seed(31)
+ns <- 14
+cells <- expand.grid(col = 1:ns, row = 1:ns)
+dist_to <- function(c0, r0) sqrt((cells$col - c0)^2 + (cells$row - r0)^2)
+forest <- dist_to(3, 3) < 2.6 | dist_to(12, 12) < 2.2
+coffee <- !forest & cells$row >= 5 & cells$row <= 10 & cells$col >= 4
+cells$use <- ifelse(forest, "forest", ifelse(coffee, "coffee", "pasture"))
+
+nearest <- function(target, sources) {            # distance from each target cell to the nearest source cell
+  S <- cells[sources, c("col", "row")]
+  sapply(which(target), function(i) min(sqrt((S$col - cells$col[i])^2 + (S$row - cells$row[i])^2)))
+}
+true_service <- function(d) 0.9 * exp(-d / 1.5)  # the truth, which the analyst never sees
+d_coffee <- nearest(cells$use == "coffee", cells$use == "forest")
+
+# the survey: 30 coffee cells, 20 flowers each, and a fitted model of visits against distance
+surv   <- sample(which(cells$use == "coffee"), 30)
+d_surv <- nearest(seq_len(nrow(cells)) %in% surv, cells$use == "forest")
+visits <- rbinom(30, 20, true_service(d_surv))
+fit    <- glm(cbind(visits, 20 - visits) ~ d_surv, family = binomial)
+pred   <- function(d) as.numeric(plogis(coef(fit)[1] + coef(fit)[2] * d))
+
+cand       <- which(cells$use == "pasture")
+coffee_idx <- which(cells$use == "coffee")
+state  <- pred(nearest(cells$use == "pasture", cells$use == "forest"))    # service the cell gets now
+effect <- sapply(cand, function(j) {                                      # what restoring j adds to the coffee
+  dj <- sqrt((cells$col[coffee_idx] - cells$col[j])^2 + (cells$row[coffee_idx] - cells$row[j])^2)
+  sum(pred(pmin(d_coffee, dj)) - pred(d_coffee))
+})
+k <- 10
+by_state  <- cand[order(-state)][1:k]
+by_effect <- cand[order(-effect)][1:k]
+
+true_gain <- function(restored) {                 # restore all of them, then count the true visits on coffee
+  forest_after <- cells$use == "forest" | seq_len(nrow(cells)) %in% restored
+  sum(true_service(nearest(cells$use == "coffee", forest_after))) - sum(true_service(d_coffee))
+}
+c(shared_cells = length(intersect(by_state, by_effect)),
+  true_gain_by_state = round(true_gain(by_state), 2), true_gain_by_effect = round(true_gain(by_effect), 2),
+  effects_added_one_by_one = round(sum(sort(effect, decreasing = TRUE)[1:k]), 2))
+```
+
+```{r}
+#| include: false
+stopifnot(length(intersect(by_state, by_effect)) == 0, abs(true_gain(by_state) - 1.78) < 0.005,
+          abs(true_gain(by_effect) - 7.67) < 0.005, abs(sum(sort(effect, decreasing = TRUE)[1:k]) - 14.81) < 0.005)
+```
+
+```{r}
+#| label: fig-state-effect
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 5.2
+#| fig-cap: "The ten pasture cells to restore, chosen by state (squares) and by effect (circles). Ranking by state picks cells beside the forest, which already pollinates the coffee near it. Ranking by effect picks cells beside coffee that is far from forest."
+#| fig-alt: "A 14 by 14 grid with two blocks of forest in opposite corners, a band of coffee across the middle and pasture elsewhere. Ten squares sit in pasture next to the forest blocks. Ten circles sit in pasture along the edges of the coffee band, away from the forest."
+cells$pick <- ifelse(seq_len(nrow(cells)) %in% by_state, "by state",
+                     ifelse(seq_len(nrow(cells)) %in% by_effect, "by effect", NA))
+ggplot(cells, aes(col, row)) +
+  geom_tile(aes(fill = use), colour = course_cols$surface, linewidth = 0.4) +
+  geom_point(data = subset(cells, !is.na(pick)), aes(shape = pick), size = 3.4, fill = course_cols$surface,
+             colour = course_cols$ink, stroke = 0.9) +
+  scale_fill_manual(values = c(forest = course_cols$forest, coffee = course_cols$goal, pasture = course_cols$whole), name = NULL) +
+  scale_shape_manual(values = c("by state" = 22, "by effect" = 21), name = "Ten cells chosen") +
+  coord_equal(expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(), axis.line = element_blank(),
+        panel.grid.major = element_blank(), legend.position = "bottom",
+        legend.box = "vertical", legend.box.just = "left",    # two rows, so the key fits the width
+        legend.spacing.y = unit(2, "pt"))
+```
+
+The two lists share no cells. Restoring the ten chosen by state adds 1.78 to the true pollination of the coffee; the ten chosen by effect add 7.67, more than four times as much. The fitted model was the same in both cases. What changed was the question put to it.
+
+The last number holds a second lesson. Added up one by one, the ten effects come to 14.81. Restored together, they deliver 7.67, because neighbouring restorations help the same coffee. Effects that overlap are not additive, which is exactly the trouble C1's kernel and cap were built to handle.
+
+## The optimizer's curse
+
+Suppose every prediction is unbiased: on average, over all sites, it is right. A plan still picks the sites with the highest predictions, and a prediction can be high for two reasons. The site really is good, or its error happens to be positive. The picked sites have more than their share of positive errors, so as a group they promise more than they deliver. Smith and Winkler (2006), [*The optimizer's curse: skepticism and postdecision surprise in decision analysis*](https://doi.org/10.1287/mnsc.1050.0451), named this the [optimizer's curse]{.g k="optimizers-curse"}. They showed that the disappointment is expected even when every estimate is unbiased, and that it may be substantial.
+
+::: {.mip-widget data-widget="curse-sim"}
+An interactive scatter of invented sites, by the number the plan chooses with across and their true benefit up. The plan picks the sites furthest right. Sliders set how many sites there are, how large the prediction error is, and how many are picked. A switch spreads the error unevenly, larger where surveys are few. Another shrinks the estimates first. The line of text reports what the picked sites promised and delivered, in this draw and over 1,000 draws.
+:::
+
+- **Raise the prediction error.** The picked sites drift below the diagonal, the line where promise equals truth. Over 1,000 draws the gap between promised and delivered grows.
+- **Pick fewer sites from more.** The gap grows again: the more a plan selects, the more it selects for luck.
+- **Tick "Shrink the estimates first".** Each estimate is pulled towards the average by an amount that depends on how noisy it is. With the same error everywhere, the same sites are picked and the promise becomes honest.
+- **Now choose "Larger where surveys are few".** Poorly surveyed sites (hollow) are picked for their luck. Shrinking pulls them back harder, the picks change, and the plan delivers more.
+
+The shrinking uses [Bayes's rule]{.g k="bayes-rule"} on each estimate:
+
+$$
+\hat c_i \;=\; m \;+\; \frac{\tau^2}{\tau^2 + s_i^2}\,\big(p_i - m\big)
+$$
+
+::: {.aloud}
+**Say it aloud.** "c i hat equals m, plus tau squared over tau squared plus s i squared, times p i minus m."
+:::
+
+$p_i$ is the prediction for site $i$, with error spread $s_i$. $m$ and $\tau$ ("tau") describe how true values vary from site to site. The fraction is near 1 for a precise prediction, which is barely moved. It is small for a noisy one, which is pulled most of the way back to the average. This is [shrinkage]{.g}, the Bayesian adjustment Smith and Winkler propose. In practice $m$, $\tau$ and $s_i$ are estimated from the model's own validation data.
+
+The same simulation in R, 4,000 times for each setting, with 50 sites and 5 picked. The plain and the shrunk plans are judged on the same draws:
+
+```{r}
+curse <- function(sd, unequal = FALSE, n = 50, k = 5, reps = 4000, m = 5, tau = 1.5) {
+  res <- replicate(reps, {
+    t <- rnorm(n, m, tau)                                       # true benefits
+    s <- if (unequal) sd * rep(c(0.5, 1.5), length.out = n) else rep(sd, n)
+    p <- t + rnorm(n, 0, s)                                     # unbiased predictions
+    shr <- m + tau^2 / (tau^2 + s^2) * (p - m)                  # shrunk estimates
+    a <- order(-p)[1:k]                                         # the plan's picks, plain
+    b <- order(-shr)[1:k]                                       # and after shrinking
+    c(promised = mean(p[a]), delivered = mean(t[a]),
+      promised_shrunk = mean(shr[b]), delivered_shrunk = mean(t[b]), same_picks = setequal(a, b))
+  })
+  r <- rowMeans(res)
+  c(r[1:2], gap = r[[1]] - r[[2]], r[3:4], gap_shrunk = r[[3]] - r[[4]], r[5])
+}
+set.seed(6)
+tab <- rbind("no error" = curse(0), "error spread 1" = curse(1), "error spread 2" = curse(2),
+             "uneven errors (0.5 and 1.5)" = curse(1, unequal = TRUE))
+round(tab, 2)
+```
+
+```{r}
+#| include: false
+stopifnot(abs(tab[1, "gap"]) < 1e-9, abs(tab[2, "gap"] - 0.95) < 0.005, abs(tab[3, "gap"] - 2.74) < 0.005,
+          all(abs(tab[, "gap_shrunk"]) < 0.02), all(tab[1:3, "same_picks"] == 1),
+          tab[4, "same_picks"] < 0.1, abs(tab[4, "delivered_shrunk"] - tab[4, "delivered"] - 0.14) < 0.005)
+```
+
+With errors of spread 1, the five picked sites promise 0.95 per site more than they deliver; with spread 2, 2.74. Shrinking removes the gap in every row. With the same error everywhere it keeps exactly the same picks, so the plan is no better, only honest. With uneven errors the picks differ in more than nine draws out of ten, and the plan delivers 0.14 more per site.
+
+## Accuracy is not decision quality
+
+A predictive model is usually judged by its error over all sites: the root mean squared error, or an area under a curve. A plan depends on something narrower: whether errors move sites across the cut-off between chosen and not chosen.
+
+Here are two models of 40 sites, of which the best 10 are to be chosen. Their overall errors are exactly equal. Model A's errors fall anywhere. Model B's fall only on sites that are clearly in or clearly out, and never push one across the line.
+
+```{r}
+set.seed(12)
+n <- 40; k <- 10
+truth <- sort(rnorm(n, 5, 1.5), decreasing = TRUE)   # sites in order of true value
+err_A <- rnorm(n, 0, 1)                              # model A: errors anywhere
+rmse  <- sqrt(mean(err_A^2))
+err_B <- numeric(n)                                  # model B: errors far from the cut-off only
+err_B[1:5]   <-  abs(rnorm(5))                       # sites clearly in, overstated
+err_B[21:40] <- -abs(rnorm(20))                      # sites clearly out, understated
+err_B <- err_B * rmse / sqrt(mean(err_B^2))          # the same overall error as model A
+
+regret <- function(err) sum(truth[1:k]) - sum(truth[order(-(truth + err))[1:k]])
+round(c(rmse_A = rmse, rmse_B = sqrt(mean(err_B^2)), regret_A = regret(err_A), regret_B = regret(err_B)), 2)
+```
+
+```{r}
+#| include: false
+stopifnot(abs(sqrt(mean(err_B^2)) - rmse) < 1e-12, abs(rmse - 0.89) < 0.005,
+          abs(regret(err_A) - 3.51) < 0.005, regret(err_B) == 0)
+```
+
+Both models have an error of 0.89, yet model A's plan loses 3.51 of true value: its [regret]{.g}. Model B's plan loses nothing. For a decision, an error matters only if it reorders sites near the cut-off.
+
+Elmachtoub and Grigas (2022), [*Smart "Predict, then Optimize"*](https://doi.org/10.1287/mnsc.2020.3922), build this into the training itself. They measure a prediction model by the error in the decision it induces and train it to keep that low. Their method applies to mixed-integer problems with a linear objective. In their experiments, linear models trained this way tended to beat random forests, even when the true relationship was strongly nonlinear. This is often called [decision-focused learning]{.g k="decision-focused"}.
+
+A practical version needs no new software. Judge a model by the regret of the plans it produces on held-out data, not only by its error.
+
+## Units and sums
+
+Two smaller points decide whether predictions can be added up at all.
+
+- **Probabilities add up to an expected count.** The sum of the probabilities that a species occurs, over the chosen cells, is the expected number of chosen cells where it occurs. That is a fine target, but it is a count of cells, not of populations.
+- **A threshold throws information away.** Turning probabilities into presence and absence before optimising treats a 0.51 as certain and a 0.49 as impossible. Keep the probabilities, and say what their sum means.
+
+## What to weigh up
+
+- **Errors that move together.** If a model over-predicts a whole region, the picked sites share the same error, and it does not average out. The curse is then larger than in the simulation above, where errors were independent.
+- **Report the disappointment.** A plan's predicted total is optimistic. Shrink first, or at least say by how much the total is likely to fall short.
+- **Keep the uncertainty in the model.** Draws from a model's predictive distribution can be used as [scenarios]{.g k="scenario"} ([module C3](c03-uncertainty.qmd)), and the inputs whose uncertainty matters most can be found with [module C5](c05-value-of-information.qmd).
+- **The opportunity.** Models that predict effects rather than states, trained or at least judged by the plans they lead to, are rare in conservation. That gap is open for a thesis to fill.
+
+::: {.misread}
+**Common misreadings.**
+
+*"If the predictions are unbiased, the plan's total is unbiased."* Not for the sites a plan picks. Selection on noisy predictions favours positive errors.
+
+*"The most accurate model gives the best plan."* Two models with the same error gave plans with regrets of 3.51 and 0.
+
+*"Shrinking the estimates changes nothing, because the ranking stays the same."* With equal errors the picks stay the same but the promise becomes honest. With uneven errors the picks change for the better.
+
+*"A map of where the species is now tells me where to act."* It tells you the state. The model needs the effect.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Every prediction is unbiased. Why does the plan's predicted benefit still overstate what it delivers?
+
+- [Because the solver adds the numbers wrongly.]{.no why="The arithmetic is exact. The problem is which numbers it selects."}
+- [Because the plan picks the highest predictions, which include more than their share of positive errors.]{.ok why="This is the optimizer's curse. It appears even when every single estimate is unbiased."}
+- [Because predictions are always too high.]{.no why="Here they are unbiased over all sites. The bias appears only among the sites a plan picks."}
+:::
+
+::: {.quiz}
+Ranking pasture cells by the pollination they receive now picked cells beside the forest. Why was that a poor plan?
+
+- [The fitted model was wrong.]{.no why="The same fitted model gave four times the benefit when it was asked a different question."}
+- [It ranked the state of each cell, not the effect of restoring it, and cells beside forest add little that the forest does not already provide.]{.ok why="A coefficient must be an effect: the outcome with the action minus the outcome without it."}
+- [Ten cells are too few.]{.no why="The number was the same for both rankings."}
+:::
+
+::: {.quiz}
+Two models have the same overall error. What decides which gives the better plan?
+
+- [Nothing. Equal error means equally good plans.]{.no why="The regrets were 3.51 and 0 for two models with exactly the same error."}
+- [Which model has its errors where they reorder sites near the cut-off between chosen and not chosen.]{.ok why="Errors far from the cut-off, in directions that do not cross it, cost nothing."}
+- [Which model was fitted first.]{.no why="The order of fitting is irrelevant."}
+:::
+
+::: {.onebreath}
+**In one breath.** A solver takes its benefit numbers as exact, so their quality decides the plan's. A good coefficient is the effect of an action, not a description of the state of the world. Choosing the highest of many noisy predictions selects for luck: the plan promises more than it delivers even when every prediction is unbiased. Shrinking each estimate by its own noise makes the promise honest, and with uneven errors it also improves the plan. A model with the best overall accuracy is not necessarily the one that gives the best plan.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Smith and Winkler (2006), [*The optimizer's curse: skepticism and postdecision surprise in decision analysis*](https://doi.org/10.1287/mnsc.1050.0451). Why the option an optimiser picks tends to disappoint, and a Bayesian correction.
+- Elmachtoub and Grigas (2022), [*Smart "Predict, then Optimize"*](https://doi.org/10.1287/mnsc.2020.3922), with a free [preprint](https://arxiv.org/abs/1710.08005). Training prediction models on the quality of the decisions they lead to.
+- Moilanen, Runge, Elith, Tyre, Carmel, Fegraus, Wintle, Burgman and Ben-Haim (2006), [*Planning for robust reserve networks using uncertainty analysis*](https://doi.org/10.1016/j.ecolmodel.2006.07.004). The same robustness question asked of a reserve network built from uncertain species models.
+
+**Training material**
+
+- [Module C1](c01-model-inputs.qmd), for the six things an input layer must be, and how an effect that spills onto neighbours is handed over.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

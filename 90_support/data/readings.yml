@@ -1,0 +1,2355 @@
+# =================================================================================================
+# readings.yml — every reference the course recommends, once
+# =================================================================================================
+# The further-reading page is generated from this file. Sections appear in the order in which their
+# `tier` first appears below.
+#   tier      heading on the page
+#   authors   as they should be printed
+#   year      year of the journal issue or edition ("online" for a website that is kept up to date)
+#   title     title of the work
+#   venue     journal, or publisher. Volume and pages are left out on purpose: the DOI finds the paper,
+#             and only what was checked is printed
+#   link      DOI link or web address. Every entry needs one: the title is printed as this link
+#   why       ONE sentence: why a learner would read it
+#   match     optional: extra phrases that count as a citation of this entry in a module's text.
+#             (The page already looks for the title, and for the first author's surname followed
+#             by the year in brackets. Which modules cite an entry is worked out, not typed in.)
+#   verified  HOW the reference was checked. An entry without this must not be listed.
+#             (Kept here as the record. It is not printed on the page.)
+# Four standard notes are used below:
+#   abstract  = title and DOI matched against the OpenAlex record, and every fact in `why` read in its
+#               abstract, on 24 November 2026 (the record is kept in _design/sources-2026-11-24.md);
+#               the year is the journal-issue (print) year in the Crossref record, or the online
+#               year when there is no print issue
+#   publisher = title and DOI matched, and the description behind `why` read, on the publisher's own
+#               page on 24 November 2026
+#   openalex  = title and DOI matched against the OpenAlex record on 23 November 2026. The year printed
+#               is the journal-issue year; for some papers OpenAlex holds the earlier online year.
+#   web       = title, authors and edition confirmed by web search on 23 November 2026
+# =================================================================================================
+
+# ---- Start here ---------------------------------------------------------------------------------
+
+- tier: Start here
+  authors: Margules CR, Pressey RL
+  year: 2000
+  title: "Systematic conservation planning"
+  venue: Nature
+  link: https://doi.org/10.1038/35012251
+  why: "The paper that set optimisation inside a planning process. Read it before any of the methods papers."
+  verified: openalex
+
+- tier: Start here
+  authors: Beyer HL, Dujardin Y, Watts ME, Possingham HP
+  year: 2016
+  title: "Solving conservation planning problems with integer linear programming"
+  venue: Ecological Modelling
+  link: https://doi.org/10.1016/j.ecolmodel.2016.02.005
+  why: "Shows how the standard planning problems are written for an exact solver, in notation close to this course's."
+  verified: openalex
+
+- tier: Start here
+  authors: Hanson JO, Schuster R, Strimas-Mackey M, Morrell N, Edwards BPM, Arcese P, Bennett JR, Possingham HP
+  year: 2025
+  title: "Systematic conservation prioritization with the prioritizr R package"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.14376
+  why: "The tool you are most likely to use, described by its authors, with a worked case and solver benchmarks."
+  verified: openalex
+
+- tier: Start here
+  authors: Williams HP
+  year: 2013
+  title: "Model Building in Mathematical Programming, fifth edition"
+  match: ["Model Building in Mathematical Programming"]
+  venue: Wiley, ISBN 978-1-118-44333-0
+  link: https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330
+  why: "The best book on turning a description into a model. Its worked problems teach formulation by example."
+  verified: web
+
+- tier: Start here
+  authors: Polasky S, Carpenter SR, Folke C, Keeler B
+  year: 2011
+  title: "Decision-making under great uncertainty: environmental management in an era of global change"
+  venue: Trends in Ecology & Evolution
+  link: https://doi.org/10.1016/j.tree.2011.04.007
+  why: "A readable map of the ways to decide under uncertainty, and of when each one applies."
+  verified: openalex
+
+- tier: Start here
+  authors: Canessa S, Guillera-Arroita G, Lahoz-Monfort JJ, Southwell DM, Armstrong DP, Chadès I, Lacy RC, Converse SJ
+  year: 2015
+  title: "When do we need more data? A primer on calculating the value of information for applied ecologists"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210X.12423
+  why: "Value of information from first principles, with two worked cases. Written for people who have not met the notation."
+  verified: openalex
+
+- tier: Start here
+  authors: Hemming V and colleagues
+  year: 2022
+  title: "An introduction to decision science for conservation"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.13868
+  why: "Places optimisation, adaptive management and value of information on one map of the field."
+  verified: openalex
+
+# ---- Textbooks ----------------------------------------------------------------------------------
+
+- tier: Textbooks
+  authors: Matoušek J, Gärtner B
+  year: 2007
+  title: "Understanding and Using Linear Programming"
+  venue: Springer
+  link: https://doi.org/10.1007/978-3-540-30717-4
+  why: "A concise introductory textbook with complete proofs, written mainly for students of computer science and mathematics."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Frazier PI
+  year: 2018
+  title: "A Tutorial on Bayesian Optimization"
+  venue: arXiv:1807.02811
+  link: https://arxiv.org/abs/1807.02811
+  why: "Gaussian process regression and three acquisition functions, including expected improvement, then noise, parallel runs and software. Free."
+  verified: "Title, author, date of first submission (8 July 2018) and abstract read on the arXiv page, 24 November 2026"
+
+- tier: How solvers work, and how they got fast
+  authors: Shahriari B, Swersky K, Wang Z, Adams RP, de Freitas N
+  year: 2016
+  title: "Taking the Human Out of the Loop: A Review of Bayesian Optimization"
+  venue: Proceedings of the IEEE
+  link: https://doi.org/10.1109/JPROC.2015.2494218
+  why: "An introduction to Bayesian optimisation and its methodological questions, with a wide range of applications."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Jones DR, Schonlau M, Welch WJ
+  year: 1998
+  title: "Efficient Global Optimization of Expensive Black-Box Functions"
+  venue: Journal of Global Optimization
+  link: https://doi.org/10.1023/A:1008306431147
+  why: "Fits a response surface to a few costly evaluations and builds from it an efficient global optimization algorithm with a credible stopping rule, balancing sampling where the surface is best against sampling where its prediction error may be high."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Rasmussen CE, Williams CKI
+  year: 2006
+  title: "Gaussian Processes for Machine Learning"
+  venue: The MIT Press
+  link: https://gaussianprocess.org/gpml/
+  why: "The standard book on Gaussian processes, free to download from its website."
+  verified: "Authors, publisher, year and the free download read on the book's web page, 24 November 2026"
+
+- tier: Textbooks
+  authors: Garnett R
+  year: 2023
+  title: "Bayesian Optimization"
+  venue: Cambridge University Press
+  link: https://bayesoptbook.com/
+  why: "A book on the whole method, kept free to read on its website for personal use."
+  verified: "Author, publisher, year (2023) and free availability for personal use read on the book's website, 24 November 2026"
+
+- tier: How solvers work, and how they got fast
+  authors: Belotti P, Kirches C, Leyffer S, Linderoth J, Luedtke J, Mahajan A
+  year: 2013
+  title: "Mixed-integer nonlinear optimization"
+  venue: Acta Numerica
+  link: https://doi.org/10.1017/S0962492913000032
+  why: "A long survey of models, applications, methods and software for whole numbers combined with curves, convex and non-convex."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Boyd S, Vandenberghe L
+  year: 2004
+  title: "Convex Optimization"
+  venue: Cambridge University Press
+  link: https://web.stanford.edu/~boyd/cvxbook/
+  why: "The standard text on convex optimisation, which its authors keep free to read online. Section 4.4 covers quadratic optimisation problems."
+  verified: "Publisher and free availability read on the authors' book page, the year (first published 2004) on the PDF's copyright page, and section 4.4, Quadratic optimization problems, in its table of contents, 24 November 2026"
+
+- tier: Textbooks
+  authors: Vanderbei RJ
+  year: 2020
+  title: "Linear Programming: Foundations and Extensions, fifth edition"
+  match: ["Linear Programming: Foundations and Extensions"]
+  venue: Springer
+  link: https://doi.org/10.1007/978-3-030-39415-8
+  why: "A fuller treatment of the simplex method, duality and interior-point methods, with worked numbers."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Bertsimas D, Tsitsiklis JN
+  year: 1997
+  title: "Introduction to Linear Optimization"
+  venue: Athena Scientific, ISBN 1-886529-19-1
+  link: http://athenasc.com/linoptbook.html
+  why: "The standard graduate text. Reach for it when you want a proof."
+  verified: "The book's details were confirmed from a published review indexed in OpenAlex (IIE Transactions, 1998), 23 November 2026"
+
+- tier: Textbooks
+  authors: Wolsey LA
+  year: 2020
+  title: "Integer Programming, second edition"
+  match: ["Wolsey (2020)"]
+  venue: Wiley
+  link: https://doi.org/10.1002/9781119606475
+  why: "The standard text on integer programming: relaxations, branch-and-bound, cuts and strong formulations."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Conforti M, Cornuéjols G, Zambelli G
+  year: 2014
+  title: "Integer Programming"
+  venue: Springer, Graduate Texts in Mathematics 271
+  link: https://doi.org/10.1007/978-3-319-11008-0
+  why: "The mathematical side of integer programming, for when Wolsey leaves you wanting the theory."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Birge JR, Louveaux F
+  year: 2011
+  title: "Introduction to Stochastic Programming, second edition"
+  match: ["Introduction to Stochastic Programming"]
+  venue: Springer
+  link: https://doi.org/10.1007/978-1-4614-0237-4
+  why: "Optimisation when some of the numbers are uncertain. Chapter 1 opens with 'A Farming Example and the News Vendor Problem'."
+  verified: openalex
+
+- tier: Textbooks
+  authors: Moilanen A, Wilson KA, Possingham HP (editors)
+  year: 2009
+  title: "Spatial Conservation Prioritization: Quantitative Methods and Computational Tools"
+  match: ["Spatial Conservation Prioritization"]
+  venue: Oxford University Press
+  link: https://academic.oup.com/book/53408
+  why: "Leading scientists on the concepts and methods of quantitative spatial conservation planning, in the words of the publisher."
+  verified: "The book's details were confirmed from a published review indexed in OpenAlex (Environmental Conservation), 23 November 2026"
+
+# ---- How solvers work, and how they got fast ----------------------------------------------------
+
+- tier: How solvers work, and how they got fast
+  authors: Land AH, Doig AG
+  year: 1960
+  title: "An automatic method of solving discrete programming problems"
+  venue: Econometrica
+  link: https://doi.org/10.2307/1910129
+  why: "The paper that introduced branch-and-bound."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Gomory RE
+  year: 1958
+  title: "Outline of an algorithm for integer solutions to linear programs"
+  venue: Bulletin of the American Mathematical Society
+  link: https://doi.org/10.1090/S0002-9904-1958-10224-4
+  why: "The first cutting planes, in four pages."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Karmarkar N
+  year: 1984
+  title: "A new polynomial-time algorithm for linear programming"
+  venue: Combinatorica
+  link: https://doi.org/10.1007/BF02579150
+  why: "The paper that started interior-point methods. Cited for the history; a textbook explains the method better."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Karp RM
+  year: 1972
+  title: "Reducibility among combinatorial problems"
+  venue: "In: Complexity of Computer Computations, Springer"
+  link: https://doi.org/10.1007/978-1-4684-2001-2_9
+  why: "Where set covering and integer programming were shown to be among the hard problems."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Kirkpatrick S, Gelatt CD, Vecchi MP
+  year: 1983
+  title: "Optimization by simulated annealing"
+  venue: Science
+  link: https://doi.org/10.1126/science.220.4598.671
+  why: "The origin of the heuristic behind Marxan."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Bixby RE
+  year: 2012
+  title: "A brief history of linear and mixed-integer programming computation"
+  venue: Documenta Mathematica, extra volume Optimization Stories
+  link: https://doi.org/10.4171/dms/6/16
+  why: "How solvers improved, told by one of the people who built them."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Koch T, Berthold T, Pedersen J, Vanaret C
+  year: 2022
+  title: "Progress in mathematical programming solvers from 2001 to 2020"
+  venue: EURO Journal on Computational Optimization
+  link: https://doi.org/10.1016/j.ejco.2022.100031
+  why: "Measures how much of the speed-up over twenty years came from hardware and how much from better algorithms."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Achterberg T, Wunderling R
+  year: 2013
+  title: "Mixed integer programming: analyzing 12 years of progress"
+  venue: "In: Facets of Combinatorial Optimization, Springer"
+  link: https://doi.org/10.1007/978-3-642-38189-8_18
+  why: "Which solver components matter most, measured by switching them off one at a time."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Achterberg T, Bixby RE, Gu Z, Rothberg E, Weninger D
+  year: 2020
+  title: "Presolve reductions in mixed integer programming"
+  venue: INFORMS Journal on Computing
+  link: https://doi.org/10.1287/ijoc.2018.0857
+  why: "What presolve does to a model before the search begins."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Huangfu Q, Hall JAJ
+  year: 2018
+  title: "Parallelizing the dual revised simplex method"
+  venue: Mathematical Programming Computation
+  link: https://doi.org/10.1007/s12532-017-0130-5
+  why: "The paper behind the simplex code in HiGHS, the solver used throughout this course."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Gleixner A and colleagues
+  year: 2021
+  title: "MIPLIB 2017: data-driven compilation of the 6th mixed-integer programming library"
+  venue: Mathematical Programming Computation
+  link: https://doi.org/10.1007/s12532-020-00194-3
+  why: "The benchmark set on which solvers are compared. Useful for understanding what a 'hard' model looks like."
+  verified: openalex
+
+- tier: How solvers work, and how they got fast
+  authors: Jünger M and colleagues (editors)
+  year: 2010
+  title: "50 Years of Integer Programming 1958–2008: From the Early Years to the State-of-the-Art"
+  match: ["50 Years of Integer Programming"]
+  venue: Springer
+  link: https://doi.org/10.1007/978-3-540-68279-0
+  why: "Reprints of key historical papers, followed by surveys of six topics of the modern field."
+  verified: openalex
+
+# ---- Writing models well ------------------------------------------------------------------------
+
+- tier: Writing models well
+  authors: Vielma JP
+  year: 2015
+  title: "Mixed integer linear programming formulation techniques"
+  venue: SIAM Review
+  link: https://doi.org/10.1137/130915303
+  why: "A survey of advanced formulation techniques that make models stronger or smaller."
+  verified: openalex
+
+- tier: Writing models well
+  authors: Geoffrion AM, Nauss R
+  year: 1977
+  title: "Parametric and postoptimality analysis in integer linear programming"
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.23.5.453
+  why: "Why sensitivity analysis is harder with whole numbers than in linear programming."
+  verified: openalex
+
+- tier: Writing models well
+  authors: Mavrotas G
+  year: 2009
+  title: "Effective implementation of the ε-constraint method in multi-objective mathematical programming problems"
+  venue: Applied Mathematics and Computation
+  link: https://doi.org/10.1016/j.amc.2009.03.037
+  why: "The practical recipe for tracing a trade-off curve between objectives."
+  verified: openalex
+
+- tier: Writing models well
+  authors: Brill ED, Chang S-Y, Hopkins LD
+  year: 1982
+  title: "Modeling to generate alternatives: the HSJ approach and an illustration using a problem in land use planning"
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.28.3.221
+  why: "The classic argument for producing several good plans that differ, not one best plan."
+  verified: openalex
+
+- tier: Writing models well
+  authors: Billionnet A
+  year: 2013
+  title: "Mathematical optimization ideas for biodiversity conservation"
+  venue: European Journal of Operational Research
+  link: https://doi.org/10.1016/j.ejor.2013.03.025
+  why: "A survey of optimisation models for biodiversity protection: reserve selection, corridors, forestry, invasive species and genetic diversity."
+  verified: openalex
+
+# ---- Conservation planning ----------------------------------------------------------------------
+
+- tier: Conservation planning
+  authors: Kirkpatrick JB
+  year: 1983
+  title: "An iterative method for establishing priorities for the selection of nature reserves: an example from Tasmania"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(83)90056-3
+  why: "The first step-by-step, complementarity-based selection of reserves."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Cocks KD, Baird IA
+  year: 1989
+  title: "Using mathematical programming to address the multiple reserve selection problem: an example from the Eyre Peninsula, South Australia"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(89)90083-9
+  why: "An early formulation of reserve selection as a mathematical programme: integer goal programming."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Vane-Wright RI, Humphries CJ, Williams PH
+  year: 1991
+  title: "What to protect? Systematics and the agony of choice"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(91)90030-D
+  why: "Where the idea of complementarity was named."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Underhill LG
+  year: 1994
+  title: "Optimal and suboptimal reserve selection algorithms"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(94)90302-6
+  why: "Three pages pointing out that step-by-step selection is not guaranteed to be best, and integer programming is."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Camm JD, Polasky S, Solow A, Csuti B
+  year: 1996
+  title: "A note on optimal algorithms for reserve site selection"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(95)00132-8
+  why: "A short companion to Underhill, with the integer programme written out."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Church RL, Stoms DM, Davis FW
+  year: 1996
+  title: "Reserve selection as a maximal covering location problem"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/0006-3207(95)00102-6
+  why: "Connects the fixed-budget version of reserve selection to a problem long studied in location science."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Pressey RL, Possingham HP, Day JR
+  year: 1997
+  title: "Effectiveness of alternative heuristic algorithms for identifying indicative minimum requirements for conservation reserves"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/S0006-3207(96)00045-6
+  why: "A careful comparison of rules of thumb against the optimum, from the years when solvers were slow."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Ando A, Camm J, Polasky S, Solow A
+  year: 1998
+  title: "Species distributions, land values, and efficient conservation"
+  venue: Science
+  link: https://doi.org/10.1126/science.279.5359.2126
+  why: "Shows how much the answer changes once the cost of land is in the model."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Rodrigues ASL, Gaston KJ
+  year: 2002
+  title: "Optimisation in reserve selection procedures: why not?"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/S0006-3207(02)00042-3
+  why: "A short argument that the objections to exact methods had already been answered."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Fernandes L and colleagues
+  year: 2005
+  title: "Establishing representative no-take areas in the Great Barrier Reef: large-scale implementation of theory on marine protected areas"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/j.1523-1739.2005.00302.x
+  why: "Systematic planning carried through to a real, very large decision, with the process described."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Moilanen A, Franco AMA, Early RI, Fox R, Wintle B, Thomas CD
+  year: 2005
+  title: "Prioritizing multiple-use landscapes for conservation: methods for large multi-species planning problems"
+  venue: Proceedings of the Royal Society B
+  link: https://doi.org/10.1098/rspb.2005.3164
+  why: "The method behind Zonation, which ranks a whole landscape instead of selecting a set."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Önal H, Briers RA
+  year: 2006
+  title: "Optimal selection of a connected reserve network"
+  venue: Operations Research
+  link: https://doi.org/10.1287/opre.1060.0272
+  why: "How to require that the chosen sites form one connected piece, written with linear constraints."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Watts ME, Ball IR, Stewart RS, Klein CJ, Wilson K, Steinback C, Lourival R, Kircher L, Possingham HP
+  year: 2009
+  title: "Marxan with Zones: software for optimal conservation based land- and sea-use zoning"
+  venue: Environmental Modelling & Software
+  link: https://doi.org/10.1016/j.envsoft.2009.06.005
+  why: "Extends 'protect or not' to several possible uses for each place."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Kukkala AS, Moilanen A
+  year: 2013
+  title: "Core concepts of spatial prioritisation in systematic conservation planning"
+  venue: Biological Reviews
+  link: https://doi.org/10.1111/brv.12008
+  why: "Twelve terms of the field, including complementarity and irreplaceability, each with its history and its competing definitions."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Game ET, Kareiva P, Possingham HP
+  year: 2013
+  title: "Six common mistakes in conservation priority setting"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.12051
+  why: "What goes wrong around the model: ill-defined problems, hidden value judgements, ignored risk of failure."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Wang Y, Önal H
+  year: 2016
+  title: "Optimal design of compact and connected nature reserves for multiple species"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.12629
+  why: "Compactness and connectivity together, in one integer programme."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Dilkina B, Houtman R, Gomes CP, Montgomery CA, McKelvey KS, Kendall K, Graves TA, Bernstein R, Schwartz MK
+  year: 2017
+  title: "Trade-offs and efficiencies in optimal budget-constrained multispecies corridor networks"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.12814
+  why: "Corridors for two species under one budget, with the savings measured."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Hanson JO, Schuster R, Strimas-Mackey M, Bennett JR
+  year: 2019
+  title: "Optimality in prioritizing conservation projects"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210X.13264
+  why: "Exact optimisation against cost-effectiveness ranking for funding species recovery projects."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Schuster R, Hanson JO, Strimas-Mackey M, Bennett JR
+  year: 2020
+  title: "Exact integer linear programming solvers outperform simulated annealing for solving conservation planning problems"
+  venue: PeerJ
+  link: https://doi.org/10.7717/peerj.9258
+  why: "The head-to-head comparison: cheaper plans, found far faster, with no tuning."
+  verified: openalex
+
+- tier: Conservation planning
+  authors: Moilanen A, Lehtinen P, Kohonen I, Jalkanen J, Virtanen EA, Kujala H
+  year: 2022
+  title: "Novel methods for spatial prioritization with applications in conservation, land use planning and ecological impact avoidance"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210X.13819
+  why: "The current generation of Zonation, for comparison with the optimisation approach."
+  verified: openalex
+
+# ---- Land use, restoration and ecosystem services -----------------------------------------------
+
+- tier: Land use, restoration and ecosystem services
+  authors: Polasky S and colleagues
+  year: 2008
+  title: "Where to put things? Spatial land management to sustain biodiversity and economic returns"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2008.03.022
+  why: "A classic land-use allocation study, and a clear example of a trade-off curve between nature and income."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: López-Cubillos S, McDonald-Madden E, Mayfield MM, Runting RK
+  year: 2023
+  title: "Optimal restoration for pollination services increases forest cover while doubling agricultural profits"
+  venue: PLoS Biology
+  link: https://doi.org/10.1371/journal.pbio.3002107
+  why: "Restoration in a coffee landscape with a benefit that flows to neighbouring crops and arrives over decades."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Strassburg BBN and colleagues
+  year: 2019
+  title: "Strategic approaches to restoring ecosystems can triple conservation gains and halve costs"
+  venue: Nature Ecology & Evolution
+  link: https://doi.org/10.1038/s41559-018-0743-8
+  why: "What optimised placement of restoration can gain over unplanned placement, for the Atlantic Forest."
+  verified: "Title and DOI matched against OpenAlex on 23 November 2026. The year is the journal issue's: Crossref puts the article in Nature Ecology & Evolution volume 3, issue 1, dated January 2019 (checked 24 November 2026). It went online in December 2018 and Crossref has no print date, so a check by print date alone would wrongly suggest 2018"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Strassburg BBN and colleagues
+  year: 2020
+  title: "Global priority areas for ecosystem restoration"
+  venue: Nature
+  link: https://doi.org/10.1038/s41586-020-2784-9
+  why: "The same approach at global scale, with several objectives traded off."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Gourevitch JD, Hawthorne PL, Keeler BL, Beatty CR, Greve M, Verdone MA
+  year: 2016
+  title: "Optimizing investments in national-scale forest landscape restoration in Uganda to maximize multiple benefits"
+  venue: Environmental Research Letters
+  link: https://doi.org/10.1088/1748-9326/11/11/114027
+  why: "A national restoration pledge turned into a spatial optimisation, with the trade-offs between services mapped."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Law EA, Bryan BA, Meijaard E, Mallawaarachchi T, Struebig MJ, Watts ME, Wilson KA
+  year: 2017
+  title: "Mixed policies give more options in multifunctional tropical forest landscapes"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.12666
+  why: "Land sparing, land sharing and mixtures compared by optimisation in a contested landscape in Kalimantan."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Kennedy CM and colleagues
+  year: 2016
+  title: "Optimizing land use decision-making to sustain Brazilian agricultural profits, biodiversity and ecosystem services"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2016.10.039
+  why: "Frontiers between farm profit, biodiversity and water quality, and the gain from planning at landscape scale."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Runting RK and colleagues
+  year: 2019
+  title: "Larger gains from improved management over sparing–sharing for tropical forests"
+  venue: Nature Sustainability
+  link: https://doi.org/10.1038/s41893-018-0203-0
+  why: "An optimisation that reframes the sparing-or-sharing debate around how the land is managed."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Bryan BA and colleagues
+  year: 2014
+  title: "Supply of carbon sequestration and biodiversity services from Australia's agricultural land under global change"
+  venue: Global Environmental Change
+  link: https://doi.org/10.1016/j.gloenvcha.2014.06.013
+  why: "Australia's farmland modelled to 2050 under four global outlooks, a carbon price and a biodiversity payment."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Connor JD and colleagues
+  year: 2015
+  title: "Modelling Australian land use competition and ecosystem services with food price feedbacks at high spatial resolution"
+  venue: Environmental Modelling & Software
+  link: https://doi.org/10.1016/j.envsoft.2015.03.015
+  why: "A continental land-use model at the scale of single land parcels, with food-price feedbacks from competition for land."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Goycoolea M, Murray AT, Barahona F, Epstein R, Weintraub A
+  year: 2005
+  title: "Harvest scheduling subject to maximum area restrictions: exploring exact approaches"
+  venue: Operations Research
+  link: https://doi.org/10.1287/opre.1040.0169
+  why: "Adjacency rules in forestry, and how a stronger formulation makes the exact solution reachable."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Minas JP, Hearne JW, Martell DL
+  year: 2014
+  title: "A spatial optimisation model for multi-period landscape level fuel management to mitigate wildfire impacts"
+  venue: European Journal of Operational Research
+  link: https://doi.org/10.1016/j.ejor.2013.07.026
+  why: "A mixed integer programme for scheduling fuel treatments across a landscape over several periods."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Epanchin-Niell RS, Wilen JE
+  year: 2012
+  title: "Optimal spatial control of biological invasions"
+  venue: Journal of Environmental Economics and Management
+  link: https://doi.org/10.1016/j.jeem.2011.10.003
+  why: "Where and when to control a spreading invader, with spread modelled in discrete space and time."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Büyüktahtakın İE, Haight RG
+  year: 2018
+  title: "A review of operations research models in invasive species management: state of the art, challenges, and future directions"
+  venue: Annals of Operations Research
+  link: https://doi.org/10.1007/s10479-017-2670-5
+  why: "A review of operations research models for managing invasive species."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Malczewski J
+  year: 2006
+  title: "GIS-based multicriteria decision analysis: a survey of the literature"
+  venue: International Journal of Geographical Information Science
+  link: https://doi.org/10.1080/13658810600661508
+  why: "The weighted-overlay tradition that optimisation is most often compared with."
+  verified: openalex
+
+- tier: Land use, restoration and ecosystem services
+  authors: Villarreal-Rosas J and colleagues
+  year: 2020
+  title: "Advancing systematic conservation planning for ecosystem services"
+  venue: Trends in Ecology & Evolution
+  link: https://doi.org/10.1016/j.tree.2020.08.016
+  why: "Why a service has to be traced from where it is supplied to where it is used before it can be planned for."
+  verified: openalex
+
+# ---- Uncertainty, re-planning and value of information ------------------------------------------
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rockafellar RT, Uryasev S
+  year: 2000
+  title: "Optimization of conditional value-at-risk"
+  venue: Journal of Risk
+  link: https://doi.org/10.21314/JOR.2000.038
+  why: "The source of the linear formulation of 'average of the worst cases' used in module C3."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Bertsimas D, Sim M
+  year: 2004
+  title: "The price of robustness"
+  venue: Operations Research
+  link: https://doi.org/10.1287/opre.1030.0065
+  why: "Protection against the worst case without assuming that everything goes wrong at once."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Smith JE, Winkler RL
+  year: 2006
+  title: "The optimizer's curse: skepticism and postdecision surprise in decision analysis"
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.1050.0451
+  why: "Why the option an optimiser picks tends to disappoint, and how to correct for it."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Regan HM, Ben-Haim Y, Langford B, Wilson WG, Lundberg P, Andelman SJ, Burgman MA
+  year: 2005
+  title: "Robust decision-making under severe uncertainty for conservation management"
+  venue: Ecological Applications
+  link: https://doi.org/10.1890/03-5419
+  why: "Asks how wrong the numbers can be before the preferred action changes, for a rhino management decision."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Moilanen A, Runge MC, Elith J, Tyre A, Carmel Y, Fegraus E, Wintle BA, Burgman M, Ben-Haim Y
+  year: 2006
+  title: "Planning for robust reserve networks using uncertainty analysis"
+  venue: Ecological Modelling
+  link: https://doi.org/10.1016/j.ecolmodel.2006.07.004
+  why: "The same robustness question asked of a reserve network built from uncertain species models."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Elmachtoub AN, Grigas P
+  year: 2022
+  title: "Smart \"Predict, then Optimize\""
+  match: ["Smart \"Predict, then Optimize\"", "Predict, then Optimize"]
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.2020.3922
+  why: "Training prediction models on the quality of the decisions they lead to; works with mixed-integer problems that have a linear objective."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Markowitz HM
+  year: 1952
+  title: "Portfolio Selection"
+  venue: The Journal of Finance
+  link: https://doi.org/10.1111/j.1540-6261.1952.tb01525.x
+  why: "The 1952 article on portfolio selection that module B10 builds on. B10 links a published summary of what it showed."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Ando AW, Mallory ML
+  year: 2012
+  title: "Optimal portfolio design to reduce climate-related conservation uncertainty in the Prairie Pothole Region"
+  venue: Proceedings of the National Academy of Sciences
+  link: https://doi.org/10.1073/pnas.1114653109
+  why: "Portfolio theory from finance applied to where to conserve wetlands under an uncertain climate."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Runting RK, Beyer HL, Dujardin Y, Lovelock CE, Bryan BA, Rhodes JR
+  year: 2018
+  title: "Reducing risk in reserve selection using Modern Portfolio Theory: coastal planning under sea-level rise"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.13190
+  why: "Risk-sensitive selection of individual sites, with connectivity, solved as an optimisation."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Sethi S, Sorger G
+  year: 1991
+  title: "A theory of rolling horizon decision making"
+  venue: Annals of Operations Research
+  link: https://doi.org/10.1007/BF02283607
+  why: "The formal account of planning ahead, acting on the first step, and planning again."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: McCarthy MA, Possingham HP
+  year: 2007
+  title: "Active adaptive management for conservation"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/j.1523-1739.2007.00677.x
+  why: "Planning to learn, on a two-option problem close to the one in module C4, applied to revegetation in Melbourne."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Wilson KA, McBride MF, Bode M, Possingham HP
+  year: 2006
+  title: "Prioritizing global conservation efforts"
+  venue: Nature
+  link: https://doi.org/10.1038/nature04366
+  why: "Conservation spending treated as a sequence of decisions through time."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rist L, Campbell BM, Frost P
+  year: 2013
+  title: "Adaptive management: where are we now?"
+  venue: Environmental Conservation
+  link: https://doi.org/10.1017/S0376892912000240
+  why: "A sober review of what adaptive management has, and has not, been shown to deliver."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Cook CN, de Bie K, Keith DA, Addison PFE
+  year: 2016
+  title: "Decision triggers are a critical part of evidence-based conservation"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2015.12.024
+  why: "Thresholds that trigger action when crossed, as the link between monitoring evidence and management decisions."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Marescot L, Chapron G, Chadès I, Fackler PL, Duchamp C, Marboutin E, Gimenez O
+  year: 2013
+  title: "Complex decisions made simple: a primer on stochastic dynamic programming"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210X.12082
+  why: "How to compute the best action for every situation in advance, taught from the beginning."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Runge MC, Converse SJ, Lyons JE
+  year: 2011
+  title: "Which uncertainty? Using expert elicitation and expected value of information to design an adaptive program"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2010.12.020
+  why: "Ranks uncertainties by what resolving each would be worth, to design an adaptive programme for whooping cranes."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Moore JL, Runge MC
+  year: 2012
+  title: "Combining structured decision making and value-of-information analyses to identify robust management strategies"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/j.1523-1739.2012.01907.x
+  why: "A case where resolving the uncertainty would not have changed the decision, from alpine Victoria."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Maxwell SL, Rhodes JR, Runge MC, Possingham HP, Ng CF, McDonald-Madden E
+  year: 2015
+  title: "How much is new information worth? Evaluating the financial benefit of resolving management uncertainty"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.12373
+  why: "Value of information expressed as a share of the management budget."
+  verified: openalex
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Bolam FC, Grainger MJ, Mengersen KL, Stewart GB, Sutherland WJ, Runge MC, McGowan PJK
+  year: 2019
+  title: "Using the value of information to improve conservation decision making"
+  venue: Biological Reviews
+  link: https://doi.org/10.1111/brv.12471
+  why: "A review of how the method has been used in conservation, with proposed reporting standards."
+  verified: openalex
+
+# ---- Maths, notation and reading it aloud -------------------------------------------------------
+
+- tier: Maths, notation and reading it aloud
+  authors: Scheinerman ER
+  year: 2011
+  title: "Mathematical Notation: A Guide for Engineers and Scientists"
+  venue: published by the author
+  link: https://www.ams.jhu.edu/ers/books/mathematical-notation/
+  why: "A short dictionary of symbols. Useful to keep beside you."
+  verified: web
+
+- tier: Maths, notation and reading it aloud
+  authors: Chang LA
+  year: 1983
+  title: "Handbook for Spoken Mathematics (Larry's Speakeasy)"
+  match: ["Handbook for Spoken Mathematics"]
+  venue: Lawrence Livermore National Laboratory, technical report
+  link: https://www.osti.gov/biblio/5792874
+  why: "Standard spoken forms for written mathematical expressions. The OSTI record has no digital copy of the report."
+  verified: "OSTI record opened on 23 November 2026: title, author, year and the note that OSTI holds no digital full text"
+
+- tier: Maths, notation and reading it aloud
+  authors: Strang G
+  year: 2016
+  title: "Introduction to Linear Algebra, fifth edition"
+  match: ["Introduction to Linear Algebra"]
+  venue: Wellesley-Cambridge Press
+  link: https://math.mit.edu/~gs/linearalgebra/ila5/indexila5.html
+  why: "Strang's textbook. The free MIT lectures listed under courses below follow it."
+  verified: "Author's page for the fifth edition and its table of contents opened on 23 November 2026"
+
+# ---- Courses, tutorials and software ------------------------------------------------------------
+
+- tier: Courses, tutorials and software
+  authors: The prioritizr developers
+  year: online
+  title: "prioritizr documentation and tutorials"
+  match: ["prioritizr.net"]
+  venue: package website
+  link: https://prioritizr.net
+  why: "Step-by-step tutorials for the package, including articles on solver benchmarks and on how the data are laid out."
+  verified: "The address is the one given in Hanson and colleagues (2025); the package is on CRAN and version 8.1.0 runs in this course"
+
+- tier: Courses, tutorials and software
+  authors: The highs package authors
+  year: online
+  title: "highs: 'HiGHS' optimization solver (R package)"
+  match: ["package=highs", "`highs` R package"]
+  venue: CRAN
+  link: https://cran.r-project.org/package=highs
+  why: "The open-source solver interface used for every number in this course."
+  verified: "CRAN page checked on 23 and 30 November 2026; version 1.15.1-2 runs in this course since 30 November 2026 (1.12.0-3 before)"
+
+- tier: Courses, tutorials and software
+  authors: The ompr package author
+  year: online
+  title: "ompr: Model and Solve Mixed Integer Linear Programs (R package documentation)"
+  match: ["ompr documentation"]
+  venue: package website
+  link: https://dirkschumacher.github.io/ompr/
+  why: "An R package for writing a model as formulas. Its front page builds a knapsack and a bin-packing model. Used as the second route in lab D1."
+  verified: "Package website opened on 23 November 2026; version 1.0.4 runs in this course"
+
+- tier: Courses, tutorials and software
+  authors: Theußl S, Schwendinger F, Hornik K
+  year: 2020
+  title: "ROI: An Extensible R Optimization Infrastructure"
+  venue: Journal of Statistical Software
+  link: https://doi.org/10.18637/jss.v094.i15
+  why: "The common interface through which R packages such as ompr reach many different solvers, described by its authors."
+  verified: openalex
+
+- tier: Courses, tutorials and software
+  authors: The HiGHS developers
+  year: online
+  title: "HiGHS documentation"
+  match: ["HiGHS documentation"]
+  venue: documentation website, linked from highs.dev
+  link: https://ergo-code.github.io/HiGHS/dev/
+  why: "The solver's own documentation, including the full list of options."
+  verified: "Opened on 23 November 2026 from the 'HiGHS Documentation page' link on highs.dev; it has a page listing every option"
+
+- tier: Courses, tutorials and software
+  authors: Orlin J
+  year: 2013
+  title: "15.053 Optimization Methods in Management Science (lecture notes)"
+  match: ["15.053"]
+  venue: MIT OpenCourseWare
+  link: https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/pages/lecture-notes/
+  why: "Free lecture notes from an undergraduate course, five of them on integer programming: formulations, branch and bound, and cutting planes."
+  verified: "Course page (Prof. James Orlin, Spring 2013) and its list of lecture notes opened on 23 November 2026. Replaces the online course 'Discrete Optimization' (University of Melbourne on Coursera until at least January 2023, per archived copies of Coursera's page), which is no longer offered"
+
+- tier: Courses, tutorials and software
+  authors: Strang G
+  year: 2011
+  title: "18.06SC Linear Algebra (recorded lectures and problem sets)"
+  match: ["18.06SC"]
+  venue: MIT OpenCourseWare
+  link: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+  why: "Free lecture videos by Gilbert Strang, with problem-solving videos and problem sets, designed for independent study. Useful listening practice for spoken mathematics."
+  verified: "Course page and its first unit opened on 23 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Gurobi Optimization
+  year: online
+  title: "Mixed-Integer Programming (MIP): The Complete FAQ Guide"
+  match: ["The Complete FAQ Guide"]
+  venue: company website
+  link: https://www.gurobi.com/resources/faq/mixed-integer-programming-mip
+  why: "A solver vendor's plain description of branch-and-bound, cutting planes, presolve and heuristics."
+  verified: "The page was opened on 23 November 2026. It replaces the vendor's earlier 'A Primer on the Basics', which is no longer on its website"
+
+- tier: Courses, tutorials and software
+  authors: Ardron JA, Possingham HP, Klein CJ (editors)
+  year: 2010
+  title: "Marxan Good Practices Handbook, version 2"
+  match: ["Marxan Good Practices Handbook"]
+  venue: Pacific Marine Analysis and Research Association
+  link: https://espace.library.uq.edu.au/view/UQ:aeb96f4
+  why: "Written for Marxan. The Marxan team's own pages on targets and on planning units send readers to it. The link is a library record; it has no copy of the book."
+  verified: "UQ eSpace record (editors, year, edition, 165 pages) and the Marxan team's pages on targets and on planning units opened on 23 November 2026. The PDF address in the record (pacmara.org) did not load that day"
+
+- tier: Courses, tutorials and software
+  authors: Williams BK, Szaro RC, Shapiro CD
+  year: 2009
+  title: "Adaptive Management: The U.S. Department of the Interior Technical Guide"
+  match: ["Department of the Interior Technical Guide"]
+  venue: US Department of the Interior, 72 pages
+  link: https://pubs.usgs.gov/publication/70194537
+  why: "A practical, free guide to setting up adaptive management: when it applies, and the steps."
+  verified: "US Geological Survey publications record found by web search on 23 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Lovelace R, Nowosad J, Muenchow J
+  year: 2025
+  title: "Geocomputation with R, second edition"
+  match: ["Geocomputation with R"]
+  venue: CRC Press, free to read online
+  link: https://r.geocompx.org
+  why: "The spatial data handling in R that comes before any optimisation: rasters, vectors, and getting layers onto one grid."
+  verified: "Online edition and publisher record found by web search on 23 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Khan Academy
+  year: online
+  title: "Summation notation (article and practice exercise)"
+  match: ["Khan Academy"]
+  venue: Khan Academy, in its AP Calculus AB course
+  link: https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/a/review-summation-notation
+  why: "A short, free explanation of the sigma sign with an exercise, for anyone who wants more practice than module A3 gives."
+  verified: "Article page read through a web search tool on 23 November 2026, which showed its text and its link to the practice exercise (the site does not open for automated visitors)"
+
+- tier: Courses, tutorials and software
+  authors: 3Blue1Brown
+  year: online
+  title: "Linear Algebra (video lessons)"
+  match: ["3Blue1Brown"]
+  venue: 3blue1brown.com
+  link: https://www.3blue1brown.com/topics/linear-algebra
+  why: "Short video lessons that build the pictures behind vectors and matrices, from 'Vectors, what even are they?' to 'Dot products and duality' and beyond."
+  verified: "Topic page opened in a browser on 23 November 2026; it lists the lessons named here"
+
+- tier: Courses, tutorials and software
+  authors: Landau WM
+  year: online
+  title: "The targets R package user manual"
+  match: ["`targets` R package"]
+  venue: rOpenSci
+  link: https://books.ropensci.org/targets/
+  why: "How to store results so that a sweep never solves the same model twice."
+  verified: "Found by web search on 23 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Gurobi Optimization
+  year: online
+  title: "MIP logging (a section of the Gurobi Optimizer reference manual)"
+  match: ["\"MIP logging\" section"]
+  venue: docs.gurobi.com
+  link: https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html
+  why: "The commercial solver's own guide to its log, for when you read Gurobi logs in earnest."
+  verified: "The section was found in several versions of the manual by web search on 23 November 2026"
+
+# ---- added 24 November 2026: recent work for the use-case gallery (C0) and for module C4 -------
+# Every `why` below rests on the abstract or the publisher's page; see _design/sources-2026-11-24.md.
+
+- tier: Textbooks
+  authors: Powell WB
+  year: 2022
+  title: "Reinforcement Learning and Stochastic Optimization: A Unified Framework for Sequential Decisions"
+  venue: Wiley
+  link: https://doi.org/10.1002/9781119815068
+  why: "One framework, with five parts, for every problem of the form decision, information, decision, information."
+  verified: publisher
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rhodes JR and colleagues
+  year: 2022
+  title: "Flexible conservation decisions for climate adaptation"
+  venue: One Earth
+  link: https://doi.org/10.1016/j.oneear.2022.05.010
+  why: "Three types of flexibility to build into conservation plans, procedural, resource and action, linked to climate risks and to the steps of decision-making."
+  verified: publisher
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Williams BK, Brown ED
+  year: 2022
+  title: "Partial observability and management of ecological systems"
+  match: ["Williams and Brown 2022"]
+  venue: Ecology and Evolution
+  link: https://doi.org/10.1002/ece3.9197
+  why: "A review, for practising ecologists, of decisions taken when the state of a system is seen only through imperfect monitoring."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Lapeyrolerie M, Chapman M, Norman K, Boettiger C
+  year: 2022
+  title: "Deep reinforcement learning for conservation decisions"
+  match: ["Lapeyrolerie and colleagues 2022"]
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.13954
+  why: "Deep reinforcement learning tried on fishing quotas and an ecological tipping point, with annotated code and a frank account of what it costs."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Chapman M, Xu L, Lapeyrolerie M, Boettiger C
+  year: 2023
+  title: "Bridging adaptive management and reinforcement learning for more robust decisions"
+  venue: Philosophical Transactions of the Royal Society B
+  link: https://doi.org/10.1098/rstb.2022.0195
+  why: "Where reinforcement learning could improve adaptive-management decisions, and the technical and social issues it raises."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Cho FHT, Williams BA, Archibald CL, Brazill-Boast J, Drielsma M, Lunney D, Rhodes JR
+  year: 2025
+  title: "Flexible Climate Adaptation Can Substantially Reduce Conservation Costs and Mitigate Risk"
+  venue: Conservation Letters
+  link: https://doi.org/10.1111/conl.13084
+  why: "Valuing the option to delay investment in koala habitat: strategic delays lowered climate risk without raising the cost."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Bach A, Minderman J, Bunnefeld N, Mill AC, Duthie AB
+  year: 2022
+  title: "Intervene or wait? A model evaluating the timing of intervention in conservation conflicts adaptive management under uncertainty"
+  venue: Ecology and Society
+  link: https://doi.org/10.5751/es-13341-270303
+  why: "Intervening only when monitoring predicted it was needed did at least as well as intervening at every opportunity, and saved resources."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Vogelsang L, Weikard H-P, van Loon-Steensma JM, Bednar-Friedl B
+  year: 2023
+  title: "Assessing the cost-effectiveness of Nature-based Solutions under climate change uncertainty and learning"
+  venue: Water Resources and Economics
+  link: https://doi.org/10.1016/j.wre.2023.100224
+  why: "A real options model of when to invest while learning about climate change, in which flexibility pays most when damages are low and learning is quick."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Waring T, Somers VLJ, McCarthy MA, Baker CM
+  year: 2024
+  title: "When to monitor or control: Informed invasive species management using a partially observable Markov decision process (POMDP) framework"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.14374
+  why: "Choosing between monitoring and controlling an invasive ant, with each decision resting on the estimate of abundance and its uncertainty."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Liberati MR, Rittenhouse CD, Vokoun JC
+  year: 2024
+  title: "Making decisions under demographic, management, and monitoring uncertainty with value of information"
+  venue: Journal of Wildlife Management
+  link: https://doi.org/10.1002/jwmg.22582
+  why: "Value of information for New England cottontail management, including the parameter thresholds at which the best decision would change."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Pascal LV, Chadès I, Adams MP, Helmstedt KJ
+  year: 2026
+  title: "When should we use non-stationary adaptive management? A value of information analysis"
+  match: ["Pascal and colleagues 2026"]
+  venue: bioRxiv (preprint, not peer reviewed)
+  link: https://doi.org/10.64898/2026.01.19.699800
+  why: "A preprint that uses value of information to decide when a changing system must be modelled as changing and when a simpler model will do."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Hilton M, Walsh JC, Maloney RF, Hansen NA, Cook CN
+  year: 2023
+  title: "The value of capturing diverse perspectives when setting decision triggers for threatened species management"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.14477
+  why: "A structured, Delphi-style way for a management team to set decision triggers together."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Willacy RJ, Legge S, McDonald-Madden E
+  year: 2025
+  title: "Act for the best, prepare for the worst—Defining strategic mesopredator triggers that safeguard apex predator eradication benefits"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.14878
+  why: "A decision trigger set from population viability analysis: the level of rat nest predation at which a seabird would decline."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Leys J, McDonald SE, Murphy SR, Turnbull GL, Harden S
+  year: 2026
+  title: "Land degradation decision trigger points to minimise soil erosion in rangelands"
+  venue: The Rangeland Journal
+  link: https://doi.org/10.1071/rj25051
+  why: "Trigger points that warn four to eight months ahead that ground cover will fall below its benchmark."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Mayfield HJ and colleagues
+  year: 2026
+  title: "Evaluating a structured expert elicitation approach for adaptive conservation management based on lessons from five years in practice"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.70348
+  why: "Six species plans compared with what happened five years later, a rare check of predictions against outcomes."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Dai X, Webb JA, Horne A, Rumpff L, Palmer MA
+  year: 2025
+  title: "Linking the multiple types of monitoring to the adaptive management cycle to support environmental flows"
+  venue: Journal of Environmental Management
+  link: https://doi.org/10.1016/j.jenvman.2024.123694
+  why: "A double-loop framework for moving monitoring effort on as questions are answered, shown for golden perch and environmental flows."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Post van der Burg M, Colvin ME
+  year: 2024
+  title: "Using structured decision making to assess management alternatives to inform the 2024 update of the Minnesota Invasive Carp Action Plan"
+  match: ["Post van der Burg and Colvin (2024)"]
+  venue: U.S. Geological Survey Open-File Report
+  link: https://doi.org/10.3133/ofr20241020
+  why: "The structured decision process behind the update of a state's invasive species plan."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Luhede A, Verma P, Upmann T
+  year: 2025
+  title: "Value of Information analysis for marine conservation decision making"
+  venue: Environmental Science & Policy
+  link: https://doi.org/10.1016/j.envsci.2025.104164
+  why: "The first comprehensive review of value of information in marine conservation, with the gaps it found."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Botelho LL, Jeynes-Smith C, Vollert SA, Bode M
+  year: 2025
+  title: "Calibrated Ecosystem Models Cannot Predict the Consequences of Conservation Management Decisions"
+  match: ["Botelho and colleagues 2025"]
+  venue: Ecology Letters
+  link: https://doi.org/10.1111/ele.70034
+  why: "Models that fitted 110 experimental ecosystems well still predicted the effects of management poorly."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Beher J, Treml EA, Wintle BA
+  year: 2024
+  title: "10 years of decision-making for biodiversity conservation actions: A systematic literature review"
+  match: ["Beher, Treml and Wintle 2024"]
+  venue: Conservation Science and Practice
+  link: https://doi.org/10.1111/csp2.13170
+  why: "How often published conservation decisions from 2009 to 2018 used the five elements of good decision-making."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Giakoumi S and colleagues
+  year: 2025
+  title: "Advances in systematic conservation planning to meet global biodiversity goals"
+  venue: Trends in Ecology & Evolution
+  link: https://doi.org/10.1016/j.tree.2024.12.002
+  why: "Recent advances in systematic conservation planning, and ways to close the gap between its science and practice."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Alagador D, Cerdeira JO
+  year: 2022
+  title: "Operations research applicability in spatial conservation planning"
+  venue: Journal of Environmental Management
+  link: https://doi.org/10.1016/j.jenvman.2022.115172
+  why: "The past, present and future challenges of operations-research models in spatial conservation planning."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Norris EBB, Scheele BC, Cardillo M
+  year: 2026
+  title: "Land tenure contributions to protected area growth under alternative conservation targets in the Australian monsoon tropics"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.70143
+  why: "Planned protected-area growth for mammals of the Australian monsoon tropics relied heavily on Indigenous lands in every scenario."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Cavalcante T, Kujala H, Virtanen E, O'Connor LMJ, Lehtinen P, Moilanen A
+  year: 2025
+  title: "Evaluating trade-offs between species targets and average coverage in spatial conservation planning"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2025.111368
+  why: "Target-based planning against balanced ranking on five datasets: guaranteed targets against higher average coverage."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Brunel A, Omer J, Gicquel A, Bertrand S
+  year: 2024
+  title: "Designing compact, connected and gap-free reserves with systematic reserve site selection models"
+  venue: Applied Mathematical Modelling
+  link: https://doi.org/10.1016/j.apm.2024.06.001
+  why: "A mixed-integer linear programme for reserves that are connected, compact and free of gaps all at once."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: van Mantgem ES, Hillebrand J, Rose L, Klau GW
+  year: 2023
+  title: "Coco: conservation design for optimal ecological connectivity"
+  match: ["van Mantgem and colleagues (2023)"]
+  venue: Frontiers in Ecology and Evolution
+  link: https://doi.org/10.3389/fevo.2023.1149571
+  why: "An open-source integer linear programming tool that optimises connectivity directly, compared with Marxan Connect."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Hudgins EJ and colleagues
+  year: 2024
+  title: "Spread management priorities to limit emerald ash borer (Agrilus planipennis) impacts on United States street trees"
+  venue: Conservation Science and Practice
+  link: https://doi.org/10.1111/csp2.13087
+  why: "A pest dispersal model inside a mixed integer programme, which beat rules of thumb for managing emerald ash borer."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Salgado-Rojas J, Hermoso V, Álvarez-Miranda E
+  year: 2025
+  title: "Optimising management against dynamic threats: A spatially explicit approach based on integer programming"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.70092
+  why: "A mixed integer programme that schedules where and when to act against a spreading threat over several periods."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Camaclang AE and colleagues
+  year: 2025
+  title: "Nature requires investment: Applying priority threat management to support biodiversity and climate targets"
+  venue: Ecological Solutions and Evidence
+  link: https://doi.org/10.1002/2688-8319.70143
+  why: "Priority Threat Management for an Ontario ecoregion, showing what each level of investment would secure."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Ward M and colleagues
+  year: 2022
+  title: "How to prioritize species recovery after a megafire"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.13936
+  why: "Choosing recovery actions by complementarity after the 2019–2020 Australian megafires."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Silva E and colleagues
+  year: 2023
+  title: "Prioritizing areas for ecological restoration: A participatory approach based on cost-effectiveness"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.14395
+  why: "A participatory ranking of restoration options by cost-effectiveness in semi-arid south-eastern Spain."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Fu F and colleagues
+  year: 2025
+  title: "Integrating hydrological impacts for cost-effective dryland ecological restoration"
+  venue: Communications Earth & Environment
+  link: https://doi.org/10.1038/s43247-025-02649-8
+  why: "Counting the water that restored vegetation uses changed where restoration in China's drylands should go."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Torchio GM and colleagues
+  year: 2024
+  title: "From marginal croplands to natural habitats: A methodological framework for assessing the restoration potential to enhance wild-bee pollination in agricultural landscapes"
+  venue: Landscape Ecology
+  link: https://doi.org/10.1007/s10980-024-01993-y
+  why: "Whether restoring marginal farmland alone can give crop fields enough nearby habitat for wild bees."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Neyret M, Richards DR, Prima M-C, Etherington TR, Lavorel S
+  year: 2025
+  title: "One cannot have it all: Trading-off ecosystem services and biodiversity bundles in landscape connectivity restoration"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2024.110946
+  why: "Aggregated restoration favoured biodiversity, while small dispersed patches favoured production and climate adaptation."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Wesemeyer M, Kamp J, Schmitz T, Müller D, Lakes T
+  year: 2023
+  title: "Multi-objective spatial optimization to balance trade-offs between farmland bird diversity and potential agricultural net returns"
+  venue: Agriculture, Ecosystems & Environment
+  link: https://doi.org/10.1016/j.agee.2022.108316
+  why: "Placing woody features and resizing fields to raise both farmland bird numbers and farm net returns."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Bayer AD, Lautenbach S, Arneth A
+  year: 2023
+  title: "Benefits and trade-offs of optimizing global land use for food, water, and carbon"
+  venue: Proceedings of the National Academy of Sciences
+  link: https://doi.org/10.1073/pnas.2220371120
+  why: "Pareto-optimal global land use for crops, runoff and carbon under a changing climate."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Nguyen DT and colleagues
+  year: 2024
+  title: "An optimization model to prioritize fuel treatments within a landscape fuel break network"
+  venue: PLoS ONE
+  link: https://doi.org/10.1371/journal.pone.0313591
+  why: "A mixed integer programme for treating fuel breaks, scored against simulated wildfires in Southern California."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Della Croce F, Ghirardi M, Scatamacchia R
+  year: 2022
+  title: "Improved solution of the Budget constrained Fuel Treatment Scheduling problem and extensions"
+  match: ["Della Croce, Ghirardi and Scatamacchia (2022)"]
+  venue: Computers & Industrial Engineering
+  link: https://doi.org/10.1016/j.cie.2022.108139
+  why: "Scheduling fuel treatments on a grid is strongly NP-complete, yet a stronger integer formulation solves sizeable cases."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Başkent EZ, Borges JG, Kašpar J
+  year: 2024
+  title: "An Updated Review of Spatial Forest Planning: Approaches, Techniques, Challenges, and Future Directions"
+  match: ["Başkent, Borges and Kašpar 2024"]
+  venue: Current Forestry Reports
+  link: https://doi.org/10.1007/s40725-024-00222-8
+  why: "Where exact and heuristic methods for spatial forest planning stand, and the challenges that remain."
+  verified: abstract
+
+# ---- added 24 November 2026, later: module C11 Beyond MIP -------------------------------------
+
+- tier: Conservation planning
+  authors: Esmail BA, Geneletti D
+  year: 2018
+  title: "Multi-criteria decision analysis for nature conservation: A review of 20 years of applications"
+  match: ["Esmail and Geneletti 2018"]
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.12899
+  why: "What 86 multi-criteria applications in conservation did, how often they involved stakeholders and tested sensitivity, and how to do better."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Miller BW, Eaton MJ, Symstad AJ, Schuurman GW, Rangwala I, Travis WR
+  year: 2023
+  title: "Scenario-Based Decision Analysis: Integrated scenario planning and structured decision making for resource management under climate change"
+  venue: Biological Conservation
+  link: https://doi.org/10.1016/j.biocon.2023.110275
+  why: "Joins scenario planning and structured decision making into one framework for decisions under climate change."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Justeau-Allaire D, Vieilledent G, Rinck N, Vismara P, Lorca X, Birnbaum P
+  year: 2021
+  title: "Constrained optimization of landscape indices in conservation planning to support ecological restoration in New Caledonia"
+  venue: Journal of Applied Ecology
+  link: https://doi.org/10.1111/1365-2664.13803
+  why: "Constraint programming that represents landscape indices exactly, with guarantees, for restoration in New Caledonia."
+  verified: abstract
+
+- tier: Courses, tutorials and software
+  authors: Justeau-Allaire D, Hanson JO, Lannuzel G, Vismara P, Lorca X, Birnbaum P
+  year: 2023
+  title: "restoptr: an R package for ecological restoration planning"
+  match: ["Justeau-Allaire and colleagues 2023"]
+  venue: Restoration Ecology
+  link: https://doi.org/10.1111/rec.13910
+  why: "An R package that uses constraint programming to plan restoration for connectivity and less fragmentation; CRAN archived it in June 2026, and module C11 says how to install it."
+  verified: "Title, DOI and the package's purpose read in the OpenAlex abstract on 24 November 2026; the archiving (17 June 2026) read on CRAN's own package page, and the install route in the authors' GitHub README, the same day"
+
+- tier: Conservation planning
+  authors: Equihua J, Beckmann M, Seppelt R
+  year: 2024
+  title: "Connectivity conservation planning through deep reinforcement learning"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.14300
+  why: "Deep reinforcement learning as a search method for a non-linear connectivity index on large raster maps."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rutschmann A and colleagues
+  year: 2025
+  title: "Robust Conservation Planning for Biodiversity Under Climate Change Uncertainty"
+  venue: Global Change Biology
+  link: https://doi.org/10.1111/gcb.70293
+  why: "A conceptual study bringing robust decision making to conservation: five strategies stress-tested across hundreds of futures."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Ben-Haim Y
+  year: 2023
+  title: "Managing uncertainty in decision-making for conservation science"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.14164
+  why: "Info-gap theory for conservation: make robustness the goal and ask only that the outcome be good enough."
+  verified: abstract
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Conradt J, Funk S, Sguotti C, Voss R, Blenckner T, Möllmann C
+  year: 2024
+  title: "Robust fisheries management strategies under deep uncertainty"
+  match: ["Conradt and colleagues 2024"]
+  venue: Scientific Reports
+  link: https://doi.org/10.1038/s41598-024-68006-5
+  why: "Robust decision making for North Sea cod across 40,000 combinations of futures, finding no fully robust strategy."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Smith RJ and colleagues
+  year: 2024
+  title: "Comparing conservation land acquisition strategies using agent-based models"
+  match: ["Smith and colleagues 2024"]
+  venue: EcoEvoRxiv (preprint, not peer reviewed)
+  link: https://doi.org/10.32942/x2rw3j
+  why: "A preprint using an agent-based model to compare buying and renting land for conservation, and how much owners' willingness matters."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Haight RG, Yemshanov D, Kao S-Y, Phelps NBD, Kinsley AC
+  year: 2023
+  title: "A bi-level model for state and county aquatic invasive species prevention decisions"
+  venue: Journal of Environmental Management
+  link: https://doi.org/10.1016/j.jenvman.2022.116855
+  why: "A state allocates inspection resources and counties then choose for themselves: a bilevel model on 9,182 Minnesota lakes."
+  verified: abstract
+
+- tier: Conservation planning
+  authors: Nguyen C, Latacz-Lohmann U
+  year: 2025
+  title: "Effect of Information Disclosure Policies in Conservation Auctions: Role of Landscape Configuration"
+  venue: Land Economics
+  link: https://doi.org/10.3368/le.101.1.032824-0031r
+  why: "Laboratory auctions showing when telling bidders the spatial scoring rule helps, and when it does not."
+  verified: abstract
+
+- tier: Land use, restoration and ecosystem services
+  authors: Vannier C, Dété M, Richards D, Heays AN, Lavorel S, Quénol H
+  year: 2026
+  title: "From rules to roles: A generative AI-driven agent-based model for land-use decisions"
+  match: ["Vannier and colleagues 2026"]
+  venue: Ecological Modelling
+  link: https://doi.org/10.1016/j.ecolmodel.2026.111731
+  why: "Language-model agents in a land-use model: plausible reasoning, but over-optimistic about ecology and less varied than people."
+  verified: abstract
+
+# ---- Added with the remaining modules (25 November 2026) --------------------------------------------
+# Custom notes below: the abstract was read on the date given and logged in
+# _design/sources-2026-11-24.md; title, authors and print year were taken from Crossref.
+
+- tier: Land use, restoration and ecosystem services
+  authors: Cardona Tejada DA, Parra JL, Grass I, Schurr FM
+  year: 2026
+  title: "Coffee berry borer control, but not coffee yield, is mediated by non-additive interaction between birds and ants across different cultivation systems"
+  venue: Basic and Applied Ecology
+  link: https://doi.org/10.1016/j.baae.2025.11.002
+  why: "A field experiment in Colombian coffee in which birds reduced berry borer infestation only where ants were present, and shade coffee had less infestation throughout."
+  verified: "abstract read 24 November 2026 (sources ledger, planned modules); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Moreno-Ramírez N and colleagues
+  year: 2026
+  title: "Coffee berry borer infestations and natural enemy communities shaped by altitude, shade, and management practices"
+  venue: Agriculture, Ecosystems & Environment
+  link: https://doi.org/10.1016/j.agee.2025.109944
+  why: "On 24 Colombian farms, berry borer infestation was not associated with shade trees, while the diversity of its natural enemies rose with shade and tree density."
+  verified: "abstract read 24 November 2026 (sources ledger, planned modules); title, authors and print year from Crossref, 25 November 2026; online 2025"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Moreno-Ramírez N and colleagues
+  year: 2027
+  title: "Insecticide use and shade management shape scale-dependent effects of landscape composition on coffee berry borer and its natural enemies"
+  venue: Agriculture, Ecosystems & Environment
+  link: https://doi.org/10.1016/j.agee.2026.110784
+  why: "Less berry borer infestation where forest and open vegetation lay within 100 to 250 metres, with a weaker link on sun-coffee farms that used insecticides."
+  verified: "abstract read 24 November 2026 (sources ledger, planned modules); title, authors and print year from Crossref, 25 November 2026; online 2026, 2027 volume"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Abdel Moniem HE and colleagues
+  year: 2026
+  title: "Thresholding species distribution models: Simple approaches for land-use planning in multifunctional landscapes"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.70226
+  why: "For 103 boreal bird species, how the threshold that turns predictions into habitat maps changes the map, and why a simple threshold at the mean served land-use planning as well as complex ones."
+  verified: "abstract read 25 November 2026 (sources ledger, lab D4); title, authors and print year from Crossref, 25 November 2026; online 2025"
+
+- tier: Conservation planning
+  authors: Keshtkar H, Bagheri Bodaghabadi M, Rimal B, Izadi P
+  year: 2026
+  title: "An uncertainty-aware spatial overlay framework for prioritizing conservation planning"
+  venue: Scientific Reports
+  link: https://doi.org/10.1038/s41598-026-67728-y
+  why: "Disagreement among an ensemble of habitat models, mapped and used as a filter that keeps only places where suitability is high and the models agree."
+  verified: "abstract read 25 November 2026 (sources ledger, lab D4); title, authors and year from Crossref (online 2026, volume 16), 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Hijmans RJ
+  year: online
+  title: "terra: Spatial Data Analysis (R package documentation)"
+  venue: R package website
+  link: https://rspatial.github.io/terra/
+  match: ["documentation of terra"]
+  why: "The reference for rasters in R: reading, aligning, reprojecting and summarising layers, as in lab D4."
+  verified: "web, 25 November 2026 (checked by 90_support/tools/check_external_links.py)"
+
+- tier: Courses, tutorials and software
+  authors: Baston D
+  year: online
+  title: "exactextractr: Fast Extraction from Raster Datasets using Polygons (R package documentation)"
+  venue: R package website
+  link: https://isciences.gitlab.io/exactextractr/
+  match: ["of exactextractr"]
+  why: "How exact_extract() weights cells at polygon edges, and how to pass a summary function of your own."
+  verified: "web, 25 November 2026: the documentation lives on GitLab Pages (an earlier GitHub address gave 404); checked by 90_support/tools/check_external_links.py"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Siegel K, Dee LE
+  year: 2025
+  title: "Foundations and Future Directions for Causal Inference in Ecological Research"
+  venue: Ecology Letters
+  link: https://doi.org/10.1111/ele.70053
+  why: "The frameworks of counterfactual causal inference introduced for ecologists, with designs, assumptions and the trade-off between internal and external validity."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Byrnes JEK, Dee LE
+  year: 2025
+  title: "Causal Inference With Observational Data and Unobserved Confounding Variables"
+  venue: Ecology Letters
+  link: https://doi.org/10.1111/ele.70023
+  why: "Causal diagrams with nested sampling and statistical designs to reduce omitted variable bias, with an example in which common mixed models gave incorrect inferences."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Van Cleemput E, Adler PB, Suding KN, Rebelo AJ, Poulter B, Dee LE
+  year: 2025
+  title: "Scaling-up ecological understanding with remote sensing and causal inference"
+  venue: Trends in Ecology & Evolution
+  link: https://doi.org/10.1016/j.tree.2024.09.006
+  why: "Listed by its title: how remote sensing and causal inference together could take ecological understanding to larger scales (no abstract was available to check)."
+  verified: "title, authors and print year from Crossref, 25 November 2026; no abstract on record (OpenAlex); online 2024"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Augustiny E, Frehner A, Green A, Mathys A, Rosa F, Pfister S, Muller A
+  year: 2025
+  title: "Empirical evidence supports neither land sparing nor land sharing as the main strategy to manage agriculture–biodiversity tradeoffs"
+  venue: PNAS Nexus
+  link: https://doi.org/10.1093/pnasnexus/pgaf251
+  why: "A systematic review in which context-specific combinations of sparing and sharing did best in about half of the comparisons, on an evidence base too sparse to favour either strategy in general."
+  verified: "abstract read 25 November 2026 (sources ledger, module C8); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Li S, Yang P, Zhou Z, Ban Z
+  year: 2026
+  title: "Quantifying time lags and landscape thresholds in ecological restoration: a karst habitat quality perspective"
+  venue: Ecological Indicators
+  link: https://doi.org/10.1016/j.ecolind.2026.114936
+  why: "How long different kinds of ecological engineering in karst regions took to reach their peak benefit for habitat quality, from about 6 to about 18 years."
+  verified: "abstract read 25 November 2026 (sources ledger, module C8); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Green RE, Cornell SJ, Scharlemann JPW, Balmford A
+  year: 2005
+  title: "Farming and the Fate of Wild Nature"
+  venue: Science
+  link: https://doi.org/10.1126/science.1106049
+  why: "An older paper, kept because module C8's sparing line comes from it: the best kind of farming depends on demand and on how each species responds to yield."
+  verified: "abstract read 25 November 2026 (OpenAlex); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Ulvdal P, Rönnqvist M, Ståhl G, Eriksson LO, Sängstuvall L, Öhman K
+  year: 2026
+  title: "Enabling stochastic programming for improved forest planning under uncertainty: moving from theory to practice"
+  venue: Scandinavian Journal of Forest Research
+  link: https://doi.org/10.1080/02827581.2026.2672350
+  why: "Stochastic programming added to a forest decision support system: at least 2 per cent more expected net present value, and users who asked for simpler presentation of settings and results."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Nahorna O, Noordermeer L, Gobakken T, Eyvindson K
+  year: 2024
+  title: "Assessing the importance of detailed forest inventory information using stochastic programming"
+  venue: Canadian Journal of Forest Research
+  link: https://doi.org/10.1139/cjfr-2023-0218
+  why: "The value of information of four airborne laser scanning inventories, measured with a stochastic programme that trades net present value against the risk of missing income targets."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Eyvindson K, Kangas A, Nahorna O, Hunault-Fontbonne J, Potterf M
+  year: 2024
+  title: "Integrating wind disturbances into forest planning: a stochastic programming approach"
+  venue: Silva Fennica
+  link: https://doi.org/10.14214/sf.23044
+  why: "Wind risk in stochastic forest planning: misjudging it mattered little for net present value and a great deal for an even flow of income."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title and year from Crossref, authors from OpenAlex (Crossref leaves two names blank), 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Gomes RLPS, Neves-Moreira F, Soares RFF, Amorim PS, Homayouni SM
+  year: 2026
+  title: "Risk-aware planning of forest-to-bioenergy supply chains under wildfire disturbance"
+  venue: Trees, Forests and People
+  link: https://doi.org/10.1016/j.tfp.2026.101237
+  why: "Wildfire scenarios from a fire simulator, clustered, inside a two-stage stochastic model with CVaR that achieved the lowest total cost while processing all biomass in the most severe scenarios."
+  verified: "abstract read 25 November 2026 (sources ledger, lab D7); title, authors and year from Crossref, 25 November 2026"
+
+
+- tier: Conservation planning
+  authors: Aldridge CA, Colvin ME
+  year: 2024
+  title: "Writing SMART objectives for natural resource and environmental management"
+  venue: Ecological Solutions and Evidence
+  link: https://doi.org/10.1002/2688-8319.12313
+  why: "A template for writing management objectives that are specific, measurable, achievable, relevant and time-bound, for use within structured decision making."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Conservation planning
+  authors: Parlato EH and colleagues
+  year: 2025
+  title: "To translocate or not to translocate? Embedding population modelling in an inclusive structured decision-making process to overcome a conservation impasse"
+  venue: Animal Conservation
+  link: https://doi.org/10.1111/acv.12969
+  why: "Structured decision making with population modelling, with Indigenous Peoples, a local community and government agencies, that ended a long impasse over a threatened bird."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref (online 2024), 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Kaurila K, Kuningas S, Lappalainen A, Vanhatalo J
+  year: 2026
+  title: "Species distribution modeling with expert elicitation and Bayesian calibration"
+  venue: Ecography
+  link: https://doi.org/10.1002/ecog.08173
+  why: "Experts' maps treated as data in a Bayesian model that estimates each expert's reliability and bias; the experts helped, and their skill and bias varied considerably."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Do H, Whitney C, Storm H, Nguyen HTX, La N, Luedeling E
+  year: 2025
+  title: "Markets and incentives strongly drive agroforestry adoption: insights from ethnic minority smallholders in Son La, Vietnam"
+  venue: Agroforestry Systems
+  link: https://doi.org/10.1007/s10457-025-01199-4
+  why: "From 124 farmer interviews and workshops, agroforestry adoption as a multi-stage, non-linear process that needs coordinated, sustained support."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Sorel MH, Zabel RW, Murdoch AR, Converse SJ
+  year: 2026
+  title: "Management strategy evaluation for salmon habitat restoration and hatchery supplementation"
+  venue: Conservation Science and Practice
+  link: https://doi.org/10.1111/csp2.70309
+  why: "Restoration and hatchery actions for endangered Chinook salmon compared by simulation against recovery objectives, with compounding benefits and a marginal benefit that falls."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Spence MA
+  year: 2025
+  title: "Using history matching to speed up management strategy evaluation grid searches"
+  venue: Canadian Journal of Fisheries and Aquatic Sciences
+  link: https://doi.org/10.1139/cjfas-2024-0191
+  why: "An emulator that rules out settings of a harvest control rule early, finding the best setting after evaluating about a tenth of the grid."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, author and year from Crossref, 25 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Moreno-Faguett M and colleagues
+  year: 2026
+  title: "Balancing ecological benefits and feasibility in large-scale restoration planning: A multi-objective optimization decision-support framework"
+  venue: Journal of Environmental Management
+  link: https://doi.org/10.1016/j.jenvman.2026.131246
+  why: "Restoration across continental Chile as a mixed integer linear programme with four aims, single-objective benchmarks and normalised goal programming for compromise portfolios."
+  verified: "abstract read 25 November 2026 (sources ledger, module C9); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Writing models well
+  authors: Esser K, Finke J, Bertsch V, Löschel A
+  year: 2025
+  title: "Participatory modelling to generate alternatives to support decision-makers with near-optimal decarbonisation options"
+  venue: Applied Energy
+  link: https://doi.org/10.1016/j.apenergy.2025.126184
+  why: "Near-optimal alternatives generated with a campus's decision-makers: the cheapest plan sat on a very flat optimum, with wide choice 1 per cent above the least cost."
+  verified: "abstract read 25 November 2026 (sources ledger, module C10); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Writing models well
+  authors: Lau M, Patankar N, Jenkins JD
+  year: 2024
+  title: "Measuring exploration: evaluation of modelling to generate alternatives methods in capacity expansion models"
+  venue: Environmental Research Energy
+  link: https://doi.org/10.1088/2753-3751/ad7d10
+  why: "Four ways of generating near-optimal alternatives compared by how widely they explore, with random directions broadest and a combined method proposed."
+  verified: "abstract read 25 November 2026 (sources ledger, module C10); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Writing models well
+  authors: de Tomás-Pascual A and colleagues
+  year: 2025
+  title: "The optimal is not always the best: Life cycle impacts of near-optimal energy systems"
+  venue: Applied Energy
+  link: https://doi.org/10.1016/j.apenergy.2025.126487
+  why: "260 near-optimal energy-system designs for Portugal, where designs within 10 per cent of the cheapest had up to 50 per cent lower environmental impacts."
+  verified: "abstract read 25 November 2026 (sources ledger, module C10); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Writing models well
+  authors: Lambert J, Ceruti A, Spliethoff H
+  year: 2024
+  title: "Benchmark of mixed-integer linear programming formulations for district heating network design"
+  venue: Energy
+  link: https://doi.org/10.1016/j.energy.2024.132885
+  why: "Four formulations of one design problem compared: fewer integer variables did not necessarily mean faster solves, and redundant binary variables that add symmetry slowed them."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Lu Q, Zhu L, Xu X, Whittle J, Zowghi D, Jacquet A
+  year: 2024
+  title: "Responsible AI Pattern Catalogue: A Collection of Best Practices for AI Governance and Engineering"
+  venue: ACM Computing Surveys
+  link: https://doi.org/10.1145/3626234
+  why: "Responsible-AI practices as patterns a team can adopt, grouped into governance, process and product patterns across the whole life cycle of a system."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and year from Crossref, 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Höhl A and colleagues
+  year: 2024
+  title: "Opening the Black Box: A systematic review on explainable artificial intelligence in remote sensing"
+  venue: IEEE Geoscience and Remote Sensing Magazine
+  link: https://doi.org/10.1109/mgrs.2024.3467001
+  why: "A systematic review of explainable-AI methods applied to the machine-learning models used in remote sensing, their findings, how they are evaluated, and the open challenges."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and year from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Iakovidis D, Gadanakis Y, Campos-Gonzalez J, Park J
+  year: 2025
+  title: "Optimising decision support tools for the agricultural sector"
+  venue: Environment, Development and Sustainability
+  link: https://doi.org/10.1007/s10668-024-04743-x
+  why: "What 29 farmers, advisors, officials and industry representatives asked of decision support tools: user-friendly interfaces, accurate and reliable data, flexibility, and training and support."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and volume year from Crossref (online 2024), 25 November 2026"
+
+- tier: How solvers work, and how they got fast
+  authors: Otto D, Kurtz J, Birbil SI
+  year: 2027
+  title: "Coherent local explanations for mathematical optimization"
+  venue: Operations Research Letters
+  link: https://doi.org/10.1016/j.orl.2026.107549
+  why: "Why general explanation tools such as LIME can be unreliable for optimisation models, and a method that explains objective values and decisions consistently with the problem's structure."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and volume year from Crossref (online 2026, 2027 volume), 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Atolagbe B, McNeil S
+  year: 2026
+  title: "What Do Local and Global Sensitivity Analyses Tell Agencies about Asset Management Decision Support Tools?"
+  venue: "Transportation Research Record: Journal of the Transportation Research Board"
+  link: https://doi.org/10.1177/03611981251378491
+  why: "Local and Sobol sensitivity analysis of a highway maintenance decision support tool, with a guide for using sensitivity analysis in practice."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and print year from Crossref (online 2025), 25 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rullens V and colleagues
+  year: 2024
+  title: "Accounting for uncertainty in marine ecosystem service predictions for spatial prioritisation"
+  venue: Diversity and Distributions
+  link: https://doi.org/10.1111/ddi.13823
+  why: "Uncertainty in marine ecosystem-service models carried into prioritisation with Zonation: a robust top 30 per cent of areas, with shifts in the top 5 and 10 per cent."
+  verified: "abstract read 24 November 2026 and again 25 November 2026 (sources ledger); title, authors and year from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Surjanovic S, Bingham D
+  year: online
+  title: "Ishigami function (Virtual Library of Simulation Experiments)"
+  venue: Simon Fraser University
+  link: https://www.sfu.ca/~ssurjano/ishigami.html
+  match: ["Ishigami function"]
+  why: "The test function lab D6 uses to check its Sobol estimators, with its formula and exact indices."
+  verified: "web, 25 November 2026 (checked by 90_support/tools/check_external_links.py)"
+
+- tier: How solvers work, and how they got fast
+  authors: Carrizosa E, Ramírez-Ayerbe J, Romero Morales D
+  year: 2024
+  title: "Mathematical optimization modelling for group counterfactual explanations"
+  venue: European Journal of Operational Research
+  link: https://doi.org/10.1016/j.ejor.2024.01.002
+  why: "Optimisation models that find counterfactual explanations for groups of cases at once, from a stakeholder's perspective, with open challenges for operations research."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and year from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Davis AJS and colleagues
+  year: 2024
+  title: "Reproducible WiSDM: a workflow for reproducible invasive alien species risk maps under climate change scenarios using standardized open data"
+  venue: Frontiers in Ecology and Evolution
+  link: https://doi.org/10.3389/fevo.2024.1148895
+  why: "A semi-automated, reproducible modelling workflow that saves every step, parameter and output in an R Markdown notebook and is usable with basic R."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and year from Crossref (online-only journal), 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Malik MAI, Carver JC, Eisty NU
+  year: 2026
+  title: "Peer code review in research software development: The research software engineer perspective"
+  venue: Empirical Software Engineering
+  link: https://doi.org/10.1007/s10664-025-10785-0
+  why: "Listed by its title: peer code review in research software, from the perspective of research software engineers (no abstract was available to check)."
+  verified: "title, authors and print year from Crossref (online 2025), 25 November 2026; no abstract on record"
+
+- tier: Courses, tutorials and software
+  authors: Cooper N, Clark AT, Lecomte N, Qiao H, Ellison AM
+  year: 2024
+  title: "Harnessing large language models for coding, teaching and inclusion to empower research in ecology and evolution"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.14325
+  why: "What language models can do for coding in ecology, where their code fails, and the journal's expectation that their use is stated and owned by the authors."
+  verified: "abstract read 24 November 2026 and again 25 November 2026; title, authors and year from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Nie Q, Liu T
+  year: 2026
+  title: "Large language models for environmental modeling: Framework, capabilities, constraints"
+  venue: Journal of Environmental Management
+  link: https://doi.org/10.1016/j.jenvman.2025.128417
+  why: "Listed by its title: a framework for language models in environmental modelling, with their capabilities and constraints (no abstract was available to check)."
+  verified: "title, authors and year from Crossref, 25 November 2026; no abstract on record"
+
+- tier: Courses, tutorials and software
+  authors: The r-lib developers
+  year: online
+  title: "usethis, devtools, roxygen2 and testthat (R package documentation)"
+  venue: r-lib.org
+  link: https://usethis.r-lib.org/
+  match: ["documentation of usethis"]
+  why: "The tools module E2 uses to turn functions into a tested, documented R package."
+  verified: "web, 25 November 2026 (checked by 90_support/tools/check_external_links.py)"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Zellner ML
+  year: 2024
+  title: "Participatory modeling for collaborative landscape and environmental planning: From potential to realization"
+  venue: Landscape and Urban Planning
+  link: https://doi.org/10.1016/j.landurbplan.2024.105063
+  why: "Why participatory modelling is not yet mainstream in landscape planning (it is hard to standardise and onerous), and a research agenda that includes interface design, model biases, value elicitation, inclusion and facilitation."
+  verified: "abstract read 25 November 2026; title, author and print year (volume 247) from Crossref, 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Torresani M and colleagues
+  year: 2026
+  title: "Opening ecological data to reduce bias and strengthen AI in ecology"
+  venue: BioScience
+  link: https://doi.org/10.1093/biosci/biag147
+  why: "What ecological AI studies should document (training data, coverage, intended use, known limitations, with model cards and datasheets), and why data should be open where possible and protected where necessary."
+  verified: "text read 25 November 2026; title, authors and online year from Crossref (no print issue yet), 25 November 2026"
+
+- tier: Courses, tutorials and software
+  authors: Posit
+  year: online
+  title: "Shiny (documentation)"
+  venue: shiny.posit.co
+  link: https://shiny.posit.co/
+  match: ["Shiny documentation"]
+  why: "The documentation of Shiny, which builds interactive web apps in R; module E5 shows the smallest useful app for lab D3's model."
+  verified: "web, 25 November 2026 (checked by 90_support/tools/check_external_links.py)"
+
+- tier: Writing models well
+  authors: Lambert J, Spliethoff H
+  year: 2024
+  title: "A two-phase nonlinear optimization method for routing and sizing district heating systems"
+  venue: Energy
+  link: https://doi.org/10.1016/j.energy.2024.131843
+  why: "Routes found by a mixed integer linear programme with linearised physics and continuous pipe diameters, then sized by nonlinear optimisation; a town of 400 consumers in about four minutes."
+  verified: "abstract read 25 November 2026; title, authors and print year (volume 302) from Crossref, 25 November 2026"
+
+# ---- Added with lab D10 (28 November 2026; ledger: _design/sources-2026-11-28.md) -------------
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Holdorf J, Roberts M, Diaz-Rainey I, Brown C
+  year: 2026
+  title: "Adaptive temporal optimization of restoration investments with blue carbon returns and climate risks"
+  venue: Restoration Ecology
+  link: https://doi.org/10.1111/rec.70261
+  why: "Value iteration for year-by-year investment in mangrove restoration over 25 years, with carbon-market returns and cyclones; investing adaptively beat investing everything up front."
+  verified: "abstract read 28 November 2026; title, authors and print year (volume 34, issue 3; online November 2025) from Crossref, 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Cho C, Brown Z, Kling D, Gatiboni L, Baker J
+  year: 2026
+  title: "Evaluating optimal farm management of phosphorus fertilizer inputs with partial observability of legacy soil stocks"
+  venue: American Journal of Agricultural Economics
+  link: https://doi.org/10.1002/ajae.70095
+  why: "A partially observable Markov decision process for a farm's fertiliser and its costly soil tests, built from a decade of corn trials in North Carolina: testing was worth most when soil phosphorus was low."
+  verified: "abstract read 28 November 2026; title, authors and online year from Crossref (no issue yet), 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Montealegre-Mora F, Boettiger C, Walters CJ, Cahill CL
+  year: 2025
+  title: "Using Machine Learning to Inform Harvest Control Rule Design in Complex Fishery Settings"
+  venue: Fish and Fisheries
+  link: https://doi.org/10.1111/faf.70013
+  why: "Reinforcement learning and Bayesian optimisation for walleye harvest rules in Alberta: optimised rules gained considerably, yet simple rules found by dynamic programming decades ago did as well as the complex learned ones."
+  verified: "abstract and four passages of the text read 28 November 2026 (Wiley Scholar Gateway); title, authors and print year (volume 26, issue 6) from Crossref, 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Rubenstein M, Berl R, Chadès I, Epanchin-Niell R, Morelli T, Runge M
+  year: 2026
+  title: "Cognitive and institutional barriers to effective natural resource management under global change"
+  venue: Conservation Biology
+  link: https://doi.org/10.1111/cobi.70393
+  why: "Decisions whose best action depends on when they are made: in a land-acquisition model, time-dependent and non-stationary models raised conservation value, and more so the more the system changed."
+  verified: "abstract read 28 November 2026; title, authors and online year from Crossref (no issue yet), 28 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Jaffray R, Coupland K, Paradis G
+  year: 2026
+  title: "Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems"
+  venue: International Journal of Forest Engineering
+  link: https://doi.org/10.1080/14942119.2026.2662184
+  why: "Twenty-three studies of operational harvest planning: mixed integer programming and GIS were the most common tools, often hard-coded to one site and rarely open source."
+  verified: "abstract read 28 November 2026 (Semantic Scholar record); title, authors and print year (volume 37, issue 3; online June 2026) from Crossref, 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Bwambale E and colleagues
+  year: 2025
+  title: "A review of model predictive control in precision agriculture"
+  venue: Smart Agricultural Technology
+  link: https://doi.org/10.1016/j.atech.2024.100716
+  why: "A review of model predictive control, the control-engineering name for a rolling horizon, in precision agriculture."
+  verified: "title, authors and print year (volume 10) from Crossref, 28 November 2026; title and open access (CC BY-NC) from Semantic Scholar, 29 November 2026; abstract and text not read, because the publisher's page refuses automated access and on 29 November 2026 asked the browser for a CAPTCHA"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Balderas J, Chen D, Huang Y, Wang L, Li R
+  year: 2025
+  title: "A comparative study of deep reinforcement learning for crop production management"
+  venue: Smart Agricultural Technology
+  link: https://doi.org/10.1016/j.atech.2025.100853
+  why: "Two deep reinforcement-learning methods, with default settings, set against fixed schedules in a maize crop simulator: each beat the other on some tasks, and with fertiliser and water managed together a fixed schedule did best (figures from the preprint)."
+  verified: "title, authors and print year (volume 10) from Crossref, 28 November 2026; full text of the arXiv preprint (arXiv:2411.04106v1, 6 November 2024, same title and authors) read 29 November 2026, sections 3 to 5 and Table 1; the published version not read, because the publisher's page asked the browser for a CAPTCHA"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Chadès I, Pascal L, Nicol S, Fletcher C, Ferrer-Mestres J
+  year: 2021
+  title: "A primer on partially observable Markov decision processes (POMDPs)"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210X.13692
+  why: "A primer for ecologists, for systems whose state is imperfectly detected and for systems whose dynamics are unknown, with a typology of cases and a repository of problems."
+  verified: "abstract read 28 November 2026; title, authors and print year (volume 12, issue 11) from Crossref, 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Watkins CJCH, Dayan P
+  year: 1992
+  title: "Q-learning"
+  venue: Machine Learning
+  link: https://doi.org/10.1007/BF00992698
+  why: "An older paper, kept because lab D10 relies on its result: tabular Q-learning reaches the optimal action values with probability 1 when every action is tried in every state infinitely often and the step sizes shrink in the right way."
+  verified: "full text read on the publisher's site, 29 November 2026: the theorem (p. 282), look-up tables and the visiting condition (p. 281), problems without discounting that are bound to end (pp. 285-286); volume 8, pages 279-292, May 1992, from the publisher's page; Crossref record checked 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Williams BK, Brown ED
+  year: 2023
+  title: "Four conservation challenges and a synthesis"
+  venue: Ecology and Evolution
+  link: https://doi.org/10.1002/ece3.10052
+  match: ["Williams and Brown 2023"]
+  why: "One Markov framework, with its Bellman equations, for four conservation problems: predicting consequences, not knowing how the system works, not seeing its state, and a system that changes."
+  verified: "abstract and two passages of the text read 28 November 2026 (Wiley Scholar Gateway); title, authors and print year (volume 13, issue 5) from Crossref, 28 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Wang J, Song X, Yousefi R, Jiang Z
+  year: 2025
+  title: "Optimal learning and management of threatened species"
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.2023.01753
+  why: "A POMDP with unknown parameters that sets survey and protection effort together, reduced to a low-dimensional belief, with a near-optimal policy that carries a performance guarantee; applied to the Hainan gibbon."
+  verified: "abstract read 30 November 2026 (Semantic Scholar); title, authors, volume 71, issue 6, pages 4757-4776 from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Wang Z, Xiao S, Li J, Wang J
+  year: 2026
+  title: "Learning-based agricultural management in partially observable environments subject to climate variability"
+  venue: Scientific Reports
+  link: https://doi.org/10.1038/s41598-026-57117-w
+  why: "Deep reinforcement learning with recurrent networks, trained in the Gym-DSSAT crop simulator to manage nitrogen for corn in Iowa, comparing partially and fully observed formulations."
+  verified: "first part of the abstract read 30 November 2026 (Semantic Scholar); title, authors, volume 16, article 34039 from Crossref, 30 November 2026"
+
+- tier: Textbooks
+  authors: Puterman ML
+  year: 1994
+  title: "Markov Decision Processes"
+  venue: Wiley
+  link: https://doi.org/10.1002/9780470316887
+  why: "An older book, kept because it is the standard reference for Markov decision processes: value and policy iteration, linear programming, and their proofs."
+  verified: "title, author, print date 15 April 1994 and publisher from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Manne AS
+  year: 1960
+  title: "Linear programming and sequential decisions"
+  venue: Management Science
+  link: https://doi.org/10.1287/mnsc.6.3.259
+  why: "An older paper, kept because module B14's linear programme of a Markov decision process goes back to it."
+  verified: "title, author, volume 6, issue 3, pages 259-267 from Crossref, 30 November 2026; text not read"
+
+- tier: Textbooks
+  authors: Altman E
+  year: 2021
+  title: "Constrained Markov Decision Processes"
+  venue: Routledge (first published by Chapman and Hall/CRC in 1999)
+  link: https://doi.org/10.1201/9781315140223
+  why: "An older book, kept because module B14 points to it for the theory behind its budget: occupation measures, the primal and dual linear programmes, the Lagrangian approach and the number of randomisations (from its table of contents)."
+  verified: "title, author, the 2021 reissue and its table of contents from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Chadès I, McDonald-Madden E, McCarthy MA, Wintle B, Linkie M, Possingham HP
+  year: 2008
+  title: "When to stop managing or surveying cryptic threatened species"
+  venue: Proceedings of the National Academy of Sciences
+  link: https://doi.org/10.1073/pnas.0805265105
+  why: "An older paper, kept because it posed the question module B15's hidden site echoes: whether to manage, survey or stop when a species may be present but unseen."
+  verified: "title, authors, volume 105, issue 37, pages 13936-13940 from Crossref, 30 November 2026; abstract not read"
+
+- tier: Courses, tutorials and software
+  authors: Pascal LV, Memarzadeh M, Boettiger C, Lloyd H, Chadès I
+  year: 2020
+  title: "A Shiny R app to solve the problem of when to stop managing or surveying species under imperfect detection"
+  venue: Methods in Ecology and Evolution
+  link: https://doi.org/10.1111/2041-210x.13501
+  why: "An older paper, kept because it gives the manage, survey or stop problem as an R app."
+  verified: "title, authors, volume 11, issue 12, pages 1707-1715 from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Kurniawati H, Hsu D, Lee WS
+  year: 2008
+  title: "SARSOP: efficient point-based POMDP planning by approximating optimally reachable belief spaces"
+  venue: "Robotics: Science and Systems IV"
+  link: https://doi.org/10.15607/RSS.2008.IV.009
+  why: "An older paper, kept because it introduced SARSOP, the point-based POMDP solver that the R package sarsop binds."
+  verified: "title, authors and proceedings from Crossref, 30 November 2026; the binding from the sarsop package's CRAN page (version 0.6.16, published 2025-04-16), read 30 November 2026; text not read"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Ong SCW, Png SW, Hsu D, Lee WS
+  year: 2010
+  title: "Planning under uncertainty for robotic tasks with mixed observability"
+  venue: The International Journal of Robotics Research
+  link: https://doi.org/10.1177/0278364910369861
+  why: "An older paper, kept because it named mixed observability: problems in which part of the state is seen and part is hidden."
+  verified: "title, authors, volume 29, issue 8, pages 1053-1068 from Crossref, 30 November 2026; text not read"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Kaelbling LP, Littman ML, Cassandra AR
+  year: 1998
+  title: "Planning and acting in partially observable stochastic domains"
+  venue: Artificial Intelligence
+  link: https://doi.org/10.1016/S0004-3702(98)00023-X
+  why: "An older paper, kept because it is the standard introduction to POMDPs and their exact solution in artificial intelligence."
+  verified: "title, authors, volume 101, issue 1-2, pages 99-134 from Crossref, 30 November 2026; text not read"
+
+- tier: Textbooks
+  authors: Sutton RS, Barto AG
+  year: 2018
+  title: "Reinforcement Learning: An Introduction (second edition)"
+  venue: MIT Press
+  link: http://incompleteideas.net/book/the-book-2nd.html
+  why: "An older book, kept because it is the standard introduction to reinforcement learning, free to read from the authors' page."
+  verified: "the authors' page, read 30 November 2026: second edition, MIT Press, 2018, with the full text free"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: Mnih V and colleagues
+  year: 2015
+  title: "Human-level control through deep reinforcement learning"
+  venue: Nature
+  link: https://doi.org/10.1038/nature14236
+  why: "An older paper, kept because its deep Q-network started deep reinforcement learning as it is used today."
+  verified: "title, authors, volume 518, issue 7540, pages 529-533 from Crossref, 30 November 2026; text not read"
+
+- tier: Writing models well
+  authors: Ferdous J, Bensebaa F, Milani AS, Hewage K, Bhowmik P, Pelletier N
+  year: 2024
+  title: "Development of a generic decision tree for the integration of multi-criteria decision-making (MCDM) and multi-objective optimization (MOO) methods under uncertainty to facilitate sustainability assessment: a methodical review"
+  venue: Sustainability
+  link: https://doi.org/10.3390/su16072684
+  why: "A decision tree for combining multi-objective optimisation with multi-criteria ranking under uncertainty; TOPSIS and PROMETHEE II were the most used ranking methods, evolutionary algorithms the most used way to approximate a frontier."
+  verified: "title, authors, volume 16, issue 7, article 2684 from Crossref, 30 November 2026; abstract and sections 1.5, 2.4, 4 to 4.4 and 5 read for the model-choice chart, 26 November 2026"
+
+- tier: Writing models well
+  authors: Turner I, Bamber N, Andrews J, Pelletier N
+  year: 2025
+  title: "Systematic review of the life cycle optimization literature, and recommendations for performance of life cycle optimization studies"
+  venue: Renewable and Sustainable Energy Reviews
+  link: https://doi.org/10.1016/j.rser.2024.115058
+  why: "A review of 301 life cycle optimisation studies: a shift towards evolutionary methods, and a decision tree for trading accuracy against efficiency."
+  verified: "title, authors, volume 208, article 115058 (issue February 2025, online 2024) from Crossref, 30 November 2026; abstract checked for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Accarino G and colleagues"
+  year: 2025
+  title: "Improving oil slick trajectory simulations with Bayesian optimization"
+  venue: "Ecological Informatics"
+  link: https://doi.org/10.1016/j.ecoinf.2025.103368
+  why: "Bayesian optimisation tuned an oil-spill model's physical parameters, raising its skill score from 7.97 to 20.66 per cent on average."
+  verified: "title, authors, year and volume 91, pages 103368 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Eyvindson K, Strîmbu VF, Romeiro J, Eid T, Kangas A"
+  year: 2026
+  title: "Planning for bark beetle disturbance in production forests: A regional forest optimization case study in Norway"
+  venue: "Trees, Forests and People"
+  link: https://doi.org/10.1016/j.tfp.2026.101415
+  why: "Deterministic, robust and stochastic plans compared for bark-beetle risk: little gain when only net present value mattered, much more reliable timber supply under the stochastic plan."
+  verified: "title, authors, year and volume 27, pages 101415 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Fan L, Karimi N, Feylizadeh MR, Khorshidnia M, Li Y"
+  year: 2025
+  title: "Location-Allocation of a Biorefinery Based on Linguistic Mixed Integer Nonlinear Mathematical Modeling"
+  venue: "IEEE Access"
+  link: https://doi.org/10.1109/access.2025.3560778
+  why: "A mixed integer nonlinear programme for locating a biorefinery, solved with a firefly algorithm and piecewise linearisation."
+  verified: "title, authors, year and volume 13, pages 83373-83393 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Fu A, Narasimhan B, Boyd S"
+  year: 2020
+  title: "CVXR : An R Package for Disciplined Convex Optimization"
+  venue: "Journal of Statistical Software"
+  link: https://doi.org/10.18637/jss.v094.i14
+  why: "CVXR, which writes convex problems in R, verifies their convexity and passes them to a conic solver."
+  verified: "title, authors, year and volume 94, issue 14 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Füllner C, Rebennack S"
+  year: 2025
+  title: "Stochastic Dual Dynamic Programming and Its Variants: A Review"
+  venue: "SIAM Review"
+  link: https://doi.org/10.1137/23m1575093
+  why: "A tutorial review of stochastic dual dynamic programming and its variants for large multistage stochastic programmes."
+  verified: "title, authors, year and volume 67, issue 3, pages 415-539 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Hildemann M, Pludow AB, Murray AT, Pebesma E, Verstegen JA"
+  year: 2025
+  title: "Robust strategies for forest wildfire mitigation under uncertainty"
+  venue: "Socio-Environmental Systems Modelling"
+  link: https://doi.org/10.18174/sesmo.18725
+  why: "Robust wildfire treatment plans built from what the optima of different scenarios share: 8.9 per cent more robust on average."
+  verified: "title, authors, year and volume 7, pages 18725 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Krityakierne T, Sinpayak P, Khiripet N"
+  year: 2025
+  title: "GIS spatial optimization for agricultural crop allocation using NSGA-II"
+  venue: "Information Processing in Agriculture"
+  link: https://doi.org/10.1016/j.inpa.2024.04.005
+  why: "NSGA-II with adapted operators for allocating crops in Chiang Mai under a budget and minimum production requirements."
+  verified: "title, authors, year and volume 12, issue 2, pages 139-150 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Li X, Chen D, Yang C, Cao J"
+  year: 2025
+  title: "Optimization of ecosystem services trade-offs based on NSGA-III and TOPSIS: A case study of the Lower Yellow River Region, China"
+  venue: "Ecological Indicators"
+  link: https://doi.org/10.1016/j.ecolind.2025.113379
+  why: "NSGA-III to find land-use configurations that balance five ecosystem services, then TOPSIS to choose among them."
+  verified: "title, authors, year and volume 173, pages 113379 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Liu Y, Wang P, Coupland GT, Thomas ML, Zheng D, McKirdy SJ"
+  year: 2024
+  title: "Cost‐effective portfolio allocation across quarantine, surveillance and eradication using info‐gap theory"
+  venue: "Journal of Applied Ecology"
+  link: https://doi.org/10.1111/1365-2664.14762
+  why: "Info-gap theory used to split a biosecurity budget robustly across quarantine, surveillance and eradication."
+  verified: "title, authors, year and volume 61, issue 10, pages 2538-2548 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Nobre SR, McDill ME, Rodriguez LCE, Diaz-Balteiro L"
+  year: 2024
+  title: "Reframing Forest Harvest Scheduling Models for Ecosystem Services Management"
+  venue: "Forests"
+  link: https://doi.org/10.3390/f15122236
+  why: "Three classic ways of writing forest harvest scheduling as a linear programme compared as ecosystem services are added: Model II solved fastest, and Model III was quickest to formulate."
+  verified: "title, authors, year and volume 15, issue 12, pages 2236 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Song Y, Maravelias CT"
+  year: 2026
+  title: "Constructing Optimal Piecewise Quadratic Approximations for Enhancing Deterministic Global Optimization"
+  venue: "INFORMS Journal on Computing"
+  link: https://doi.org/10.1287/ijoc.2024.0909
+  why: "Piecewise quadratic approximations as an alternative to piecewise linear ones, which enlarge the model."
+  verified: "title, authors, year and volume 38, issue 5, pages 1422-1436 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Stewart O, Bode M"
+  year: 2025
+  title: "Marine spatial management in the face of variable larval dispersal"
+  venue: "Marine Ecology Progress Series"
+  link: https://doi.org/10.3354/meps14963
+  why: "Portfolio theory adapted to marine reserves on the Great Barrier Reef: less variability in biomass without a proportional loss in its average."
+  verified: "title, authors, year and volume 772, pages 123-136 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+- tier: Choosing a model (module C15)
+  authors: "Wang Z, Jiang S, Lin Y, Tao Y, Chen C"
+  year: 2025
+  title: "A review of algorithms for distributionally robust optimization using statistical distances"
+  venue: "Journal of Industrial and Management Optimization"
+  link: https://doi.org/10.3934/jimo.2024147
+  why: "A review of algorithms for distributionally robust optimisation with divergence and Wasserstein distances."
+  verified: "title, authors, year and volume 21, issue 3, pages 1749-1770 from Crossref, 30 November 2026; checked on its abstract or text for the model-choice chart, 26 November 2026"
+
+# ---- Added for module C4's recent reading (30 November 2026; ledger: _design/sources-2026-11-30-c4-reading.md) ----
+# Each `why` rests on the full text, read on the publisher's open-access page or in PubMed Central.
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Sunkara SV, Herman JD, Giuliani M"
+  year: 2026
+  title: "Adaptation Triggers and Indicator Interpretability for Dynamic Reoptimization of Reservoir Control Policies Under Climate Change"
+  venue: "Water Resources Research"
+  link: https://doi.org/10.1029/2025WR040531
+  why: "Re-optimising a reservoir's operating policy when observed indicators cross optimised thresholds, instead of on a fixed schedule, tested on climate and land-use futures held out from training."
+  verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY): introduction, methods, results and discussion; title, authors and print year (volume 62, issue 1; online January 2026) from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Canessa S and colleagues"
+  year: 2025
+  title: "Simulating Demography, Monitoring, and Management Decisions to Evaluate Adaptive Management Strategies for Endangered Species"
+  venue: "Conservation Letters"
+  link: https://doi.org/10.1111/conl.13095
+  why: "Seven adaptive strategies for recovering the hihi across 13 New Zealand sites, written as decision rules and compared by simulation over 20 years: riskier strategies that removed food to learn did not repay their short-term costs."
+  verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY): methods, results and discussion; title, authors and print year (volume 18, issue 2; online April 2025) from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Vollset KW and colleagues"
+  year: 2026
+  title: "Implementing an adaptive management system for aquaculture environment interactions: Salmon lice and wild Atlantic salmon"
+  venue: "Journal of Applied Ecology"
+  link: https://doi.org/10.1111/1365-2664.70630
+  why: "Norway's Traffic Light System, which lets farmed salmon biomass in each of 13 production areas rise, hold or fall by 6 per cent according to the estimated lice-induced mortality of wild salmon, described in a perspective drawing on its expert group's work."
+  verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY), a perspective; title, authors and print year (volume 63, issue 11; online November 2026) from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Roux DJ, Kingsford RT, Cockburn J"
+  year: 2025
+  title: "Strategic Adaptive Management for Transparency, Accountability and Learning: Insights from More Than a Quarter Century of Practice"
+  venue: "Environmental Management"
+  link: https://doi.org/10.1007/s00267-025-02272-5
+  why: "A case study, by its practitioners, of more than 25 years of Strategic Adaptive Management in South Africa's national parks and beyond, with its strengths and what proved too much, such as decision thresholds for many objectives at once."
+  verified: "full text read 30 November 2026 from PubMed Central (PMC12457525, CC BY); title, authors and print year (volume 75, issue 10, pages 2521-2539; online September 2025) from Crossref, 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Christensen EM, McGowan CP, Lawson AJ"
+  year: 2026
+  title: "Using value of information in recovery planning for imperiled species"
+  venue: "Conservation Science and Practice"
+  link: https://doi.org/10.1111/csp2.70421
+  why: "Value of information in a case study the authors call hypothetical, for the alligator snapping turtle: resolving wide expert uncertainty about threats would improve the outcome by at most 6 per cent, because the choice of strategy was robust to it."
+  verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY); title, authors and online year from Crossref (no issue yet), 30 November 2026"
+
+- tier: Uncertainty, re-planning and value of information
+  authors: "Siddig M, Song Y, Khademi A"
+  year: 2026
+  title: "On choosing the number of look-ahead stages in the rolling-horizon procedure for multistage stochastic programming"
+  venue: "Annals of Operations Research"
+  link: https://doi.org/10.1007/s10479-026-07289-5
+  why: "How many stages each rolling-horizon plan should look ahead: a bound from a discounted infinite-horizon model and a rule learnt from the system's state, tested on hydro-thermal power planning."
+  verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY): sections 1 to 6; title, authors and online year from Crossref (no issue yet), 30 November 2026"

@@ -1,0 +1,309 @@
+---
+title: "Markov decision processes"
+subtitle: "How do you choose an action for every condition a site can be in, when what happens next is a matter of chance, and what changes when the money is limited?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/site.R")
+prob <- site_problem()
+OPT  <- c(D = "plant", Y = "maintain", E = "wait")
+vi   <- value_iteration(prob, keep = TRUE)
+pit  <- policy_iteration(prob)
+p80  <- prob; p80$gamma <- 0.8
+vi80 <- value_iteration(p80)
+four <- do.call(rbind, lapply(c("wait", "plant"), function(d) do.call(rbind, lapply(c("wait", "maintain"), function(y) {
+  V <- policy_evaluation(prob, c(D = d, Y = y, E = "wait"))
+  data.frame(degraded = d, young = y, D = V[["D"]], Y = V[["Y"]], E = V[["E"]])
+}))))
+q_plant <- site_reward(prob, "D", "plant") + 0.95 * sum(prob$P$plant["D", ] * vi$V)
+q_wait  <- site_reward(prob, "D", "wait")  + 0.95 * sum(prob$P$wait["D", ]  * vi$V)
+lpv  <- mdp_lp_values(prob)
+free <- mdp_lp(prob)
+occ  <- free$occupation
+tight <- mdp_lp(prob, budget = 0.8 * free$spending)
+share <- function(r, s, a) r$occupation$share[r$occupation$s == s & r$occupation$a == a]
+start_price <- mdp_lp(prob, budget = 0.05 * free$spending)$budget_price
+at_price <- value_iteration(prob, lambda = tight$budget_price)
+stopifnot(identical(vi$policy, OPT), abs(vi$V[["D"]] - 34.382) < 1e-3, abs(q_plant - vi$V[["D"]]) < 1e-9, q_wait < q_plant,
+          identical(pit$policy, OPT), max(abs(pit$V - vi$V)) < 1e-8, length(pit$policies) == 2, pit$iterations == 2, max(abs(lpv - vi$V)) < 1e-6,
+          abs(free$value - vi$V[["D"]]) < 1e-6, abs(sum(occ$x) - 20) < 1e-6, vi80$policy[["D"]] == "wait",
+          abs(share(tight, "D", "plant") - 0.4034) < 1e-3, abs(share(tight, "Y", "maintain") - 1) < 1e-9,
+          start_price > tight$budget_price, abs(at_price$Q$D[["plant"]] - at_price$Q$D[["wait"]]) < 1e-6,
+          abs(max(four$D) - vi$V[["D"]]) < 1e-6)
+r2 <- function(x) format(round(x, 2), nsmall = 2)
+```
+
+## Why this matters for a landscape decision
+
+A restoration agency decides each year what to do on each of its sites, and each site's condition then changes by chance: a planting takes or dies, weeds return, a fire burns an old canopy. A plan written as a list of years ("plant in year 1, weed in years 2 and 3") breaks the first time chance goes the other way. What the agency needs is a rule that says what to do in each condition the site could be in, whichever comes: a [policy]{.g k="policy"}.
+
+A [Markov decision process]{.g k="mdp"} (MDP) is the model that finds the best such rule. [Module C4](../03_practice/c04-reoptimising.qmd) introduced policies and the value of learning; [lab D10](../04_labs/d10-decision-loops.qmd) solved a six-plot farm exactly. This module builds the method from the beginning on one site, and then writes it as a [linear programme]{.g k="lp"}, which is how a budget, a target or any other limit can be added: the bridge to everything else in this course.
+
+## The idea in plain words
+
+**The site.** Each year a site is in one of three conditions, its [state]{.g k="decision-state"}: **D**, degraded; **Y**, a young planting; **E**, an established canopy. A degraded site can be left (*wait*) or planted (*plant*, cost 3); a young planting can be left or maintained by weeding and guarding (*maintain*, cost 1); a canopy is left alone. Each year the site is worth habitat points: 0 when degraded, 0.5 as a young planting, 3 as a canopy. Costs are counted in the same points for now; the section on budgets separates the two.
+
+What happens next is a matter of chance, written as a [transition probability]{.g k="transition-probability"} for each pair of this year's state and action:
+
+```{r}
+#| echo: false
+chance_table <- do.call(rbind, lapply(list(c("D", "wait"), c("D", "plant"), c("Y", "wait"), c("Y", "maintain"), c("E", "wait")), function(sa) {
+  p <- prob$P[[sa[2]]][sa[1], ]
+  data.frame(`This year` = sa[1], Action = sa[2], `Next year D` = p[["D"]], `Next year Y` = p[["Y"]], `Next year E` = p[["E"]], check.names = FALSE)
+}))
+knitr::kable(chance_table, align = "llrrr", caption = "The restoration site: the chance of each condition next year, given this year's condition and action. Each row adds up to 1.")
+```
+
+A planting takes with chance 0.6, the borrowed figure of lab D10. Weeding a young planting more than halves the chance that it dies back (0.40 to 0.10) and raises its chance of closing into a canopy (0.20 to 0.35). A canopy is lost to fire with chance 0.02 a year.
+
+**What a year in the future is worth.** A point next year counts as 0.95 of a point now, a point in two years as $0.95^2$, and so on. This [discount factor]{.g k="discount-factor"} keeps a never-ending sum finite and says how patient the decision is.
+
+**Bellman's idea.** The value of a state is the best you can expect from it: the best action's points this year plus the discounted average value of wherever the site goes next. That is the [Bellman equation]{.g k="bellman-equation"}. It looks circular, because values appear on both sides, but it can be solved, in three ways that all agree:
+
+- **[Value iteration]{.g k="value-iteration"}.** Start with every value at zero and keep applying the equation. Each sweep moves the values closer to the answer.
+- **[Policy evaluation]{.g k="policy-evaluation"} and [policy iteration]{.g k="policy-iteration"}.** Fix a policy and its values come from a few linear equations. Then improve the policy wherever another action looks better, and repeat.
+- **[Linear programming]{.g k="lp"}.** The same answer from one linear programme, which is where a budget can enter.
+
+## See it in a figure
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(site = list(states = prob$states, actions = prob$actions, P = lapply(prob$P, unname),
+                            benefit = as.list(prob$benefit), cost = as.list(prob$cost), gamma = prob$gamma)), "b14-site")
+```
+
+::: {.mip-widget data-widget="value-iteration" data-source="b14-site"}
+An interactive figure. Three cards give the value of each condition of the site and the best action at the chosen sweep. A chart plots the three values against the number of sweeps of value iteration, rising from zero towards their final values, shown as dashed lines. Buttons step one sweep back or forward or jump to the end; sliders set the sweep and the discount factor.
+:::
+
+Step through the first few sweeps. After one sweep each value is just one year's points; after a few, the young planting's value has grown because the canopy it can become is worth a lot; the degraded site's value grows last, because it is furthest from the canopy. Then lower the discount factor to 0.8: the best policy stops planting, because the cost is paid now and the canopy comes years later.
+
+## The same thing in algebra
+
+Let $S$ be the states, $A(s)$ the actions allowed in state $s$, $P(s' \mid s, a)$ the chance of moving to $s'$ after action $a$ in $s$, $r(s, a)$ this year's reward (points minus cost), $\gamma$ the discount factor, and $V(s)$ the value of state $s$.
+
+$$
+V(s) \;=\; \max_{a \in A(s)} \Big[\, r(s, a) \;+\; \gamma \sum_{s' \in S} P(s' \mid s, a)\, V(s') \,\Big] \qquad \text{for every } s \in S
+$$
+
+::: {.aloud}
+**Say it aloud.** [V of s equals the maximum, over actions a allowed in s, of: r of s and a, plus gamma times the sum over next states s prime of P of s prime given s and a, times V of s prime. This holds for every state s.]{.say} The maximum picks the best action; the sum is the average value of next year's state, weighted by its chances.
+:::
+
+**One backup by hand.** At the final values, $V(D) =$ `r r2(vi$V[["D"]])` and $V(Y) =$ `r r2(vi$V[["Y"]])`. Planting a degraded site is worth $0 - 3 + 0.95\,(0.4 \times$ `r r2(vi$V[["D"]])` $+\; 0.6 \times$ `r r2(vi$V[["Y"]])`$) =$ `r r2(q_plant)`. Waiting is worth $0 + 0.95\,(0.95 \times$ `r r2(vi$V[["D"]])` $+\; 0.05 \times$ `r r2(vi$V[["Y"]])`$) =$ `r r2(q_wait)`. Planting wins, and its value is $V(D)$ itself, which is what the equation says.
+
+A [policy]{.g k="policy"} $\pi$ names one action for each state. Its values solve a set of linear equations, one per state:
+
+$$
+V^{\pi}(s) \;=\; r\big(s, \pi(s)\big) \;+\; \gamma \sum_{s'} P\big(s' \mid s, \pi(s)\big)\, V^{\pi}(s') \qquad \text{or, for all states at once,} \qquad V^{\pi} = (I - \gamma P_{\pi})^{-1}\, r_{\pi}
+$$
+
+::: {.aloud}
+**Say it aloud.** [V pi of s equals r of s and pi of s, plus gamma times the sum over s prime of P of s prime given s and pi of s, times V pi of s prime. For all states at once: V pi equals the inverse of I minus gamma P pi, times r pi.]{.say} $P_{\pi}$ is the table of chances under the policy, one row per state, and $I$ is the identity matrix. There is no maximum, so the equations are linear.
+:::
+
+**Why value iteration settles.** Two guesses of the values that differ by at most $d$ in every state differ by at most $\gamma d$ after one sweep, because next year's values enter multiplied by $\gamma$. So the distance from the true values shrinks by at least the factor $\gamma$ each sweep: with $\gamma = 0.95$, by at least a twentieth. Here the sweeps stop when no value changes by more than $10^{-10}$, after `r vi$iterations` of them. The closer $\gamma$ is to 1, the slower the settling.
+
+## See it in R
+
+The shared file `90_support/R/site.R` holds the site and every method of modules B14 to B16, written out in base R:
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/site.R", "Show 90_support/R/site.R: the site, value and policy iteration, the two linear programmes, the hidden site, and the learners")
+```
+
+```{r}
+prob <- site_problem()
+vi <- value_iteration(prob)
+round(vi$V, 2)
+vi$policy
+vi$iterations
+```
+
+Policy iteration starts from "wait everywhere", improves it once, straight to planting and maintaining, and needs one more round to confirm that nothing changes:
+
+```{r}
+pit <- policy_iteration(prob)
+sapply(pit$policies, function(p) paste(p[c("D", "Y")], collapse = " / "))
+```
+
+Every fixed policy can be valued exactly. The four policies for a degraded site and a young planting give, from a degraded start:
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(`Degraded site` = four$degraded, `Young planting` = four$young, `Value from D` = round(four$D, 2), check.names = FALSE),
+             align = "llr", caption = "The value of each of the four fixed policies, starting from a degraded site, by policy evaluation.")
+```
+
+Planting without maintaining is worth `r r2(four$D[four$degraded == "plant" & four$young == "wait"])`; maintaining what has been planted lifts it to `r r2(vi$V[["D"]])`. With a discount factor of 0.8 the best policy waits on a degraded site and is worth only `r r2(vi80$V[["D"]])` from there.
+
+## Planning with a budget: the MDP as a linear programme
+
+**The values as a linear programme.** The true values are the smallest numbers that satisfy every Bellman inequality, one for each state and allowed action:
+
+$$
+\begin{aligned}
+\text{minimise}\quad   & \textstyle\sum_{s} V(s) \\
+\text{subject to}\quad & V(s) \;\ge\; r(s, a) + \gamma \textstyle\sum_{s'} P(s' \mid s, a)\, V(s') \qquad \text{for every state } s \text{ and allowed action } a
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Minimise the sum over s of V of s, subject to: V of s is at least r of s and a plus gamma times the sum over s prime of P of s prime given s and a times V of s prime, for every state s and allowed action a.]{.say} Each inequality says a state's value is at least what any one action would earn. Pushing the values down until some inequality in each state is tight leaves exactly the Bellman equation. This linear-programming view of sequential decisions goes back to [Manne (1960, older)](https://doi.org/10.1287/mnsc.6.3.259).
+:::
+
+**Its dual: where the years are spent.** Every linear programme has a [dual]{.g k="duality"}. Here the dual's variables are [occupation measures]{.g k="occupation-measure"}: $x(s, a)$ is the discounted number of years the site spends in state $s$ with action $a$ taken. They must balance like a flow: the years spent in a state equal the years arriving there (discounted), plus 1 for the starting state.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \textstyle\sum_{s, a} r(s, a)\, x(s, a) \\
+\text{subject to}\quad & \textstyle\sum_{a} x(s', a) \;-\; \gamma \sum_{s, a} P(s' \mid s, a)\, x(s, a) \;=\; \alpha(s') \qquad \text{for every state } s' \\
+                       & x(s, a) \ge 0
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over s and a of r of s and a times x of s and a, subject to: for every state s prime, the sum over a of x of s prime and a, minus gamma times the sum over s and a of P of s prime given s and a times x of s and a, equals alpha of s prime; and every x is at least zero.]{.say} $\alpha(s')$ is 1 for the starting state and 0 for the others. The objective is the expected discounted reward, so its best value is $V(\text{start})$; the action with positive $x$ in each state is the policy.
+:::
+
+```{r}
+free <- mdp_lp(prob)                                   # the site starts degraded
+free$occupation[, c("s", "a", "x")]
+c(value = free$value, years = sum(free$occupation$x))
+```
+
+The objective is `r r2(free$value)`, the value of a degraded site from value iteration, and the discounted years add up to `r round(sum(occ$x), 6)` $= 1 / (1 - 0.95)$. The site spends `r r2(occ$x[occ$s == "E"])` of them under a canopy.
+
+**A budget.** Now keep habitat points and money apart. Maximise the expected discounted points, $\sum b(s)\, x(s, a)$, and add one row: the expected discounted spending, $\sum c(a)\, x(s, a)$, may not exceed a budget $B$. With no budget limit the best policy spends `r r2(free$spending)` (discounted) and earns `r r2(free$benefit)` points. Cut the budget to 80 per cent of that:
+
+```{r}
+tight <- mdp_lp(prob, budget = 0.8 * free$spending)
+tight$occupation[, c("s", "a", "share")]
+tight$budget_price
+```
+
+```{r}
+#| echo: false
+#| fig-height: 3.6
+#| fig-cap: "The site's best expected habitat points and its planting rate against the budget, from the dual linear programme with a budget row. The first money buys maintenance of young plantings; after that, money buys planting of degraded sites, more of it the larger the budget."
+#| fig-alt: "Two panels against the expected discounted budget, from 0 to about 10.6. Left: the best expected habitat points rise from about 10 to about 45, steeply at first and then along a straight line. Right: the share of degraded years in which the site is planted, zero at first, then rising slowly and more steeply towards 1 at the full budget; a dashed line shows that young plantings are maintained in every year once the budget passes about 1.3."
+curve <- do.call(rbind, lapply(seq(0, 1, by = 0.02) * free$spending, function(B) {
+  r <- mdp_lp(prob, budget = B)
+  data.frame(budget = B, benefit = r$benefit, plant = share(r, "D", "plant"), maintain = share(r, "Y", "maintain"))
+}))
+left <- ggplot2::ggplot(curve, ggplot2::aes(budget, benefit)) + ggplot2::geom_line(colour = "#414487", linewidth = 1) +
+  ggplot2::labs(x = "Budget (expected, discounted)", y = "Best expected habitat points") + course_theme()
+right <- ggplot2::ggplot(curve, ggplot2::aes(budget, plant)) + ggplot2::geom_line(colour = "#22a884", linewidth = 1) +
+  ggplot2::geom_line(ggplot2::aes(y = maintain), colour = "#440154", linewidth = 1, linetype = "dashed") +
+  ggplot2::annotate("text", x = 0.62 * max(curve$budget), y = 0.93, label = "maintain young plantings", colour = "#440154", size = 3.4) +
+  ggplot2::annotate("text", x = 0.62 * max(curve$budget), y = 0.25, label = "plant degraded sites", colour = "#22a884", size = 3.4) +
+  ggplot2::labs(x = "Budget (expected, discounted)", y = "Share of years acting") + course_theme()
+patchwork::wrap_plots(left, right, ncol = 2)
+```
+
+With 80 per cent of the money, the best policy still maintains every young planting but plants a degraded site in only `r round(100 * share(tight, "D", "plant"))` per cent of its degraded years. It protects what it has before starting more. The policy now *mixes* two actions in one state, a [randomised policy]{.g k="randomised-policy"}: here only the degraded site mixes. How many states the best policy of a [constrained MDP]{.g k="constrained-mdp"} may need to mix in, in general, is treated by [Altman (2021, first published 1999, older)](https://doi.org/10.1201/9781315140223). In practice "plant in `r round(100 * share(tight, "D", "plant"))` per cent of degraded years" means planting about two in five degraded sites each year, or, on one site, waiting `r format(round((1 - share(tight, "D", "plant")) / share(tight, "D", "plant"), 1), nsmall = 1)` years on average before planting.
+
+**The budget's price.** The budget row has a [shadow price]{.g k="shadow-price"}, as in [module B3](b03-shadow-prices.qmd): one more unit of budget here buys `r r2(tight$budget_price)` habitat points. At a small budget the price is `r r2(start_price)`, because the first money goes to maintenance, the better buy. The price is also an exchange rate: value the money at `r r2(tight$budget_price)` points a unit, solve the unconstrained MDP, and planting and waiting tie exactly on a degraded site. The budget picks the exchange rate, and the exchange rate picks the policy.
+
+**An expected budget is not a yearly cap.** This row limits the discounted *average* spending. Some futures spend more in a year, some less. A hard cap on each year's spending needs the money left in the state (a larger MDP), or a MIP over a horizon, such as the rolling MIP of [lab D10](../04_labs/d10-decision-loops.qmd).
+
+## How big it gets
+
+The table of values has one row per state. One site has 3; ten sites, each in one of three conditions, have $3^{10} = 59{,}049$; twenty have about 3.5 billion, and the number of action combinations grows as fast. This is the [curse of dimensionality]{.g k="curse-of-dimensionality"}. Three escapes:
+
+- **Structure.** If sites interact only through a shared budget, a [factored MDP]{.g k="factored-mdp"} keeps one small model per site and coordinates them, for example through the budget's price, as above.
+- **Approximation.** [Approximate dynamic programming]{.g k="approximate-dynamic-programming"} replaces the table by a formula, such as a weighted sum of a few features (how many sites are in each condition). In the linear programme above this replaces one variable per state by one weight per feature: an approximate linear programme, small enough to solve, with its error the price. [Powell (2022, older)](https://doi.org/10.1002/9781119815068) gives the framework.
+- **Re-planning.** Solve a MIP for the next few years with today's estimates and re-solve each year: the rolling horizon of [module C4](../03_practice/c04-reoptimising.qmd) and [lab D10](../04_labs/d10-decision-loops.qmd), which scales and keeps budgets as hard limits.
+
+## How others have done it
+
+[Marescot and colleagues (2013, older)](https://doi.org/10.1111/2041-210X.12082) taught stochastic dynamic programming to ecologists from the beginning, with R code. [Holdorf and colleagues (2026)](https://doi.org/10.1111/rec.70261) used value iteration to decide, year by year over 25 years, how much mangrove restoration to fund with returns from a carbon market and the risk of cyclones; investing adaptively beat investing everything up front. [Cho and colleagues (2025)](https://doi.org/10.1111/conl.13084) valued the option to delay investment in koala habitat under climate change, and found that strategic delays lowered climate risk without raising cost. The standard reference for the theory is [Puterman (1994, older)](https://doi.org/10.1002/9780470316887); for budgets and other constraints, Altman's book above.
+
+## What to weigh up
+
+- **Exact, for the model.** The policy is the best possible for the chances and rewards written down, and its value is known exactly. Whether those numbers are right is a separate question, the subject of modules [C6](../03_practice/c06-benefit-numbers.qmd) and [B15](b15-pomdps.qmd).
+- **The discount factor is a judgement.** At 0.95 planting pays; at 0.8 it does not. A discount factor states how much the future matters to the decision-maker, and the policy can change with it. Report the policy at more than one value.
+- **Small state spaces only.** Exact methods suit a few sites or a summary state (a count of sites in each condition); beyond that, approximate or re-plan.
+- **Budgets as averages.** The linear programme limits expected spending; if a year's budget is a hard limit, model it as one.
+- **Mixed actions need explaining.** A randomised policy is optimal under a budget, but it must be turned into something a manager can do, such as a rotation or a share of sites.
+
+## Exercises
+
+1. In the figure, set the discount factor to 0.8, then raise it slowly. At about what value does planting start to pay? Check in R:
+
+   ```r
+   p <- site_problem(); p$gamma <- 0.85
+   value_iteration(p)$policy
+   ```
+
+2. Make planting less reliable, then ask whether the best policy still plants and what a degraded site is now worth:
+
+   ```r
+   p <- site_problem()
+   p$P$plant["D", ] <- c(0.6, 0.4, 0)
+   value_iteration(p)
+   ```
+
+3. Add a second row to the budget model: the discounted years under a canopy must be at least 12. (Write it as a constraint on $\sum_a x(E, a)$; copy `mdp_lp()` and add the row.) What is the smallest budget that meets it?
+4. Count the states and the actions of a three-site version in which each site has the three conditions and the crew can act on one site a year. How fast does each count grow with the number of sites?
+
+## Check yourself
+
+::: {.quiz}
+What does a policy give that a plan does not?
+
+- [The best action in every state the system could reach, whichever happens.]{.ok why="A plan is one sequence of actions for one assumed future; a policy answers for every state."}
+- [A guarantee that the outcome will be good.]{.no why="It maximises the expected value; bad luck still happens."}
+- [A cheaper solution.]{.no why="It is usually harder to compute than one plan."}
+:::
+
+::: {.quiz}
+On this site, what happens to the best policy when the discount factor falls from 0.95 to 0.8?
+
+- [It stops planting degraded sites.]{.ok why="Planting costs 3 points now and pays back over years, so an impatient decision-maker waits; value iteration at 0.8 waits on a degraded site."}
+- [It stops maintaining young plantings.]{.no why="Maintaining still pays at 0.8: its cost is smaller and its pay-off nearer."}
+- [Nothing changes; the discount factor only scales the values.]{.no why="It changes how future points weigh against present costs, and so can change the policy."}
+:::
+
+::: {.quiz}
+The budget falls to 80 per cent of what the unconstrained policy spends. What does the best policy keep doing in full?
+
+- [Maintaining young plantings.]{.ok why="Each unit spent on maintenance buys more habitat points than one spent on new planting, so maintenance is kept and planting is cut back."}
+- [Planting degraded sites.]{.no why="Planting is the action it reduces, to about 40 per cent of degraded years."}
+- [Neither; it cuts both by 20 per cent.]{.no why="A linear programme cuts the worse buy first, not everything evenly."}
+:::
+
+::: {.quiz}
+Why does the budget-constrained policy mix two actions in one state?
+
+- [Because the budget falls between two policies: planting in every degraded year spends too much, and never planting leaves money unused, so the best plan mixes the two in one state.]{.ok why="On this site the linear programme mixes in exactly one state, the degraded site; Altman's book treats how many states can need a mix in general."}
+- [Because the solver could not decide.]{.no why="The mix is the optimum, not indecision."}
+- [Because the chances in the model are random.]{.no why="The chances are fixed numbers; the mix comes from the budget."}
+:::
+
+::: {.onebreath}
+**In one breath.** A Markov decision process finds the best action for every state of a system that moves by chance: the Bellman equation makes each state's value the best action's reward plus the discounted average value of what follows, and value iteration, policy iteration and a linear programme all solve it; written as a linear programme over occupation measures it takes a budget as one more row, which on the restoration site keeps every young planting maintained, plants a degraded site in 40 per cent of years, and prices the budget at `r r2(tight$budget_price)` habitat points a unit.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Holdorf and colleagues (2026), [*Adaptive temporal optimization of restoration investments with blue carbon returns and climate risks*](https://doi.org/10.1111/rec.70261). Value iteration for funding mangrove restoration year by year.
+- Cho and colleagues (2025), [*Flexible climate adaptation can substantially reduce conservation costs and mitigate risk*](https://doi.org/10.1111/conl.13084). The value of keeping the option to wait.
+- Marescot and colleagues (2013, older), [*Complex decisions made simple: a primer on stochastic dynamic programming*](https://doi.org/10.1111/2041-210X.12082). The ecologist's introduction, with R code.
+- Puterman (1994, older), [*Markov Decision Processes*](https://doi.org/10.1002/9780470316887). The standard reference.
+- Altman (2021, first published 1999, older), [*Constrained Markov Decision Processes*](https://doi.org/10.1201/9781315140223). Occupation measures, the dual linear programme and budgets.
+- Manne (1960, older), [*Linear programming and sequential decisions*](https://doi.org/10.1287/mnsc.6.3.259). Where the linear-programming view begins.
+
+**Training material**
+
+- The CRAN page of [MDPtoolbox](https://cran.r-project.org/package=MDPtoolbox), which solves MDPs given as arrays of transition and reward matrices: re-solve the site with it and compare.
+- Next: [module B15](b15-pomdps.qmd) hides the site's condition from view, and [module B16](b16-reinforcement-learning.qmd) learns the policy by trial; [lab D10](../04_labs/d10-decision-loops.qmd) applies all three to a farm.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

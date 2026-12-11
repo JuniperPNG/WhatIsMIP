@@ -1,0 +1,156 @@
+---
+title: "Accountable models"
+subtitle: "What should be written down about every model that leaves your hands, and who answers for it when it is used?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+record <- yaml::read_yaml(file.path("90_support", "data", "model_record.yml"))
+```
+
+## Why this matters
+
+A model that informs a decision does not stay with its maker. It is reused for the next landscape, adapted by a colleague, cited in a report, run again years later with new data. At each step someone needs to know what it was built for, what it assumes, how it was tested, where it fails and who answers for it. Without that, a model built to teach can end up advising a real farm, and nobody notices the difference.
+
+This is the last step of [module E1](e01-one-pipeline.qmd)'s chain: governing the model responsibly. It costs little, a page per model kept current, and it is the step most often skipped.
+
+## The idea in plain words
+
+Write a short **model record** for every model you release, and keep it beside the code. The idea comes from machine learning, where documents called model cards describe trained models, and it applies to any model. A record answers ten questions.
+
+1. **What is it for?** The purpose, in a sentence or two.
+2. **Who is it for?** The intended users.
+3. **What must it not be used for?** Questions it cannot answer, stated plainly.
+4. **What data does it use**, and where do they come from?
+5. **What does it assume?** Every assumption that a reasonable user might not guess.
+6. **How was it tested?** The tests, and what each would catch.
+7. **Where does it fail?** Known failures, with where they were found.
+8. **How uncertain is it?** Which inputs matter most, and what the uncertainty does to its answers.
+9. **Was AI used**, and how was its output checked?
+10. **Who answers for it**, and when will the record be reviewed?
+
+[Lu and colleagues (2024)](https://doi.org/10.1145/3626234) argue that responsible AI has to be made practical at the level of whole systems and their life cycle, not only of principles or algorithms, and collect practices into a catalogue of governance, process and product patterns. A model record is one such practice, and it serves all three: it says who governs the model, it records the process that tested it, and it travels with the product.
+
+For ecology, [Torresani and colleagues (2026)](https://doi.org/10.1093/biosci/biag147) ask that AI studies document where their training data came from, which taxa, regions and environmental conditions they cover, how the model is intended to be used, and its known limitations, using tools such as model cards and datasheets for datasets. They also ask that data be "as open as possible and as protected as necessary", with the CARE principles where Indigenous or community-governed data are involved.
+
+## The record of lab D3's model
+
+This course practises what it recommends. The record of lab D3's coffee model is the file `90_support/data/model_record.yml`; this page shows it, and stops building if a section is missing or a file it names does not exist.
+
+```{r}
+#| echo: false
+#| results: asis
+needed <- c("model", "version", "purpose", "intended_users", "out_of_scope", "data", "assumptions", "tests",
+            "code", "known_failures", "uncertainty", "ai_use", "accountable", "review")
+missing <- setdiff(needed, names(record))
+files_named <- c(sub(":.*$", "", grep("^(tests|R)/", unlist(record$tests), value = TRUE)), unlist(record$code))
+stopifnot(length(missing) == 0, all(file.exists(files_named)))
+label <- c(model = "Model", version = "Version", purpose = "What it is for", intended_users = "Who it is for",
+           out_of_scope = "What it must not be used for", data = "Data", assumptions = "Assumptions",
+           tests = "How it was tested", code = "Code", known_failures = "Known failures", uncertainty = "Uncertainty",
+           ai_use = "Use of AI", accountable = "Who answers for it", review = "Review")
+for (k in needed) {
+  v <- record[[k]]
+  cat("**", label[[k]], ".** ", sep = "")
+  if (length(v) > 1) cat("\n\n", paste0("- ", v, collapse = "\n"), "\n\n", sep = "") else cat(v, "\n\n", sep = "")
+}
+```
+
+Three things about this record are worth copying.
+
+- **The known failures point to where they were found.** "Without the neighbour effect the model recommends doing nothing" is a fact with a lab behind it, not a disclaimer.
+- **Out of scope is specific.** "Not for real farms: every number is invented" stops the commonest misuse of a teaching model.
+- **The record is checked.** If someone deletes `90_support/tests/test_coffee.R`, this page stops building. A record that drifts from the code is worse than none.
+
+## Keeping a model accountable over its life
+
+A record written once and never read again protects nothing. Four habits keep it alive.
+
+| Habit | What it means | Where the course does it |
+|---|---|---|
+| Version everything | Every release has a number; every result names it | Module E2 |
+| Test on every change | The tests run before anything is released | `90_support/tests/test_coffee.R`, `90_support/tests/test_widgets.js` |
+| Watch it in use | Compare what the model expected with what happened | Module C4's monitoring; module C12's tests of rules |
+| Review and retire | A date to review the record, and a rule for when to stop using the model | The record's last line |
+
+Watching a model in use is the habit most often missed, and the one that catches what no test can: a world that has changed since the model was built. Module C4's re-planning, module C12's simulated tests and [Mayfield and colleagues (2026)](https://doi.org/10.1111/cobi.70348)'s comparison of expert predictions with outcomes five years on are all forms of it.
+
+## Who answers
+
+The last line of the record is the hardest: who answers for the model when it is used? For a teaching model the answer is simple. For a model that informs real decisions it needs a name, or a role, and a way to reach them. Three questions settle it.
+
+- **Who may change the model**, and who must approve a change?
+- **Who is told when it fails**, and how?
+- **Who decides that it should no longer be used?**
+
+[Cooper and colleagues (2024)](https://doi.org/10.1111/2041-210x.14325) give the same answer for code written with language models: the corresponding or senior author takes responsibility for it. A tool does not answer for anything; people do.
+
+## What to weigh up
+
+**Challenges**
+
+- A record takes an hour to write and discipline to keep current.
+- Known failures are uncomfortable to publish, and the pressure is to leave them out.
+- Responsibility is easy to state and hard to arrange across organisations.
+
+**Opportunities**
+
+- A record makes a model reusable: the next user knows what it can and cannot do.
+- Listing known failures invites others to fix them.
+- A checked record, like this page, cannot quietly drift from the code.
+
+**Considerations**
+
+- Write the record before release, and update it with every change that alters results.
+- Make "out of scope" specific to the misuses you can foresee.
+- Name the people or roles who answer for the model, and how to reach them.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Documentation is for the code."* A model record is for the decision: what the model may and may not be trusted for.
+
+*"Known failures weaken a model."* They make it safe to use. A model with no known failures has simply not been examined.
+
+*"Responsible AI is about algorithms."* Most of it is about practice across a model's life: who decides, how it is tested, how it is watched.
+
+*"Once written, the record is done."* It is done when the model is retired.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A colleague wants to use lab D3's model to advise a real cooperative. What should stop them?
+
+- [The solver's licence.]{.no why="HiGHS is open source; the licence is not the issue."}
+- [The record's out-of-scope line: every number is invented, so it is not advice for any real farm.]{.ok why="That is what the out-of-scope section is for."}
+- [Nothing, if the plan is proved optimal.]{.no why="It is proved optimal for invented numbers."}
+:::
+
+::: {.quiz}
+Which line belongs in a model record's known failures?
+
+- [The model may contain errors.]{.no why="True of every model, and useful to no one."}
+- [Without the neighbour effect the model recommends doing nothing (found in lab D3, step 6).]{.ok why="Specific, checkable, and it says where it was found."}
+- [The model is the best available.]{.no why="That is a claim, not a failure."}
+:::
+
+::: {.onebreath}
+**In one breath.** Every model that leaves your hands should carry a short record: its purpose and users, what it must not be used for, its data and assumptions, how it was tested, its known failures with where they were found, its uncertainty, any use of AI, who answers for it and when it will be reviewed. Keep the record beside the code and check it automatically, so that it cannot drift; version, test, watch the model in use, and retire it on purpose. Responsibility belongs to people, named in the record.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Lu, Zhu, Xu, Whittle, Zowghi and Jacquet (2024), [*Responsible AI Pattern Catalogue: A Collection of Best Practices for AI Governance and Engineering*](https://doi.org/10.1145/3626234). Responsible practice as governance, process and product patterns across a system's life.
+- Torresani and colleagues (2026), [*Opening ecological data to reduce bias and strengthen AI in ecology*](https://doi.org/10.1093/biosci/biag147). What ecological AI studies should document, and how to be open responsibly.
+- Cooper, Clark, Lecomte, Qiao and Ellison (2024), [*Harnessing large language models for coding, teaching and inclusion to empower research in ecology and evolution*](https://doi.org/10.1111/2041-210x.14325). Who takes responsibility for code written with language models.
+
+**Training material**
+
+- Write the record of one model from your own work, with the ten questions above. Then ask a colleague to find a use of it that your out-of-scope section does not rule out.
+- Add a check, like this page's, that stops your build if a file your record names disappears.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

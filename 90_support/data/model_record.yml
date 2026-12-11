@@ -1,0 +1,60 @@
+# =================================================================================================
+# model_record.yml — the record of lab D3's coffee model, as module E6 recommends for every model
+# =================================================================================================
+# Each section is shown on the page of module E6, and the page stops if a section is missing or if
+# a file named under `tests` or `code` does not exist. Keep it current: a record that describes an
+# older model is worse than none.
+# =================================================================================================
+
+model: "Toy coffee landscape (lab D3)"
+version: "Course build of 25 November 2026; 90_support/R/coffee.R guarded by 90_support/tests/test_coffee.R"
+
+purpose: >-
+  Teach how a landscape plan with several actions per plot, a budget and a neighbour effect is
+  written, solved and checked. It chooses, for each plot, to keep it, shade it or restore it to
+  forest, to maximise the landscape's yearly coffee income within a one-off budget.
+
+intended_users: "Learners of this course, and anyone adapting the model to their own question."
+
+out_of_scope:
+  - "Advice for any real farm or landscape: every number is invented."
+  - "Questions about risk in bad years without the scenario extensions of lab D7 and module B13."
+  - "Questions about who pays and who gains, which the model does not represent (module C14)."
+
+data:
+  - "Plots, values, borer damage and costs: invented by make_coffee_landscape(), seed 3."
+  - "Kernel and cap: module C1's invented numbers, chosen to be plausible, not measured."
+
+assumptions:
+  - "Income is linear in each plot's action and in the share of borer loss removed."
+  - "Habitat protects nearby coffee through a fixed distance kernel, up to a cap of one half."
+  - "Shade trees count for half the habitat of forest and cost a tenth of the plot's value a year."
+  - "Actions work at full strength at once; module C8 shows what time lags change."
+  - "Every planned action is carried out; module C12 shows what partial follow-through changes."
+
+tests:
+  - "90_support/tests/test_coffee.R: stored plans and values unchanged"
+  - "90_support/tests/test_widgets.js: the browser's scoring equals R's"
+  - "Lab D3: the solver's value equals the plain scorer coffee_score() for every plan"
+
+code:
+  - "90_support/R/coffee.R"
+  - "90_support/R/simulations/d3_coffee.R"
+
+known_failures:
+  - "Without the neighbour effect the model recommends doing nothing (lab D3, step 6)."
+  - "Best plans are not nested: topping up a smaller plan loses income (lab D3, step 7)."
+  - "Some choices hang on the budget being spent to the last dollar (module E4)."
+  - "Planning for the average borer year is no better than planning across years (module B13)."
+  - "A biased coefficient gives a proved-best plan for the wrong world (module C13)."
+
+uncertainty: >-
+  Every input is uncertain. Lab D6 found the strength and reach of the kernel drive the best
+  income, while the toll of shade trees and the kernel's strength, through interactions, drive the
+  regret of the plan chosen with the usual inputs.
+
+ai_use: "No machine-learning layers. Course text and code were written with an AI assistant and checked by tests and by running every number at build time."
+
+accountable: "The course's author, for the model as taught; anyone who adapts it, for their adaptation."
+
+review: "Rerun 90_support/tests/test_coffee.R after any change to 90_support/R/coffee.R; review this record with each release of the course."

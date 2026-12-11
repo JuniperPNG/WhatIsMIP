@@ -1,0 +1,148 @@
+project:
+  type: website
+  output-dir: docs
+  execute-dir: project            # every chunk runs from the site root
+  pre-render: 90_support/R/build_site_data.R     # YAML sources -> course-data.js (+ glossary term check)
+  resources:                      # the first "/" pins a pattern to this folder: without it, Quarto also
+    - "/90_support/assets/js/**"  # copies the same path from deeper down, as it did from _private/
+    - "/90_support/assets/fonts/**"    # the maths font and its licence
+    - "/.nojekyll"
+
+execute:
+  freeze: auto                    # re-run a page's R only when that page's source changes
+  warning: false
+  message: false
+
+website:
+  title: "WhatIsMIP"              # was "MIP for landscapes" until 10 Dec 2026
+  description: "A visual course in mixed integer programming for conservation and land-use planning, in R."
+  favicon: 90_support/assets/img/favicon.svg
+  page-navigation: true
+  page-footer:                    # on every page, for publication on GitHub Pages (added 10 Dec 2026)
+    left: |
+      This course was built with [Claude Code](https://claude.com/claude-code) (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student's self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.
+    right: |
+      Published and designed by [Juniper Kiss](https://juniperkiss.com)
+
+      Text, figures and data: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Code: [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    logo:                         # drawn by 90_support/tools/make_logo.R; transparent, one version per theme
+      light:                      # alt text goes with each version: Quarto ignores logo-alt here
+        path: 90_support/assets/img/whatismip-mark.svg
+        alt: "WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell"
+      dark:
+        path: 90_support/assets/img/whatismip-mark-dark.svg
+        alt: "WhatIsMIP logo: a matrix of coloured cells, with a tree growing from one dark purple cell"
+    left:
+      - text: "Course map"
+        href: index.qmd
+      - text: "Glossary"
+        href: 06_shelf/01-glossary.qmd
+      - text: "Further reading"
+        href: 06_shelf/02-further-reading.qmd
+      - text: "Roadmap"
+        href: 06_shelf/03-roadmap.qmd
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - text: "Course map"
+        href: index.qmd
+      - section: "A. Orientation"
+        contents:
+          - 01_orientation/a01-predicting-vs-deciding.qmd
+          - 01_orientation/a02-pros-and-cons.qmd
+          - 01_orientation/a03-maths-symbols.qmd
+          - 01_orientation/a04-maths-matrices.qmd
+          - 01_orientation/a05-saying-it-aloud.qmd
+      - section: "B. Theory"
+        contents:
+          - 02_theory/b01-anatomy.qmd
+          - 02_theory/b02-lp-geometry.qmd
+          - 02_theory/b03-shadow-prices.qmd
+          - 02_theory/b04-integers.qmd
+          - 02_theory/b05-branch-and-bound.qmd
+          - 02_theory/b06-solvers-and-logs.qmd
+          - 02_theory/b07-formulation.qmd
+          - 02_theory/b08-bottleneck.qmd
+          - 02_theory/b09-quadratic.qmd
+          - 02_theory/b10-portfolio.qmd
+          - 02_theory/b11-minlp.qmd
+          - 02_theory/b12-bayesian-optimisation.qmd
+          - 02_theory/b13-stochastic-programming.qmd
+          - 02_theory/b14-markov-decision-processes.qmd
+          - 02_theory/b15-pomdps.qmd
+          - 02_theory/b16-reinforcement-learning.qmd
+      - section: "C. Practice"
+        contents:
+          - 03_practice/c00-gallery.qmd
+          - 03_practice/c01-model-inputs.qmd
+          - 03_practice/c02-reserve-selection.qmd
+          - 03_practice/c03-uncertainty.qmd
+          - 03_practice/c04-reoptimising.qmd
+          - 03_practice/c05-value-of-information.qmd
+          - 03_practice/c06-benefit-numbers.qmd
+          - 03_practice/c07-spatial-structure.qmd
+          - 03_practice/c08-land-use.qmd
+          - 03_practice/c09-trade-offs.qmd
+          - 03_practice/c10-near-optimal.qmd
+          - 03_practice/c11-beyond-mip.qmd
+          - 03_practice/c12-testing-rules.qmd
+          - 03_practice/c13-effects-of-actions.qmd
+          - 03_practice/c14-who-decides.qmd
+          - 03_practice/c15-choosing-a-model.qmd
+      - section: "D. R labs"
+        contents:
+          - 04_labs/d01-three-ways.qmd
+          - 04_labs/d02-prioritizr.qmd
+          - 04_labs/d03-coffee-landscape.qmd
+          - 04_labs/d04-input-layers.qmd
+          - 04_labs/d05-logs-gaps-time.qmd
+          - 04_labs/d06-sweeps.qmd
+          - 04_labs/d07-scenarios-cvar.qmd
+          - 04_labs/d08-rolling.qmd
+          - 04_labs/d09-scaling-up.qmd
+          - 04_labs/d10-decision-loops.qmd
+      - section: "E. Responsible pipelines"
+        contents:
+          - 05_pipelines/e01-one-pipeline.qmd
+          - 05_pipelines/e02-research-software.qmd
+          - 05_pipelines/e03-ai-in-the-pipeline.qmd
+          - 05_pipelines/e04-explaining-a-plan.qmd
+          - 05_pipelines/e05-tools-with-users.qmd
+          - 05_pipelines/e06-accountable-models.qmd
+          - 05_pipelines/e07-another-field.qmd
+      - section: "Shelf"
+        contents:
+          - 06_shelf/01-glossary.qmd
+          - 06_shelf/02-further-reading.qmd
+          - 06_shelf/03-roadmap.qmd
+
+format:
+  html:
+    theme:                        # the first one listed is the default; the top bar has a switch
+      dark: [default, 90_support/assets/scss/course.scss, 90_support/assets/scss/course-dark.scss]
+      light: [default, 90_support/assets/scss/course.scss]
+    css: 90_support/assets/css/fonts.css  # the maths font (kept out of the theme: its address is relative)
+    html-math-method: mathml      # maths is converted at build time; no maths library is downloaded
+    toc: true
+    toc-depth: 2
+    toc-title: "On this page"
+    number-sections: false
+    code-copy: true
+    code-overflow: scroll
+    grid:
+      sidebar-width: 400px          # the course map on the left (240px, then 280px, until 30 Nov 2026)
+      body-width: 820px
+      margin-width: 220px
+      gutter-width: 1.6rem
+    highlight-style: github
+    link-external-newwindow: true
+    smooth-scroll: false
+    fig-align: left
+    fig-dpi: 144
+    include-after-body: 90_support/assets/html/after-body.html
+    lang: en-AU

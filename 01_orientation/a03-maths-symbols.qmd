@@ -1,0 +1,306 @@
+---
+title: "Maths toolkit 1: symbols, sums and sets"
+subtitle: "The notation every model is written in, from the very beginning, each piece beside its R equivalent."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## Three languages for one idea
+
+Every statement in an optimisation model can be written three ways:
+
+- in **symbols**, as it appears in a paper;
+- in **spoken English**, as you would say it to a colleague;
+- in **R**, as you would compute it.
+
+They say exactly the same thing. If one of them is clear to you, the others can be translated from it. This page takes the notation one symbol at a time and gives all three versions of each. Nothing here is advanced. It is the small set of symbols that every model in this course is built from.
+
+Wherever a phrase has a **Hear it** button, your browser will read it aloud in English.
+
+```{=html}
+<p id="mip-say-notice" hidden>This browser has no English voice installed on the computer, so the "Hear it" buttons cannot speak. The written phrases are complete without them.</p>
+```
+
+## Letters stand for numbers
+
+A letter in a formula is a name for a number. There are two kinds, and telling them apart is the first step in reading any model.
+
+- A **[variable]{.g k="decision-variable"}** is a number we are free to choose. Models usually call these $x$, $y$ or $z$.
+- A **[parameter]{.g}** is a number we are given: a cost, a benefit, a budget. Models usually use letters from the start of the alphabet, such as $a$, $b$ and $c$, or a capital such as $B$ for a budget.
+
+A fixed number that multiplies a variable is called a [coefficient]{.g}. In $4x$, the coefficient of $x$ is 4. When a number sits next to a letter with nothing in between, they are multiplied: $4x$ means "four times x".
+
+Greek letters are also just names, most often for a setting that tunes the model. The ones you will meet in this subject are $\alpha$ (alpha), $\beta$ (beta), $\lambda$ (lambda), $\varepsilon$ (epsilon), $\delta$ (delta), $\theta$ (theta), $\omega$ (omega) and $\pi$ (pi).
+
+## Subscripts: which one of many
+
+A model has one variable for every site, and there may be thousands of sites. Rather than invent thousands of letters, we use one letter and a small number or letter written low after it, called a subscript or [index]{.g}.
+
+| Symbols | Say it | In R | Meaning |
+|---|---|---|---|
+| $x_3$ | [x three]{.say} or [x sub three]{.say} | `x[3]` | The value of $x$ for site 3 |
+| $x_i$ | [x i]{.say} or [x sub i]{.say} | `x[i]` | The value of $x$ for site $i$, whichever site $i$ is |
+| $c_i x_i$ | [c i times x i]{.say} | `c[i] * x[i]` | The cost of site $i$ times whether we choose it |
+| $x_{ij}$ | [x i j]{.say} | `x[i, j]` | A value with two labels, such as site $i$ and action $j$ |
+| $x_{i,t}$ | [x i t]{.say} | `x[i, t]` | Site $i$ in year $t$ |
+
+The letters $i$, $j$, $k$, $s$ and $t$ are almost always indices. They do not have a value of their own. They stand for "each one in turn". A small raised symbol is usually a power, as in $x^2$, but sometimes it is only a label. The most common label is a star: $x^*$, said [x star]{.say}, means "the best value of x".
+
+## Sums: the big sigma is a loop that adds
+
+The symbol $\sum$ is a capital Greek sigma. It means "add up". The small print below and above it says what to add.
+
+$$
+\sum_{i=1}^{3} c_i\, x_i \;=\; c_1 x_1 + c_2 x_2 + c_3 x_3
+$$
+
+Read it from the bottom: start with $i = 1$, write the term, move to $i = 2$, write the term, and stop after $i = 3$. Then add the terms.
+
+::: {.aloud}
+**Say it aloud.** [The sum from i equals one to three of c i times x i.]{.say} In a talk people often shorten it to [the sum over i of c i x i.]{.say}
+:::
+
+If you write R, you already know this. A sum is a `for` loop that adds, and R has a one-word version of it.
+
+```{r}
+cost <- c(4, 2, 5)      # c: the price of sites 1, 2 and 3
+x    <- c(1, 0, 1)      # x: we choose sites 1 and 3, not site 2
+
+# the long way: exactly what the sigma says
+total <- 0
+for (i in 1:3) {
+  total <- total + cost[i] * x[i]
+}
+total
+
+# the short way
+sum(cost * x)
+```
+
+```{r}
+#| include: false
+stopifnot(total == 9, sum(cost * x) == 9)
+```
+
+Both give 9: site 1 costs 4, site 3 costs 5, and site 2 is not chosen, so it adds $2 \times 0 = 0$. That is how a yes-or-no variable works inside a sum. It switches its own term on or off.
+
+Three variations appear constantly.
+
+| Symbols | Say it | In R | Meaning |
+|---|---|---|---|
+| $\displaystyle\sum_{i=1}^{n} x_i$ | [the sum from i equals one to n of x i]{.say} | `sum(x)` | Add all $n$ of them |
+| $\displaystyle\sum_{i \in R} x_i$ | [the sum over i in R of x i]{.say} | `sum(x[R])` | Add only those whose index is in the [set]{.g} $R$ |
+| $\displaystyle\sum_{i}\sum_{j} c_{ij}\, x_{ij}$ | [the sum over i and j of c i j times x i j]{.say} | `sum(c * x)` with `c` and `x` as matrices | Add over every combination of $i$ and $j$ |
+
+## Sets: collections in curly brackets
+
+A [set]{.g} is a collection of things. It is written inside curly brackets.
+
+| Symbols | Say it | In R | Meaning |
+|---|---|---|---|
+| $R = \{9, 10, 11, 12\}$ | [R is the set nine, ten, eleven, twelve]{.say} | `R <- c(9, 10, 11, 12)` | The riverside sites, for example |
+| $i \in R$ | [i is in R]{.say} or [i is an element of R]{.say} | `i %in% R` | Site $i$ is one of them |
+| $i \notin R$ | [i is not in R]{.say} | `!(i %in% R)` | Site $i$ is not one of them |
+| $\{i : c_i \le 5\}$ | [the set of i such that c i is at most five]{.say} | `which(cost <= 5)` | The sites that cost 5 or less |
+| $\lvert R \rvert$ | [the size of R]{.say} | `length(R)` | How many things are in $R$ |
+| $S \subseteq R$ | [S is a subset of R]{.say} | `all(S %in% R)` | Everything in $S$ is also in $R$ |
+
+Two sets of numbers are so common that they have their own notation, and the difference between them is the difference between an easy model and a hard one.
+
+| Symbols | Say it | Meaning |
+|---|---|---|
+| $x \in \{0, 1\}$ | [x is zero or one]{.say} | Exactly two possibilities. A yes-or-no decision |
+| $x \in [0, 1]$ | [x is between zero and one]{.say} | Any value from 0 to 1, fractions included |
+| $x \ge 0$ | [x is at least zero]{.say} or [x is non-negative]{.say} | Zero or any positive number |
+| $x \in \mathbb{R}$ | [x is a real number]{.say} | Any number at all |
+| $x \in \mathbb{Z}$ | [x is an integer]{.say} | A whole number |
+
+Curly brackets $\{0, 1\}$ list separate values. Square brackets $[0, 1]$ mean a continuous range. Changing one to the other is exactly the step called relaxation in [module B4](../02_theory/b04-integers.qmd).
+
+## At most, at least: inequalities
+
+Constraints are nearly always [inequalities]{.g k="inequality"}: one side may not exceed, or may not fall below, the other.
+
+| Symbols | Say it | In R | Everyday meaning |
+|---|---|---|---|
+| $a = b$ | [a equals b]{.say} | `a == b` | Exactly the same |
+| $a \le b$ | [a is less than or equal to b]{.say} | `a <= b` | $a$ is at most $b$ |
+| $a \ge b$ | [a is greater than or equal to b]{.say} | `a >= b` | $a$ is at least $b$ |
+| $a < b$ | [a is less than b]{.say} | `a < b` | Strictly below |
+| $a \ne b$ | [a is not equal to b]{.say} | `a != b` | Different |
+| $a \approx b$ | [a is approximately b]{.say} | | Nearly the same |
+
+"At most" and "at least" are the two phrases to listen for when someone describes a rule in words. "Spend at most the budget" is $\le$. "Protect at least 30 per cent" is $\ge$.
+
+Optimisation models use $\le$ and $\ge$, never the strict $<$ and $>$. A solver cannot tell "less than 10" from "at most 10".
+
+## For all: one line that stands for many
+
+The symbol $\forall$ is an upside-down A. It means "for all" or "for every". It turns one written constraint into a whole family of constraints.
+
+$$
+x_i \le y \qquad \forall\, i \in R
+$$
+
+::: {.aloud}
+**Say it aloud.** [x i is at most y, for all i in R.]{.say}
+:::
+
+This is not one constraint. It is one constraint *for each* member of $R$. If $R$ has four sites, it stands for four separate lines: $x_9 \le y$, $x_{10} \le y$, $x_{11} \le y$ and $x_{12} \le y$. Many papers write "for $i = 1, \dots, n$" or "for every $i$" in place of the symbol. The meaning is the same.
+
+In R, a "for all" is a comparison done on a whole vector at once:
+
+```{r}
+x_river <- c(1, 0, 1, 1)    # x for the four riverside sites
+y       <- 1
+x_river <= y                # one answer per site
+all(x_river <= y)           # TRUE only if every one of them holds
+```
+
+When you count the constraints in a model, count each "for all" as many. A single line with $\forall$ over 10,000 sites is 10,000 constraints.
+
+## Functions, and what "linear" means
+
+$f(x)$, said [f of x]{.say}, is a rule that turns a number $x$ into another number. The brackets here do not mean multiplication. In R it is a function call, `f(x)`.
+
+A function is **[linear]{.g}** when it only multiplies each variable by a fixed number and adds the results:
+
+$$
+f(x, y) = 7x + 6y
+$$
+
+Every model in this course must be linear in its variables. It helps to know the common ways of *not* being linear on sight.
+
+| Expression | Linear? | Why |
+|---|---|---|
+| $7x + 6y$ | Yes | Each variable times a fixed number, added |
+| $7x + 6y + 3$ | Yes | A fixed number added on changes nothing important |
+| $x \times y$ | No | Two variables multiplied together |
+| $x^2$ | No | A variable multiplied by itself |
+| $\max(x, y)$ | No | The answer switches between two formulas |
+| $\lvert x \rvert$ | No | It bends at zero |
+| "3 if $x > 5$, otherwise 0" | No | A jump |
+
+A model can have squares or products of its *parameters*. That is only arithmetic on data, done before solving. What must be linear is how the *variables* appear. [Module B7](../02_theory/b07-formulation.qmd) shows how several of the "No" rows can be rewritten in linear form with extra variables.
+
+## Maximise, minimise, subject to
+
+Three more pieces complete the picture.
+
+| Symbols | Say it | Meaning |
+|---|---|---|
+| $\max\; 7x + 6y$ | [maximise seven x plus six y]{.say} | Make this as large as possible |
+| $\min\; \sum_i c_i x_i$ | [minimise the sum over i of c i x i]{.say} | Make this as small as possible |
+| s.t. | [subject to]{.say} | "while obeying these constraints" |
+| $x^*$ | [x star]{.say} | The best value of $x$ |
+| $\arg\max_x f(x)$ | [arg max over x of f of x]{.say} | Not the largest value itself, but the $x$ that produces it |
+
+## Powers, for when things grow fast
+
+| Symbols | Say it | In R | Meaning |
+|---|---|---|---|
+| $x^2$ | [x squared]{.say} | `x^2` | $x$ times $x$ |
+| $x^3$ | [x cubed]{.say} | `x^3` | $x$ times $x$ times $x$ |
+| $2^n$ | [two to the n]{.say} or [two to the power n]{.say} | `2^n` | 2 multiplied by itself $n$ times |
+| $10^{30}$ | [ten to the thirty]{.say} | `1e30` | 1 followed by 30 zeros |
+| $\log_2 n$ | [log base two of n]{.say} | `log2(n)` | How many times 2 must be multiplied by itself to reach $n$ |
+
+$2^n$ is the number of possible plans when there are $n$ yes-or-no decisions. It is why [module B4](../02_theory/b04-integers.qmd) exists.
+
+## Reading a whole model
+
+Now put it together. This is the model from [module A1](a01-predicting-vs-deciding.qmd): choose sites to protect as many species as possible within a budget.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{s} z_s \\
+\text{subject to}\quad & z_s \le \displaystyle\sum_{i \in N_s} x_i \qquad \forall\, s \\
+                       & \displaystyle\sum_{i} c_i\, x_i \le B \\
+                       & x_i \in \{0, 1\},\quad z_s \in \{0, 1\}
+\end{aligned}
+$$
+
+| Line | Say it | What it means |
+|---|---|---|
+| $x_i \in \{0, 1\}$ | [x i is zero or one]{.say} | For each site $i$: buy it (1) or not (0) |
+| $z_s \in \{0, 1\}$ | [z s is zero or one]{.say} | For each species $s$: protected (1) or not (0) |
+| $\max \sum_s z_s$ | [maximise the sum over s of z s]{.say} | Protect as many species as possible |
+| $z_s \le \sum_{i \in N_s} x_i \;\; \forall s$ | [z s is at most the sum over i in N s of x i, for all s]{.say} | A species can count as protected only if we buy at least one of the sites where it lives. $N_s$ is the set of those sites |
+| $\sum_i c_i x_i \le B$ | [the sum over i of c i x i is at most B]{.say} | The sites we buy must cost no more than the budget |
+
+In a talk, nobody reads the symbols. They say the last column. Learning to move between the columns is the skill.
+
+## One-page reference
+
+| Symbol | Say it | In R |
+|---|---|---|
+| $x_i$ | x i, or x sub i | `x[i]` |
+| $\sum_{i=1}^{n}$ | the sum from i equals one to n of | `sum(...)` |
+| $\in$ | is in, is an element of | `%in%` |
+| $\forall$ | for all, for every | a vectorised comparison, or a loop |
+| $\le$, $\ge$ | at most, at least | `<=`, `>=` |
+| $\{0, 1\}$ | zero or one | `c(0, 1)` |
+| $[0, 1]$ | between zero and one | |
+| s.t. | subject to | |
+| $x^*$ | x star | |
+
+[Module A5](a05-saying-it-aloud.qmd) has the full list of spoken forms.
+
+::: {.misread}
+**Common misreadings.**
+
+*"$4x$ is the fourth x."* No. A number written in front is a multiplier: four times $x$. The fourth $x$ is $x_4$, with the 4 written low.
+
+*"$x_i$ is one number."* It is a whole family: one number for each $i$.
+
+*"A model with five lines has five constraints."* Count each "for all" as many lines.
+
+*"$\{0, 1\}$ and $[0, 1]$ are the same."* The first is two values. The second is every value in between as well.
+:::
+
+## Check yourself
+
+::: {.quiz}
+With `cost <- c(4, 2, 5, 3)` and `x <- c(0, 1, 1, 0)`, what is $\sum_{i=1}^{4} c_i x_i$?
+
+- [14]{.no why="That is the sum of all four costs. Sites 1 and 4 are not chosen, so their terms are zero."}
+- [7]{.ok why="Only sites 2 and 3 are chosen: 2 + 5 = 7."}
+- [2]{.no why="That counts how many sites are chosen, which would be the sum of x alone."}
+:::
+
+::: {.quiz}
+A model contains the line $x_i + y_i \le 1 \;\; \forall\, i$, and there are 2,000 sites. How many constraints is that?
+
+- [1]{.no why="One written line, but it stands for one constraint per site."}
+- [2,000]{.ok why="'For all i' means one separate constraint for each of the 2,000 sites."}
+- [4,000]{.no why="There is one constraint per site. Each contains two variables."}
+:::
+
+::: {.quiz}
+Which of these is linear in the variables $x$ and $y$?
+
+- [$3x + 2y - 5$]{.ok why="Each variable is multiplied by a fixed number and the results are added. The lone 5 does not matter."}
+- [$3xy$]{.no why="Two variables are multiplied together."}
+- [$x^2 + y$]{.no why="A variable is multiplied by itself."}
+:::
+
+::: {.onebreath}
+**In one breath.** Letters name numbers: variables are chosen, parameters are given. A subscript says which one of many. A sigma is a loop that adds. Curly brackets hold a set, and "for all" turns one line into many. Everything a model does to its variables must be linear: multiply by a fixed number, then add.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Scheinerman (2011), [*Mathematical Notation: A Guide for Engineers and Scientists*](https://www.ams.jhu.edu/ers/books/mathematical-notation/). A short dictionary of symbols, with no attempt to teach the mathematics behind them. Useful to keep beside you.
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapter 1, on what a model is and what a mathematical programming model looks like.
+
+**Training material**
+
+- [Khan Academy](https://www.khanacademy.org/) has a free [article on summation notation](https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-3/a/review-summation-notation), with a practice exercise.
+- [Module A5](a05-saying-it-aloud.qmd) of this course, for reading every symbol aloud.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

@@ -1,0 +1,299 @@
+---
+title: "Taking it to another field"
+subtitle: "Which parts of a landscape-planning pipeline carry over to a different field, and which have to be rebuilt?"
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/network.R")
+e7 <- jsonlite::fromJSON(file.path("90_support", "data", "sim", "e7_network.json"), simplifyVector = FALSE)
+forms <- utils::read.csv(file.path("90_support", "data", "timings", "e7_forms.csv"))
+bd <- do.call(rbind, lapply(e7$buildings, function(r) data.frame(
+  id = r$id, col = r$col, row = r$row, demand = r$demand, revenue = r$revenue, connected = r$connected,
+  override = r$override, tipping = r$tipping_revenue, knock = length(r$knock))))
+k_big <- unlist(e7$uncapped$knock)
+money <- function(k) paste0("$", format(round(1000 * k), big.mark = ","))
+```
+
+## Why this matters
+
+The pipeline of [module E1](e01-one-pipeline.qmd) was built on coffee and conservation, but none of its seven steps is about coffee. Estimating the effects of actions, carrying uncertainty through, writing and checking a model, testing rules in a simulated world, explaining a decision, building tools with the people who use them, and keeping a model accountable: every field that plans with models needs all seven.
+
+Knowing a method well means being able to rebuild it somewhere else and say what had to change. This module does that for one step. It takes [module E4](e04-explaining-a-plan.qmd)'s explanations to a [district heating]{.g k="district-heating"} network: pipes that carry hot water from a plant to the buildings of a town. Then it records, step by step, what carried over and what did not.
+
+## The idea in plain words
+
+A planning problem in any field has three layers. They travel differently.
+
+1. **The shape of the decision**: what is chosen, what limits the choice, and what is valued. Shapes travel well. Plots that get actions under a budget and buildings that get connected under a plant's capacity are both yes-or-no choices under a limit, and both are written as mixed integer programmes.
+2. **The data and their uncertainty**: what is measured, by whom, and how well. These have to be checked again in every field. Borer damage is measured in berries; heat demand comes from meters and building records.
+3. **The people**: who decides, who is affected, and who pays. This layer rarely travels unchanged. A cooperative of farmers is not a city, a utility and its customers.
+
+So for each step of the pipeline, ask three questions. Does the step's method still apply? Does its test still catch what it should? What does the new field know that the old one did not?
+
+## The heat network, written down
+
+The toy town is a `r e7$n_side` by `r e7$n_side` grid: the heat plant at the bottom-left corner and `r nrow(bd)` buildings. A pipe can be laid between any two neighbouring buildings: `r length(e7$pipes)` possible pipes, each with a yearly cost of $400 to $1,600, its building cost spread over its life. Each building needs between 1 and 4 units of heat a year and pays a yearly revenue if it is connected. Heat runs along laid pipes, and a pipe may pass a building without connecting it. The plant can make `r e7$capacity` units a year; all the buildings together would need `r sum(bd$demand)`. So not every building can be connected, and the plan must choose.
+
+| | Coffee landscape (lab D3) | Heat network (this module) |
+|---|---|---|
+| What is chosen | an action for each of 100 plots | which buildings to connect, and which of `r length(e7$pipes)` pipes to lay |
+| What links the choices | habitat protects coffee nearby, through a kernel | heat reaches a building only along laid pipes from the plant |
+| What limits them | a one-off budget | the plant's yearly heat |
+| What is valued | the landscape's yearly coffee income | the network's yearly profit: revenue minus the cost of pipes |
+
+Each pipe $k$ can carry heat in either direction, so write $x_k^{\rightarrow}$ and $x_k^{\leftarrow}$ for its two directions, and call each direction an arc $a$. The arc variable $x_a$ is 1 if the pipe is laid and used that way. For each building $i$, $z_i$ is 1 if it is connected; $r_i$ is its yearly revenue and $d_i$ its heat demand. The plant is $P$, its capacity $H$, and $c_k$ is pipe $k$'s yearly cost. For each building $j$ and arc $a$, $g^j_a$ is the share of building $j$'s supply that runs along arc $a$; $\text{in}(i)$ and $\text{out}(i)$ are the arcs that bring heat into building $i$ and take it away.
+
+$$
+\begin{aligned}
+\text{maximise}\quad   & \displaystyle\sum_{i} r_i\, z_i \;-\; \displaystyle\sum_{k} c_k \big( x_k^{\rightarrow} + x_k^{\leftarrow} \big) && \text{(yearly profit)}\\
+\text{subject to}\quad & x_k^{\rightarrow} + x_k^{\leftarrow} \le 1 \quad \forall\, k && \text{(a pipe carries heat one way)}\\
+                       & \displaystyle\sum_{a \in \text{in}(i)} x_a \le 1, \qquad z_i \le \displaystyle\sum_{a \in \text{in}(i)} x_a \quad \forall\, i \ne P && \text{(one pipe brings heat in)}\\
+                       & \displaystyle\sum_{a \in \text{in}(i)} g^j_a - \displaystyle\sum_{a \in \text{out}(i)} g^j_a = \begin{cases} z_j & \text{if } i = j\\ 0 & \text{otherwise} \end{cases} \quad \forall\, i, j \ne P && \text{(each supply arrives)}\\
+                       & g^j_a \le x_a \quad \forall\, j \ne P,\ \forall\, a && \text{(only along laid pipes)}\\
+                       & \displaystyle\sum_{i} d_i\, z_i \le H && \text{(the plant's capacity)}\\
+                       & x_a,\ z_i \in \{0, 1\}, \quad 0 \le g^j_a \le 1
+\end{aligned}
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise the sum over i of r i z i, minus the sum over k of c k times, x k forward plus x k back. Subject to: x k forward plus x k back is at most one, for all k. The sum of x a over the arcs into i is at most one, and z i is at most that sum, for every building i other than the plant. For every pair of buildings i and j other than the plant: the sum of g j a over the arcs into i, minus the sum over the arcs out of i, equals z j if i is j, and zero otherwise. g j a is at most x a, for every building j and every arc a. The sum over i of d i z i is at most H. Each x a and z i is zero or one, and each g j a lies between zero and one.]{.say} The arrows say which way along the pipe the heat runs. The superscript $j$ in $g^j_a$ is a label, not a power: it says whose supply is being traced.
+:::
+
+Each line has one job.
+
+- **A pipe carries heat one way**, and **one pipe brings heat in**: together they make the laid pipes a tree that grows out from the plant, a branched network.
+- **Each supply arrives** is a [network flow]{.g k="network-flow"} constraint, written once for every building: if building $j$ is connected, one unit of its supply leaves the plant and is passed on, building by building, until it reaches $j$. Tracing each building's supply separately is called a [multi-commodity flow]{.g k="multi-commodity-flow"}.
+- **Only along laid pipes** stops a supply from using a pipe that is not built. This is the link between the yes-or-no choices and the flows.
+
+## Solving it, and checking it
+
+```{r}
+town <- make_town(seed = 7, n_side = 6, plant_capacity = 45)
+best <- solve_network(town)
+check <- network_score(town, best$pipes, best$connected)
+data.frame(status = best$status, profit = round(best$value, 2), scorer = round(check$profit, 2),
+  connected = sum(best$connected), pipes = sum(best$pipes), heat = check$heat, reachable = check$reachable)
+```
+
+```{r}
+#| include: false
+stopifnot(best$status == "Optimal", abs(best$value - e7$best) < 1e-6, abs(check$profit - best$value) < 1e-6,
+          check$reachable, check$within_capacity, sum(best$connected) == sum(bd$connected),
+          all(best$connected[bd$id] == bd$connected))
+```
+
+The best design connects `r sum(best$connected)` of the `r nrow(bd)` buildings with `r sum(best$pipes)` pipes, uses `r check$heat` of the plant's `r e7$capacity` units of heat, and makes `r money(best$value)` a year. The plain scorer `network_score()` shares no code with the model: it adds up revenue and pipe costs, and walks outwards from the plant along the laid pipes to check that every connected building can be reached. The two agree. **This carried over unchanged from lab D3**: a model is checked by something simpler that does not trust it.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/network.R", "Show the model, 90_support/R/network.R")
+```
+
+**What had to change was the formulation.** The textbook way to write this model uses one shared flow of heat, allowed on a pipe only if the pipe is laid, with the plant's capacity as the [big-M]{.g k="big-m"} constant of [module B7](../02_theory/b07-formulation.qmd). It is shorter. On this toy it is also much slower.
+
+```{r}
+#| echo: false
+fm <- do.call(rbind, lapply(split(forms, forms$form), function(f) data.frame(
+  form = f$form[1], variables = f$variables[1], integers = f$integers[1], rows = f$rows[1],
+  proved_best = sum(f$status == "Optimal"), runs = nrow(f),
+  median_seconds = round(stats::median(f$seconds), 1), gap_at_end = sprintf("%.1f%%", 100 * max(f$gap)))))
+fm <- fm[match(c("textbook", "traced"), fm$form), ]
+fm$form <- c(textbook = "Textbook: one shared flow and a big-M", traced = "Traced: one supply for each building")[fm$form]
+knitr::kable(fm, row.names = FALSE, col.names = c("Form", "Variables", "Yes-or-no variables", "Rows", "Runs proved best", "Runs", "Median seconds", "Largest gap at the end"))
+```
+
+```{r}
+#| include: false
+tb <- forms[forms$form == "textbook", ]; tr <- forms[forms$form == "traced", ]
+stopifnot(nrow(tb) == 3, nrow(tr) == 3, all(tr$status == "Optimal"), all(abs(tr$value - e7$best) < 1e-6),
+          stats::median(tr$seconds) < stats::median(tb$seconds), tr$variables[1] > tb$variables[1],
+          tb$integers[1] == 96, tr$integers[1] == 156,   # the second quiz quotes these two numbers
+          all(tb$status != "Optimal"), max(tb$value) < e7$best - 1e-6)
+```
+
+The traced form has `r round(tr$variables[1] / tb$variables[1])` times as many variables, and proves the best design in a median of `r round(stats::median(tr$seconds), 1)` seconds. The textbook form `r if (all(tb$status != "Optimal")) paste0("did not prove its design best in any of three runs of 60 seconds, and the best design it had found by then earned ", money(max(tb$value)), " a year, short of the true best") else paste0("took a median of ", round(stats::median(tb$seconds), 1), " seconds")`. The reason is the one module B7 gives for big-M: in the [LP relaxation]{.g k="lp-relaxation"}, a pipe can be laid a tiny fraction and still carry a lot of heat, so the relaxation's bound is loose and the search tree is huge. Tracing each supply makes the relaxation [tight]{.g k="tight"}: a supply of one unit needs a whole pipe. Timings were taken on one thread of a shared machine, so read the pattern, not the seconds.
+
+The heat-network literature knows this well. [Lambert, Ceruti and Spliethoff (2024)](https://doi.org/10.1016/j.energy.2024.132885) benchmarked four formulations of one network-design problem and found that fewer integer variables did not necessarily mean faster solves, and that redundant binary variables which add symmetry slowed them down. In the coffee landscape the first, direct formulation was good enough. In a network, the formulation is part of the craft.
+
+## See it in a figure
+
+```{r}
+#| echo: false
+#| results: asis
+ex <- 5
+rx <- e7$buildings[[which(sapply(e7$buildings, function(r) r$id) == ex)]]
+now_on <- bd$id[bd$connected]; flip_on <- unlist(rx$flip_connected)
+plus <- setdiff(setdiff(flip_on, now_on), ex); minus <- setdiff(setdiff(now_on, flip_on), ex)
+embed_json(list(n_side = e7$n_side, capacity = e7$capacity, heat = e7$heat, best = e7$best, plant = e7$plant,
+                plant_building = e7$plant_building, pipes = e7$pipes, buildings = e7$buildings, start = ex), "heat-network-data")
+stopifnot(rx$row == 1, rx$col == e7$n_side - 1, !rx$connected, length(plus) == 3, length(minus) == 4, length(plus) + length(minus) == length(rx$knock))
+# the new pipes of the overruled design form one branch, and the heat it needs is the heat freed
+base_pipes <- which(sapply(e7$pipes, function(p) p$built)); new_pipes <- setdiff(unlist(rx$flip_pipes), base_pipes)
+ends <- lapply(new_pipes, function(k) c(e7$pipes[[k]]$from, e7$pipes[[k]]$to))
+grp <- seq_along(ends)
+repeat { moved <- FALSE
+  for (a in seq_along(ends)) for (b in seq_along(ends)) if (grp[a] != grp[b] && length(intersect(ends[[a]], ends[[b]]))) { grp[grp == max(grp[a], grp[b])] <- min(grp[a], grp[b]); moved <- TRUE }
+  if (!moved) break }
+heat_in <- sum(bd$demand[bd$id %in% c(ex, plus)]); heat_out <- sum(bd$demand[bd$id %in% minus])
+branch <- unique(unlist(ends[grp == grp[which(vapply(ends, function(x) ex %in% x, logical(1)))[1]]]))   # the new pipes joined to building ex
+stopifnot(length(new_pipes) >= length(plus) + 1, all(plus %in% branch), abs(heat_in - heat_out) < 1e-9)
+# the building that costs most to overrule, and the buildings that change most often
+top <- bd[which.max(bd$override), ]; top_steps <- (top$col - 1) + (top$row - 1)
+stopifnot(top$connected, top_steps <= 2, top$revenue / top$demand > stats::median(bd$revenue / bd$demand))
+tab <- sort(table(unlist(lapply(e7$buildings, function(r) unlist(r$knock)))), decreasing = TRUE)
+often <- as.integer(names(tab)[1:2]); n_often <- as.integer(tab[1:2])
+stopifnot(n_often[2] > nrow(bd) / 2)
+far <- max(sapply(e7$buildings, function(r) { k <- unlist(r$knock); if (!length(k)) 0 else max(abs(bd$col[match(k, bd$id)] - r$col) + abs(bd$row[match(k, bd$id)] - r$row)) }))
+stopifnot(far >= 6)
+```
+
+::: {.mip-widget data-widget="heat-network" data-source="heat-network-data"}
+An interactive map of the toy town's best design: `r sum(bd$connected)` connected buildings and the `r sum(best$pipes)` pipes that serve them, with the plant at the bottom left. Selecting a building gives its explanation in words: whether it is connected, what overruling that would cost the network each year, how many other buildings would change, and the revenue at which its place in the plan would change. A second view shows the best design with the selected building overruled, and marks the buildings that change with a plus or a minus.
+:::
+
+Three things to try.
+
+1. **Select building `r ex`, near the bottom-right corner, and switch to the second view.** Connecting it brings in `r length(plus)` buildings near it (`r paste(plus, collapse = ", ")`) along one new branch, and drops `r length(minus)` buildings elsewhere (`r paste(minus, collapse = ", ")`) to free the plant's heat: `r heat_in` units, exactly what the new branch needs.
+2. **Select building `r top$id`, `r top_steps` steps from the plant.** It costs the most to overrule: `r money(top$override)` a year. It is near the plant, and it pays `r money(top$revenue / top$demand)` for each unit of heat, against a median of `r money(stats::median(bd$revenue / bd$demand))` for all buildings.
+3. **Look for the buildings that change most often.** Buildings `r often[1]` and `r often[2]` change when `r n_often[1]` and `r n_often[2]` of the other `r nrow(bd) - 1` buildings are overruled: they are the marginal ones that absorb changes elsewhere.
+
+## What carried over, and what changed
+
+**The explanations themselves carried over.** Each is still computed by re-solving the model, so it respects everything the model knows: the pipes, the plant's capacity and every other building. The sentences in the figure have the same three parts as module E4's: what the plan does, what overruling it would cost, and what would have to change.
+
+**Tipping points became exact.** In module E4 the tipping point on a plot's cost of restoration was found by search, about a dozen solves for each plot, because that cost sits in the budget, not in the income. Here a building's revenue enters the profit directly. The best design with the building earns its revenue, plus a fixed amount; the best design without it does not depend on its revenue at all. So the tipping point is simply the revenue at which the two earn the same: for a connected building, its revenue minus the cost of overruling it. Check it by solving on either side.
+
+```{r}
+j <- 17
+tip <- bd$tipping[bd$id == j]
+at <- function(revenue) { t2 <- town; t2$buildings$revenue[j] <- revenue; solve_network(t2)$connected[j] }
+data.frame(building = j, revenue_now = bd$revenue[bd$id == j], tipping = tip, connected_just_below = at(tip - 0.01), connected_just_above = at(tip + 0.01))
+```
+
+```{r}
+#| include: false
+stopifnot(bd$connected[bd$id == j], !at(tip - 0.01), at(tip + 0.01))
+```
+
+Ten dollars below its tipping revenue of `r money(tip)`, building `r j` drops out of the best design; ten dollars above, it stays.
+
+**Explanations stopped being local.** Overruling one building changed the plan for `r round(mean(bd$knock), 1)` other buildings on average, and never for fewer than `r min(bd$knock)`. Two things tie the buildings together: they share pipes, and they share the plant's heat. To see which does the work, the script solved the same town once more with a plant big enough for every building. Then every building pays its way: all `r e7$uncapped$connected` are connected, and overruling one changes no other building at all. So in this town the knock-on needs the limit on heat. Shared pipes decide which buildings move together, as the branch to building `r ex` showed; the limit on heat is what makes a change in one corner move buildings in another. In the coffee landscape the neighbour effect reached three plot widths; here overruling one building moved others up to `r far` steps away, across most of the town.
+
+```{r}
+#| include: false
+stopifnot(min(bd$knock) >= 1, e7$uncapped$connected == nrow(bd), all(k_big == 0), abs(e7$uncapped$capacity - sum(bd$demand)) < 1e-9)
+```
+
+So an honest explanation in a network names the others. "Your building is connected" is true. "Your building is connected; the pipes that serve it also serve its neighbours, and all the plant's heat is sold, so if your building left, the plan would change for several others" is useful.
+
+**Pipes need explanations too.** A city planner asks about streets: what if this street cannot be dug up? That question has no counterpart in the coffee landscape, and the same method answers it: forbid the pipe, re-solve, and compare.
+
+```{r}
+#| echo: false
+bans <- do.call(rbind, lapply(e7$bans, function(x) data.frame(pipe = paste(x$from, "to", x$to), loss = x$loss,
+  dropped = length(x$dropped), added = length(x$added))))
+bans <- bans[order(-bans$loss), ]
+show <- head(bans, 4); show$loss <- money(show$loss)
+knitr::kable(show, row.names = FALSE, col.names = c("Pipe between buildings", "Yearly profit lost without it", "Buildings left out instead", "Buildings connected instead"))
+```
+
+```{r}
+#| include: false
+reroute <- bans[bans$dropped == 0 & bans$added == 0, ]
+stopifnot(nrow(bans) == sum(best$pipes), all(bans$loss > 0), nrow(reroute) >= 1)
+```
+
+For `r nrow(reroute)` of the `r nrow(bans)` laid pipes, losing the pipe changes nobody's connection: the heat simply takes a dearer way round. For the other `r nrow(bans) - nrow(reroute)`, the plan changes who is connected as well as the route.
+
+## What the toy leaves out
+
+Real network design adds physics that this toy ignores: pipes come in sizes, and pressure and temperature fall along them. [Lambert and Spliethoff (2024)](https://doi.org/10.1016/j.energy.2024.131843) handle this in two phases: a mixed integer linear programme with linearised physics and continuous pipe diameters finds the routes, and a nonlinear optimisation then sizes the pipes and settles the operating parameters. For a small town with 400 consumers the whole method took about four minutes. They also note that the high cost of district heating sets a minimum density of heat demand for an expansion to pay, which the toy shows in miniature: a building far from the plant joins only together with its neighbours.
+
+The people differ too. A building's owner decides whether to connect; a plot of coffee does not. Tariffs may be regulated, and the city, the utility and the customers each answer for different parts of the decision. Module C14's questions about who decides, who pays and who gains have to be asked again, from the start.
+
+## The transfer record
+
+What happened to each step of module E1's pipeline on the way from the coffee landscape to the heat network:
+
+| Step | Carried over | Had to change | New question in the new field |
+|---|---|---|---|
+| Evidence of effects | The need to estimate effects without bias | What is estimated: heat demand from meters, not the effect of habitat on borer damage | Will owners connect at the offered tariff? |
+| Inputs with their uncertainty | Carrying uncertainty into the model | Its sources: demand forecasts, prices, building works | How uncertain is demand in thirty years? |
+| The decision model | Yes-or-no choices under a limit; checking against a plain scorer | The formulation: a weak textbook form had to become a tight one | Which pipe sizes, and which physics, matter? |
+| Testing rules in a simulated world | Testing a rule against a simulated world before trusting it | What is simulated: connections over years, not borer outbreaks | When should the network be extended? |
+| Explaining the decision | Overruling and tipping points, by re-solving | Tipping points became exact; explanations became non-local; pipes need them too | What if this street cannot be dug up? |
+| Building it with the people who act | Starting from users' questions and testing with them | The users: owners, a utility and a city | Who negotiates the tariff? |
+| Governing it responsibly | A record with known failures and someone who answers | What the record must warn about: the missing physics | Who is told when demand forecasts fail? |
+
+Writing such a record is the habit this module recommends. It shows what you actually understood about a method, and it tells the next person which parts of your work they can trust in their field.
+
+## What to weigh up
+
+**Challenges**
+
+- The shape of a decision can look the same across fields while the right formulation differs; only testing shows it.
+- Each field has its own literature, words and habits, and its experts have already solved problems a newcomer meets for the first time.
+- The people layer has to be rebuilt every time, and it is the slowest.
+
+**Opportunities**
+
+- Methods built carefully once, such as explanations by re-solving, a plain scorer and a model record, carry over almost unchanged.
+- A newcomer brings questions the field may have stopped asking, such as explaining a plan to the people it affects.
+- Writing the transfer record makes your own understanding of a method visible, and so does what you could not carry over.
+
+**Considerations**
+
+- Read the new field's formulation literature before writing its model.
+- Re-check every data source and assumption; none of them travels.
+- Rebuild the stakeholder analysis of module C14 from scratch.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Same shape, same model."* Two problems with the same shape can need very different formulations to be solved in practice. Here the direct form that served the coffee landscape was too weak for the network.
+
+*"A method transfers, so its results do."* The method of explaining carried over; none of the coffee model's numbers did.
+
+*"An explanation is about one choice."* In a network, overruling one building moved others across the town. An honest explanation names the choices it depends on.
+
+*"The toy is the real problem, smaller."* It leaves out pipe sizes, pressure and temperature, which real design methods treat with nonlinear optimisation.
+:::
+
+## Check yourself
+
+::: {.quiz}
+Why is the tipping point exact for a building's revenue but found by search for a plot's cost of restoration in module E4?
+
+- [Because the heat-network model is smaller.]{.no why="Size has nothing to do with it; the 6 by 6 town needs a few seconds per solve."}
+- [Because revenue enters the objective linearly, so the best value with the building changes one for one with it, while the best value without it does not change at all.]{.ok why="Two straight lines cross at one point, which is the tipping revenue."}
+- [Because HiGHS computes tipping points for network models.]{.no why="Each explanation is computed by re-solving; the solver knows nothing about explanations."}
+:::
+
+::: {.quiz}
+On this toy, the textbook form with one shared flow and a big-M was much slower than the traced form, although it has far fewer variables. Why?
+
+- [Its LP relaxation is loose: a pipe can be laid a small fraction and still carry a lot of heat.]{.ok why="A loose relaxation gives a weak bound, and the search tree grows; module B7 explains why."}
+- [It has more yes-or-no variables.]{.no why="It has fewer: 96 against 156. The traced form has more of both kinds."}
+- [The traced form is solved by a different solver.]{.no why="Both are solved by HiGHS with the same settings."}
+:::
+
+::: {.onebreath}
+**In one breath.** To take a method to another field, separate the shape of the decision, which usually travels; the data and their uncertainty, which must be checked again; and the people, which must be rebuilt. Taken to a toy heat network, module E4's explanations carried over: overruling a building and its tipping point are still found by re-solving. Three things changed. The textbook formulation was too weak and had to be replaced by a tight one, tipping points on revenue became exact, and explanations stopped being local, because buildings share pipes and heat. Record, step by step, what carried over and what did not.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Lambert, Ceruti and Spliethoff (2024), [*Benchmark of mixed-integer linear programming formulations for district heating network design*](https://doi.org/10.1016/j.energy.2024.132885). Four formulations of one design problem compared, with lessons on integer variables and symmetry.
+- Lambert and Spliethoff (2024), [*A two-phase nonlinear optimization method for routing and sizing district heating systems*](https://doi.org/10.1016/j.energy.2024.131843). A mixed integer linear programme for routes, followed by nonlinear optimisation for pipe sizes, on a town of 400 consumers.
+
+**Training material**
+
+- Take module C12's test of re-planning rules to a fishery: what is planned each year, what is uncertain, and what is a trigger? Write the transfer record before writing any code.
+- Add pipe sizes to the toy: two sizes of pipe for each street, each with its own cost and capacity. Which lines of the model change, and do the explanations still carry over?
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

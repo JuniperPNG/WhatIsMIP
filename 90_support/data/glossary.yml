@@ -1,0 +1,1867 @@
+# =================================================================================================
+# glossary.yml — every piece of jargon in the course, defined once
+# =================================================================================================
+# key       short id, lower-case with hyphens. In a page write [shown text]{.g k="key"}; the k can
+#           be left out when the shown text equals the term or one of its aliases.
+# term      how the term is written on the glossary page
+# aliases   other spellings that should find this entry (optional; must be unique across the file)
+# plain     ONE or TWO plain sentences. This is what the pop-up shows. No jargon inside jargon.
+# more      optional extra sentence or two, shown on the glossary page only
+# category  heading on the glossary page (pages keep the order in which categories first appear)
+# first     id of the module where the term is introduced
+# link      optional: the web address of the thing itself, for software and websites. It is shown
+#           in the pop-up and on the glossary page, and 90_support/tools/link_references.py puts it
+#           on the first mention of the term in each page
+# The render stops with a clear message if a page uses a term that is missing here.
+# =================================================================================================
+
+# ---- The basics ---------------------------------------------------------------------------------
+
+- key: optimisation
+  term: Optimisation
+  aliases: [optimization, mathematical optimisation, mathematical programming]
+  plain: Choosing the best option from a set of allowed options, where "best" and "allowed" are both written down as mathematics.
+  more: Also called mathematical programming. "Programming" here is an old word for planning; it has nothing to do with writing code.
+  category: The basics
+  first: a1
+
+- key: predictive-model
+  term: Predictive model
+  aliases: [predictive models, predictive]
+  plain: A model that estimates what is there or what will happen, such as where a species occurs. It describes the world; it does not choose an action.
+  category: The basics
+  first: a1
+
+- key: prescriptive-model
+  term: Prescriptive model
+  aliases: [prescriptive models, prescriptive]
+  plain: A model that recommends what to do. It needs a goal, a list of possible actions and the limits on them.
+  category: The basics
+  first: a1
+
+- key: decision-variable
+  term: Decision variable
+  aliases: [decision variables, variable, variables]
+  plain: A quantity the model is allowed to choose, such as how many hectares to restore or whether to protect a site.
+  more: Everything else in the model is fixed data. The solver's whole job is to pick values for the decision variables.
+  category: The basics
+  first: b1
+
+- key: parameter
+  term: Parameter
+  aliases: [parameters]
+  plain: A number the model is given and may not change, such as a cost per hectare or the size of the budget.
+  category: The basics
+  first: b1
+
+- key: objective
+  term: Objective function
+  aliases: [objective, objective functions, objectives]
+  plain: The single number the model tries to make as large (or as small) as possible, written as a formula of the decision variables.
+  category: The basics
+  first: b1
+
+- key: constraint
+  term: Constraint
+  aliases: [constraints]
+  plain: A rule every acceptable plan must obey, such as "total cost cannot exceed the budget".
+  category: The basics
+  first: b1
+
+- key: rhs
+  term: Right-hand side
+  aliases: [right-hand sides, rhs]
+  plain: The number on the right of a constraint, usually the amount of something available, such as the budget or the labour on hand.
+  category: The basics
+  first: b1
+
+- key: linear
+  term: Linear
+  aliases: [linearity]
+  plain: A formula is linear when each variable is only multiplied by a fixed number and the results are added up. No variable multiplies another, and there are no squares, thresholds or curves.
+  category: The basics
+  first: b1
+
+- key: feasible
+  term: Feasible
+  aliases: [feasible plan, feasible plans, feasible solution, feasibility]
+  plain: A plan is feasible when it obeys every constraint. It does not have to be good, only allowed.
+  category: The basics
+  first: b1
+
+- key: feasible-region
+  term: Feasible region
+  aliases: [feasible set, feasible regions]
+  plain: The set of all plans that obey every constraint. With two variables it is a shape on a graph; the solver searches inside it.
+  category: The basics
+  first: b1
+
+- key: infeasible
+  term: Infeasible
+  aliases: [infeasibility, infeasible problem]
+  plain: A problem is infeasible when no plan can obey all the constraints at once. The feasible region is empty.
+  category: The basics
+  first: b1
+
+- key: unbounded
+  term: Unbounded
+  aliases: [unbounded problem]
+  plain: A problem is unbounded when the objective can be improved for ever because nothing stops it. It almost always means a constraint is missing.
+  category: The basics
+  first: b2
+
+- key: optimal
+  term: Optimal solution
+  aliases: [optimal, optimum, optimal plan, optimal solutions, optimality]
+  plain: The best feasible plan. No other allowed plan scores better on the objective.
+  more: The word optimal always means optimal for the model as written. If the model leaves something out, the plan can be optimal and still wrong for the real world.
+  category: The basics
+  first: a1
+
+- key: formulation
+  term: Formulation
+  aliases: [formulations]
+  plain: The particular way a problem is written down as variables, an objective and constraints. The same problem can be formulated in many ways, and some are far easier for a solver.
+  category: The basics
+  first: b1
+
+- key: planning-unit
+  term: Planning unit
+  aliases: [planning units, site, sites]
+  plain: One of the pieces the landscape is divided into for planning, such as a grid cell, a parcel or a catchment. Decisions are made for each planning unit.
+  category: The basics
+  first: a1
+
+- key: heuristic
+  term: Heuristic
+  aliases: [heuristics, heuristic method]
+  plain: A rule of thumb or search procedure that usually finds a good plan quickly, but cannot tell you how far that plan is from the best one.
+  category: The basics
+  first: a1
+
+- key: exact-method
+  term: Exact method
+  aliases: [exact methods, exact solver, exact solvers, exact algorithm, exact algorithms, exact optimisation]
+  plain: A method that, given enough time, finds the best plan and proves that nothing better exists.
+  category: The basics
+  first: a1
+
+# ---- Linear programming -------------------------------------------------------------------------
+
+- key: lp
+  term: Linear programme (LP)
+  aliases: [linear program, linear programme, linear programming, lps, linear programmes]
+  plain: An optimisation problem whose objective and constraints are all linear, and whose variables may take any value, including fractions.
+  category: Linear programming
+  first: b1
+
+- key: slack
+  term: Slack
+  aliases: [slacks]
+  plain: The unused amount in a constraint, such as budget left over or labour not used.
+  category: Linear programming
+  first: b2
+
+- key: binding
+  term: Binding constraint
+  aliases: [binding, binding constraints, active constraint]
+  plain: A constraint that the best plan pushes right up against, with nothing to spare. Loosening it would allow a better plan.
+  category: Linear programming
+  first: b2
+
+- key: vertex
+  term: Corner (vertex)
+  aliases: [corner, corners, vertex, vertices, extreme point]
+  plain: A corner of the feasible region, where two or more constraints meet. If a linear programme has a best plan, one sits at a corner.
+  category: Linear programming
+  first: b2
+
+- key: convex
+  term: Convex
+  aliases: [convexity]
+  plain: A shape is convex if the straight line between any two of its points stays inside it. The feasible region of a linear programme is always convex, which is why a corner that beats its neighbours beats everything.
+  category: Linear programming
+  first: b2
+
+- key: iso-line
+  term: Iso-objective line
+  aliases: [iso-objective lines, objective line]
+  plain: A line joining all the plans that have the same objective value, like a contour line on a map.
+  category: Linear programming
+  first: b2
+
+- key: simplex
+  term: Simplex method
+  aliases: [simplex, simplex algorithm]
+  plain: The classic way to solve a linear programme. Start at a corner of the feasible region and walk along edges to better corners until no neighbouring corner is better.
+  category: Linear programming
+  first: b2
+
+- key: interior-point
+  term: Interior-point method
+  aliases: [interior-point, interior point method, barrier method, barrier]
+  plain: A way to solve a linear programme that travels through the inside of the feasible region instead of along its edges. Often quicker on very large problems.
+  category: Linear programming
+  first: b2
+
+- key: shadow-price
+  term: Shadow price
+  aliases: [shadow prices, dual value, dual values]
+  plain: How much the best objective value would improve if one constraint were loosened by one unit, with everything else unchanged.
+  more: Also called a dual value. It is valid only over a limited range; push the constraint further and the shadow price changes.
+  category: Linear programming
+  first: b3
+
+- key: duality
+  term: Duality
+  aliases: [dual problem, the dual]
+  plain: Every linear programme has a twin problem, the dual, whose variables are the shadow prices of the original constraints. Both problems have the same best value.
+  category: Linear programming
+  first: b3
+
+- key: reduced-cost
+  term: Reduced cost
+  aliases: [reduced costs]
+  plain: For an action the best plan does not use, the amount by which its payoff would have to improve before it became worth using.
+  category: Linear programming
+  first: b3
+
+- key: sensitivity-analysis
+  term: Sensitivity analysis
+  aliases: [sensitivity analyses, sensitivity]
+  plain: Asking how the best plan and its value change when the input numbers change.
+  category: Linear programming
+  first: b3
+
+- key: value-function
+  term: Value function
+  aliases: [value functions]
+  plain: The best achievable objective value, seen as a function of one input such as the budget.
+  category: Linear programming
+  first: b3
+
+# ---- Integer programming ------------------------------------------------------------------------
+
+- key: integer-variable
+  term: Integer variable
+  aliases: [integer variables, whole-number variable]
+  plain: A variable that may only take whole-number values, such as a number of parcels.
+  category: Integer programming
+  first: b1
+
+- key: binary-variable
+  term: Binary variable
+  aliases: [binary variables, binary, binaries, yes/no variable, yes/no variables]
+  plain: A variable that can only be 0 or 1. It stands for a yes-or-no decision, such as "protect this site or not".
+  category: Integer programming
+  first: b1
+
+- key: ip
+  term: Integer programme (IP)
+  aliases: [integer program, integer programme, integer programming, ilp, integer linear programme, integer linear programming]
+  plain: A model in which every variable must be a whole number and everything else is linear.
+  category: Integer programming
+  first: b1
+
+- key: mip
+  term: Mixed integer programme (MIP)
+  aliases: [mixed integer program, mixed integer programme, mixed integer programming, mips, milp, mixed integer linear programme, mixed integer linear programming]
+  plain: A linear programme in which some of the variables must be whole numbers. "Mixed" means whole-number and fractional variables can appear together.
+  more: MILP (mixed integer linear programme) means the same thing and stresses that everything else is linear.
+  category: Integer programming
+  first: b1
+
+- key: lp-relaxation
+  term: LP relaxation
+  aliases: [relaxation, linear relaxation, relaxed problem, relaxations]
+  plain: The same problem with the whole-number requirement dropped, so that variables may be fractional. It is easy to solve, and its best value is a limit that the true best value cannot beat.
+  category: Integer programming
+  first: b4
+
+- key: bound
+  term: Bound
+  aliases: [bounds, best bound, dual bound]
+  plain: A proven limit on how good the best plan can possibly be. When maximising it is a ceiling; no plan can score higher.
+  more: Solver logs call it the best bound or the dual bound. It comes from relaxations, and the search steadily tightens it.
+  category: Integer programming
+  first: b4
+
+- key: incumbent
+  term: Incumbent
+  aliases: [incumbents, primal bound, best solution found]
+  plain: The best whole-number plan the solver has found so far. It is a real plan you could act on, even if the search is not finished.
+  category: Integer programming
+  first: b5
+
+- key: gap
+  term: Optimality gap
+  aliases: [gap, mip gap, gaps]
+  plain: The distance between the best plan found so far and the bound on what is possible, usually given as a percentage. A gap of zero means the plan is proven best.
+  category: Integer programming
+  first: b5
+
+- key: integrality-gap
+  term: Integrality gap
+  aliases: [integrality gaps]
+  plain: The difference between the best value of the LP relaxation and the best value of the true whole-number problem. A small gap makes a problem easy to solve; a large one makes it hard.
+  category: Integer programming
+  first: b4
+
+- key: combinatorial-explosion
+  term: Combinatorial explosion
+  aliases: [combinatorial]
+  plain: The way the number of possible plans multiplies as decisions are added. Ten yes-or-no decisions give about a thousand plans; three hundred give more plans than there are atoms in the observable universe.
+  category: Integer programming
+  first: b4
+
+- key: np-hard
+  term: NP-hard
+  aliases: [np hard, np-hardness]
+  plain: A label for problems for which no method is known that stays fast on every instance as the problem grows. In the worst case the solving time explodes.
+  more: Mixed integer programming is NP-hard. That is a statement about the worst case; many large real problems still solve in seconds.
+  category: Integer programming
+  first: b4
+
+- key: integer-hull
+  term: Integer hull
+  aliases: [convex hull, hull]
+  plain: The tightest convex shape that contains every whole-number plan. If we knew it, solving a linear programme over it would give the whole-number answer directly.
+  category: Integer programming
+  first: b6
+
+- key: total-unimodularity
+  term: Total unimodularity
+  aliases: [totally unimodular]
+  plain: A property of some sets of constraints, including many network and assignment problems, that makes the linear programme come out in whole numbers by itself.
+  category: Integer programming
+  first: b4
+
+# ---- How solvers search -------------------------------------------------------------------------
+
+- key: branch-and-bound
+  term: Branch-and-bound
+  aliases: [branch and bound]
+  plain: The basic method for whole-number problems. Split the problem into smaller sub-problems (branch), and use bounds to discard sub-problems that cannot contain the best plan (bound).
+  category: How solvers search
+  first: b5
+
+- key: node
+  term: Node
+  aliases: [nodes]
+  plain: One sub-problem in a branch-and-bound search. Each node is the original problem plus the extra limits added by the branches above it.
+  category: How solvers search
+  first: b5
+
+- key: search-tree
+  term: Search tree
+  aliases: [tree, search trees]
+  plain: The record of a branch-and-bound search. Each split creates two child sub-problems, so the search looks like an upside-down tree.
+  category: How solvers search
+  first: b5
+
+- key: branching
+  term: Branching
+  aliases: [branch, branches]
+  plain: Splitting a sub-problem in two by forcing one fractional variable down in one half and up in the other.
+  category: How solvers search
+  first: b5
+
+- key: pruning
+  term: Pruning
+  aliases: [prune, pruned, fathoming]
+  plain: Discarding a branch of the search tree without exploring it, because it has been shown that the best plan cannot be inside it.
+  category: How solvers search
+  first: b5
+
+- key: root-node
+  term: Root node
+  aliases: [root, root relaxation]
+  plain: The first sub-problem a solver handles, which is the whole problem with its whole-number requirements relaxed.
+  category: How solvers search
+  first: b5
+
+- key: cutting-plane
+  term: Cutting plane
+  aliases: [cut, cuts, cutting planes]
+  plain: An extra constraint the solver adds for itself, which slices off fractional answers without removing any whole-number plan.
+  category: How solvers search
+  first: b6
+
+- key: branch-and-cut
+  term: Branch-and-cut
+  aliases: [branch and cut]
+  plain: Branch-and-bound with cutting planes added along the way. All modern MIP solvers work like this.
+  category: How solvers search
+  first: b6
+
+- key: presolve
+  term: Presolve
+  aliases: [presolving, preprocessing]
+  plain: A clean-up pass before the search starts. The solver removes rows and columns it does not need and tightens what remains, so the problem is smaller and easier.
+  category: How solvers search
+  first: b6
+
+- key: primal-heuristic
+  term: Primal heuristic
+  aliases: [primal heuristics]
+  plain: A quick routine inside the solver whose only job is to find good whole-number plans early, so that pruning can begin.
+  category: How solvers search
+  first: b6
+
+- key: warm-start
+  term: Warm start
+  aliases: [warm starts, warm-starting]
+  plain: Giving the solver a head start, such as a plan from an earlier, similar run, instead of making it begin from nothing.
+  category: How solvers search
+  first: b8
+
+- key: solver-log
+  term: Solver log
+  aliases: [log, logs, solver logs]
+  plain: The running commentary a solver prints while it works, listing the bound, the best plan so far, the gap, the nodes explored and the time.
+  category: How solvers search
+  first: b6
+
+- key: tolerance
+  term: Tolerance
+  aliases: [tolerances]
+  plain: A small error the solver is allowed. It stops when the gap falls below a tolerance, and it treats tiny rule violations as zero.
+  category: How solvers search
+  first: b6
+
+- key: solver-status
+  term: Solver status
+  aliases: [status, statuses, solver statuses]
+  plain: The solver's own one-line verdict on a run, such as Optimal, Infeasible or Time limit reached. Read it before any number, because after a failed run the numbers mean nothing.
+  more: Optimal means optimal to within the gap that was allowed, which is not always zero.
+  category: How solvers search
+  first: d1
+
+# ---- Formulation --------------------------------------------------------------------------------
+
+- key: tight
+  term: Tight formulation
+  aliases: [tight, tighter, strong formulation, weak formulation, tightness]
+  plain: A formulation is tight when its LP relaxation hugs the whole-number plans closely. Tight formulations give better bounds and solve faster; weak ones leave the solver far more searching to do.
+  category: Formulation
+  first: b7
+
+- key: big-m
+  term: Big-M
+  aliases: [big m, big-m constraint]
+  plain: A way to switch a constraint on or off with a binary variable, using a large constant called M. If M is larger than it needs to be, the model becomes weak and slow.
+  category: Formulation
+  first: b7
+
+- key: indicator-constraint
+  term: Indicator constraint
+  aliases: [indicator constraints]
+  plain: A constraint that applies only when a given binary variable has a given value. Several solvers accept these directly, in place of a big-M.
+  category: Formulation
+  first: b7
+
+- key: linearisation
+  term: Linearisation
+  aliases: [linearization, linearise, linearised, linearising]
+  plain: Rewriting something that is not linear, such as two variables multiplied together, with extra variables and linear constraints, so that an LP or MIP solver can handle it.
+  category: Formulation
+  first: b7
+
+- key: auxiliary-variable
+  term: Auxiliary variable
+  aliases: [auxiliary variables, helper variable]
+  plain: An extra variable that is not a real decision but helps to write the model, such as one that records whether two neighbouring sites are both chosen.
+  category: Formulation
+  first: b7
+
+- key: symmetry
+  term: Symmetry
+  aliases: [symmetric]
+  plain: When many different-looking plans are really the same plan with labels swapped. The solver can waste a great deal of time proving each of them separately.
+  category: Formulation
+  first: b7
+
+- key: piecewise-linear
+  term: Piecewise linear
+  aliases: [piecewise-linear]
+  plain: A curve approximated by a chain of straight segments, so that it can be used in a linear model.
+  category: Formulation
+  first: b7
+
+- key: qp
+  term: Quadratic programme (QP)
+  aliases: [quadratic programming, quadratic program, quadratic programmes, quadratic programs, qp, qps, miqp, mixed integer quadratic programme]
+  plain: An optimisation model whose constraints are linear but whose objective may also multiply two variables together, as in a square or a variance.
+  more: With some whole-number variables it is a mixed integer quadratic programme (MIQP). HiGHS solves quadratic programmes whose objective is bowl-shaped, and none with whole-number variables.
+  category: Formulation
+  first: b9
+
+- key: convex-objective
+  term: Convex objective
+  aliases: [convex objectives, bowl-shaped objective, convex function]
+  plain: An objective shaped like a bowl when it is minimised, or a dome when it is maximised. It has a single valley, so the best plan found nearby is the best plan overall.
+  more: Not the same as a convex region (see "Convex"), although the two together make the easy case.
+  category: Formulation
+  first: b9
+
+- key: non-convex
+  term: Non-convex
+  aliases: [nonconvex, non-convexity]
+  plain: Said of an objective with several valleys, or a feasible region with dents. A search can then stop at a plan that only looks best nearby.
+  category: Formulation
+  first: b9
+
+- key: local-optimum
+  term: Local optimum
+  aliases: [local optima, local best, false bottom]
+  plain: A plan better than every plan close to it, but not necessarily the best of all.
+  category: Formulation
+  first: b9
+
+- key: black-box
+  term: Black-box function
+  aliases: [black box, black-box, black-box functions, black-box function]
+  plain: Something you can run to get a number for a setting, such as a simulation, but whose inner formula you cannot read or use.
+  category: Formulation
+  first: b12
+
+- key: bayesian-optimisation
+  term: Bayesian optimisation
+  aliases: [bayesian optimization, bayesopt]
+  plain: A way to find a good setting of a slow black-box function with few runs. It guesses the whole curve from the runs so far and runs next wherever a run is most worth making.
+  category: Formulation
+  first: b12
+
+- key: surrogate
+  term: Surrogate model
+  aliases: [surrogate, surrogates, surrogate models, emulator]
+  plain: A quick stand-in for a slow model, fitted to that model's runs, used to guess what the slow model would say elsewhere.
+  category: Formulation
+  first: b12
+
+- key: gaussian-process
+  term: Gaussian process
+  aliases: [gaussian processes, gp, gaussian process regression]
+  plain: A way of guessing a smooth curve from a few points, with an uncertainty band that is narrow near the points and wide between them.
+  category: Formulation
+  first: b12
+
+- key: acquisition-function
+  term: Acquisition function
+  aliases: [acquisition functions, acquisition]
+  plain: In Bayesian optimisation, the score that says how worthwhile a run at each setting would be. The next run goes where it is highest.
+  category: Formulation
+  first: b12
+
+- key: expected-improvement
+  term: Expected improvement
+  aliases: [ei]
+  plain: The average amount by which a run at a setting would beat the best run so far, counting both a high guess and a wide uncertainty.
+  category: Formulation
+  first: b12
+
+- key: minlp
+  term: Mixed integer nonlinear programme (MINLP)
+  aliases: [mixed integer nonlinear programming, mixed-integer nonlinear programming, mixed-integer nonlinear optimisation, minlp, minlps]
+  plain: An optimisation model in which some variables must be whole numbers and some formulas are curves of any kind, such as powers, exponentials or thresholds.
+  category: Formulation
+  first: b11
+
+- key: outer-approximation
+  term: Outer approximation
+  aliases: [outer approximations]
+  plain: A way to solve curved models with whole numbers. Replace each curve by straight lines that bound it, solve that simpler model, add a line wherever it was wrong, and repeat.
+  category: Formulation
+  first: b11
+
+- key: spatial-branch-and-bound
+  term: Spatial branch-and-bound
+  aliases: [spatial branch and bound]
+  plain: A search for non-convex problems that branches on continuous variables as well as whole numbers, cutting each curve into smaller ranges that can be bounded more tightly.
+  category: Formulation
+  first: b11
+
+- key: diminishing-returns
+  term: Diminishing returns
+  aliases: [diminishing return]
+  plain: Each extra unit adds less than the one before, such as the tenth hectare of habitat adding less than the first.
+  category: Formulation
+  first: b9
+
+- key: constraint-matrix
+  term: Constraint matrix
+  aliases: [matrix form]
+  plain: The table of numbers a solver actually receives, with one row for each constraint and one column for each variable.
+  category: Formulation
+  first: b8
+
+- key: sparse-matrix
+  term: Sparse matrix
+  aliases: [sparse, sparse matrices]
+  plain: A way to store a large table that is mostly zeros by recording only the entries that are not zero.
+  category: Formulation
+  first: b8
+
+- key: modelling-language
+  term: Algebraic modelling language
+  aliases: [modelling language, modelling languages]
+  plain: Software that lets you write a model as formulas with sums and indices, and turns it into the matrix a solver needs. In R, ompr is one.
+  category: Formulation
+  first: b8
+
+# ---- Solvers and computing ----------------------------------------------------------------------
+
+- key: solver
+  term: Solver
+  aliases: [solvers]
+  plain: The software that takes a written-down model and finds the best plan. HiGHS and Gurobi are solvers.
+  category: Solvers and computing
+  first: a1
+
+- key: highs
+  term: HiGHS
+  link: https://highs.dev/
+  plain: An open-source solver for linear and mixed integer programmes. It is the default solver in this course, so anyone can re-run every result.
+  category: Solvers and computing
+  first: a1
+
+- key: gurobi
+  term: Gurobi
+  link: https://www.gurobi.com/
+  plain: A commercial solver that is free for academic use and among the fastest available. It is optional in this course.
+  category: Solvers and computing
+  first: a2
+
+- key: ompr
+  term: ompr
+  link: https://dirkschumacher.github.io/ompr/
+  plain: An R package for writing a model as formulas, with named variables and sums, in place of a table of numbers. It builds the table and passes it to a solver.
+  more: It is an algebraic modelling language. It reaches solvers through the ROI package, so it needs one small bridging package for each solver.
+  category: Solvers and computing
+  first: d1
+
+- key: roi
+  term: ROI (R Optimization Infrastructure)
+  link: https://cran.r-project.org/package=ROI
+  plain: An R package that gives many different solvers one common way of being called. ompr uses it to reach HiGHS.
+  category: Solvers and computing
+  first: d1
+
+- key: scenario
+  term: Scenario
+  aliases: [scenarios]
+  plain: One possible version of the uncertain inputs, such as one set of future prices and rainfall.
+  category: Solvers and computing
+  first: b8
+
+- key: sweep
+  term: Parameter sweep
+  aliases: [sweep, sweeps]
+  plain: Solving the same model again and again while stepping one or more inputs through a range of values.
+  category: Solvers and computing
+  first: b8
+
+# ---- Conservation and land-use planning ---------------------------------------------------------
+
+- key: scp
+  term: Systematic conservation planning
+  aliases: [conservation planning]
+  plain: A structured process for deciding where to act for conservation, with explicit goals, explicit data and a transparent method for choosing areas.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: reserve-selection
+  term: Reserve selection
+  aliases: [reserve design, site selection]
+  plain: Choosing a set of sites to protect so that conservation goals are met, usually at the least cost.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: feature
+  term: Feature
+  aliases: [features, conservation feature, conservation features]
+  plain: Something a plan aims to protect or provide, such as a species, a habitat type or an ecosystem service.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: target
+  term: Target
+  aliases: [targets]
+  plain: The amount of each feature that a plan must secure, such as 30 per cent of every habitat type.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: complementarity
+  term: Complementarity
+  aliases: [complementary]
+  plain: How much a site adds to what the other chosen sites already cover. A site rich in species adds little if those species are already protected elsewhere.
+  category: Conservation and land-use planning
+  first: a1
+
+- key: contiguity
+  term: Contiguity
+  aliases: [contiguous, contiguity constraints, one patch]
+  plain: The rule that all chosen sites form one patch, so that you can walk from any chosen site to any other without leaving chosen land.
+  category: Conservation and land-use planning
+  first: c7
+
+- key: network-flow
+  term: Flow formulation
+  aliases: [network flow, flow constraints, single-commodity flow]
+  plain: A way to enforce connection by imagining something that flows out from one chosen site and may travel only through chosen sites. Every chosen site must receive some, so all must be connected to the start.
+  category: Formulation
+  first: c7
+
+- key: species-area
+  term: Species–area relationship
+  aliases: [species-area relationship, species–area curve, species-area curve, species-area]
+  plain: The pattern that larger areas hold more species, but each extra hectare adds fewer. It is often written as species equal to a constant times area to a power below 1.
+  category: Conservation and land-use planning
+  first: b11
+
+- key: irreplaceability
+  term: Irreplaceability
+  aliases: [irreplaceable]
+  plain: How hard it would be to meet the targets without a particular site. A site holding the only population of a species is completely irreplaceable.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: representation
+  term: Representation
+  aliases: [represented, feature representation]
+  plain: How much of a feature a plan holds, given as an amount or as a share of all there is of that feature.
+  category: Conservation and land-use planning
+  first: d2
+
+- key: shortfall
+  term: Shortfall
+  aliases: [shortfalls, target shortfall]
+  plain: The amount by which a plan misses a target. It is zero when the target is met.
+  category: Conservation and land-use planning
+  first: d2
+
+- key: locked-in
+  term: Locked in, locked out
+  aliases: [locked in, locked out, lock in, lock out, locked]
+  plain: A site is locked in when every plan must include it, such as an existing reserve. It is locked out when no plan may include it, such as land that is not for sale. The solver chooses among the remaining sites.
+  category: Conservation and land-use planning
+  first: d2
+
+- key: min-set
+  term: Minimum set problem
+  aliases: [minimum set, min set]
+  plain: The planning problem that asks for the cheapest set of sites that meets every target.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: max-cover
+  term: Maximum coverage problem
+  aliases: [maximum coverage, maximal covering, max coverage]
+  plain: The planning problem that asks, with a fixed budget, for the set of sites that covers as many features as possible.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: boundary-penalty
+  term: Boundary penalty
+  aliases: [boundary length penalty, boundary-length penalty, compactness]
+  plain: A cost added for each stretch of edge between chosen and unchosen sites. It favours compact reserves over scattered ones.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: connectivity
+  term: Connectivity
+  aliases: [connected]
+  plain: How well chosen sites link to one another, so that animals, seeds or ecosystem services can move between them.
+  category: Conservation and land-use planning
+  first: c0
+
+- key: simulated-annealing
+  term: Simulated annealing
+  aliases: [annealing]
+  plain: A heuristic search that makes random changes to a plan, always keeps improvements, and sometimes accepts a worse plan so that it does not get stuck. Marxan uses it.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: marxan
+  term: Marxan
+  link: https://marxansolutions.org/
+  plain: Widely used conservation planning software that searches for good reserve systems with simulated annealing.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: prioritizr
+  term: prioritizr
+  link: https://prioritizr.net/
+  plain: An R package that writes conservation planning problems as integer programmes and hands them to an exact solver.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: zonation
+  term: Zonation
+  link: https://zonationteam.github.io/Zonation5/
+  plain: Conservation planning software that ranks a whole landscape by repeatedly removing the least valuable remaining cell.
+  category: Conservation and land-use planning
+  first: a1
+
+- key: weighted-overlay
+  term: Weighted overlay
+  aliases: [weighted overlays, scoring]
+  plain: Scoring every site on several criteria, multiplying each score by a weight, and adding them up to rank the sites.
+  category: Conservation and land-use planning
+  first: a1
+
+- key: sdm
+  term: Species distribution model
+  aliases: [species distribution models, sdms]
+  plain: A statistical model that predicts where a species occurs, or how suitable each place is for it, from environmental data.
+  category: Conservation and land-use planning
+  first: a1
+
+- key: ecosystem-service
+  term: Ecosystem service
+  aliases: [ecosystem services]
+  plain: A benefit people get from nature, such as pollination, clean water or carbon storage.
+  category: Conservation and land-use planning
+  first: c0
+
+- key: opportunity-cost
+  term: Opportunity cost
+  aliases: [opportunity costs]
+  plain: What is given up by choosing an action, such as the farm income lost when land is restored.
+  category: Conservation and land-use planning
+  first: c2
+
+- key: sparing-sharing
+  term: Land sparing and land sharing
+  aliases: [land sparing, land sharing, sparing, sharing]
+  plain: Two ends of a range of strategies. Sparing farms some land intensively and sets other land aside for nature. Sharing farms in a wildlife-friendly way everywhere.
+  category: Conservation and land-use planning
+  first: c0
+
+# ---- Trade-offs and uncertainty -----------------------------------------------------------------
+
+- key: pareto
+  term: Pareto frontier
+  aliases: [pareto frontiers, efficiency frontier, trade-off curve, frontier]
+  plain: The set of plans in which no objective can be improved without making another one worse.
+  category: Trade-offs and uncertainty
+  first: a2
+
+- key: epsilon-constraint
+  term: Epsilon-constraint method
+  aliases: [epsilon-constraint, epsilon constraint]
+  plain: A way to trace trade-offs. Optimise one objective while requiring the others to reach set levels, then move those levels step by step.
+  category: Trade-offs and uncertainty
+  first: b8
+
+- key: stochastic-programming
+  term: Stochastic programming
+  aliases: [stochastic programme, stochastic program]
+  plain: Optimisation that plans for many scenarios at once, weighting each one by how likely it is.
+  category: Trade-offs and uncertainty
+  first: a2
+
+- key: cvar
+  term: Conditional value at risk (CVaR)
+  aliases: [cvar, conditional value at risk]
+  plain: The average outcome across the worst few per cent of scenarios. It is used to find plans that hold up in bad years.
+  category: Trade-offs and uncertainty
+  first: c3
+
+- key: variance
+  term: Variance
+  aliases: [variances, standard deviation, standard deviations, spread]
+  plain: A measure of how far an uncertain quantity tends to stray from its average. Its square root, the standard deviation, is in the same units as the quantity.
+  category: Trade-offs and uncertainty
+  first: b9
+
+- key: covariance
+  term: Covariance
+  aliases: [covariances, covariance matrix, covariance table]
+  plain: A number saying how much two uncertain quantities rise and fall together. It is positive if they tend to be high together, negative if one tends to be high when the other is low.
+  category: Trade-offs and uncertainty
+  first: b9
+
+- key: correlation
+  term: Correlation
+  aliases: [correlations, correlated, uncorrelated]
+  plain: A number from −1 to 1 saying how closely two uncertain quantities rise and fall together. 1 means always together, 0 means unrelated, −1 means one is high exactly when the other is low.
+  category: Trade-offs and uncertainty
+  first: b10
+
+- key: diversification
+  term: Diversification
+  aliases: [diversify, diversifying, diversified]
+  plain: Spreading effort across places or options that do not all fail together, so that the whole is steadier than its parts.
+  category: Trade-offs and uncertainty
+  first: b10
+
+- key: portfolio-theory
+  term: Modern Portfolio Theory
+  aliases: [portfolio theory, mpt, mean-variance]
+  plain: A method from finance that chooses a mix by trading expected return against its variance. The mix is less risky when its parts do not all fail together.
+  category: Trade-offs and uncertainty
+  first: b9
+
+- key: robust-optimisation
+  term: Robust optimisation
+  aliases: [robust optimization, robust]
+  plain: Optimisation that looks for a plan that stays acceptable in the worst case within a stated range of uncertainty.
+  category: Trade-offs and uncertainty
+  first: a2
+
+- key: solution-pool
+  term: Solution pool
+  aliases: [solution pools, near-optimal alternatives, near-optimal]
+  plain: A set of different plans that are all nearly as good as the best one. Comparing them shows where there is room to negotiate.
+  category: Trade-offs and uncertainty
+  first: a2
+
+- key: dynamic-programming
+  term: Dynamic programming
+  aliases: [stochastic dynamic programming, sdp]
+  plain: A method for sequences of decisions over time. It works backwards from the end, finding the best action for every situation that could arise.
+  category: Trade-offs and uncertainty
+  first: a1
+
+# ---- Maths toolkit ------------------------------------------------------------------------------
+
+- key: index
+  term: Index (subscript)
+  aliases: [index, indices, subscript, subscripts]
+  plain: A small letter or number written low after a symbol, as in x with a small i, that says which one of many is meant. In R it is the number in square brackets.
+  category: Maths toolkit
+  first: a3
+
+- key: summation
+  term: Summation
+  aliases: [sum, sums, sigma notation, summation sign]
+  plain: Adding up a list of terms. The large Greek letter sigma is the instruction to add, and the small print under and over it says which terms.
+  category: Maths toolkit
+  first: a3
+
+- key: set
+  term: Set
+  aliases: [sets]
+  plain: A collection of distinct things, written inside curly brackets. In a model, sets are usually collections of sites, species, actions or years.
+  category: Maths toolkit
+  first: a3
+
+- key: coefficient
+  term: Coefficient
+  aliases: [coefficients]
+  plain: A fixed number that multiplies a variable. In 4x the coefficient of x is 4.
+  category: Maths toolkit
+  first: a3
+
+- key: inequality
+  term: Inequality
+  aliases: [inequalities]
+  plain: A statement that one side is at most, or at least, the other. Constraints are nearly always inequalities.
+  category: Maths toolkit
+  first: a3
+
+- key: vector
+  term: Vector
+  aliases: [vectors]
+  plain: An ordered list of numbers treated as one object. A plan with one number per site is a vector.
+  category: Maths toolkit
+  first: a4
+
+- key: matrix
+  term: Matrix
+  aliases: [matrices]
+  plain: A rectangular table of numbers, with rows and columns, treated as one object.
+  category: Maths toolkit
+  first: a4
+
+- key: dot-product
+  term: Dot product
+  aliases: [dot products, inner product]
+  plain: Multiply two lists of numbers entry by entry and add up the results. The objective of a linear model is a dot product of payoffs and decisions.
+  category: Maths toolkit
+  first: a4
+
+- key: transpose
+  term: Transpose
+  aliases: [transposed]
+  plain: A matrix flipped so that its rows become columns. A small raised T after a letter means "transposed".
+  category: Maths toolkit
+  first: a4
+
+- key: slope
+  term: Slope
+  aliases: [slopes, gradient]
+  plain: How much a line rises for each step of one unit to the right.
+  category: Maths toolkit
+  first: a4
+
+# ---- Data, uncertainty and time -----------------------------------------------------------------
+
+- key: decision-table
+  term: Decision table
+  aliases: [decision tables, decision cube]
+  plain: The table a model is built from. It has one row for each combination of planning unit and action, with that action's cost and its contribution to each goal and each limit.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: effect
+  term: Effect of an action
+  aliases: [effect, effects, treatment effect, marginal effect]
+  plain: The difference an action makes. It is the outcome if the action is taken minus the outcome if it is not. A model needs this, and a map of current conditions does not provide it.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: support
+  term: Spatial support
+  aliases: [support]
+  plain: The size and shape of the area that a number refers to, such as a 30 metre pixel or a whole farm. Layers must be brought to the same support as the planning units before they can be combined.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: kernel
+  term: Distance kernel
+  aliases: [kernel, kernels, distance-decay, distance decay]
+  plain: A rule for how an effect fades with distance from its source, such as pest control weakening the further a coffee plant is from forest.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: spillover
+  term: Spillover
+  aliases: [spillovers, neighbour effect, neighbour effects]
+  plain: A benefit or cost of an action that lands on other places, not on the place where the action is taken.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: additive
+  term: Additive
+  aliases: [additivity]
+  plain: Benefits are additive when the benefit of a whole plan equals the sum of the benefits of its parts. A linear model assumes this unless you write the exceptions in.
+  category: Data, uncertainty and time
+  first: c1
+
+- key: ensemble
+  term: Ensemble
+  aliases: [ensembles, draws, posterior draws]
+  plain: A set of equally credible versions of the same layer or number, such as 200 maps drawn from a statistical model. It carries the uncertainty that a single map hides.
+  category: Data, uncertainty and time
+  first: c3
+
+- key: expected-value
+  term: Expected value
+  aliases: [expectation, expected]
+  plain: The average outcome over all scenarios, each weighted by how likely it is.
+  category: Data, uncertainty and time
+  first: c3
+
+- key: risk-averse
+  term: Risk-averse
+  aliases: [risk aversion, risk averse]
+  plain: Willing to give up some average outcome in exchange for doing less badly when things go wrong.
+  category: Data, uncertainty and time
+  first: c3
+
+- key: chance-constraint
+  term: Chance constraint
+  aliases: [chance constraints]
+  plain: A constraint that must hold in at least a stated share of scenarios, such as meeting a target in 9 futures out of 10.
+  category: Data, uncertainty and time
+  first: c3
+
+- key: regret
+  term: Regret
+  aliases: [regrets]
+  plain: How much better you could have done had you known what was going to happen. It is the value of the best plan for the future that occurred, minus the value your plan achieved in it.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: optimizers-curse
+  term: Optimizer's curse
+  aliases: [optimiser's curse, optimizer’s curse, optimiser’s curse, the optimizer's curse]
+  plain: The option an optimiser picks from many noisy estimates tends to be worth less than estimated, because a high estimate is often partly luck. It happens even when every estimate is unbiased.
+  category: Data, uncertainty and time
+  first: c6
+
+- key: bayes-rule
+  term: Bayes's rule
+  aliases: [bayes rule, bayes' rule, bayes’s rule, bayes theorem, bayes's theorem]
+  plain: The rule for updating a belief with new evidence. The updated belief weighs what was thought before against what the evidence says, each by how reliable it is.
+  category: Data, uncertainty and time
+  first: c6
+
+- key: shrinkage
+  term: Shrinkage
+  aliases: [shrink, shrinking, shrunk, shrunken estimates]
+  plain: Pulling each noisy estimate towards the average, by more when it is noisier. It removes the optimism of picking the highest estimates.
+  category: Data, uncertainty and time
+  first: c6
+
+- key: decision-focused
+  term: Decision-focused learning
+  aliases: [decision focused learning, predict-then-optimise, predict then optimize, smart predict then optimize]
+  plain: Training a prediction model by the quality of the decisions its predictions lead to, rather than by its prediction error alone.
+  category: Data, uncertainty and time
+  first: c6
+
+- key: rolling-horizon
+  term: Rolling horizon
+  aliases: [rolling plan, rolling plans, rolling re-optimisation]
+  plain: Plan several years ahead, carry out only the first year, then plan again with whatever has been learnt. The planning window rolls forward one step at a time.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: trigger
+  term: Decision trigger
+  aliases: [trigger, triggers, threshold, thresholds]
+  plain: A value of a monitored quantity, agreed in advance, at which a plan must be reconsidered or a different action taken.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: adaptive-management
+  term: Adaptive management
+  aliases: [adaptive]
+  plain: Managing while learning. Actions are chosen partly for what they will reveal, monitoring is planned from the start, and decisions are revised as evidence comes in.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: policy
+  term: Policy (in decisions over time)
+  aliases: [policies]
+  plain: A rule that gives a decision for every situation that could arise. A plan is one list of decisions for one assumed future; a policy says what to do whatever happens.
+  more: Re-solving a model each year with today's beliefs is a policy. Its settings, such as a tolerance or a charge for change, are tuned by simulating it in many possible worlds.
+  category: Data, uncertainty and time
+  first: b14
+
+- key: decision-state
+  term: State (of a decision problem)
+  aliases: [state variable, state variables]
+  plain: Everything known when a decision is made that the decision may depend on, such as what has been done, what is believed and how much money is left.
+  category: Data, uncertainty and time
+  first: b14
+
+- key: certainty-equivalent
+  term: Certainty-equivalent planning
+  aliases: [certainty equivalence, certainty-equivalent]
+  plain: Planning with today's best estimates as if they were certain. Each re-solve of a model does this, so it takes no account of what today's choice will teach.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: exploration
+  term: Exploring and exploiting
+  aliases: [exploring, exploration, exploiting, exploitation]
+  plain: Exploiting chooses what looks best now. Exploring chooses an action partly to learn about it. Too little exploring can lock a plan into an option that only looked best.
+  category: Data, uncertainty and time
+  first: b16
+
+- key: pomdp
+  term: Partially observable Markov decision process
+  aliases: [POMDP, POMDPs, partial observability]
+  plain: A model of decisions over time in which the true state of the system is never seen directly, only through imperfect monitoring. Each decision rests on a belief state.
+  category: Data, uncertainty and time
+  first: b15
+
+- key: belief-state
+  term: Belief state
+  aliases: [belief states]
+  plain: A probability for each state the system might be in, updated after every observation. When the state cannot be seen, decisions are based on it.
+  category: Data, uncertainty and time
+  first: b15
+
+- key: option-value
+  term: Option value
+  aliases: [value of flexibility, real options]
+  plain: What it is worth to keep a choice open until more is known. It is largest when a step cannot be undone and the uncertainty is expected to shrink.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: non-stationary
+  term: Non-stationary
+  aliases: [non-stationarity, nonstationary]
+  plain: Describes a system whose rules change over time, as under climate change. Old observations then describe a world that no longer exists, so learning must forget as well as accumulate.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: reinforcement-learning
+  term: Reinforcement learning
+  aliases: [deep reinforcement learning]
+  plain: Machine-learning methods that build a policy by trying actions, usually in a simulation, and keeping what earns the most reward over time.
+  category: Data, uncertainty and time
+  first: b16
+
+- key: recourse
+  term: Recourse
+  aliases: [recourse decision, recourse decisions]
+  plain: A decision that can be left until after some uncertainty has been resolved. Keeping recourse open is often worth paying for.
+  category: Data, uncertainty and time
+  first: c4
+
+- key: voi
+  term: Value of information
+  aliases: [voi]
+  plain: How much better you can expect to do if you learn something before deciding, compared with deciding now. Information that would not change the decision has no value in this sense.
+  category: Data, uncertainty and time
+  first: c5
+
+- key: evpi
+  term: Expected value of perfect information (EVPI)
+  aliases: [evpi, expected value of perfect information]
+  plain: The value of learning everything that is uncertain before deciding. It is an upper limit on what any research or monitoring can be worth to the decision.
+  category: Data, uncertainty and time
+  first: c5
+
+- key: evsi
+  term: Expected value of sample information (EVSI)
+  aliases: [evsi, expected value of sample information]
+  plain: The value of a particular, imperfect piece of data, such as one more year of surveys, to the decision.
+  category: Data, uncertainty and time
+  first: c5
+
+# ---- Other families of method (module C11) ------------------------------------------------------
+
+- key: mcda
+  term: Multi-criteria decision analysis
+  aliases: [MCDA, multi-criteria analysis, multicriteria analysis]
+  plain: Scoring each option on several criteria and combining the scores with weights that express what people value. Suited to a handful of options.
+  more: Applied to every cell of a map instead of to a few options, the same arithmetic is a weighted overlay.
+  category: Other families of method
+  first: c11
+
+- key: priority-ranking
+  term: Priority ranking
+  aliases: [priority rankings, spatial priority ranking]
+  plain: Ordering every place from most to least important, so that the top share of the ranking is a plan for any budget.
+  category: Other families of method
+  first: c11
+
+- key: matheuristic
+  term: Matheuristic
+  aliases: [matheuristics]
+  plain: A heuristic built around a mathematical programming solver, for example one that repeatedly solves small integer programmes.
+  category: Other families of method
+  first: c11
+
+- key: constraint-programming
+  term: Constraint programming
+  aliases: [constraint programmes]
+  plain: A method from artificial intelligence that searches for plans satisfying a set of rules by automatic reasoning. It can express rules that are awkward to write as linear sums.
+  category: Other families of method
+  first: c11
+
+- key: deep-uncertainty
+  term: Deep uncertainty
+  aliases: [deeply uncertain]
+  plain: Uncertainty about which people cannot agree even on the probabilities, such as the path of climate policy or how an ecosystem will reorganise.
+  category: Other families of method
+  first: c11
+
+- key: robust-decision-making
+  term: Robust decision making
+  aliases: [RDM]
+  plain: Testing candidate plans across many possible futures to find ones that are acceptable in most of them, and to see where each one fails.
+  category: Other families of method
+  first: c11
+
+- key: info-gap
+  term: Info-gap theory
+  aliases: [info-gap decision theory, robust satisficing]
+  plain: A way of choosing under deep uncertainty that asks how far the future can differ from the best estimate before a plan stops being good enough, and prefers the plan that tolerates most.
+  category: Other families of method
+  first: c11
+
+- key: agent-based-model
+  term: Agent-based model
+  aliases: [agent-based models, agent-based modelling, ABM]
+  plain: A simulation of individuals, such as landholders, who each follow rules and respond to one another and to policy. What the whole system does emerges from them.
+  category: Other families of method
+  first: c11
+
+- key: bilevel-model
+  term: Bilevel model
+  aliases: [bilevel models, bi-level model, bilevel optimisation]
+  plain: An optimisation inside an optimisation. A leader decides first, knowing that followers will then make their own best choices in response.
+  category: Other families of method
+  first: c11
+
+# ---- Added with the remaining modules (25 November 2026) ------------------------------------------
+
+- key: assignment-constraint
+  term: Assignment constraint
+  aliases: [assignment constraints, one action per plot]
+  plain: A constraint that gives each planning unit exactly one of its possible actions. The yes-or-no variables of one unit's actions add up to one.
+  category: Formulation
+  first: d3
+
+- key: eligibility
+  term: Eligibility
+  aliases: [eligible, eligibility rule, eligibility mask]
+  plain: Whether an action is allowed on a planning unit at all. Open land cannot be given shade trees for its coffee, so that choice is fixed at no.
+  category: Formulation
+  first: d3
+
+- key: enumeration
+  term: Enumeration
+  aliases: [exhaustive search, enumerate, trying every plan]
+  plain: Finding the best plan by trying every possible plan in turn. It needs no solver and no trust, and it is possible only for tiny problems.
+  category: How solvers search
+  first: d3
+
+- key: nested-plans
+  term: Nested plans
+  aliases: [nested, not nested]
+  plain: Plans are nested when the best plan for a bigger budget contains the best plan for a smaller one. Best plans are often not nested, so a small plan cannot always be topped up into the best big one.
+  category: Integer programming
+  first: d3
+
+- key: agroforestry
+  term: Agroforestry
+  aliases: [agroforest, shade coffee]
+  plain: Growing trees together with crops or livestock on the same land, such as coffee grown under shade trees.
+  category: Conservation and land-use planning
+  first: d3
+
+- key: biocontrol
+  term: Biocontrol
+  aliases: [biological control, natural pest control]
+  plain: Pests kept down by their natural enemies, such as the birds, bats and ants that eat coffee berry borers.
+  category: Conservation and land-use planning
+  first: d3
+
+- key: raster
+  term: Raster
+  aliases: [rasters, raster layer, grid of cells]
+  plain: A map stored as a grid of equal cells, each holding one number, such as elevation or the share of a cell under coffee.
+  category: Data, uncertainty and time
+  first: d4
+
+- key: sf
+  term: sf
+  aliases: [sf package]
+  plain: The R package for points, lines and polygons, such as the outlines of plots or farms. It reads and writes the usual map formats.
+  category: Solvers and computing
+  first: d4
+  link: https://r-spatial.github.io/sf/
+
+- key: exactextractr
+  term: exactextractr
+  aliases: [exact_extract]
+  plain: An R package that summarises raster cells inside polygons, weighting each cell by the share of it that lies inside, so edges are counted exactly.
+  category: Solvers and computing
+  first: d4
+  link: https://isciences.gitlab.io/exactextractr/
+
+- key: crs
+  term: Coordinate reference system
+  aliases: [coordinate reference systems, CRS, map projection, projection]
+  plain: The rule that ties a map's numbers to places on Earth, such as degrees of latitude and longitude, or metres in one zone of a projection. Two layers must use the same one before they can be combined.
+  category: Data, uncertainty and time
+  first: d4
+
+- key: zonal-statistics
+  term: Zonal statistics
+  aliases: [zonal statistic, zonal summary]
+  plain: A summary, such as a mean or a sum, of the raster cells that fall inside each polygon. It is how a map becomes one number per planning unit.
+  category: Data, uncertainty and time
+  first: d4
+
+- key: covariate
+  term: Covariate
+  aliases: [covariates, predictor, predictors]
+  plain: A variable used to predict another, such as elevation used to predict how many coffee berries the borer attacks.
+  category: Data, uncertainty and time
+  first: d4
+
+- key: gam
+  term: Generalised additive model
+  aliases: [generalised additive models, generalized additive model, GAM, GAMs]
+  plain: A regression model that fits a smooth curve for each covariate instead of a straight line, letting the data show the shape of each effect.
+  category: Data, uncertainty and time
+  first: d4
+
+- key: counterfactual
+  term: Counterfactual
+  aliases: [counterfactuals]
+  plain: What would have happened without the action, everything else the same. An effect is the difference between what happened and the counterfactual, which is never observed directly.
+  category: Data, uncertainty and time
+  first: c13
+
+- key: confounder
+  term: Confounder
+  aliases: [confounders, confounding, confounding variable, common cause]
+  plain: Something that changes both whether an action is taken and the outcome, so that comparing places with and without the action mixes the action's effect with its own.
+  category: Data, uncertainty and time
+  first: c13
+
+- key: causal-diagram
+  term: Causal diagram
+  aliases: [causal diagrams, DAG, directed acyclic graph]
+  plain: A drawing of variables joined by arrows, each arrow a claim that one thing changes another. It shows which comparisons are fair and which confounders must be dealt with.
+  category: Data, uncertainty and time
+  first: c13
+
+- key: omitted-variable-bias
+  term: Omitted variable bias
+  aliases: [omitted-variable bias]
+  plain: The error in an estimated effect when a confounder is left out of the model. More data do not shrink it.
+  category: Data, uncertainty and time
+  first: c13
+
+- key: internal-validity
+  term: Internal validity
+  aliases: [external validity, generalisability]
+  plain: Whether a study's comparison is fair for the places it studied. External validity is whether the result holds for other places; designs strong on one are often weaker on the other.
+  category: Data, uncertainty and time
+  first: c13
+
+- key: discount-rate
+  term: Discount rate
+  aliases: [discounting, discounted, discount]
+  plain: How much less a benefit or cost counts for each year it is delayed. At 5 per cent a year, a benefit next year counts for about 95 per cent of the same benefit now.
+  category: Data, uncertainty and time
+  first: c8
+
+- key: first-stage
+  term: First-stage decision
+  aliases: [first-stage decisions, here and now, here-and-now, here-and-now decision]
+  plain: A decision that must be made before the uncertainty clears, such as how much to plant this season. Decisions that wait for the outcome are recourse.
+  category: Trade-offs and uncertainty
+  first: b13
+
+- key: vss
+  term: Value of the stochastic solution
+  aliases: [VSS, value of the stochastic solution (VSS)]
+  plain: How much better the plan made across scenarios does, on average, than the plan made for the average scenario. It says whether modelling the uncertainty was worth it.
+  category: Trade-offs and uncertainty
+  first: b13
+
+- key: deterministic-equivalent
+  term: Deterministic equivalent
+  aliases: [extensive form]
+  plain: A stochastic programme written out as one ordinary model, with a copy of the decisions that wait for each scenario. Any solver can read it; it grows with every scenario.
+  category: Trade-offs and uncertainty
+  first: b13
+
+- key: scenario-tree
+  term: Scenario tree
+  aliases: [scenario trees]
+  plain: "The branching set of futures in a plan with several stages: each outcome of one period splits again in the next, so the number of paths multiplies with every stage."
+  category: Trade-offs and uncertainty
+  first: b13
+
+- key: value-at-risk
+  term: Value at risk
+  aliases: [VaR, value-at-risk]
+  plain: The outcome at the edge of the bad tail, such as the income below which a plan falls in one year in ten. CVaR is the average of the outcomes beyond it.
+  category: Trade-offs and uncertainty
+  first: d7
+
+- key: out-of-sample
+  term: Out-of-sample test
+  aliases: [out-of-sample, out of sample, in-sample, in sample]
+  plain: Judging a plan on scenarios or data it was not chosen on. A plan always looks better on the scenarios it was fitted to than it will on new ones.
+  category: Trade-offs and uncertainty
+  first: d7
+
+- key: structured-decision-making
+  term: Structured decision making
+  aliases: [structured decision-making, SDM process, PrOACT]
+  plain: "A way for a group to make a decision in steps that keep it on the decision: the problem, the objectives, the alternatives, what each alternative would lead to, and which trade-offs to accept."
+  category: Trade-offs and uncertainty
+  first: c14
+
+- key: smart-objectives
+  term: SMART objectives
+  aliases: [SMART, SMART objective]
+  plain: Objectives written to be specific, measurable, achievable, relevant and time-bound, so that a plan can be judged against them.
+  category: Trade-offs and uncertainty
+  first: c14
+
+- key: expert-elicitation
+  term: Structured expert elicitation
+  aliases: [expert elicitation, elicitation, eliciting]
+  plain: Asking experts for numbers in a way that reduces known biases, for example by asking each alone first, for a range as well as a best guess, and with questions whose answers are known.
+  category: Data, uncertainty and time
+  first: c14
+
+- key: information-rent
+  term: Information rent
+  aliases: [information rents]
+  plain: What a programme pays above people's own costs because it cannot know those costs, for example when one price is paid to every farm that joins.
+  category: Conservation and land-use planning
+  first: c14
+
+- key: knapsack
+  term: Knapsack problem
+  aliases: [knapsack, knapsack model]
+  plain: Choosing items, each with a value and a cost, to get the most value within a budget. Reserve selection with a budget is one.
+  category: Integer programming
+  first: c14
+
+- key: mse
+  term: Management strategy evaluation
+  aliases: [management strategy evaluations, MSE, closed-loop simulation, closed loop simulation]
+  plain: Testing a whole way of managing, not one plan, by simulating the loop of the real world, monitoring, decisions and what actually gets done, many times over.
+  category: Data, uncertainty and time
+  first: c12
+
+- key: unsupported
+  term: Unsupported plan
+  aliases: [unsupported, unsupported plans, unsupported point, unsupported points, supported, supported plans]
+  plain: A plan on the frontier of best trade-offs that no weighted sum of the aims can pick, because it sits in a dent of the frontier. With yes-or-no decisions there are often many.
+  category: Trade-offs and uncertainty
+  first: c9
+
+- key: mga
+  term: Modelling to generate alternatives
+  aliases: [modeling to generate alternatives, MGA]
+  plain: Finding plans that are nearly as good as the best but different from it, by keeping the objective within a slack of the best and asking the solver to move away from the plans already found.
+  category: Formulation
+  first: c10
+
+- key: glpk
+  term: GLPK
+  aliases: [GNU Linear Programming Kit, Rglpk]
+  plain: An older open-source solver for linear and mixed integer programmes, reached from R through the Rglpk package. Slower than HiGHS on most integer models.
+  category: Solvers and computing
+  first: d5
+  link: https://www.gnu.org/software/glpk/
+
+- key: performance-variability
+  term: Performance variability
+  aliases: [variability in solve times]
+  plain: The way the solve time of one integer model changes, sometimes several-fold, with small changes that do not change the answer, such as a random seed or the order of the rows.
+  category: Solvers and computing
+  first: d5
+
+- key: shifted-geometric-mean
+  term: Shifted geometric mean
+  aliases: [shifted geometric means]
+  plain: A summary of many solve times, the geometric mean of the times plus a small shift, minus the shift, so that neither one very slow run nor many very fast ones dominate.
+  category: Solvers and computing
+  first: d5
+
+- key: sobol-indices
+  term: Sobol indices
+  aliases: [Sobol index, Sobol's method, first-order index, total index, global sensitivity analysis]
+  plain: Shares of the variation in a model's answer caused by each uncertain input when all vary together. The first-order index counts an input alone; the total index adds every interaction it takes part in.
+  category: Data, uncertainty and time
+  first: d6
+
+- key: pick-and-freeze
+  term: Pick-and-freeze design
+  aliases: [pick and freeze]
+  plain: A way to estimate Sobol indices from two random samples of all inputs, swapping one input at a time from the second sample into the first and comparing the model's answers.
+  category: Data, uncertainty and time
+  first: d6
+
+- key: spatial-cv
+  term: Spatial cross-validation
+  aliases: [spatial block cross-validation, block cross-validation, spatial blocks]
+  plain: Testing a map-making model by holding out whole areas and predicting them, instead of holding out scattered samples whose neighbours stay in. It tests what a map is used for.
+  category: Data, uncertainty and time
+  first: e3
+
+- key: partial-dependence
+  term: Partial dependence
+  aliases: [partial dependence curve, partial dependence plot]
+  plain: A model's average prediction as one input changes while the others keep their observed values. It shows what the model relies on, not what causes what.
+  category: Data, uncertainty and time
+  first: e3
+
+- key: counterfactual-explanation
+  term: Counterfactual explanation
+  aliases: [counterfactual explanations]
+  plain: An explanation that says what would have to be different for the answer to be different, such as how much cheaper restoration would have to be for a plot to be restored.
+  category: Trade-offs and uncertainty
+  first: e4
+
+- key: district-heating
+  term: District heating
+  aliases: [heat network, heat networks, district heating network]
+  plain: "Heating many buildings from one plant: hot water is made centrally and carried to the buildings through a network of insulated pipes."
+  category: Other fields
+  first: e7
+
+- key: multi-commodity-flow
+  term: Multi-commodity flow
+  aliases: [multicommodity flow, traced supply]
+  plain: A flow formulation that traces a separate flow for each destination, here one unit of supply for each connected building, instead of one shared flow. It has many more variables, but its LP relaxation is much tighter.
+  category: Formulation
+  first: e7
+
+# ---- Added with lab D10 (28 November 2026) ------------------------------------------------------
+
+- key: mdp
+  term: Markov decision process
+  aliases: [MDP, MDPs, Markov decision processes]
+  plain: "A model of decisions over time in which the state of the system is seen, each action moves it to a new state with known chances, and each step earns something. Solving it gives the best action for every state."
+  more: "Markov means that the next state depends only on the present state and action, not on how the system got there. When the state cannot be seen, the model becomes a partially observable one."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: bellman-equation
+  term: Bellman equation
+  aliases: [Bellman equations]
+  plain: "The value of a state is the best, over the actions open there, of what the action earns now plus the expected value of the state it leads to. Applied from the end backwards, it gives the best policy."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: value-iteration
+  term: Value iteration
+  aliases: [backward induction]
+  plain: "Solving a decision process by applying the Bellman equation to every state. Over a fixed number of years it takes one pass per year, working back from the last; this is also called backward induction."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: curse-of-dimensionality
+  term: Curse of dimensionality
+  aliases: [state-space explosion]
+  plain: "The number of states multiplies with every thing the state must remember, so a method that visits every state soon needs more time and memory than any computer has."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: q-learning
+  term: Q-learning
+  aliases: [tabular Q-learning]
+  plain: "A reinforcement-learning method that keeps a table of what each action is worth in each state, and moves each entry towards what was just earned plus the best entry of the next state. It needs a simulator or real experience, not a model."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: episode
+  term: Episode (in reinforcement learning)
+  aliases: [episodes, training episodes]
+  plain: "One simulated run of the whole decision problem, from the first decision to the last. A learner improves its policy over many episodes."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: beta-binomial
+  term: Beta-binomial model
+  aliases: [beta-binomial, beta distribution, beta prior]
+  plain: "Beliefs about a rate kept as two counts, successes and failures. Each new result adds to a count, and the believed chance of success is the share of successes, the prior counts included."
+  more: "The counts are the two parameters of a beta distribution. With several trials at once the number of successes follows a beta-binomial distribution: the trials share the one unknown rate, so their results move together."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: prior
+  term: Prior and posterior
+  aliases: [prior belief, posterior belief, posterior]
+  plain: "The prior is what is believed before the new data arrive; the posterior is the belief after them, worked out by Bayes's rule."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: active-learning
+  term: Active and passive learning
+  aliases: [active learning, passive learning, active adaptive management, passive adaptive management]
+  plain: "Passive learning updates the beliefs from whatever the plan happens to do. Active learning chooses some actions partly for what they will teach, and counts that teaching as part of their value."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: common-random-numbers
+  term: Common random numbers
+  aliases: [same random numbers]
+  plain: "Giving every policy the same luck in each simulated future, so that a difference between policies is not a difference in luck."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: mpc
+  term: Model predictive control
+  aliases: [MPC, receding horizon control]
+  plain: "The control-engineering name for a rolling horizon: predict, choose a sequence of actions, carry out the first, observe, and choose again."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: pomdp-r
+  term: pomdp (R package)
+  link: https://cran.r-project.org/package=pomdp
+  plain: "An R package that its CRAN page describes as infrastructure for partially observable Markov decision processes. Lab D10 does not use it: its solver is written by hand in base R."
+  category: Solvers and computing
+  first: d10
+
+- key: mdptoolbox
+  term: MDPtoolbox
+  link: https://cran.r-project.org/package=MDPtoolbox
+  plain: "An R package, the Markov Decision Processes Toolbox on CRAN. Lab D10 does not use it: its solver is written by hand in base R."
+  category: Solvers and computing
+  first: d10
+
+- key: sample-average-approximation
+  term: Sample average approximation
+  aliases: [SAA, sampled scenarios]
+  plain: "Replacing every possible future by a random sample of them, each with the same weight, so that a scenario model stays small enough to solve. Its answer is only as good as its sample."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: evppi
+  term: Partial value of perfect information
+  aliases: [EVPPI, expected value of partial perfect information, partial EVPI]
+  plain: "What it would be worth to learn one of several uncertain numbers exactly before deciding, the others staying uncertain. Comparing it across the numbers says which to measure first."
+  category: Data, uncertainty and time
+  first: d10
+
+- key: transition-probability
+  term: Transition probability
+  aliases: [transition probabilities]
+  plain: "The chance that a system moves to a given state next period, given its state now and the action taken. A table of them, one row for each state and action, describes how the system changes."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: discount-factor
+  term: Discount factor
+  aliases: [discount factors]
+  plain: "The number between 0 and 1 by which a reward one period later is multiplied to compare it with a reward now. At 0.95, a point next year counts as 0.95 of a point today."
+  more: "With a yearly discount rate r it is 1 / (1 + r). Its value is a judgement about how much the future matters, and it can change the best policy."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: policy-evaluation
+  term: Policy evaluation
+  plain: "Working out the long-run value of every state under one fixed policy. With one action fixed in each state there is no maximum to take, so the values solve a set of linear equations."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: policy-iteration
+  term: Policy iteration
+  plain: "Solving a decision process by valuing a policy, switching each state to a better action where one exists, and repeating until nothing changes. It usually needs only a few rounds."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: occupation-measure
+  term: Occupation measure
+  aliases: [occupation measures]
+  plain: "The expected, discounted number of periods a system spends in each state taking each action. Occupation measures are the variables of the dual linear programme of a Markov decision process."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: randomised-policy
+  term: Randomised policy
+  aliases: [randomised policies, mixed policy]
+  plain: "A policy that chooses between actions by chance in some state, such as planting in 40 per cent of degraded years. Under a budget or another limit on expected totals, the best policy can need one."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: constrained-mdp
+  term: Constrained Markov decision process
+  aliases: [constrained MDP, constrained MDPs]
+  plain: "A Markov decision process with extra limits on expected totals, such as discounted spending of at most a budget. It is solved as a linear programme over occupation measures."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: factored-mdp
+  term: Factored Markov decision process
+  aliases: [factored MDP]
+  plain: "A Markov decision process whose state is made of parts, such as many sites, each changing mostly on its own; methods for it use that structure instead of listing every combined state."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: approximate-dynamic-programming
+  term: Approximate dynamic programming
+  aliases: [ADP]
+  plain: "Solving large decision processes approximately: replacing the table of values with a formula, such as a weighted sum of a few features, or simulating instead of listing every state."
+  category: Data, uncertainty and time
+  first: b14
+
+- key: observation-model
+  term: Observation model
+  plain: "The chance of each piece of news, such as a survey finding or missing living seedlings, in each true state. It links what is seen to what is hidden."
+  category: Data, uncertainty and time
+  first: b15
+
+- key: alpha-vector
+  term: Alpha vector
+  aliases: [alpha vectors]
+  plain: "In a POMDP, the value of one way of carrying on, given separately for each hidden state. The value of a belief is the largest belief-weighted average over the alpha vectors, so the value is piecewise linear and convex."
+  category: Data, uncertainty and time
+  first: b15
+
+- key: dual-control
+  term: Dual control
+  plain: "Choosing actions that both manage a system and teach something about it, with the learning valued as part of the decision."
+  category: Data, uncertainty and time
+  first: b15
+
+- key: mixed-observability
+  term: Mixed observability
+  aliases: [MOMDP]
+  plain: "A decision problem in which part of the state is seen and part is hidden. Keeping the seen part out of the belief makes it smaller to solve."
+  category: Data, uncertainty and time
+  first: b15
+
+- key: point-based-solver
+  term: Point-based solver
+  aliases: [point-based solvers, point-based value iteration]
+  plain: "A POMDP solver that updates the value only at a set of beliefs likely to be reached, not everywhere, which lets it handle much larger problems approximately. SARSOP is one."
+  category: Data, uncertainty and time
+  first: b15
+
+- key: simulator
+  term: Simulator
+  aliases: [simulators, simulation model]
+  plain: "A program that plays out what happens to a system under given decisions, step by step and often with chance, so that a plan is scored by running it rather than by a formula."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: model-based
+  term: Model-based method
+  aliases: [model-based]
+  plain: "A method that solves a written-down model of how the system changes, such as value iteration with its table of chances."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: model-free
+  term: Model-free method
+  aliases: [model-free]
+  plain: "A learning method that never sees the table of chances, only what happens when actions are tried, in a simulator or in the field."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: temporal-difference
+  term: Temporal-difference learning
+  aliases: [temporal-difference error, TD learning]
+  plain: "Learning a value by moving it, after each step, towards what was just earned plus the estimated value of where the system went; the gap between the two is the temporal-difference error."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: sarsa
+  term: SARSA
+  plain: "A temporal-difference method that learns action values like Q-learning but judges the next state by the action it will actually take there, so it learns the value of the policy it follows, exploration included."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: on-policy
+  term: On-policy learning
+  aliases: [on-policy]
+  plain: "Learning the value of the policy being followed, exploration included, as SARSA does."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: off-policy
+  term: Off-policy learning
+  aliases: [off-policy]
+  plain: "Learning the value of one policy, usually the best, while following another, as Q-learning does."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: epsilon-greedy
+  term: Epsilon-greedy exploration
+  aliases: [epsilon-greedy]
+  plain: "Taking the action that looks best, except with a small chance epsilon of taking a random one instead, so that every action keeps being tried."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: step-size
+  term: Step size (in learning)
+  aliases: [step sizes]
+  plain: "How far an estimate moves towards each new target. Large steps learn fast but never settle; small steps settle but learn slowly."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: function-approximation
+  term: Function approximation
+  plain: "Replacing a table of values by a formula with a few adjustable weights, such as a weighted sum of features or a neural network, so that states never visited still get a value."
+  category: Data, uncertainty and time
+  first: b16
+
+- key: sample-efficiency
+  term: Sample efficiency
+  plain: "How much experience a learning method needs to learn well. A method that needs thousands of simulated decades must learn from a simulator, not from real sites."
+  category: Data, uncertainty and time
+  first: b16

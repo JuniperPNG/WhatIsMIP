@@ -1,0 +1,215 @@
+---
+title: "Formulation"
+subtitle: "Big-M, linearisation tricks, and why two correct models can differ enormously in speed."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+```
+
+## The part you control
+
+Two people write a model of the same planning problem. Both models are correct: they allow exactly the same plans and score them identically. One solves in a second. The other is still running the next morning.
+
+The difference is the [formulation]{.g}: the particular way the problem is written as variables and constraints. You do not control the solver's search, and you rarely control the size of the landscape. You do control the formulation, and it routinely matters more than everything else combined.
+
+One idea from [module B6](b06-solvers-and-logs.qmd) explains it all. The solver's work depends on how closely the relaxed region hugs the real whole-number plans. A [tight]{.g} formulation has a relaxed region with little wasted space. Its ceilings are low, branches are discarded early, and the search stays small. A weak formulation allows fractional plans that look far better than any real plan could be, and the solver must disprove them one branch at a time.
+
+This module shows that idea twice, with the two tricks you will meet most often, and then lists the rest of the standard cookbook.
+
+## The switch: big-M
+
+Many planning rules are switches. *You may plant only if the nursery has been built. A farm receives the payment only if it enrols. A corridor counts only if the road crossing is funded.*
+
+Take the smallest example. Let $x$ be the hectares planted, anywhere from 0 to 10, and let $y$ be 1 if the nursery is built and 0 if not. Planting earns 3 per hectare. The nursery costs 40. The rule "plant only if built" is written with a constant $M$:
+
+$$
+x \le M\,y
+$$
+
+If $y = 0$ this says $x \le 0$: no planting. If $y = 1$ it says $x \le M$, which does nothing as long as $M$ is at least 10. This device is called [big-M]{.g k="big-m"}.
+
+::: {.aloud}
+**Say it aloud.** "x is less than or equal to big M times y." People say "big M" for the letter because it stands for a deliberately large number.
+:::
+
+Here the nursery is not worth building: planting all 10 hectares earns 30, less than the 40 it costs. The best plan is to do nothing, worth 0. Now watch what the choice of $M$ does.
+
+::: {.mip-widget data-widget="big-m" data-instance="nursery_bigm"}
+An interactive graph of hectares planted against whether the nursery is built. With M equal to 10 the relaxed region's best value is 0, the true answer. With M equal to 100 the relaxation builds a tenth of a nursery and reports 26.
+:::
+
+Slide $M$ from 10 to 200.
+
+- With **M = 10** the relaxation agrees with the truth. The ceiling is 0.
+- With **M = 100** the relaxation "builds" one tenth of a nursery, pays one tenth of the cost, and still plants everything. It reports a ceiling of 26 for a problem whose best real plan is worth 0.
+- With **M = 200** the ceiling is 28.
+
+Nothing about the real problem changed. Every value of $M$ from 10 upward gives a correct model. But the larger it is, the more nonsense the relaxation is allowed, and all of that nonsense has to be removed by branching.
+
+Three rules follow.
+
+1. **M must be large enough to be true.** If $M$ were 8, the model would wrongly forbid planting 9 hectares.
+2. **M should be as small as it can be while staying true.** Work it out from the data: here, the land available.
+3. **Never type a lazy number such as 1,000,000.** Besides weakening the model, it puts very large and very small numbers side by side, which damages the solver's arithmetic. The "coefficient ranges" in a [solver log]{.g k="solver-log"} are where you would see it.
+
+Some solvers, [Gurobi](https://www.gurobi.com/) among them, accept the rule directly as an [indicator constraint]{.g k="indicator-constraint"}, "if $y = 0$ then $x = 0$", and handle the constant for you.
+
+## Both chosen: the product of two yes-or-no variables
+
+Spatial models constantly need to know whether two neighbouring sites are *both* chosen. A reward for clumping, a penalty for edge, a pollination benefit that needs forest next to coffee: all are of this kind.
+
+If $x$ and $y$ say whether each site is chosen, "both chosen" is the product $x \times y$. A product of two variables is not [linear]{.g}, so a MIP solver cannot take it as written. The fix is to add an [auxiliary variable]{.g k="auxiliary-variable"} $w$, meant to equal the product, and pin it down with three linear inequalities:
+
+$$
+w \le x \qquad\qquad w \le y \qquad\qquad w \ge x + y - 1
+$$
+
+::: {.aloud}
+**Say it aloud.** "w is less than or equal to x. w is less than or equal to y. w is greater than or equal to x plus y minus one."
+:::
+
+::: {.mip-widget data-widget="product-lin"}
+An interactive table and number line. When x and y are each 0 or 1, the three inequalities leave exactly one value for w, equal to x times y. When fractions are allowed, they leave an interval.
+:::
+
+Try all four combinations of 0 and 1. The first two inequalities stop $w$ from being 1 unless both sites are chosen. The third forces it up to 1 when both are. Rewriting something non-linear in this way is called [linearisation]{.g}.
+
+Then tick **Allow fractions**. With $x = y = 0.5$ the true product is 0.25, but the inequalities allow any $w$ from 0 to 0.5. The rewriting is exact for whole numbers and loose for fractions. That looseness is a weak relaxation again, and it is the price of this trick.
+
+**You often need only some of the three.** If the objective *rewards* $w$, the solver will push $w$ as high as it is allowed, so only the two upper limits are needed. If the objective *penalises* $w$, only the lower limit is needed. Leaving out the unnecessary ones makes the model smaller.
+
+**The cost is size.** Every neighbouring pair needs its own $w$ and its own constraints. A grid of 10,000 cells has about 20,000 neighbouring pairs. The model has just tripled in variables, and the new constraints are of the loose kind. This single trick is the most common reason spatial MIPs become slow.
+
+## More rows can be faster
+
+Tightness is not the same as smallness. Often the tighter formulation is the larger one.
+
+Suppose eight sites can each be planted only if one shared nursery is built. There are two correct ways to write it.
+
+- **Aggregated**, one constraint: "the number of sites planted is at most 8 times $y$".
+- **Site by site**, eight constraints: "each site's $x_i$ is at most $y$".
+
+Both allow exactly the same real plans. Here they are solved as relaxations. Only three sites can be afforded. The best three are worth 24 together, less than the 45 the nursery costs, so the true best is to do nothing.
+
+```{r}
+library(highs)
+
+benefit <- c(9, 8, 7, 6, 5, 4, 3, 2)     # benefit of planting each of 8 sites
+nursery <- 45                            # cost of the shared nursery
+n       <- 8
+obj     <- c(benefit, -nursery)          # variables: x1..x8, then y
+
+budget_row <- c(rep(1, n), 0)            # at most 3 sites can be afforded
+aggregated <- rbind(budget_row, c(rep(1, n), -n))                 # sum of x <= 8 y
+site_by_site <- rbind(budget_row, cbind(diag(n), rep(-1, n)))     # each x_i <= y
+
+solve_it <- function(A, types) {
+  rhs <- c(3, rep(0, nrow(A) - 1))
+  highs_solve(L = obj, A = A, lhs = rep(-Inf, nrow(A)), rhs = rhs, lower = rep(0, n + 1),
+              upper = rep(1, n + 1), types = rep(types, n + 1), maximum = TRUE)$objective_value
+}
+
+c(true_best           = solve_it(aggregated, "I"),
+  ceiling_aggregated  = solve_it(aggregated, "C"),
+  ceiling_site_by_site = solve_it(site_by_site, "C"))
+```
+
+```{r}
+#| include: false
+stopifnot(isTRUE(all.equal(solve_it(aggregated, "I"), 0)), isTRUE(all.equal(solve_it(site_by_site, "I"), 0)),
+          isTRUE(all.equal(solve_it(aggregated, "C"), 7.125)), isTRUE(all.equal(solve_it(site_by_site, "C"), 0)))
+```
+
+The aggregated model, with two constraints, reports a ceiling of 7.125 for a problem whose true best is 0. The site-by-site model, with nine constraints, reports 0 and is solved without any search. The aggregated version lets the relaxation build three-eighths of a nursery. The site-by-site version does not: to plant one site fully it must build the nursery fully.
+
+This is the same lesson as big-M, since the "8" in the aggregated constraint is a big-M. **Write switches against the smallest thing they control.**
+
+## The standard cookbook
+
+Most planning rules fall into a small number of patterns. Here $x$, $y$ and $z$ are yes-or-no variables unless stated.
+
+| What you want to say | How to write it |
+|---|---|
+| Each site gets exactly one action | For each site, the variables for its actions add to 1 |
+| At most $k$ of these may be chosen | Their sum is at most $k$ |
+| If A is chosen, B must be too | $x_A \le x_B$ |
+| A and B cannot both be chosen | $x_A + x_B \le 1$ |
+| Both chosen (a product) | A new $w$ with $w \le x$, $w \le y$, $w \ge x + y - 1$ |
+| An amount is allowed only if a switch is on | amount $\le M \times$ switch, with the smallest true $M$ |
+| A benefit that levels off (diminishing returns) | Split the amount into segments, each with a smaller payoff than the last. This is [piecewise linear]{.g k="piecewise-linear"}, and when maximising it needs no whole-number variables |
+| A benefit that only starts above a threshold | A switch variable for "threshold reached", linked with big-M |
+| Make the worst-off as well off as possible | A new variable $t$, required to be at most every group's outcome. Maximise $t$ |
+
+[Williams's book](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), listed below, is the reference for all of these and many more. When you meet a rule you cannot write, look there before inventing something. When the objective itself must curve, as with risk measured by variance, [module B9](b09-quadratic.qmd) shows which curves stay easy.
+
+## Symmetry
+
+One more thing makes models slow that has nothing to do with tightness. If several sites are identical in every number the model sees, then swapping them gives a different-looking plan with exactly the same value. The solver may have to rule out each version separately. This is called [symmetry]{.g}. A log with a gap stuck at a small value for a long time is the usual sign.
+
+Fixes are simple when they apply. Merge identical units into one variable that counts how many are chosen. Or add a tiny, arbitrary difference between them so that ties disappear.
+
+## A checklist before you blame the solver
+
+1. Is every big-M the smallest value that is still true?
+2. Is each switch written against the smallest thing it controls?
+3. Have you kept only the linearisation inequalities the objective needs?
+4. Are there identical units that could be merged?
+5. Do the coefficients span a sensible range, or should units be rescaled?
+6. Could a coarser planning unit, or fewer neighbour pairs, answer the same question?
+
+::: {.misread}
+**Common misreadings.**
+
+*"Fewer constraints means a faster model."* Often the reverse. The eight-constraint version above beat the one-constraint version.
+
+*"A bigger M is safer."* A bigger M is weaker and numerically riskier. Safe means "just large enough to be true".
+
+*"If two models give the same answer, they are equally good."* They are equally *correct*. One may be a thousand times easier to solve.
+:::
+
+## Check yourself
+
+::: {.quiz}
+A model has the constraint $x \le 1{,}000{,}000\,y$, where $x$ can never exceed 250. What should you do?
+
+- [Leave it. A large M is safe.]{.no why="It is correct but weak, and it mixes very large and very small numbers."}
+- [Replace 1,000,000 with 250.]{.ok why="250 is the smallest value that is still true. The model allows the same real plans and its relaxation is much tighter."}
+- [Replace it with 100.]{.no why="That would forbid real plans in which x is between 100 and 250."}
+:::
+
+::: {.quiz}
+Your objective gives a reward for every pair of neighbouring sites that are both restored. Which linearisation inequalities do you need for each pair's $w$?
+
+- [All three.]{.no why="All three are correct, but one is unnecessary here."}
+- [Only $w \le x$ and $w \le y$.]{.ok why="The objective rewards w, so the solver pushes it up by itself. Only the upper limits are needed to stop it claiming a reward it has not earned."}
+- [Only $w \ge x + y - 1$.]{.no why="That stops w being too low, which a reward-seeking solver would never choose anyway."}
+:::
+
+::: {.quiz}
+Two correct formulations of the same problem have relaxation values of 480 and 310. The true best is 300. Which will usually solve faster, and why?
+
+- [The one at 480, because a higher value is better when maximising.]{.no why="The relaxation value is a ceiling, not an achievement. A high ceiling is a loose one."}
+- [The one at 310, because its ceiling starts close to the truth, so far more branches can be discarded.]{.ok why="Tightness is exactly this: a relaxation that sits close to the best real plan."}
+- [They will take the same time, since they describe the same problem.]{.no why="Same plans and same answer, but very different amounts of search."}
+:::
+
+::: {.onebreath}
+**In one breath.** A formulation is tight when its relaxation hugs the real plans. Big-M switches and products of yes-or-no variables are the two tricks you will use most, and both can be written tightly or loosely. Use the smallest true M, write switches against the smallest thing they control, keep only the inequalities you need, and remember that the tighter model is often the larger one.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Williams (2013), [*Model Building in Mathematical Programming*](https://www.wiley.com/en-us/shop/general-introductory-business-management/model-building-in-mathematical-programming-5th-edition-p-9781118443330), chapters 8 to 10. The cookbook, with the reasoning behind each recipe.
+- Vielma (2015), [*Mixed integer linear programming formulation techniques*](https://doi.org/10.1137/130915303). A survey of what makes a formulation strong. Demanding, and worth returning to.
+- Beyer, Dujardin, Watts and Possingham (2016), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005). The linearisation tricks of this module applied to reserve design, boundary length included.
+
+**Training material**
+
+- The [prioritizr](https://prioritizr.net) documentation, for how a mature package writes boundary penalties and connectivity for you.
+- [MIT OpenCourseWare 15.053, *Optimization Methods in Management Science*](https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/pages/lecture-notes/), taught by James Orlin in 2013. Free lecture notes 11 and 14 are both on integer programming formulations.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

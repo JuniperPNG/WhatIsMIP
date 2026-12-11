@@ -1,0 +1,26 @@
+# Quarto working files
+/.quarto/
+
+# Private notes: never publish, at any depth
+_private/
+
+# Credentials: never commit, even by accident
+.Renviron
+.env
+*.pem
+*.key
+
+# Python's compiled copies of the tools: they hold this computer's full folder path
+__pycache__/
+*.pyc
+
+# R and editor noise
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Test scratch
+/90_support/tests/expected.json.tmp
+
+**/*.quarto_ipynb

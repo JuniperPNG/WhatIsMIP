@@ -1,0 +1,730 @@
+---
+title: "Re-optimising through time"
+subtitle: "Plans go out of date. How to revise one, and how to decide when it should be revised."
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+source("90_support/R/programme.R")
+library(patchwork)
+```
+
+## A plan is a snapshot
+
+An optimal plan is optimal for the numbers it was given, on the day it was solved. Then three things happen.
+
+- **The world moves.** Prices, policies and the climate change.
+- **You learn.** Monitoring shows that an input was wrong. Seedlings survive less often than assumed. A pest responds more strongly than the model said.
+- **Things do not go to plan.** A landholder withdraws. A fire takes out a planting.
+
+None of this means the plan was bad. It means a programme that runs for years needs a rule for taking another snapshot.
+
+Two questions follow, and they are separate.
+
+- **How** is a plan revised? What is held fixed, and what is free to change?
+- **When** is it revised? Every year, or only when something says the plan is no longer good enough?
+
+Most of this module is about the second question, because that is where a threshold has to be chosen and defended.
+
+## Five ways to plan through time
+
+| Approach | In plain words | Strength | Weakness |
+|---|---|---|---|
+| **Plan once** | Solve, then follow the plan to the end | Simple and stable | Ignores everything learnt afterwards |
+| **[Rolling horizon]{.g}** | Plan several years ahead, carry out the first year, plan again | Uses new information. Needs only the model you already have | Each plan is made as if it would never be revised |
+| **Planning with [recourse]{.g}** | Decide now, knowing which decisions can wait until more is known | Puts a value on keeping options open | Needs scenarios, and the model grows quickly ([stochastic programming]{.g}) |
+| **A policy** | Work out in advance the best action for every situation that could arise ([dynamic programming]{.g}) | The true optimum, including the value of learning | Feasible only for small problems: a few sites or a few states |
+| **Re-plan on a [trigger]{.g}** | Keep the plan until a monitored quantity crosses an agreed threshold | Stable, and tied to evidence | The threshold has to be chosen |
+
+These are not rivals. A common combination is a rolling plan, revised on a trigger, with the few irreversible decisions checked by a model with recourse.
+
+::: {.jargon}
+**Rolling or shrinking.** If a programme has no end date, the planning window keeps its length and rolls forward. If it ends on a fixed date, each new plan covers one year fewer: a *shrinking* horizon. The example below shrinks.
+
+**The end of the window.** A model that stops in year six sees no value in anything after year six. It will spend everything in the final year on whatever pays quickest. The usual fixes are to plan further ahead than you intend to commit, or to put a value on what is left standing at the end.
+:::
+
+## How to revise: what carries over
+
+Re-optimising is not starting again. Four things pass from the old plan to the new model.
+
+- **What is done stays done.** A decision already carried out is fixed. In the model, set that variable's lower and upper limit both to 1, or take the site off the list.
+- **What is promised is costly to change.** Seedlings are ordered a year ahead. Contracts are signed. Fix these too, or charge for changing them.
+- **The old plan is a head start.** Hand it to the solver as a [warm start]{.g}. A re-solve is then often much faster than the first solve ([module B6](../02_theory/b06-solvers-and-logs.qmd)).
+- **Stability is worth something.** Many plans are almost as good as the best one. Without a nudge, a re-solve can return a plan that is a hair better and moves many sites.
+
+The last point deserves a demonstration. Below, one year's choice of sites is solved twice: once with the lowland rate believed to be 0.50, and again after it creeps up to 0.52.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the code"
+prog    <- make_programme()
+sites   <- prog$sites
+horizon <- prog$horizon           # the programme runs for six years
+budget  <- prog$budget            # money available each year
+belief  <- prog$prior             # lowland: 2 of 4 established. upland: 14 of 20
+
+# one year's choice. With `old` and `penalty`, every site that changes status costs `penalty`.
+# For a yes/no variable that is still linear: staying in earns +penalty, coming in costs -penalty.
+choose <- function(rate, old = NULL, penalty = 0) {
+  worth <- sites$benefit * rate[sites$region]
+  if (!is.null(old)) worth <- worth + penalty * ifelse(old, 1, -1)
+  solve_model(worth, matrix(sites$cost, nrow = 1), lhs = -Inf, rhs = budget, maximum = TRUE, types = "I")$x > 0.5
+}
+worth_of <- function(chosen, rate) sum(sites$benefit[chosen] * rate[sites$region[chosen]])
+
+before <- choose(c(lowland = 0.50, upland = 0.70))
+churn <- do.call(rbind, lapply(c(0.52, 0.60), function(p) {
+  rate   <- c(lowland = p, upland = 0.70)
+  free   <- choose(rate)
+  sticky <- choose(rate, old = before, penalty = 0.1)
+  data.frame(lowland_rate = p,
+             sites_changed_free   = sum(free != before),
+             gain_percent_free    = round(100 * (worth_of(free, rate) / worth_of(before, rate) - 1), 2),
+             sites_changed_sticky = sum(sticky != before),
+             gain_percent_sticky  = round(100 * (worth_of(sticky, rate) / worth_of(before, rate) - 1), 2))
+}))
+```
+
+```{r}
+churn
+```
+
+```{r}
+#| include: false
+stopifnot(churn$sites_changed_free[1] > 0, churn$gain_percent_free[1] < 0.2, churn$sites_changed_sticky[1] == 0,
+          churn$sites_changed_sticky[2] > 0, churn$gain_percent_sticky[2] > 1)
+```
+
+At 0.52 the unrestricted re-solve swaps `r churn$sites_changed_free[1]` sites to gain `r churn$gain_percent_free[1]` per cent. Nobody would redo contracts for that. A tiny charge for each change keeps the plan still. At 0.60 the change is worth `r churn$gain_percent_sticky[2]` per cent, and the same charge lets it through. This is the cheapest protection against a plan that will not sit still.
+
+## When to revise: four rules
+
+| Rule | Re-plan when | Good | Weak |
+|---|---|---|---|
+| **A schedule** | A fixed time has passed: every year, every five years | Predictable. Fits budget cycles | Blind to evidence. Too often, or too late |
+| **A statistical trigger** | Monitoring data fall outside what the plan assumed, for example outside a 90 per cent interval | Easy to explain. Needs no model | Not tied to the decision. It can fire when nothing would change, and stay silent when something should |
+| **A break-even trigger** | An input crosses the value at which the best plan changes | Tied to the decision. A single number to monitor | Found by re-solving across a range. One input at a time |
+| **A [regret]{.g} trigger** | The plan in hand is expected to fall more than an agreed share short of the best plan now available | Tied to the decision, in the units of the goal. Handles many inputs at once | Needs a re-solve to check, so it saves disruption, not computing |
+
+The last rule uses one quantity, which this module calls the **shortfall**.
+
+$$
+\text{shortfall} \;=\; \frac{V^{*} - V_{\text{plan}}}{V^{*}}
+$$
+
+::: {.aloud}
+**Say it aloud.** [The shortfall equals V star minus V of the plan, all over V star.]{.say} $V^{*}$, "V star", is the value of the best plan given what is believed today. $V_{\text{plan}}$ is the value of the plan in hand, measured against the same beliefs. A star on a symbol nearly always means "the best possible".
+:::
+
+If the shortfall is 0.03, following the old plan is expected to lose 3 per cent of what a new plan would deliver. Whether 3 per cent justifies the disruption is a judgement, and it should be made **before** the data arrive.
+
+## Worked example: a six-year restoration programme
+
+The programme has 100 candidate sites in two regions and a budget for each of six years. A restored site either establishes or fails. A site that establishes delivers its benefit every year from then on, so early sites are worth more.
+
+What is not known is how often restoration establishes.
+
+- **Upland** is well known. Of 20 earlier sites, 14 established. The believed rate is 14 ÷ 20 = 0.70.
+- **Lowland** sites offer more benefit, but only 4 have ever been tried, and 2 established. The believed rate is 0.50, held loosely.
+
+Each year's results update those counts. If 3 lowland sites are restored and 1 establishes, the record becomes 3 of 7 and the believed rate becomes 0.43. That is the whole learning model.
+
+::: {.jargon}
+**The name for this.** Counting successes and failures and dividing is the simplest case of Bayesian updating, called the Beta-Binomial model. The name matters mainly when you search for it. [McCarthy and Possingham (2007)](https://doi.org/10.1111/j.1523-1739.2007.00677.x) use exactly this model.
+:::
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/programme.R", "Show the programme's code: the sites, the yearly plan, and the year-by-year run")
+```
+
+```{r}
+believed_rate(belief)
+
+first <- plan_programme(sites, seq_len(horizon), believed_rate(belief), budget, horizon)
+table(year = first$year, region = sites$region)
+```
+
+The plan is a list: which sites in which year. With lowland and upland evenly matched on what is believed, it mixes the two.
+
+::: {.jargon}
+**A shortcut, checked.** The plan is built one year at a time: the best set of sites for year one, then the best of what is left for year two. One model covering all six years at once is the more obvious formulation. Here it returns a plan of the same value and takes far longer, which matters because this page solves the plan hundreds of times.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show the check"
+quick <- system.time(plan_programme(sites, seq_len(horizon), believed_rate(belief), budget, horizon))[["elapsed"]]
+whole <- plan_all_at_once(sites, seq_len(horizon), believed_rate(belief), budget, horizon, time_limit = 180)
+# the text says the two give "a plan of the same value": check exactly that
+stopifnot(whole$status == "Optimal", abs(first$value - whole$value) < 1e-6 * whole$value)
+```
+
+```{r}
+#| echo: false
+data.frame(method = c("a year at a time", "all six years in one model"),
+           plan_value = c(first$value, whole$value), seconds = round(c(quick, whole$seconds), 2))
+```
+
+A shortcut like this is not guaranteed to match the full model. Check it on your own problem before relying on it.
+:::
+
+### Where is the threshold?
+
+Before any data arrive, ask the plan a question: **how wrong would the lowland rate have to be before this plan should change?**
+
+Re-solve for every lowland rate from 0.05 to 0.95. At each one, compare the best plan for that rate with the first plan valued at that rate.
+
+```{r}
+rate_now <- believed_rate(belief)
+sweep <- do.call(rbind, lapply(seq(0.05, 0.95, by = 0.025), function(p) {
+  rate   <- c(lowland = p, upland = rate_now[["upland"]])
+  best   <- plan_programme(sites, seq_len(horizon), rate, budget, horizon)
+  chosen <- !is.na(best$year)
+  data.frame(lowland_rate = p,
+             best = best$value,                                      # the best plan if the rate were p
+             keep = plan_value(sites, first$year, rate, horizon),    # the first plan, valued at p
+             lowland_share = sum(sites$cost[chosen & sites$region == "lowland"]) / sum(sites$cost[chosen]))
+}))
+sweep$shortfall <- (sweep$best - sweep$keep) / sweep$best
+
+band <- range(sweep$lowland_rate[sweep$shortfall <= 0.02])
+band
+```
+
+```{r}
+#| include: false
+band5 <- range(sweep$lowland_rate[sweep$shortfall <= 0.05])
+stopifnot(all(sweep$shortfall > -1e-9), band[1] < rate_now[["lowland"]], band[2] > rate_now[["lowland"]],
+          band5[1] < band[1], band5[2] > band[2])
+```
+
+```{r}
+#| label: fig-band
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 5.2
+#| fig-cap: "What the first plan loses if the lowland rate is not what was believed. Shaded: the rates at which it stays within 2 per cent of the best plan. Below: how much of the best plan's spending goes to the lowland."
+#| fig-alt: "Two stacked line charts sharing a horizontal axis, the lowland establishment rate from 0 to 1. In the upper chart the shortfall is zero at 0.5, rises to about 24 per cent at 0.05 and about 14 per cent at 0.95. A shaded band marks roughly 0.38 to 0.63. In the lower chart the lowland share of spending rises in steps from zero to nearly 90 per cent."
+shade <- function() annotate("rect", xmin = band[1], xmax = band[2], ymin = -Inf, ymax = Inf, fill = course_cols$region, alpha = 0.16)
+now_line <- function() geom_vline(xintercept = rate_now[["lowland"]], colour = course_cols$ink2, linewidth = 0.4)
+p_top <- ggplot(sweep, aes(lowland_rate, 100 * shortfall)) +
+  shade() + now_line() +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = course_cols$ink2, linewidth = 0.4) +
+  geom_line(colour = course_cols$goal, linewidth = 1.1) +
+  annotate("text", x = 0.95, y = 3.4, label = "tolerance: 2 per cent", hjust = 1, size = 3.4, colour = course_cols$ink2, family = course_font()) +
+  annotate("text", x = rate_now[["lowland"]] + 0.012, y = 0.93 * max(100 * sweep$shortfall), label = "believed now", hjust = 0, size = 3.4,
+           colour = course_cols$ink2, family = course_font()) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = NULL, y = "Shortfall of the first plan (%)")
+p_bottom <- ggplot(sweep, aes(lowland_rate, 100 * lowland_share)) +
+  shade() + now_line() +
+  geom_step(colour = course_cols$goal, linewidth = 1.1) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "Lowland establishment rate", y = "Lowland share of the\nbest plan's spending (%)")
+p_top / p_bottom + plot_layout(heights = c(3, 2))
+```
+
+This picture is the answer to "when should the suggested land use be reconsidered?".
+
+- While the lowland rate is believed to lie between `r band[1]` and `r band[2]`, the first plan is within 2 per cent of the best. Keep it.
+- Outside that band, re-plan. The band is not symmetric, because being wrong in one direction costs more than in the other.
+- A stricter tolerance gives a narrower band. A 5 per cent tolerance gives `r band5[1]` to `r band5[2]`.
+- The lower panel shows what a re-plan would do: the best plan's lowland share moves smoothly, with no single flip. Many real plans behave this way, which is why a shortfall is a better trigger than "the plan changed".
+
+The band also tells the monitoring team what precision they need. To act on this trigger, the lowland rate has to be known well enough to say which side of `r band[1]` or `r band[2]` it is on. Any more precision than that is wasted on this decision. [Module C5](c05-value-of-information.qmd) takes that thought further.
+
+Now move the belief and the tolerance yourself.
+
+```{r}
+#| echo: false
+#| results: asis
+embed_json(list(rates = sweep$lowland_rate, shortfall = sweep$shortfall, lowland_share = sweep$lowland_share,
+                believed = rate_now[["lowland"]],
+                first_share = sweep$lowland_share[which.min(abs(sweep$lowland_rate - rate_now[["lowland"]]))]),
+           "trigger-band-data")
+```
+
+::: {.mip-widget data-widget="trigger-band" data-source="trigger-band-data"}
+An interactive version of the figure above. One slider sets the lowland rate you now believe and another sets the tolerance. The figure marks the band of rates in which the first plan is kept, and says whether to keep the plan or re-plan. With a tolerance of 2 per cent the plan is kept while the rate lies between `r band[1]` and `r band[2]`.
+:::
+
+Three things to try.
+
+1. **Walk the belief away from 0.5 in each direction.** Note the rate at which the verdict changes. Those two rates are the thresholds to write beside the plan.
+2. **Tighten the tolerance to 1 per cent, then loosen it to 10.** The band narrows and widens. The simulation further down this page shows what each choice costs.
+3. **Compare the two sides.** The curve is steeper on the left. Being too hopeful about the lowland costs more than being too cautious, so the lower threshold deserves the closer watch.
+
+::: {.jargon}
+**Why not read this off the solver?** For a linear programme the solver reports, for free, the range over which each number can move before the solution changes ([module B3](../02_theory/b03-shadow-prices.qmd)). A model with yes-or-no variables has no such by-product. The band has to be found by re-solving, as above.
+:::
+
+### Three worlds, followed year by year
+
+Now run the programme. The rule: each year, work out the shortfall of the plan in hand against today's beliefs, and re-plan if it exceeds 2 per cent.
+
+```{r}
+follow <- function(label, truth, luck) {
+  runs <- lapply(c(fixed = "fixed", trigger = "trigger"), function(s) {
+    run_programme(sites, truth, s, budget, horizon, belief, tolerance = 0.02, luck = luck, first = first$year)
+  })
+  list(record = cbind(world = label, truth = truth[["lowland"]], runs$trigger$record),
+       earned = data.frame(world = substr(label, 1, 1), true_lowland_rate = truth[["lowland"]],
+                           plan_once = runs$fixed$earned, with_trigger = runs$trigger$earned,
+                           times_revised = runs$trigger$replans, sites_moved = runs$trigger$moved))
+}
+set.seed(1)
+luck    <- runif(nrow(sites))                                   # which sites would fail, decided once
+unlucky <- luck
+unlucky[which(first$year == 1 & sites$region == "lowland")] <- 0.99    # world C: the first lowland sites all fail
+
+stories <- list(
+  follow("A. Lowland is good\n(true rate 0.80)",                c(lowland = 0.80, upland = 0.70), luck),
+  follow("B. Lowland is poor\n(true rate 0.20)",                c(lowland = 0.20, upland = 0.70), luck),
+  follow("C. Lowland is good (0.65),\nbad luck in year one",    c(lowland = 0.65, upland = 0.70), unlucky)
+)
+do.call(rbind, lapply(stories, function(s) s$earned))
+```
+
+```{r}
+#| include: false
+worlds <- do.call(rbind, lapply(stories, function(s) s$record))
+worlds$world <- factor(worlds$world, levels = unique(worlds$world))
+won    <- do.call(rbind, lapply(stories, function(s) s$earned))
+stopifnot(won$with_trigger[1] > won$plan_once[1], won$with_trigger[2] > won$plan_once[2], won$with_trigger[3] < won$plan_once[3],
+          sum(worlds$lowland_sites[worlds$world == levels(worlds$world)[3] & worlds$year > 2]) == 0)
+```
+
+```{r}
+#| label: fig-worlds
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 5
+#| fig-cap: "What the planner believes about the lowland, year by year, in three worlds. Dashed line: the truth. Band: where the planner is 90 per cent sure the rate lies. Light points: years in which the trigger fired and the plan was revised. Bars: lowland sites restored that year."
+#| fig-alt: "Three columns of charts, one per world. In world A the believed rate climbs from 0.5 towards the true 0.8 and the plan is revised once, in year three. In world B the believed rate drops to about 0.29 in year two, the plan is revised, no further lowland sites are restored and the line stays flat. World C looks identical to world B, but the true rate is 0.65, far above the flat line."
+worlds$a  <- worlds$lowland_rate * worlds$lowland_seen
+worlds$lo <- qbeta(0.05, worlds$a, worlds$lowland_seen - worlds$a)
+worlds$hi <- qbeta(0.95, worlds$a, worlds$lowland_seen - worlds$a)
+p_belief <- ggplot(worlds, aes(year, lowland_rate)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = course_cols$region, alpha = 0.22) +
+  geom_hline(aes(yintercept = truth), linetype = "dashed", colour = course_cols$ink, linewidth = 0.5) +
+  geom_line(colour = course_cols$goal, linewidth = 1) +
+  geom_point(aes(fill = replanned), shape = 21, size = 3, colour = course_cols$ink, stroke = 0.4) +
+  scale_fill_manual(values = c(`FALSE` = course_cols$goal, `TRUE` = course_cols$whole), labels = c("plan kept", "plan revised"), name = NULL) +
+  scale_x_continuous(breaks = seq_len(horizon)) + coord_cartesian(ylim = c(0, 1)) +
+  facet_wrap(~world) + labs(x = NULL, y = "Believed lowland rate")
+p_sites <- ggplot(worlds, aes(year, lowland_sites)) +
+  geom_col(fill = course_cols$goal, width = 0.62) +
+  scale_x_continuous(breaks = seq_len(horizon)) +
+  facet_wrap(~world) + labs(x = "Year", y = "Lowland sites\nrestored") +
+  theme(strip.text = element_blank())
+p_belief / p_sites + plot_layout(heights = c(3, 1.3))
+```
+
+**World A** is the rule working as intended. The first results are mixed and the plan is left alone. By year three the evidence is strong enough, the trigger fires once, and the plan shifts towards the lowland.
+
+**World B** is the same rule in the other direction. Three failures in year one are enough. The plan drops the lowland.
+
+**World C is the warning.** The lowland is good, but its first three sites happen to fail, which has about a `r round(100 * (1 - 0.65)^3)` per cent chance. The planner sees exactly what it saw in world B, makes the same revision, and stops restoring lowland sites. No lowland sites means no lowland data, so the belief never recovers. The line stays flat, far below the truth, for the rest of the programme. Here the revised plan earns `r round(100 * (1 - won$with_trigger[3] / won$plan_once[3]))` per cent **less** than never revising at all.
+
+Two lessons come out of world C.
+
+1. **A plan learns only about what it does.** Re-optimising on results is passive learning. Once an option is dropped, the evidence about it stops.
+2. **Thin evidence triggers revisions as readily as strong evidence.** Three sites decided the fate of a region. A trigger should look at how sure the belief is, not only at where it sits.
+
+The remedies are to keep a small, deliberate trial running in any option that has been dropped, to demand a minimum amount of evidence before a trigger may fire, or to plan the learning itself. The last is *active* [adaptive management]{.g}, and deciding how much trial is worth paying for is the subject of [module C5](c05-value-of-information.qmd).
+
+### Two hundred worlds
+
+Three worlds are anecdotes. To judge the rules, the programme was run in 200 worlds, each with its own true rates drawn from the starting beliefs. Every rule meets the same worlds and the same luck. That takes about 16,000 small solves, so it is done once by a script and the results are stored.
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c4_replanning.R", "Show the script that ran the 200 worlds")
+```
+
+```{r}
+sim <- read.csv("90_support/data/sim/c4_replanning.csv")
+sim$rule <- ifelse(sim$strategy == "trigger", sprintf("re-plan when short by %g%%", 100 * sim$tolerance),
+                   c(fixed = "plan once", yearly = "re-plan every year", clairvoyant = "knew the rates from the start")[sim$strategy])
+rules <- c("plan once", sprintf("re-plan when short by %g%%", c(10, 5, 2, 1)), "re-plan every year", "knew the rates from the start")
+
+average  <- aggregate(cbind(earned, replans, moved) ~ rule, data = sim, FUN = mean)
+average  <- average[match(rules, average$rule), ]
+baseline <- average$earned[average$rule == "plan once"]
+results  <- data.frame(rule = average$rule, earned = round(average$earned),
+                       gain_percent = round(100 * (average$earned / baseline - 1), 1),
+                       times_revised = round(average$replans, 1), sites_moved = round(average$moved))
+print(results, row.names = FALSE)
+```
+
+```{r}
+#| include: false
+n_worlds <- length(unique(sim$world))
+pick <- function(rule, column) results[[column]][results$rule == rule]
+wide <- reshape(sim[, c("world", "lowland_truth", "rule", "earned")], idvar = c("world", "lowland_truth"), timevar = "rule", direction = "wide")
+names(wide) <- sub("^earned\\.", "", names(wide))
+diff_yearly <- wide[["re-plan every year"]] - wide[["plan once"]]
+se_percent  <- 100 * stats::sd(diff_yearly) / sqrt(n_worlds) / baseline
+share_gap   <- function(rule) round(100 * (pick(rule, "earned") - baseline) / (pick("knew the rates from the start", "earned") - baseline))
+stopifnot(n_worlds == 200, nrow(sim) == 200 * 7,
+          pick("re-plan every year", "gain_percent") > 2 * se_percent,
+          pick("re-plan when short by 5%", "times_revised") < 0.5 * pick("re-plan every year", "times_revised"),
+          pick("re-plan when short by 5%", "sites_moved") < 0.5 * pick("re-plan every year", "sites_moved"),
+          pick("re-plan when short by 5%", "gain_percent") > 0.9 * pick("re-plan every year", "gain_percent"),
+          abs(pick("re-plan when short by 1%", "gain_percent") - pick("re-plan when short by 5%", "gain_percent")) < 0.3,
+          abs(pick("re-plan when short by 2%", "gain_percent") - pick("re-plan when short by 5%", "gain_percent")) < 0.3,
+          pick("re-plan when short by 1%", "sites_moved") > pick("re-plan when short by 5%", "sites_moved"),
+          pick("re-plan when short by 10%", "gain_percent") < pick("re-plan when short by 5%", "gain_percent") - 0.5,
+          pick("knew the rates from the start", "gain_percent") > pick("re-plan every year", "gain_percent"))
+```
+
+```{r}
+#| label: fig-rules
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.9
+#| fig-cap: "Each point is a rule for when to re-plan, averaged over 200 worlds. Up is better. Right is more disruption. The dashed line is what a planner who knew the true rates from the start would have gained."
+#| fig-alt: "A rising curve of six points. Planning once sits at zero gain and zero sites moved. The trigger rules follow in order of strictness, and re-planning every year is furthest to the right. The curve flattens: the stricter rules move many more sites for little extra gain."
+front <- results[results$rule != "knew the rates from the start", ]
+front$label <- sub("re-plan when short by ", "trigger at ", front$rule)
+# labels sit beside the first two points and alternate above and below the crowded ones
+front$h <- c(-0.14, -0.14, 0.5, 0.5, 0.5, 0.5)
+front$v <- c(1.3, 1.3, -1.2, 2.1, -1.2, 2.1)
+ceiling_gain <- pick("knew the rates from the start", "gain_percent")
+ggplot(front, aes(sites_moved, gain_percent)) +
+  geom_hline(yintercept = ceiling_gain, linetype = "dashed", colour = course_cols$ink2, linewidth = 0.4) +
+  geom_line(colour = course_cols$ink2, linewidth = 0.8) +
+  geom_point(size = 3.4, shape = 21, fill = course_cols$goal, colour = course_cols$ink, stroke = 0.4) +
+  geom_text(aes(label = label, hjust = h, vjust = v), size = 3.4, colour = course_cols$ink2, family = course_font()) +
+  annotate("text", x = max(front$sites_moved) * 1.12, y = ceiling_gain - 0.32, label = "knew the true rates from the start", hjust = 1, size = 3.4,
+           colour = course_cols$ink2, family = course_font()) +
+  expand_limits(x = max(front$sites_moved) * 1.12, y = c(-0.6, ceiling_gain * 1.05)) +
+  labs(x = "Sites whose scheduled year changed, per programme", y = "Gain over planning once (%)")
+```
+
+Read the table and the figure together.
+
+- **Revising pays.** Re-planning every year earns `r pick("re-plan every year", "gain_percent")` per cent more than planning once, give or take about `r round(se_percent, 1)`. That is `r share_gap("re-plan every year")` per cent of what a planner who knew the true rates from the start would have gained.
+- **A trigger gets nearly all of it for far less disruption.** Re-planning only when the shortfall passes 5 per cent earns `r pick("re-plan when short by 5%", "gain_percent")` per cent, with `r pick("re-plan when short by 5%", "times_revised")` revision on average instead of `r pick("re-plan every year", "times_revised")`, and `r pick("re-plan when short by 5%", "sites_moved")` site changes instead of `r pick("re-plan every year", "sites_moved")`.
+- **Tighter is not better.** The 1 and 2 per cent triggers earn no more than the 5 per cent trigger. They only move more sites. Small shortfalls are mostly noise, and acting on them buys nothing.
+- **Too loose does cost.** At 10 per cent the gain falls to `r pick("re-plan when short by 10%", "gain_percent")` per cent. The plan is by then being held well after it should have changed.
+
+So the tolerance is a dial with a sensible middle. Where exactly to set it also depends on what a revision costs you, and that cost is not in this model.
+
+```{r}
+#| label: fig-when
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 3.7
+#| fig-cap: "When does revising pay? Each small point is one world: the gain from the 2 per cent trigger over planning once, against the true lowland rate. Large points are averages within bands of the true rate. Shaded: the band from the threshold figure."
+#| fig-alt: "A scatter of 200 points with a U-shaped trend. Where the true lowland rate is near 0.5, inside the shaded band, the gains scatter around zero. Where the true rate is below about 0.3 or above about 0.7, the average gain rises to well above zero."
+wide$gain <- 100 * (wide[["re-plan when short by 2%"]] - wide[["plan once"]]) / wide[["plan once"]]
+wide$bin  <- cut(wide$lowland_truth, breaks = seq(0, 1, by = 0.125))
+binned <- aggregate(cbind(gain, lowland_truth) ~ bin, data = wide, FUN = mean)
+inside <- wide$lowland_truth >= band[1] & wide$lowland_truth <= band[2]
+ggplot(wide, aes(lowland_truth, gain)) +
+  annotate("rect", xmin = band[1], xmax = band[2], ymin = -Inf, ymax = Inf, fill = course_cols$region, alpha = 0.16) +
+  geom_hline(yintercept = 0, colour = course_cols$ink2, linewidth = 0.4) +
+  geom_point(colour = course_cols$goal, alpha = 0.35, size = 1.5) +
+  geom_line(data = binned, colour = course_cols$ink, linewidth = 0.8) +
+  geom_point(data = binned, shape = 21, size = 3.4, fill = course_cols$whole, colour = course_cols$ink, stroke = 0.5) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "True lowland establishment rate", y = "Gain from the trigger rule (%)")
+```
+
+```{r}
+#| include: false
+gain_inside  <- mean(wide$gain[inside])
+gain_outside <- mean(wide$gain[!inside])
+worse  <- round(100 * mean(wide$gain < -2))
+better <- round(100 * mean(wide$gain > 2))
+stopifnot(gain_outside > gain_inside + 3, abs(gain_inside) < 3, better > worse)
+```
+
+This last figure says **when** revising pays. Where the truth lies inside the band, the gain averages `r sub("-", "\u2212", format(round(gain_inside, 1), nsmall = 1))` per cent, which is no gain at all: the plan was already about right, and revising it mostly follows luck. Outside the band it averages `r round(gain_outside, 1)` per cent. Re-planning is insurance against having been wrong at the start.
+
+It is not free insurance. The trigger rule finished more than 2 per cent ahead of the fixed plan in `r better` per cent of worlds, and more than 2 per cent **behind** it in `r worse` per cent. Some of those are world C. Most are plain luck: a revised plan restores different sites, and some of those happen to fail. One programme's outcome is therefore weak evidence about whether its re-planning rule was a good one. Only the average over many worlds can say that, which is the argument for simulating a rule before adopting it.
+
+## The theory underneath
+
+The worked example used a handful of ideas without naming them. Named, they connect this module to a large literature that is moving quickly. Modules [B14](../02_theory/b14-markov-decision-processes.qmd), [B15](../02_theory/b15-pomdps.qmd) and [B16](../02_theory/b16-reinforcement-learning.qmd) teach the three main methods from the beginning, on one restoration site.
+
+### Five parts of every sequential decision
+
+[Powell (2022)](https://doi.org/10.1002/9781119815068) gives one framework for every problem of the form decision, information, decision, information. It has five parts, and the six-year programme has all of them.
+
+| Part | In general | In the six-year programme |
+|---|---|---|
+| **State** | Everything known when a decision is made that the decision may depend on | The sites already restored, the establishment counts for each region, the money left |
+| **Decision** | What is chosen now | Which sites to restore this year |
+| **New information** | What the world reveals before the next decision | Which of this year's sites established |
+| **Transition** | How the state, the decision and the new information make the next state | Mark this year's sites as restored; add their successes and failures to the counts |
+| **Objective** | What is added up over the whole run | The benefit delivered over the six years |
+
+What is optimised is then not a plan but a [policy]{.g k="policy"}:
+
+$$
+\max_{\pi}\; \mathbb{E}\left[\,\sum_{t=1}^{T} C\big(S_t,\; X^{\pi}(S_t)\big)\right]
+$$
+
+::: {.aloud}
+**Say it aloud.** [Maximise, over policies pi, the expected value of the sum, for t from 1 to T, of C of S t and X pi of S t.]{.say} $S_t$ is the [state]{.g k="decision-state"} in year $t$. $X^{\pi}(S_t)$ is the decision that policy $\pi$ makes in that state. $C$ is what the decision earns that year. The expectation, $\mathbb{E}$, averages over everything the world might reveal.
+:::
+
+A plan is one list of decisions for one assumed future. A policy gives a decision for every state that could arise. "Solve the model with today's beliefs and carry out the first year" is a policy. So is "keep the plan unless the shortfall exceeds 2 per cent". Their settings, such as the charge for each change and the tolerance, are the policy's parameters, and no single solve can say what they should be. Simulating the policy in many possible worlds can, and that is what the two hundred worlds above did. Powell sorts every method for making such decisions, whether proposed in the literature or used in practice, into four fundamental classes of policy. Re-solving a model on a rolling horizon is one of the methods they cover.
+
+### What re-solving leaves out: learning
+
+Each re-solve plans with today's beliefs as if they were certain. This is [certainty-equivalent planning]{.g k="certainty-equivalent"}, and it is cheap and often good. What it leaves out is that today's decision also decides what will be learnt. World C showed the cost: once the lowland looked poor, no plan restored there again, and the belief could never recover. Choosing an action partly for what it will teach is [exploring]{.g k="exploration"}; choosing what looks best now is exploiting. The best policy weighs the two, and when the problem is small, dynamic programming can find it. [McCarthy and Possingham (2007)](https://doi.org/10.1111/j.1523-1739.2007.00677.x) did this for two ways of revegetating.
+
+How much is learning worth? Strip the worked example down to its learning problem. Each year 4 sites are restored, each in the upland or the lowland, and every site that establishes counts the same. The beliefs are the worked example's counts: upland 14 of 20, lowland 2 of 4. Three policies are compared by their **exact** expected number of established sites. Every possible run of results is weighed by its probability under the planner's current beliefs, working backwards from the last year, so nothing is left to chance. These are the planner's probabilities, not the truth's: world C showed what happens when the beliefs are wrong.
+
+- **Re-solve each year.** Every site goes where the believed rate is higher.
+- **Always keep a trial.** The same, but one site always goes to the other region.
+- **The best policy.** Each year's split is chosen knowing what it will teach.
+
+::: {.mip-widget data-widget="learning-value"}
+An interactive graph. Across: the length of the programme, from 1 to 10 years. Up: how many more sites two policies are expected to establish than re-solving each year with today's beliefs. One line is the best policy, which is never below zero; the other always keeps one site in the other region, and is below zero. Buttons set the upland's and the lowland's records, and a slider picks a programme length, for which a line of text gives the exact numbers and the best policy's first-year split.
+:::
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("90_support/R/simulations/c4_learning.R", "Show 90_support/R/simulations/c4_learning.R: the three policies, computed exactly")
+```
+
+The script takes about a minute, so its results are stored and read here:
+
+```{r}
+learn <- read.csv("90_support/data/sim/c4_learning.csv")
+learn$gain_best  <- round(learn$best - learn$resolve, 2)
+learn$gain_trial <- round(learn$trial - learn$resolve, 2)
+shown <- learn[learn$years %in% c(6, 10),
+               c("setting", "years", "resolve", "best", "gain_best", "gain_trial", "first_lowland")]
+shown$resolve <- round(shown$resolve, 2)
+shown$best    <- round(shown$best, 2)
+shown
+```
+
+```{r}
+#| include: false
+w6  <- learn[learn$setting == "worked example" & learn$years == 6, ]
+k6  <- learn[learn$setting == "weaker evidence" & learn$years == 6, ]
+k10 <- learn[learn$setting == "weaker evidence" & learn$years == 10, ]
+weak <- learn[learn$setting == "weaker evidence", ]
+stopifnot(nrow(learn) == 30, all(learn$best >= learn$resolve - 1e-12), all(learn$trial < learn$resolve),
+          abs(w6$resolve - 16.80) < 0.005, abs(w6$best - 16.82) < 0.005,
+          abs(w6$best - w6$resolve - 0.02) < 0.005, abs(w6$trial - w6$resolve + 1.14) < 0.005,
+          all(learn$first_lowland[learn$setting == "worked example"] == 0),
+          abs(k6$best - k6$resolve - 0.27) < 0.005, abs(k10$best - k10$resolve - 0.77) < 0.005,
+          all(weak$first_lowland[weak$years >= 6] == 1), all(weak$first_lowland[weak$years < 6] == 0),
+          abs((1 - pbeta(0.7, 2, 2)) - 0.22) < 0.005,          # "about a 22 per cent chance"
+          5 / 7 > 14 / 20, 4 / 6 < 14 / 20)                      # three successes in a row, not two
+```
+
+With the worked example's counts, learning is worth almost nothing. Over six years the best policy expects 16.82 established sites, against 16.80 for re-solving, and at no programme length up to ten years does it put a first-year site in the lowland. Keeping a trial every year costs 1.14 sites. With thinner evidence on both sides, 7 of 10 against 1 of 2, learning pays: once the programme runs six years or more, the best policy tries one lowland site in the first year, and it gains 0.27 sites over six years and 0.77 over ten. Three lessons follow.
+
+- **Learning is worth more the longer there is to use it.** A one-year programme has nothing to learn for.
+- **A fixed rule to keep exploring can cost more than it gains.** In every setting here, the permanent trial did worse than re-solving. The best policy explores only where it pays.
+- **Learning has to pay for itself.** The lowland is not ruled out: with a record of 2 of 4, the planner gives it about a 22 per cent chance of a rate above 0.70. But each lowland trial site is expected to establish less often than an upland one (0.50 against 0.70), and even three lowland successes in a row would only just lift its record, to 5 of 7, above the upland's 14 of 20. With the worked example's counts there is too little time to earn that cost back. [Module C5](c05-value-of-information.qmd) measures the same trade-off for a single decision.
+
+This does not contradict the advice, in world C and below, to keep a small trial going in an option set aside. A trial pays when the evidence is thin, being wrong is costly and there is time to use what it teaches, and it should stop once the record is clear. The permanent trial here takes a quarter of every year's effort and never stops, which is why it loses.
+
+### When the state cannot be seen
+
+Here, whether a site established is seen without error. Often the state of a system is seen only through imperfect monitoring: a count with detection error, a weed that hides. A [partially observable Markov decision process]{.g k="pomdp"} then decides on a [belief state]{.g k="belief-state"}, a probability for each state the system might be in, updated after every observation. [Williams and Brown (2022)](https://doi.org/10.1002/ece3.9197) review the approach for practising ecologists. They note that partial observability is usually handled ad hoc or ignored, and that the mathematics becomes considerably harder. [Waring and colleagues (2024)](https://doi.org/10.1111/2041-210x.14374) used it to decide when to monitor an invasive ant and when to control it: the recommendation depends on both the estimate of abundance and how uncertain that estimate is. Monitoring becomes a decision in its own right, worth what it could change.
+
+### Waiting and flexibility
+
+When a step cannot be undone and the uncertainty is expected to shrink, keeping the choice open has an [option value]{.g k="option-value"}. [Rhodes and colleagues (2022)](https://doi.org/10.1016/j.oneear.2022.05.010) sort the ways of building flexibility into conservation plans into three types, procedural, resource and action flexibility, and link each to climate risks and to steps in decision-making. [Cho and colleagues (2025)](https://doi.org/10.1111/conl.13084) valued the option to delay investment in koala habitat in eastern Australia. Strategies without it faced a trade-off between cost and risk. Delaying some investments until the effects of climate change were better understood eased that trade-off substantially, and lowered climate risk without raising the total cost. In a conflict between conservation and farming, [Bach and colleagues (2022)](https://doi.org/10.5751/es-13341-270303) found that intervening only when monitoring predicted it was needed did at least as well as intervening at every opportunity, and saved resources. [Vogelsang and colleagues (2023)](https://doi.org/10.1016/j.wre.2023.100224), weighing nature-based measures against dikes and pumping, found flexibility in timing most valuable when expected damages are low and the decision-maker learns quickly.
+
+For re-optimisation the lesson is direct. A rolling plan commits to whatever its first year needs, as though no later plan would follow. Where a step is irreversible, the model should know that later plans exist, through recourse or by treating "wait" as a decision.
+
+### When the world itself changes
+
+The counting in the worked example assumes the rates stay fixed, so every past site counts for ever. Under climate change they may not. Beliefs about a [non-stationary]{.g k="non-stationary"} system have to forget as well as accumulate. One simple way is to shrink last year's counts by a factor $\lambda$ between 0 and 1 before adding this year's results:
+
+$$
+s_t = \lambda\, s_{t-1} + \text{established}_t, \qquad f_t = \lambda\, f_{t-1} + \text{failed}_t
+$$
+
+::: {.aloud}
+**Say it aloud.** [s t equals lambda times s t minus one, plus the sites established in year t; f t equals lambda times f t minus one, plus the sites that failed in year t.]{.say} $s$ counts successes and $f$ failures. With $\lambda = 1$ nothing is forgotten, as in the worked example. With $\lambda = 0.8$, a result from five years ago counts about a third as much as this year's, because $0.8^5 \approx 0.33$.
+:::
+
+How fast to forget is a modelling choice, and so is whether to model change at all. [Pascal and colleagues (2026)](https://doi.org/10.64898/2026.01.19.699800), in a preprint not yet peer reviewed, use value of information to decide. In scenarios based on the Great Barrier Reef, a weak trend could be modelled as if the system were stationary, and a small uncertainty about the response to climate change could be ignored. A strong trend or a large uncertainty could not.
+
+### Policies that learn by trial
+
+[Reinforcement learning]{.g k="reinforcement-learning"} builds a policy by trying actions, usually in a simulation, and keeping what earns most. [Lapeyrolerie and colleagues (2022)](https://doi.org/10.1111/2041-210x.13954) trained such agents to set fishing quotas, where one learnt a nearly optimal policy, and to manage an ecological tipping point, where one beat a sensible rule of thumb. They also warn that the expertise and computing needed may put real applications beyond all but large technology firms. [Chapman and colleagues (2023)](https://doi.org/10.1098/rstb.2022.0195) point out that reinforcement learning sees decisions much as adaptive management does, as learning from experience to improve them. It may help where classical optimisation is intractable, though technical and social issues remain. [Lab D10](../04_labs/d10-decision-loops.qmd) puts the three loops of this section side by side on one small coffee farm: re-solving a MIP each year, the exact partially observable model, and a reinforcement learner, with what each can and cannot guarantee.
+
+## What to weigh up
+
+**Challenges**
+
+- **Some decisions cannot be undone.** Cleared forest stays cleared. Trees take decades. A rolling plan makes each plan as if it were final, so it will commit to something irreversible in year one without hesitation. Irreversible decisions deserve their own scrutiny, and often a deliberate delay.
+- **Signal against noise.** One bad year is not a wrong model. World C was a revision on three data points.
+- **A plan learns only about what it does.** Dropped options go dark.
+- **Plans that will not sit still.** Near-equal alternatives make re-solved plans jump. People stop trusting a plan that changes every year.
+- **Time lags.** Establishment shows in two years, yield in five, a pest response perhaps never cleanly. The trigger can only be as fast as the evidence.
+- **Old data in a changing world.** If the climate is shifting, results from ten years ago count for less. Simple counting, as here, gives them full weight for ever.
+- **Institutions.** A trigger nobody agreed to act on is only a statistic.
+- **Computation.** Every re-plan is another solve, and testing a re-planning rule means simulating many of them. This page needed 16,000.
+
+**Opportunities**
+
+- **A plan with its own review rule.** "Reconsider if lowland establishment falls below `r band[1]`" is more honest, and more useful, than a map presented as final.
+- **Monitoring with a purpose.** The band tells the field team what to measure and how precisely.
+- **Cheap to do.** A rolling plan needs no new mathematics, only the same model run again with fixed past decisions.
+- **Flexibility can be designed in.** Order seedlings that suit both regions. Sign shorter contracts. Leave the irreversible step until last.
+- **Fast re-solves.** A warm start from last year's plan often cuts the solve time greatly.
+
+**Considerations**
+
+- Write the plan's key assumptions next to the plan: each input value, and the band inside which the plan holds.
+- Agree the tolerance, and what will be done when it is crossed, before monitoring starts.
+- Require a minimum amount of evidence before a trigger can fire.
+- Decide which decisions are fixed, which are costly to change, and which are free.
+- Keep a small trial going in options you have set aside, if being wrong about them would be costly, and stop it once its record is clear. A trial that never stops can cost more than it teaches (see "What re-solving leaves out").
+- Test the re-planning rule by simulation, as above, before trusting it. A rule that sounds prudent can do worse than doing nothing.
+
+## How others have done it
+
+**Since 2022**
+
+- **A trigger set from a population model.** [Willacy, Legge and McDonald-Madden (2025)](https://doi.org/10.1111/1365-2664.14878) used population viability analysis on Christmas Island to ask when rats, left behind once cats are eradicated, would threaten a seabird. Nest failure from rats above 40 per cent would make the tropicbird decline by about 1 per cent a year; at 70 per cent or more it would go extinct within 17 years. The threshold becomes a decision trigger, watched by targeted monitoring. In this module's terms it is a break-even trigger.
+- **A trigger that warns ahead.** [Leys and colleagues (2026)](https://doi.org/10.1071/rj25051) set a trigger month and a trigger level of ground cover for 24 rangeland properties in western New South Wales. Low cover in the trigger month warned, four to eight months ahead, that cover would fall below its benchmark, in 89 per cent of years.
+- **Triggers set by a team.** [Hilton and colleagues (2023)](https://doi.org/10.1111/1365-2664.14477) had experts on threatened-species teams in Australia and New Zealand set trigger points alone, then discuss them. After discussion the experts became more cautious: they added trigger points and actions, and acted sooner.
+- **Five years of plans against what happened.** [Mayfield and colleagues (2026)](https://doi.org/10.1111/cobi.70348) revisited six species plans of the New South Wales Saving our Species program after five years. In three, the outcomes closely matched what experts had predicted. Where they diverged, unanticipated threats and unexpected responses to management may have been the cause, and the structured plans let managers refine their understanding systematically.
+- **Monitoring that moves on.** [Dai and colleagues (2025)](https://doi.org/10.1016/j.jenvman.2024.123694) show how monitoring of environmental flows in the Goulburn River, Australia, should change as learning proceeds. After eight years the question of how flows relate to spawning in golden perch had been answered, so effort there could move to other uncertainties.
+- **What resolving uncertainty would change.** [Liberati, Rittenhouse and Vokoun (2024)](https://doi.org/10.1002/jwmg.22582) found that for New England cottontails in Connecticut the best decision under current uncertainty was to improve existing habitat without monitoring, and that resolving every uncertainty would add only an expected 3.4 per cent to the population. Their analysis also gave the parameter thresholds at which the decision would change: this module's band, found by value of information.
+- **Updating a state's plan.** [Post van der Burg and Colvin (2024)](https://doi.org/10.3133/ofr20241020) report the structured decision process behind the 2024 update of Minnesota's invasive carp action plan: 12 objectives, 18 strategies, and considerable uncertainty among experts about which would work best, followed by analyses of how resolving it could change the decision and guide monitoring.
+- **Several periods in one MIP.** [Salgado-Rojas, Hermoso and Álvarez-Miranda (2025)](https://doi.org/10.1111/2041-210x.70092) choose where and when to act against a spreading threat in a single mixed integer programme over several periods, with a [warm start]{.g k="warm-start"} for speed.
+
+**Foundations**
+
+Each older study below is followed by recent work on the same theme, from 2024 onwards.
+
+- **Learning which method works.** [McCarthy and Possingham (2007)](https://doi.org/10.1111/j.1523-1739.2007.00677.x) studied a manager with a yearly budget and two options whose success rates are uncertain, the same set-up as above, and applied it to revegetation along Merri Creek in Melbourne. They combined the same counting-based updating with dynamic programming, so that the plan accounts for what each choice will teach. The best split of effort depended on the costs, on how sure each rate was, and on how many years remained. [Canessa and colleagues (2025)](https://doi.org/10.1111/conl.13095) weighed learning against doing for the hihi, a New Zealand bird, by simulation instead of dynamic programming: seven strategies, each a set of decision rules for 13 sites, were each run 100 times over 20 years. Strategies that took food away to learn whether sites could support unfed birds learnt slightly more about how many birds a site could hold unfed, but the benefit did not offset their short-term costs, and the winner is the best of the seven tried, not a proven optimum.
+- **Deciding in advance what will trigger action.** [Cook and colleagues (2016)](https://doi.org/10.1016/j.biocon.2015.12.024) argue for decision triggers: thresholds that, once crossed, set off a planned action. They present them as the link between monitoring evidence and what managers do. In Norway such triggers are written into regulation, as [Vollset and colleagues (2026)](https://doi.org/10.1111/1365-2664.70630) describe in a perspective drawing on the work of the system's expert group. In each of 13 coastal production areas, farmed salmon biomass may rise by 6 per cent, stay the same or fall by 6 per cent, as the estimated lice-induced mortality of wild salmon is below 10 per cent, between 10 and 30 per cent, or above 30 per cent. The main institutions involved spent about 2.8 million euros on the monitoring and assessment in 2024, not counting the farms' own lice counts.
+- **When to re-optimise.** [Sunkara, Herman and Giuliani (2026)](https://doi.org/10.1029/2025WR040531) put this module's question to California's Oroville Reservoir. Re-optimising its operating rules on a fixed schedule can adapt too late or for nothing, so they optimised a trigger instead, trained on 2,412 combinations of climate and land-use futures and tested on 1,080 others. Demand, flood cost and mean annual flow mainly decided when to re-optimise. The resulting policies did as well as or better than a benchmark policy fitted to past inflows, also on the test futures, and the authors suggest treating each trigger as a point for review rather than an automatic change.
+- **Does adaptive management deliver?** [Rist, Campbell and Frost (2013)](https://doi.org/10.1017/S0376892912000240) reviewed the literature. More than half of the studies reporting adaptive management claimed success, yet none measured its benefits or costs against the alternatives. The simulation above is the kind of check they found missing. [Roux, Kingsford and Cockburn (2025)](https://doi.org/10.1007/s00267-025-02272-5), practitioners of Strategic Adaptive Management, describe in a case study a programme that has run for more than 25 years in South Africa's national parks and has since spread to Australia and to South Africa's Eastern Cape. In all three, setting decision thresholds for many objectives at once proved unmanageable, and the full set of objectives, monitoring and research was usually only partly carried out.
+- **When learning is not worth it.** [Moore and Runge (2012)](https://doi.org/10.1111/j.1523-1739.2012.01907.x) analysed control of an invasive willow in alpine Victoria and found that resolving the uncertainty would not change the best strategy unless budgets rose substantially. Adaptive management had little to offer there. In this module's terms, their uncertainty lay inside the band. [Christensen, McGowan and Lawson (2026)](https://doi.org/10.1111/csp2.70421) report a similar result for the alligator snapping turtle in the south-eastern United States, in a case study they call hypothetical. Resolving the wide uncertainty in experts' estimates of how much each threat lowers survival would improve the expected outcome by less than 1 per cent for population growth, and by at most 6 per cent on any of their three measures, because the choice of strategy was robust to it.
+- **Decisions repeated through time.** [Wilson and colleagues (2006)](https://doi.org/10.1038/nature04366) treated the allocation of conservation funds among regions as a sequence of decisions, in which the best place to spend next depends on what has already been protected and lost. [Rubenstein and colleagues (2026)](https://doi.org/10.1111/cobi.70393), in a review, ask what is lost when values change but the plan assumes they will not. In a small invented model where one of six land parcels is bought each year, a plan that took the coming change in parcel values into account beat re-planning each year as if today's values would last by up to 7.3 per cent, and beat buying the parcel worth most today by up to 14.4 per cent. With values held fixed, all three did equally well. In this module's terms, the second approach is the worked example's re-solve, made each year on today's values.
+- **The theory.** [Sethi and Sorger (1991)](https://doi.org/10.1007/BF02283607) give the formal account of rolling horizon decisions, including the cost of forecasting further ahead. [Siddig, Song and Khademi (2026)](https://doi.org/10.1007/s10479-026-07289-5) ask how far ahead each re-plan should look. In a planning problem for a power system of hydro and thermal plants, run over 1,000 stages, the long-run cost stopped improving beyond about 8 stages ahead (about 22 in the largest system tested) while computing time kept rising steeply. A rule that chose the look-ahead from the current state did as well as looking 50 stages ahead, for far less computing.
+
+::: {.misread}
+**Common misreadings.**
+
+*"Adaptive management means changing the plan when things go wrong."* It means deciding in advance what will be monitored, what result would change the plan, and what the new action would be. Reacting is not adapting.
+
+*"Re-optimising more often can only help."* Only if changing costs nothing and the evidence is sound. On thin evidence it follows noise, and every change has a real cost.
+
+*"The model re-plans, so the plan is flexible."* A rolling plan re-plans, but each plan is made as if it were the last. Flexibility has to be asked for, with recourse in the model, or protected, with a rule that irreversible steps wait.
+:::
+
+## Open questions and research priorities
+
+Three kinds of statement follow, kept apart on purpose: gaps that published work states, findings that imply a gap, and this course's own view of where research on re-optimisation could go. Only the first two rest on the sources.
+
+**Gaps the literature states**
+
+- **Setting triggers together.** [Hilton and colleagues (2023)](https://doi.org/10.1111/1365-2664.14477) found no accepted approach for drawing on the expertise of a whole management team when setting decision triggers, and proposed one.
+- **Predictions checked against outcomes.** Comparisons of expert-predicted outcomes with what was then observed are rare, write [Mayfield and colleagues (2026)](https://doi.org/10.1111/cobi.70348).
+- **Monitoring itself.** Little of the adaptive-management literature has focused on monitoring, according to [Dai and colleagues (2025)](https://doi.org/10.1016/j.jenvman.2024.123694).
+- **Value of information through time.** Reviewing marine conservation, [Luhede, Verma and Upmann (2025)](https://doi.org/10.1016/j.envsci.2025.104164) call for value-of-information analysis to take in dynamic decision-making and adaptive learning.
+- **Hidden states.** Partial observability is usually handled ad hoc or ignored ([Williams and Brown 2022](https://doi.org/10.1002/ece3.9197)).
+- **Learning machines.** Before relying on reinforcement learning, ecologists need to understand how its algorithms work and how they fail ([Lapeyrolerie and colleagues 2022](https://doi.org/10.1111/2041-210x.13954)).
+- **Solving at scale.** Exact methods still struggle with large, real forest-planning problems that serve many ecosystem services, and judging the quality of heuristic solutions remains a central challenge ([Başkent, Borges and Kašpar 2024](https://doi.org/10.1007/s40725-024-00222-8)). Every re-plan is another such solve.
+- **Saying how sure a plan is.** [Giakoumi and colleagues (2025)](https://doi.org/10.1016/j.tree.2024.12.002) recommend standard ways of communicating the uncertainty in a conservation plan.
+
+**Findings that imply a gap**
+
+- **Models that fit but cannot predict.** Ecosystem models calibrated to 110 small experimental ecosystems fitted well, yet predicted the effects of management poorly: many different parameter sets fitted equally well, and calibration could not pin down how the species interact ([Botelho and colleagues 2025](https://doi.org/10.1111/ele.70034)). If a fitted model cannot be trusted to predict, a plan needs rules for revising it that do not rest on that one model.
+- **Little documented practice.** Among published conservation decisions from 2009 to 2018, fewer than half used all five elements of good decision-making, and adaptive management appeared more in academic studies than in management practice ([Beher, Treml and Wintle 2024](https://doi.org/10.1111/csp2.13170)). There are few recorded cycles of re-planning to learn from.
+- **Benefits seldom measured.** Of the adaptive-management studies that [Rist, Campbell and Frost (2013)](https://doi.org/10.1017/S0376892912000240) reviewed, none measured benefits and costs against the alternatives.
+- **The best policy is often too complex to use.** Adaptive policies are optimal but costly to compute and hard to interpret, which can keep them off the ground ([Pascal and colleagues 2026](https://doi.org/10.64898/2026.01.19.699800), a preprint). When a simpler model is good enough is a research question in its own right.
+
+**This course's view: openings for research on re-optimisation**
+
+These are suggestions drawn from the ideas in this module, not findings from the literature.
+
+- **Triggers for many inputs at once.** The band on this page is for one input; a spatial plan rests on hundreds. The region of inputs inside which a plan stays within tolerance, and monitoring that would show when it is left, are worth developing for spatial MIPs.
+- **A shortfall that is itself uncertain.** The shortfall is estimated from uncertain beliefs. A trigger could fire on the probability that it exceeds the tolerance, rather than on its best estimate.
+- **Learning inside the MIP.** Re-solving is certainty-equivalent. Keeping a small share of effort in informative places, sized by value of information ([module C5](c05-value-of-information.qmd)), would bring part of the best policy's learning into an ordinary MIP. The figure above shows why that share has to be chosen, not fixed.
+- **The price of a steady plan.** Every re-plan could report how much value is given up for each site left unchanged, so that the charge for change is chosen openly rather than by default.
+- **Forgetting at the right speed.** The forgetting factor could be chosen from how fast the system is thought to change, and tested by simulation.
+- **Judge the rule, not one outcome.** Compare re-planning rules by their spread of outcomes over many simulated worlds, as this page does, before a programme adopts one.
+
+## Check yourself
+
+::: {.quiz}
+With the worked example's counts, upland 14 of 20 and lowland 2 of 4, the best policy puts no first-year site in the lowland. Why?
+
+- [The lowland is known to be worse.]{.no why="Its believed rate is 0.5, but on only 4 sites: it is uncertain, not known."}
+- [Finding out would cost more than the programme has time to earn back.]{.ok why="A lowland site is expected to establish less often, and it would take three lowland successes in a row to change the plan. Over six years learning adds only 0.02 expected sites."}
+- [Dynamic programming cannot see the lowland.]{.no why="It weighs every split each year, including all four sites in the lowland."}
+:::
+
+::: {.quiz}
+A rolling plan is re-solved in year three. Which decisions should be fixed in the new model?
+
+- [None. A fresh solve should be free to choose anything.]{.no why="It would then un-restore sites that have already been restored, which is not possible."}
+- [Those already carried out, and those too costly to reverse.]{.ok why="What is done stays done, and what is promised is costly to change."}
+- [All decisions for the remaining years.]{.no why="Then nothing could change, and there would be no point in re-solving."}
+:::
+
+::: {.quiz}
+In world C the planner dropped the lowland after three failures and never returned to it. What is the lesson?
+
+- [Re-planning does not work.]{.no why="Across 200 worlds it paid on average. The problem is narrower than that."}
+- [A plan learns only about what it does, so a dropped option should keep a small trial if being wrong is costly.]{.ok why="No lowland sites meant no lowland data, and the belief could never recover."}
+- [The solver made an error.]{.no why="Every solve was optimal for the beliefs it was given. The beliefs were the problem."}
+:::
+
+::: {.quiz}
+Which trigger is tied most directly to the decision?
+
+- [Re-plan every five years.]{.no why="A schedule ignores the evidence entirely."}
+- [Re-plan when survival falls outside its 90 per cent interval.]{.no why="That is a statistical trigger. It can fire when the plan would not change."}
+- [Re-plan when the plan in hand is expected to fall more than 2 per cent short of the best available.]{.ok why="The shortfall is measured in the units of the goal, so it fires only when changing is worth something."}
+:::
+
+::: {.onebreath}
+**In one breath.** A plan is right for the numbers it was given, so decide in advance how it will be revised. Fix what is done, charge for needless change, and re-plan when the plan in hand is expected to fall short of the best available by more than an agreed tolerance. Find that band before the data arrive. Remember that a plan learns only about what it does, and that three data points can trigger a revision as easily as thirty. Underneath, what is being chosen is a policy, a rule for every state, and its settings are tuned by simulation. Re-solving ignores the value of learning, and learning is worth only what it could change.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Sunkara, Herman and Giuliani (2026), [*Adaptation Triggers and Indicator Interpretability for Dynamic Reoptimization of Reservoir Control Policies Under Climate Change*](https://doi.org/10.1029/2025WR040531). A trigger for re-optimising, found by optimisation and tested on futures it was not trained on: this module's question, asked of a reservoir.
+- Canessa and colleagues (2025), [*Simulating Demography, Monitoring, and Management Decisions to Evaluate Adaptive Management Strategies for Endangered Species*](https://doi.org/10.1111/conl.13095). Adaptive strategies written as decision rules and compared by simulation, for a recovery programme the authors judge too complex for optimisation.
+- Rubenstein and colleagues (2026), [*Cognitive and institutional barriers to effective natural resource management under global change*](https://doi.org/10.1111/cobi.70393). Why managers plan as if a changing system will stay the same, and what a small land-acquisition model gains by planning for the change.
+- Vollset and colleagues (2026), [*Implementing an adaptive management system for aquaculture environment interactions: Salmon lice and wild Atlantic salmon*](https://doi.org/10.1111/1365-2664.70630). A decision trigger written into national regulation, and the monitoring, models and expert judgement it takes to run it.
+- Cho and colleagues (2025), [*Flexible Climate Adaptation Can Substantially Reduce Conservation Costs and Mitigate Risk*](https://doi.org/10.1111/conl.13084). A worked valuation of the option to delay conservation investment until more is known.
+- Siddig, Song and Khademi (2026), [*On choosing the number of look-ahead stages in the rolling-horizon procedure for multistage stochastic programming*](https://doi.org/10.1007/s10479-026-07289-5). How far ahead a rolling plan needs to look, with a bound and a rule learnt from data, for when you need the theory.
+- Rhodes and colleagues (2022, older), [*Flexible conservation decisions for climate adaptation*](https://doi.org/10.1016/j.oneear.2022.05.010). Three types of flexibility to build into conservation plans, linked to climate risks and to the steps of decision-making.
+- Williams and Brown (2022, older), [*Partial observability and management of ecological systems*](https://doi.org/10.1002/ece3.9197). Decisions when the state of a system is seen only through imperfect monitoring, reviewed for practising ecologists.
+- Chapman, Xu, Lapeyrolerie and Boettiger (2023, older), [*Bridging adaptive management and reinforcement learning for more robust decisions*](https://doi.org/10.1098/rstb.2022.0195). Where reinforcement learning could help adaptive management, and the technical and social issues it raises.
+- Hilton and colleagues (2023, older), [*The value of capturing diverse perspectives when setting decision triggers for threatened species management*](https://doi.org/10.1111/1365-2664.14477). A structured way for a management team to set triggers together.
+- McCarthy and Possingham (2007, older), [*Active adaptive management for conservation*](https://doi.org/10.1111/j.1523-1739.2007.00677.x). The clearest worked case of planning to learn, on the same two-option problem as this page.
+- Cook, de Bie, Keith and Addison (2016, older), [*Decision triggers are a critical part of evidence-based conservation*](https://doi.org/10.1016/j.biocon.2015.12.024). Why a threshold that triggers action links monitoring evidence to management.
+- Rist, Campbell and Frost (2013, older), [*Adaptive management: where are we now?*](https://doi.org/10.1017/S0376892912000240) A sober review of what has and has not been shown.
+- Hemming and colleagues (2022, older), [*An introduction to decision science for conservation*](https://doi.org/10.1111/cobi.13868). A broad, readable map of the field this module sits in.
+- Sethi and Sorger (1991, older), [*A theory of rolling horizon decision making*](https://doi.org/10.1007/BF02283607). The formal treatment, for when you need it.
+
+**Training material**
+
+- Powell (2022, older), [*Reinforcement Learning and Stochastic Optimization: A Unified Framework for Sequential Decisions*](https://doi.org/10.1002/9781119815068). The five parts of a sequential decision used above, and the classes into which every method of deciding falls, with 370 exercises.
+- Marescot and colleagues (2013, older), [*Complex decisions made simple: a primer on stochastic dynamic programming*](https://doi.org/10.1111/2041-210X.12082). Teaches the "policy" row of the first table from the beginning, with a worked example.
+- Birge and Louveaux (2011, older), [*Introduction to Stochastic Programming*](https://doi.org/10.1007/978-1-4614-0237-4), chapter 1, "Introduction and Examples", starting with its farming example.
+- Williams, Szaro and Shapiro (2009, older), [*Adaptive Management: The U.S. Department of the Interior Technical Guide*](https://pubs.usgs.gov/publication/70194537). Free, practical, and clear about when adaptive management applies and when it does not.
+- In `90_support/R/simulations/c4_learning.R`, give the lowland a record of 4 of 8, or the upland 28 of 40. Before running it, write down whether the best policy will try the lowland in the first year, then check with the figure above.
+- Re-run `90_support/R/simulations/c4_replanning.R` with a different tolerance, or with a lowland record of 10 of 20 instead of 2 of 4. Seeing the gain from revising shrink as the starting belief firms up is the fastest way to absorb this module.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.
