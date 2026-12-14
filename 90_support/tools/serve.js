@@ -9,7 +9,7 @@
    PHONE   --phone is for a phone on the same Wi-Fi. It shares ONLY the built site (docs/), on its own
            port (4850), so nothing else in the course folder (_private/, _design/, 90_support/data/)
            can be read from the network. Windows lets no other device in until that one port is
-           allowed through its firewall: see "Look at it on a phone" in README.md.
+           allowed through its firewall: see "Look at it on a phone" in _HOW-TO.md.
    OPEN    --open also opens the course in the default browser, once the server is ready. If the
            course is already running, it says so and opens that one.
            90_support\tools\open-course.cmd runs `--phone --open`, so a double-click does
@@ -157,7 +157,7 @@ function start() {
       console.log(['Sharing only the built site: ' + root,
         'Nothing else in the course folder can be read from the network.', '']
         .concat(addressLines(), ['', 'A phone gets in only after port ' + port + ' is allowed through the Windows firewall.',
-          'See "Look at it on a phone" in README.md. To stop, close this window or press Ctrl+C.']).join('\n'));
+          'See "Look at it on a phone" in _HOW-TO.md. To stop, close this window or press Ctrl+C.']).join('\n'));
     }
     if (open) openBrowser(localUrl);
   }

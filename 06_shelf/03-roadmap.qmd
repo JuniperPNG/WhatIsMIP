@@ -97,8 +97,6 @@ Every module so far follows one pattern. Keeping to it is what lets the course g
 - **Common misreadings, a short self-check, and a summary in one breath.**
 - **Recommended reading and training**, drawn only from references that have been checked.
 
-The steps for adding a module, a glossary term, a reference or an interactive figure are in the `README.md` file at the top of the course folder.
-
 ## Ideas not yet scheduled
 
 These have come up while writing and have no module yet.

@@ -41,7 +41,7 @@ PUBLIC <- c("01_orientation", "02_theory", "03_practice", "04_labs", "05_pipelin
             "docs", "_freeze",
             "_quarto.yml", "index.qmd",
             "README.md", "LICENSE", ".gitignore", ".gitattributes", ".nojekyll")
-LEFT_OUT <- c("_private", "_design", "_archive",
+LEFT_OUT <- c("_private", "_design", "_archive", "_HOW-TO.md",
               ".quarto", ".Rproj.user", ".Rhistory", ".RData", ".Renviron", ".env")
 
 # Below the top level, a folder whose name starts with "_" or "." stays out: old versions, private
