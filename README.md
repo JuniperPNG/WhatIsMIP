@@ -19,7 +19,7 @@ examples in R.
 - **B. Theory:** how a model is built and solved, from linear programming and integers to stochastic
   programming and reinforcement learning.
 - **C. Practice:** from spatial layers to model inputs, uncertainty, re-optimising through time,
-  trade-offs, and which model to build.
+  trade-offs, which model to build, and how ecological theory enters a model.
 - **D. R labs:** ten labs, from a first LP and MIP to a toy coffee landscape and three decision loops.
 - **E. Responsible pipelines:** research software others can rerun, AI in the pipeline, and
   accountable models.

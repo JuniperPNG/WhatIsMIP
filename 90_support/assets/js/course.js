@@ -237,7 +237,7 @@
   }
 
   function setUpFigures() {
-    Array.prototype.forEach.call(document.querySelectorAll('.mip-widget[data-widget]'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.mip-widget[data-widget], .mip-standalone[data-widget]'), function (el) {
       var name = el.getAttribute('data-widget');
       if (MIP.widgets[name]) { startFigure(el); return; }
       if (!loading[name]) {

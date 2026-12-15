@@ -1,6 +1,7 @@
 ---
 title: "Which model should I build?"
 subtitle: "How do you match a planning problem to the kind of optimisation model, and the R tools, that fit it?"
+css: [../90_support/assets/css/fonts.css, ../90_support/assets/css/sheet-c15.css]
 ---
 
 ```{r}
@@ -23,16 +24,18 @@ route_words <- function(answers) {
 routes <- lapply(chart$examples, function(ex) c(route_words(unlist(ex$answers)), name = ex$name, expected = ex$model))
 pkgs <- unique(do.call(rbind, lapply(chart$models, function(m) if (length(m$packages)) do.call(rbind, lapply(m$packages, as.data.frame)) else NULL)))
 pkgs <- pkgs[order(tolower(pkgs$label)), ]
+sheet15 <- read_sheet("c15")      # the learner's chart, copied in by 90_support/tools/sheet_to_course.py
 stopifnot(length(chart$questions) == 22, length(chart$models) == 37, length(chart$panels) == 6, length(full$references) == 34,
           all(vapply(routes, function(r) identical(r$id, r$expected), logical(1))),
-          all(grepl("^https://cran\\.r-project\\.org/package=", pkgs$href)))
+          all(grepl("^https://cran\\.r-project\\.org/package=", pkgs$href)),
+          sheet15$counts$questions == 22, sheet15$counts$models == 37, sheet15$counts$guide_cards == 16)
 ```
 
 ## Why the choice comes first
 
 Before any data is cleaned or any formula written, a planning problem has to be matched to a kind of model. The kind decides what can be proved about the answer, how large the problem can grow, which solver and R packages can handle it, and which data the model will ask for. Choose a linear programme for a problem full of thresholds and the answer is precise and wrong; reach for a simulator and a search where a MIP would do, and nothing about the answer can be proved.
 
-This module is a guide to that choice, built from the chart "Which optimisation model should I build?". It asks the questions that split the kinds of model, in the order that splits them most, and ends at one of `r length(chart$models)` kinds, each with what it fits, R code and packages, recent studies that use it, its maths read aloud, and the module of this course that teaches it, or the closest one where none does. [Module A2](../01_orientation/a02-pros-and-cons.qmd) asks whether to optimise at all, and [module C11](c11-beyond-mip.qmd) whether MIP is enough; this module maps the whole territory.
+This module is a guide to that choice, built from the chart "Which optimisation model should I build?". It asks the questions that split the kinds of model, in the order that splits them most, and ends at one of `r length(chart$models)` kinds, each with what it fits, R code and packages, recent studies that use it, and the module of this course that teaches it, or the closest one where none does; a field guide after the chart gives the maths of each family, read aloud. [Module A2](../01_orientation/a02-pros-and-cons.qmd) asks whether to optimise at all, and [module C11](c11-beyond-mip.qmd) whether MIP is enough; this module maps the whole territory.
 
 ## Three parts, six questions
 
@@ -52,13 +55,22 @@ If the answer to each is no, the problem is one plan with known numbers (panel A
 ```{r}
 #| echo: false
 #| results: asis
-json <- paste(readLines(file.path("90_support", "data", "sim", "model_chart.json"), warn = FALSE, encoding = "UTF-8"), collapse = "")
-cat(sprintf('<script type="application/json" id="c15-chart">%s</script>\n', gsub("</", "<\\/", json, fixed = TRUE)))
+sheet_open("c15", widget = "model-flow")
+raw_html(sprintf('<header><p class="ms-sub">%s</p>\n%s</header>\n', sheet15$sub, sheet15$howto), sheet15$chart)
+sheet_close()
 ```
 
-::: {.mip-widget .is-wide data-widget="model-chart" data-source="c15-chart"}
-An interactive chart. In the view "Find my model" it asks the chart's questions one at a time, each answer button saying on hover or focus where it leads; the answers given so far form a numbered route, and a slider moves back along it to change an answer. The route ends at a card for one kind of model: what it fits, R code, R packages, studies, the maths read aloud, and the course modules that teach it. The view "All models" shows all 37 kinds by panel, with a summary on hover and the card on click.
-:::
+## The field guide
+
+Under "Maths", each model box on the chart links to the card for its family.
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c15", sheet = FALSE)
+raw_html(sprintf('<section class="ms-after" aria-label="Field guide">\n<p class="ms-sub">%s</p>\n%s\n</section>', sheet15$guide_sub, sheet15$guide))
+sheet_close(sheet = FALSE)
+```
 
 ## Five problems from this course, walked through the chart
 
@@ -82,11 +94,11 @@ The coffee landscape needs a MIP because its decisions are yes-or-no (shade a pl
 
 ## How others choose
 
-[Ferdous and colleagues (2024)](https://doi.org/10.3390/su16072684) built a decision tree for combining multi-objective optimisation with multi-criteria ranking under uncertainty, organised by whether preferences enter before or after solving; in the studies they reviewed, TOPSIS and PROMETHEE II were the most used ranking methods and evolutionary algorithms the most used way to approximate a trade-off frontier. [Turner and colleagues (2025, online 2024)](https://doi.org/10.1016/j.rser.2024.115058) reviewed 301 life cycle optimisation studies, found a shift towards evolutionary methods, and offered a decision tree for trading accuracy against efficiency. The chart in this module follows the same idea for land use, conservation and natural resources, with the field's own studies on each card.
+[Ferdous and colleagues (2024)](https://doi.org/10.3390/su16072684) built a decision tree for combining multi-objective optimisation with multi-criteria ranking under uncertainty, organised by whether preferences enter before or after solving; in the studies they reviewed, TOPSIS and PROMETHEE II were the most used ranking methods and evolutionary algorithms the most used way to approximate a trade-off frontier. [Turner and colleagues (2025, online 2024)](https://doi.org/10.1016/j.rser.2024.115058) reviewed 301 life cycle optimisation studies, found a shift towards evolutionary methods, and offered a decision tree for trading accuracy against efficiency. The chart in this module follows the same idea for land use, conservation and natural resources, with the field's own studies on its boxes.
 
 ## The R packages named on the chart
 
-Each card links its packages to CRAN. All of them, in one list (each was current on CRAN when the chart was made, and the course's check of outside links reads every CRAN page again whenever it is run):
+Each box on the chart links its packages to CRAN. All of them, in one list (each was current on CRAN when the chart was made, and the course's check of outside links reads every CRAN page again whenever it is run):
 
 ```{r}
 #| echo: false
@@ -97,9 +109,9 @@ cat(paste0("[", pkgs$label, "](", pkgs$href, ")", collapse = ", "), ".\n", sep =
 ## Exercises
 
 1. Walk a problem from your own work through the chart. Write down each question at which you hesitated, and why: a hesitation usually marks an assumption worth checking.
-2. In "All models", find two kinds of model that differ only in the answer to one question, such as a linear programme and a MIP. Name the question, and say what changes in what can be proved.
+2. On the chart, find two kinds of model that differ only in the answer to one question, such as a linear programme and a MIP. Name the question, and say what changes in what can be proved.
 3. Lab D10 compared three loops on one farm. Which routes lead to its exact method, its rolling MIP and its learner? What did each answer assume?
-4. Pick one card whose course link says "closest" rather than "taught". What would a module on that kind of model need to add to the course?
+4. Pick one box on the chart whose course line says "Closest in this course" rather than "Taught in this course". What would a module on that kind of model need to add to the course?
 
 ## Check yourself
 
@@ -124,7 +136,7 @@ What does the chart not decide?
 
 - [How to write the model, and whether its inputs are good enough.]{.ok why="It chooses a kind of model; formulation and data are separate work, as modules B7, C1 and C6 show."}
 - [Whether a problem needs an optimisation model at all.]{.no why="Its first two questions decide that."}
-- [Which R packages solve each kind of model.]{.no why="Every card names them."}
+- [Which R packages solve each kind of model.]{.no why="Every box on the chart names them."}
 :::
 
 ::: {.onebreath}
@@ -140,7 +152,7 @@ What does the chart not decide?
 - Lambert, Ceruti and Spliethoff (2024), [*Benchmark of mixed-integer linear programming formulations for district heating network design*](https://doi.org/10.1016/j.energy.2024.132885).
 
 <details class="code-fold">
-<summary>Every study cited on the chart's cards (34), with years of the journal issue and the online year in brackets where it differs</summary>
+<summary>Every study cited on the chart (34), with years of the journal issue and the online year in brackets where it differs</summary>
 
 ```{r}
 #| echo: false
@@ -152,7 +164,7 @@ cat("<ol>\n", paste0("<li>", unlist(full$references), "</li>", collapse = "\n"),
 
 **Training material**
 
-- The cards' R code lines are starting points: the lines for highs, Rglpk, quadprog, nloptr, DEoptim, igraph, [ompr](https://dirkschumacher.github.io/ompr/) and [prioritizr](https://prioritizr.net/) were run on small examples when the chart was made; the others follow each package's reference manual.
-- Then the modules each card names, starting with the panel your own problem landed in.
+- The R code lines on the chart are starting points: the lines for highs, Rglpk, quadprog, nloptr, DEoptim, igraph, [ompr](https://dirkschumacher.github.io/ompr/) and [prioritizr](https://prioritizr.net/) were run on small examples when the chart was made; the others follow each package's reference manual.
+- Then the modules each box names, starting with the panel your own problem landed in.
 
 Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page.

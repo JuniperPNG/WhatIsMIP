@@ -1,0 +1,159 @@
+/* The model-choice chart's styles, scoped to .mip-standalone-c15: written by 90_support/tools/sheet_to_course.py from the learner's sheet;
+   edit the sheet or the script, not this file */
+.mip-standalone-c15, body.quarto-dark .mip-standalone-c15 { --page: #0f1311; --sheet: #151a17; --ink: #e6ebe8; --ink2: #c3ccc7; --muted: #95a19a;
+  --line: #7c8a82; --qbg: #1e2622; --qborder: #8e9b94; --leafbg: #1a201d; --leafborder: #3c4842;
+  --codebg: #0d110f; --code: #d6e6dd; --link: #bddf26; --rule: #2c3530; }
+body.quarto-light .mip-standalone-c15 { --page: #eef0ec; --sheet: #ffffff; --ink: #17201b; --ink2: #36423b; --muted: #59655e;
+  --line: #6f7c75; --qbg: #f1f3f0; --qborder: #4f5c55; --leafbg: #ffffff; --leafborder: #b8c0bb;
+  --codebg: #eef1ee; --code: #17201b; --link: #2a788e; --rule: #d5dad6; }
+.mip-standalone-c15 { --c-not: #6b7570; --c-amt: #414487; --c-int: #440154; --c-unc: #2a788e;
+  --c-stg: #22a884; --c-goal: #7ad151; --c-sim: #fde725; --c-tac: #a9b2ad;
+  --font: Aptos, "Segoe UI", system-ui, sans-serif; --mono: "Cascadia Mono", Consolas, "Lucida Console", monospace; }
+.mip-standalone-c15, .mip-standalone-c15 * { box-sizing: border-box; border-radius: 0; }
+.mip-standalone-c15 { font-family: var(--font); color: var(--ink); line-height: 1.4; }
+.mip-standalone-c15 a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.mip-standalone-c15 a:focus-visible, .mip-standalone-c15 button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.mip-standalone-c15 code { font-family: var(--mono); }
+.mip-standalone-c15 .ms-top { display: flex; justify-content: flex-end; gap: 12px; padding: 10px 24px 0; }
+.mip-standalone-c15 .ms-top button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--qborder); padding: 5px 10px; cursor: pointer; }
+.mip-standalone-c15 .ms-sheet { width: 2420px; margin: 10px auto 40px; padding: 34px 36px 30px; background: var(--sheet); border: 1px solid var(--rule); }
+.mip-standalone-c15 .ms-sheet > header h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+.mip-standalone-c15 .ms-sheet > header .ms-sub { font-size: 17px; color: var(--ink2); margin: 0 0 16px; max-width: 120ch; }
+.mip-standalone-c15 .ms-howto { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13px; color: var(--ink2); padding: 10px 0 14px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.mip-standalone-c15 .ms-howto .ms-key { display: inline-flex; align-items: center; gap: 6px; }
+.mip-standalone-c15 .ms-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--leafborder); }
+.mip-standalone-c15 .ms-qkey { display: inline-block; width: 22px; height: 14px; background: var(--qbg); border: 1.5px solid var(--qborder); }
+.mip-standalone-c15 .ms-cols { display: grid; grid-template-columns: 985px 1315px; gap: 0 40px; align-items: start; }
+.mip-standalone-c15 .ms-col > section { margin-bottom: 26px; }
+.mip-standalone-c15 .ms-panel { border-top: 3px solid var(--line); padding-top: 10px; }
+.mip-standalone-c15 .ms-panel h3 { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 0 0 4px; font-weight: 700; }
+.mip-standalone-c15 .ms-panel .ms-lede { font-size: 13.5px; color: var(--ink2); margin: 0 0 12px; max-width: 105ch; }
+.mip-standalone-c15 .ms-badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-weight: 700; font-size: 17px; border: 2px solid var(--ink); color: var(--ink); flex: none; }
+.mip-standalone-c15 .ms-node { font-size: 13px; }
+.mip-standalone-c15 .ms-q { width: 176px; background: var(--qbg); border: 1.5px solid var(--qborder); padding: 7px 9px; }
+.mip-standalone-c15 .ms-q b { display: block; font-size: 13.5px; line-height: 1.3; }
+.mip-standalone-c15 .ms-q .ms-hint { display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.mip-standalone-c15 .ms-leaf { width: 318px; background: var(--leafbg); border: 1px solid var(--leafborder); }
+.mip-standalone-c15 .ms-leaf .ms-cat { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 8px; }
+.mip-standalone-c15 .ms-leaf .ms-body { padding: 6px 9px 8px; }
+.mip-standalone-c15 .ms-leaf .ms-name { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; margin-bottom: 3px; }
+.mip-standalone-c15 .ms-leaf .ms-what { display: block; font-size: 12px; color: var(--ink2); line-height: 1.38; }
+.mip-standalone-c15 .ms-leaf code { display: block; margin-top: 6px; padding: 5px 6px; background: var(--codebg); color: var(--code); font-size: 10.6px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+.mip-standalone-c15 .ms-leaf .ms-meta { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.35; }
+.mip-standalone-c15 .ms-leaf .ms-meta b { color: var(--ink2); font-weight: 600; }
+.mip-standalone-c15 .ms-cat-not .ms-cat { background: var(--c-not); color: #ffffff; }
+.mip-standalone-c15 .ms-cat-amt .ms-cat { background: var(--c-amt); color: #ffffff; }
+.mip-standalone-c15 .ms-cat-int .ms-cat { background: var(--c-int); color: #ffffff; }
+.mip-standalone-c15 .ms-cat-unc .ms-cat { background: var(--c-unc); color: #ffffff; }
+.mip-standalone-c15 .ms-cat-stg .ms-cat { background: var(--c-stg); color: #0b1410; }
+.mip-standalone-c15 .ms-cat-goal .ms-cat { background: var(--c-goal); color: #0b1410; }
+.mip-standalone-c15 .ms-cat-sim .ms-cat { background: var(--c-sim); color: #0b1410; }
+.mip-standalone-c15 .ms-cat-tac .ms-cat { background: var(--c-tac); color: #0b1410; }
+.mip-standalone-c15 .ms-goto { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
+.mip-standalone-c15 .ms-goto .ms-badge { width: 28px; height: 28px; font-size: 15px; }
+.mip-standalone-c15 .ms-goto b { color: var(--ink); }
+.mip-standalone-c15 .ms-tree { display: flex; align-items: center; }
+.mip-standalone-c15 .ms-tree > .ms-node { position: relative; flex: none; }
+.mip-standalone-c15 .ms-tree > .ms-node::after { content: ""; position: absolute; top: 50%; right: -10px; width: 10px; border-top: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-kids { display: flex; flex-direction: column; padding-left: 20px; }
+.mip-standalone-c15 .ms-kid { display: flex; align-items: center; position: relative; padding: 4px 0; }
+.mip-standalone-c15 .ms-kid::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; border-left: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-kid:first-child::before { top: 50%; }
+.mip-standalone-c15 .ms-kid:last-child::before { bottom: 50%; }
+.mip-standalone-c15 .ms-kid:only-child::before { display: none; }
+.mip-standalone-c15 .ms-kid::after { content: ""; position: absolute; left: -10px; width: 10px; top: 50%; border-top: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-edge { flex: none; width: 128px; display: grid; grid-template-rows: 1fr 1fr; position: relative; margin-right: 6px; }
+.mip-standalone-c15 .ms-edge::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-edge::before { content: ""; position: absolute; right: -6px; top: calc(50% - 4.5px); border-left: 7px solid var(--line); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.mip-standalone-c15 .ms-edge > span { grid-row: 1; align-self: end; font-size: 11.5px; line-height: 1.28; color: var(--ink2); padding: 0 4px 4px 4px; }
+.mip-standalone-c15 .ms-edge > span b { color: var(--ink); }
+.mip-standalone-c15 .ms-spine { display: grid; grid-template-columns: 232px 150px 1fr; align-items: center; }
+.mip-standalone-c15 .ms-spine .ms-q { width: 232px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.mip-standalone-c15 .ms-spine .ms-leaf { width: 470px; }
+.mip-standalone-c15 .ms-spine .ms-exit { position: relative; display: grid; grid-template-rows: 1fr 1fr; align-self: stretch; margin-right: 6px; }
+.mip-standalone-c15 .ms-spine .ms-exit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-spine .ms-exit::before { content: ""; position: absolute; right: -6px; top: calc(50% - 4.5px); border-left: 7px solid var(--line); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.mip-standalone-c15 .ms-spine .ms-exit > span { grid-row: 1; align-self: end; font-size: 11.5px; line-height: 1.28; color: var(--ink2); padding: 0 4px 4px 6px; }
+.mip-standalone-c15 .ms-spine .ms-exit > span b { color: var(--ink); }
+.mip-standalone-c15 .ms-spine .ms-down { grid-column: 1 / -1; height: 46px; position: relative; }
+.mip-standalone-c15 .ms-spine .ms-down::before { content: ""; position: absolute; left: 116px; top: 0; bottom: 6px; border-left: 1.5px solid var(--line); }
+.mip-standalone-c15 .ms-spine .ms-down::after { content: ""; position: absolute; left: 111.5px; bottom: 0; border-top: 7px solid var(--line); border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.mip-standalone-c15 .ms-spine .ms-down span { position: absolute; left: 126px; top: 50%; transform: translateY(-50%); font-size: 11.5px; color: var(--ink2); width: 420px; }
+.mip-standalone-c15 .ms-spine .ms-down span b { color: var(--ink); }
+.mip-standalone-c15 .ms-spine .ms-end { grid-column: 1 / -1; width: 232px; display: flex; justify-content: center; padding-top: 2px; }
+.mip-standalone-c15 .ms-after { width: 2420px; margin: 0 auto 60px; padding: 34px 36px; background: var(--sheet); border: 1px solid var(--rule); }
+.mip-standalone-c15 .ms-after h3 { font-size: 28px; margin: 0 0 6px; }
+.mip-standalone-c15 .ms-after .ms-sub { color: var(--ink2); margin: 0 0 18px; font-size: 15px; max-width: 120ch; }
+.mip-standalone-c15 .ms-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.mip-standalone-c15 .ms-card { background: var(--leafbg); border: 1px solid var(--leafborder); }
+.mip-standalone-c15 .ms-card .ms-cat { display: block; font-size: 11px; font-weight: 700; padding: 3px 10px; }
+.mip-standalone-c15 .ms-card .ms-body { padding: 10px 14px 12px; }
+.mip-standalone-c15 .ms-card h4 { font-size: 18px; margin: 2px 0 8px; line-height: 1.25; }
+.mip-standalone-c15 .ms-card p { font-size: 13.5px; color: var(--ink2); margin: 0 0 8px; line-height: 1.45; }
+.mip-standalone-c15 .ms-card p b { color: var(--ink); }
+.mip-standalone-c15 .ms-card .ms-math { font-size: 15px; color: var(--ink); background: var(--codebg); padding: 8px 10px; line-height: 1.65; border-left: 3px solid var(--line); }
+.mip-standalone-c15 .ms-card .ms-aloud { font-size: 13px; }
+.mip-standalone-c15 .ms-card .ms-read { font-size: 12.5px; color: var(--muted); }
+.mip-standalone-c15 .ms-refs { columns: 2; column-gap: 40px; font-size: 13px; color: var(--ink2); padding-left: 22px; }
+.mip-standalone-c15 .ms-refs li { break-inside: avoid; margin: 0 0 6px; }
+.mip-standalone-c15 .ms-note { font-size: 12.5px; color: var(--muted); margin-top: 16px; max-width: 150ch; }
+
+/* ---- the course's additions ---- */
+/* the dark theme takes the course's own ground and greys (course-dark.scss) instead of the sheet's green-grey ones,
+   as C16 sits on the course's colours; the link and highlight colour and the family colours stay the sheet's (15 Dec 2026) */
+.mip-standalone-c15, body.quarto-dark .mip-standalone-c15 { --page: #1a1620; --sheet: #1a1620; --ink: #e9eae6; --ink2: #c4c2c8; --muted: #9f9ba6;
+  --line: #857f8f; --qbg: #231e29; --qborder: #9f9ba6; --leafbg: #1f1a25; --leafborder: #463f50;
+  --codebg: #211c27; --code: #dedbe4; --rule: #37313f; }
+.mip-standalone-c15 { container-type: inline-size; margin: 0.4rem 0 1.6rem; --hl: var(--link); --hlbg: color-mix(in srgb, var(--link) 18%, transparent); }
+.mip-standalone-c15 .ms-sheet, .mip-standalone-c15 .ms-after { width: auto; max-width: none; margin: 0; padding: 22px 24px 24px; }
+.mip-standalone-c15 h3, .mip-standalone-c15 h4 { border: 0; padding: 0; color: inherit; font-family: inherit; font-weight: 700; letter-spacing: normal; text-transform: none; }
+.mip-standalone-c15 dt { font-weight: 400; }
+.mip-standalone-c15 .anchorjs-link { display: none; }    /* the sheet has no hover anchors on its headings */
+.mip-standalone-c15 .ms-leaf .ms-meta.ms-course { color: var(--ink2); }
+.mip-standalone-c15 .ms-leaf .ms-meta.ms-course b { color: var(--ink); }
+@container (max-width: 1240px) { .mip-standalone-c15 .ms-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 760px) { .mip-standalone-c15 .ms-guide { grid-template-columns: minmax(0, 1fr); } }
+
+/* one row of panels, Start then A to F, that scrolls sideways in its own box; model-flow.js sets --fit to shrink it to the box */
+.mip-standalone-c15 .ms-cols.ms-row { display: flex; align-items: flex-start; gap: calc(40px * var(--fit, 1)); overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 10px; }
+.mip-standalone-c15 .ms-row > .ms-panel { flex: none; zoom: var(--fit, 1); }
+.mip-standalone-c15 .ms-spine .ms-down { justify-self: start; width: 560px; }    /* a downward answer reacts to the pointer beside its arrow and words, not across the panel */
+
+/* each panel letter is a link to its panel; a heading reached by a link stays clear of the site's header and the bar */
+.mip-standalone-c15 .ms-panel h3 { scroll-margin-top: 130px; }
+.mip-standalone-c15 a.ms-goto { color: var(--ink2); text-decoration: none; }
+.mip-standalone-c15 a.ms-goto:hover .ms-badge, .mip-standalone-c15 a.ms-goto:focus-visible .ms-badge { background: var(--ink); color: var(--sheet); }
+.mip-standalone-c15 a.ms-goto:hover b { text-decoration: underline; }
+
+/* an answer under the pointer or the keyboard lights up, with its arrow and the box it leads to */
+.mip-standalone-c15 .ms-exit:focus-visible, .mip-standalone-c15 .ms-down:focus-visible, .mip-standalone-c15 .ms-edge:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.mip-standalone-c15 .ms-exit.ms-on > span, .mip-standalone-c15 .ms-down.ms-on > span, .mip-standalone-c15 .ms-edge.ms-on > span { background: var(--hlbg); color: var(--ink); }
+.mip-standalone-c15 .ms-spine .ms-exit.ms-on::after, .mip-standalone-c15 .ms-edge.ms-on::after { border-top: 3px solid var(--hl); margin-top: -0.75px; }
+.mip-standalone-c15 .ms-spine .ms-exit.ms-on::before, .mip-standalone-c15 .ms-edge.ms-on::before { border-left-color: var(--hl); }
+.mip-standalone-c15 .ms-spine .ms-down.ms-on::before { border-left: 3px solid var(--hl); margin-left: -0.75px; }
+.mip-standalone-c15 .ms-spine .ms-down.ms-on::after { border-top-color: var(--hl); }
+.mip-standalone-c15 .ms-node.ms-on, .mip-standalone-c15 .ms-goto.ms-on, .mip-standalone-c15 .ms-node.ms-flash { outline: 3px solid var(--hl); outline-offset: 3px; }
+.mip-standalone-c15 .ms-panel h3.ms-on .ms-badge, .mip-standalone-c15 .ms-panel h3.ms-flash .ms-badge { background: var(--hl); border-color: var(--hl); color: var(--sheet); }
+.mip-standalone-c15 .ms-panel h3.ms-flash { text-decoration: underline 3px var(--hl); text-underline-offset: 6px; }
+
+/* the bar that stays in view above the row while the chart is on screen (model-flow.js adds it) */
+.mip-standalone-c15 .ms-flowbar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 -24px 12px; padding: 8px 24px; background: var(--sheet); border-bottom: 1px solid var(--rule); transition: top 0.2s ease-in-out; }
+.mip-standalone-c15 .ms-flowbar button { font: inherit; font-size: 13px; line-height: 1.2; min-height: 32px; padding: 4px 10px; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--qborder); border-radius: 0; cursor: pointer; }
+.mip-standalone-c15 .ms-flowbar button:hover { border-color: var(--ink); }
+.mip-standalone-c15 .ms-flowbar button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.mip-standalone-c15 .ms-flowbar .ms-fit { margin-right: 10px; }
+.mip-standalone-c15 .ms-flowbar .ms-go { min-width: 34px; font-weight: 700; }
+.mip-standalone-c15 .ms-flowbar .ms-go[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.mip-standalone-c15 .ms-flowbar .ms-go.ms-on { background: var(--hl); border-color: var(--hl); color: var(--sheet); }
+.mip-standalone-c15 .ms-tip { margin: 0 0 6px; font-size: 12.5px; color: var(--ink2); }
+
+/* moving the row: drag its background; when it is fitted, a click on a panel opens that panel at reading size */
+.mip-standalone-c15.is-live .ms-cols.ms-row { cursor: grab; }
+.mip-standalone-c15.is-live .ms-row .ms-node, .mip-standalone-c15.is-live .ms-row .ms-exit, .mip-standalone-c15.is-live .ms-row .ms-down, .mip-standalone-c15.is-live .ms-row .ms-edge, .mip-standalone-c15.is-live .ms-row h3, .mip-standalone-c15.is-live .ms-row .ms-lede { cursor: auto; }
+.mip-standalone-c15.is-live.ms-fitted .ms-cols.ms-row { overflow-x: hidden; }
+.mip-standalone-c15.is-live.ms-fitted .ms-row, .mip-standalone-c15.is-live.ms-fitted .ms-row * { cursor: zoom-in; }
+.mip-standalone-c15.is-live.ms-dragging .ms-row, .mip-standalone-c15.is-live.ms-dragging .ms-row * { cursor: grabbing; user-select: none; }
+@media print {
+  .mip-standalone-c15 .ms-flowbar, .mip-standalone-c15 .ms-tip { display: none; }
+  .mip-standalone-c15 .ms-cols.ms-row { flex-wrap: wrap; overflow: visible; --fit: 1 !important; }
+}

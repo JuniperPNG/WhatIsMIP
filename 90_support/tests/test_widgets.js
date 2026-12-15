@@ -2,7 +2,7 @@
    test_widgets.js — the arithmetic inside the interactive figures, checked from the command line
    =================================================================================================
    USAGE   node 90_support/tests/test_widgets.js        (from the course folder)
-   WHAT    The figures for modules B9 to B12 and C1, C4, C5, C6 and C7 do a little arithmetic in the
+   WHAT    The figures for modules B9 to B12 and C1, C4, C5, C6, C7, C15 and C16 do a little arithmetic in the
            browser, and every figure places labels with the same rule. Each keeps that arithmetic in
            a plain function with no page code in it, and this file checks those functions against
            values worked out by hand, or by R, on the module pages. The C4 learning figure must
@@ -752,118 +752,138 @@ try { require('../assets/js/widgets/learning-curves.js'); } catch (e) { /* the c
   }
 }
 
-// ---- C15: the model-choice chart (90_support/data/sim/model_chart.json) --------------------------
-// written by 90_support/tools/chart_to_yaml.py
-const chartData = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'sim', 'model_chart.json'), 'utf8'));
-try { require('../assets/js/widgets/model-chart.js'); } catch (e) { /* the check below reports it */ }
+// ---- C16: the theory map — which lines a box lights up ---------------------------------------------
+// Pointing at a trait, form or service box lights the lines that touch it: those that start at the
+// middle of its right edge or end at the middle of its left edge, within 2 across and 0.6 down, the
+// tolerance of the learner's sheet. Theory boxes light their lines by class, not by this rule
 {
-  const CH = MIP.chart;
-  check('C15 figure: its arithmetic is loaded', !!CH && typeof CH.follow === 'function');
-  if (CH) {
-    const ids = {};
-    chartData.questions.forEach(function (q) { ids[q.id] = true; });
-    const mids = {};
-    chartData.models.forEach(function (m) { mids[m.id] = true; });
-    check('C15 the chart has 22 questions and 37 models', chartData.questions.length === 22 && chartData.models.length === 37);
-    check('C15 every answer leads to a question or a model that exists', chartData.questions.every(function (q) {
-      return q.answers.every(function (a) { return (a.to.question && ids[a.to.question]) || (a.to.model && mids[a.to.model]); });
-    }));
-    check('C15 two places to start: the first question and panel F, which only a note on the chart leads to',
-      CH.roots(chartData).length === 2 && CH.roots(chartData)[1] === 'q-f-1');
-    check('C15 every model can be reached from one of them', CH.reachable(chartData).length === chartData.models.length);
-    check('C15 no route comes back to a question it has asked', !CH.hasCycle(chartData));
-    chartData.examples.forEach(function (ex) {
-      const r = CH.follow(chartData, ex.answers);
-      check('C15 worked example ends where expected: ' + ex.name, !!r.end && r.end.model === ex.model);
-    });
-    check('C15 an answer that continues says so', CH.leadsTo(chartData, chartData.start, 1) === 'Leads to the next question');
-    check('C15 an answer that jumps names the panel', /^Leads to panel E: /.test(CH.leadsTo(chartData, 'q-start-3', 0)));
-    check('C15 an answer that ends names the model', CH.leadsTo(chartData, chartData.start, 0) === 'Leads to: Predictive or statistical model');
-    const guideIds = {};
-    chartData.guide.forEach(function (g) { guideIds[g.id] = true; });
-    check('C15 every model has the course\'s links, a known field-guide card and known modules', chartData.models.every(function (m) {
-      const l = chartData.links[m.id];
-      const mods = l ? (l.taught || l.closest || []) : [];
-      return l && (l.guide === null || guideIds[l.guide]) && mods.length > 0 && mods.every(function (i) { return !!chartData.modules[i]; });
-    }));
-    check('C15 piecewise-linear MILP is taught in B11, with order variables', (function () {
-      const l = chartData.links['piecewise-linear-milp'];
-      return !!l && (l.taught || []).indexOf('b11') >= 0 && !l.closest;
-    })());
-    check('C15 every package link goes to CRAN and every study link to https', chartData.models.every(function (m) {
-      return m.packages.every(function (p) { return /^https:\/\/cran\.r-project\.org\/package=/.test(p.href); }) &&
-        m.reads.every(function (r) { return /^https:\/\//.test(r.href); });
-    }));
-    const html = [];
-    chartData.models.forEach(function (m) { html.push(m.what); });
-    chartData.panels.forEach(function (p) { html.push(p.lede); });
-    chartData.guide.forEach(function (g) { g.parts.forEach(function (p) { if (p.html) html.push(p.html); }); });
-    check('C15 the stored HTML holds only links, bold, italics, sub- and superscripts and line breaks', html.every(function (h) {
-      return (h.match(/<\/?([a-zA-Z0-9]+)/g) || []).every(function (t) { return /^<\/?(a|b|i|sub|sup|br)$/.test(t); }) && !/javascript:/i.test(h);
-    }));
-    check('C15 the payload carries the Start here paragraph',
-      typeof chartData.start_lede === 'string' && /three parts/.test(chartData.start_lede));
-    check('C15 every panel has its short name from the chart', (function () {
-      const want = { A: 'One plan, known numbers', B: 'Uncertain numbers', C: 'Decisions in stages',
-                     D: 'Several goals', E: 'Simulator only' };
-      return chartData.panels.every(function (p) { return p.short === (want[p.id] || p.title); });
-    })());
-    const PL = typeof CH.plan === 'function' ? CH.plan(chartData) : null;
-    function drawn(pl) {               // every answer and model box the plan draws, and its go-to badges
-      const out = { answers: {}, boxes: {}, gotos: [] };
-      function node(n, panel) {
-        if (!n) return;
-        if (n.kind === 'model') out.boxes[n.model] = (out.boxes[n.model] || []).concat([panel]);
-        else if (n.kind === 'goto') out.gotos.push({ panel: panel, node: n });
-        else n.arms.forEach(function (a) { arm(n.question, a, panel); });
-      }
-      function arm(q, a, panel) { const k = q + '|' + a.answer; out.answers[k] = (out.answers[k] || 0) + 1; node(a.to, panel); }
-      pl.start.rows.forEach(function (r) { arm(r.question, r.down, 'start'); arm(r.question, r.exit, 'start'); });
-      Object.keys(pl.panels).forEach(function (id) { node(pl.panels[id].tree, id); });
-      return out;
-    }
-    check('C15 plan: two columns, Start C D E and A B F',
-      !!PL && JSON.stringify(PL.columns) === JSON.stringify([['start', 'C', 'D', 'E'], ['A', 'B', 'F']]));
-    check('C15 plan: six start rows, each with one way down and one exit',
-      !!PL && PL.start.rows.length === 6 && PL.start.rows.every(function (r) { return r.down.answer !== r.exit.answer; }));
-    check('C15 plan: the last way down leads to panel A', !!PL && (function () {
-      const t = PL.start.rows[5].down.to; return !!t && t.kind === 'goto' && t.panel === 'A' && t.question === 'q-a-1';
-    })());
-    check('C15 plan: every answer is drawn exactly once (58)', !!PL && (function () {
-      const d = drawn(PL), keys = Object.keys(d.answers);
-      return keys.length === 58 && keys.every(function (k) { return d.answers[k] === 1; });
-    })());
-    check('C15 plan: every model box is drawn once, in its own panel (37)', !!PL && (function () {
-      const d = drawn(PL);
-      return Object.keys(d.boxes).length === 37 && chartData.models.every(function (m) {
-        return d.boxes[m.id] && d.boxes[m.id].length === 1 && d.boxes[m.id][0] === m.panel;
-      });
-    })());
-    check('C15 plan: Metaheuristics is drawn in E and reached from F as a badge that opens it', !!PL && (function () {
-      const d = drawn(PL);
-      return d.boxes.metaheuristics[0] === 'E' && d.gotos.some(function (g) { return g.panel === 'F' && g.node.model === 'metaheuristics'; });
-    })());
-    check('C15 plan: every go-to badge names an existing panel and has a label', !!PL && drawn(PL).gotos.every(function (g) {
-      return !!PL.panels[g.node.panel] && typeof g.node.label === 'string' && g.node.label.length > 0;
-    }));
-    check('C15 plan: the note under Start here points to panel F',
-      !!PL && PL.start.note.goto.panel === 'F' && /came from:$/.test(PL.start.note.text));
-    check('C15 pathTo: the first question and panel F need no steps',
-      typeof CH.pathTo === 'function' && CH.pathTo(chartData, chartData.start).length === 0 && CH.pathTo(chartData, 'q-f-1').length === 0);
-    check('C15 pathTo: panel A begins six answers in', typeof CH.pathTo === 'function' && CH.pathTo(chartData, 'q-a-1').length === 6);
-    check('C15 pathTo: following the steps reaches every question', typeof CH.pathTo === 'function' && chartData.questions.every(function (q) {
-      const s = CH.pathTo(chartData, q.id);
-      if (!s.length) return CH.roots(chartData).indexOf(q.id) >= 0;
-      const r = CH.follow(chartData, s.map(function (x) { return x.answer; }), s[0].question);
-      return !!r.end && r.end.question === q.id;
-    }));
-    check('C15 pathToModel: every box is reached by its own route, Metaheuristics through panel E',
-      typeof CH.pathToModel === 'function' && chartData.models.every(function (m) {
-        const s = CH.pathToModel(chartData, m.id);
-        const r = CH.follow(chartData, s.map(function (x) { return x.answer; }), s[0].question);
-        return !!r.end && r.end.model === m.id;
-      }) && CH.pathToModel(chartData, 'metaheuristics').slice(-1)[0].question.indexOf('q-e-') === 0);
+  let TM = null;
+  try { require('../assets/js/widgets/theory-map.js'); TM = MIP.theoryMap || null; } catch (e) { TM = null; }
+  const touches = TM && typeof TM.touches === 'function' ? TM.touches : null;
+  const box = { x: 100, y: 50, width: 120, height: 40 };          // right edge at 220, middle at 70
+  check('C16 touches: a line that leaves the middle of the right edge', !!touches && touches('M220 70 C300 70 300 200 380 200', box));
+  check('C16 touches: a line that arrives at the middle of the left edge', !!touches && touches('M0,10 C50,10 50,70 100,70', box));
+  check('C16 touches: a line just inside the tolerance', !!touches && touches('M221.5 70.5 C300 70 300 90 400 90', box));
+  check('C16 touches: not a line that leaves the right edge above the middle', !!touches && !touches('M220 60 C300 60 300 90 400 90', box));
+  check('C16 touches: not a line that ends on the right edge', !!touches && !touches('M400 70 C300 70 300 70 220 70', box));
+  check('C16 touches: a line that starts at a negative x', !!touches && touches('M-4 70 C40 70 40 70 100 70', box));
+  // the real map: every line can be lit from a trait, form or service box
+  const fs = require('fs');
+  const path = require('path');
+  const sheetFile = path.join(__dirname, '..', 'data', 'sheets', 'c16_sheet.json');
+  const drawing = fs.existsSync(sheetFile) ? JSON.parse(fs.readFileSync(sheetFile, 'utf8')).drawing : '';
+  const boxes = [];
+  drawing.replace(/<g class="ms-nd (ms-\w+)[^"]*"[^>]*>\s*<rect ([^>]*?)\/?>/g, function (all, kind, attrs) {
+    const a = {};
+    attrs.replace(/(\w+)="([^"]*)"/g, function (x, k, v) { a[k] = +v; });
+    boxes.push({ kind: kind, x: a.x, y: a.y, width: a.width, height: a.height });
+    return all;
+  });
+  const lines = (drawing.match(/<path class="ms-lk[^"]*" d="[^"]+"/g) || []).map(function (t) { return t.replace(/^.* d="|"$/g, ''); });
+  check('C16 map: 61 boxes and 220 lines read from the converted sheet', boxes.length === 61 && lines.length === 220);
+  // Quarto's navigation script reads every <a> on a page as an HTML link and stops at an SVG one, so the
+  // boxes that jump to a card carry data-href instead, and theory-map.js makes them jump
+  check('C16 map: no <a> inside the drawing', drawing.length > 0 && !/<a[\s>]/.test(drawing));
+  check('C16 map: 36 boxes jump to a card (28 theories, 8 forms), each focusable and named a link',
+    (drawing.match(/<g class="ms-tl" role="link" tabindex="0" data-href="#c16-[\w-]+">/g) || []).length === 36);
+  check('C16 map: every line touches a trait, form or service box', !!touches && lines.length > 0 && lines.every(function (d) {
+    return boxes.some(function (b) { return b.kind !== 'ms-theory' && touches(d, b); });
+  }));
+}
+
+// ---- C15: the model-choice chart as one row — Fit, and the box each answer leads to -------------------
+// Fit shrinks the row to the width of its box and never enlarges it. Pointing at an answer lights the
+// box it leads to: for a side answer (ms-exit) the next element, a model box or a panel letter; for a
+// downward answer (ms-down) the next question, or the panel letter at the end of the Start panel; for
+// an answer in a panel's tree (ms-edge) the next element (a model box or a panel letter), or the first
+// question of the tree it opens
+{
+  let MF = null;
+  try { require('../assets/js/widgets/model-flow.js'); MF = MIP.modelFlow || null; } catch (e) { MF = null; }
+  const fitScale = MF && typeof MF.fitScale === 'function' ? MF.fitScale : null;
+  const answerTarget = MF && typeof MF.answerTarget === 'function' ? MF.answerTarget : null;
+  check('C15 fit: a 7076-pixel row in a 1455-pixel box is shown at 1455/7076', !!fitScale && close(fitScale(1455, 7076), 1455 / 7076));
+  check('C15 fit: a row narrower than its box is not enlarged', !!fitScale && fitScale(2000, 1500) === 1);
+  check('C15 fit: an empty row is left at reading size', !!fitScale && fitScale(1455, 0) === 1);
+  // the bar marks the panel that shows the most of itself in the box (left and right edges, in pixels)
+  const mostShown = MF && typeof MF.mostShown === 'function' ? MF.mostShown : null;
+  check('C15 bar: at the start of the row, Start is marked', !!mostShown && mostShown(0, 1453, [[0, 852], [892, 2200]]) === 0);
+  check('C15 bar: at the end of the row, F is marked, not the E beside it', !!mostShown && mostShown(0, 1453, [[-328, 650], [690, 1454]]) === 1);
+  check('C15 bar: between two panels, the one that shows more is marked', !!mostShown && mostShown(0, 1453, [[-700, 608], [648, 1626]]) === 1);
+  check('C15 bar: no panel in the box, none is marked', !!mostShown && mostShown(0, 1453, [[-900, -10], [1500, 2000]]) === -1);
+  // where the page stops after a jump, in page pixels: the heading just under the bar when the panel's
+  // first question shows too, otherwise that question in the middle of the window under the bar
+  // (arguments: heading top, question top, question bottom, window height, height hidden by the bar)
+  const landing = MF && typeof MF.landing === 'function' ? MF.landing : null;
+  check('C15 jump: a short panel lands with its heading under the bar', !!landing && landing(1000, 1500, 1600, 1080, 61) === 939);
+  check('C15 jump: a first question that just fits keeps the heading in view', !!landing && landing(1000, 1900, 2007, 1080, 61) === 939);
+  check('C15 jump: in a tall panel the first question lands in the middle', !!landing && landing(1000, 2528, 2661, 1080, 61) === 2024);
+  check('C15 jump: a first question taller than the window lands with its top under the bar', !!landing && landing(0, 2000, 3500, 1080, 61) === 1939);
+  // a touch is a tap only when the finger lifts where it touched and neither the chart nor the page
+  // moved under it (where it touched and where the chart and page stood: x, y, left, top)
+  const isTap = MF && typeof MF.isTap === 'function' ? MF.isTap : null;
+  const down = { x: 100, y: 200, left: 0, top: 500 };
+  check('C15 tap: a finger that lifts where it touched is a tap', !!isTap && isTap(down, { x: 103, y: 198, left: 0, top: 500 }) === true);
+  check('C15 tap: a finger that moved 30 pixels is not a tap', !!isTap && isTap(down, { x: 130, y: 200, left: 0, top: 500 }) === false);
+  check('C15 tap: a swipe that moved the chart is not a tap', !!isTap && isTap(down, { x: 100, y: 200, left: 169, top: 500 }) === false);
+  check('C15 tap: a page that scrolled under the finger is not a tap', !!isTap && isTap(down, { x: 100, y: 200, left: 0, top: 540 }) === false);
+  check('C15 tap: without a touch to start from, nothing is a tap', !!isTap && isTap(null, down) === false);
+  // a tiny stand-in for page elements: only what answerTarget reads
+  function el(classes, children) {
+    const node = { classList: { contains: function (c) { return classes.split(' ').indexOf(c) >= 0; } }, name: classes,
+      children: children || [], nextElementSibling: null, firstElementChild: null };
+    node.firstElementChild = node.children[0] || null;
+    return node;
   }
+  function row(nodes) { nodes.forEach(function (n, i) { n.nextElementSibling = nodes[i + 1] || null; }); return nodes; }
+  const exitToLeaf = row([el('ms-exit'), el('ms-node ms-leaf')]);
+  const exitToLetter = row([el('ms-exit'), el('ms-goto')]);
+  const downToQuestion = row([el('ms-down'), el('ms-node ms-q')]);
+  const letterA = el('ms-goto');
+  const downToEnd = row([el('ms-down'), el('ms-end', [letterA])]);
+  const rootQ = el('ms-node ms-q');
+  const edgeToTree = row([el('ms-edge'), el('ms-tree', [rootQ, el('ms-kids')])]);
+  const edgeToLeaf = row([el('ms-edge'), el('ms-node ms-leaf')]);
+  const edgeToLetter = row([el('ms-edge'), el('ms-goto')]);
+  check('C15 answer: a side answer leads to the model box beside it', !!answerTarget && answerTarget(exitToLeaf[0]) === exitToLeaf[1]);
+  check('C15 answer: a side answer leads to the panel letter beside it', !!answerTarget && answerTarget(exitToLetter[0]) === exitToLetter[1]);
+  check('C15 answer: a downward answer leads to the next question', !!answerTarget && answerTarget(downToQuestion[0]) === downToQuestion[1]);
+  check('C15 answer: the last downward answer leads to the letter A, not to its frame', !!answerTarget && answerTarget(downToEnd[0]) === letterA);
+  check('C15 answer: an answer in a tree leads to the first question of the tree it opens', !!answerTarget && answerTarget(edgeToTree[0]) === rootQ);
+  check('C15 answer: an answer in a tree leads to the model box beside it', !!answerTarget && answerTarget(edgeToLeaf[0]) === edgeToLeaf[1]);
+  check('C15 answer: an answer in a tree leads to the panel letter beside it', !!answerTarget && answerTarget(edgeToLetter[0]) === edgeToLetter[1]);
+  check('C15 answer: anything else leads nowhere', !!answerTarget && answerTarget(el('ms-node ms-q')) === null);
+  // the converted chart: one row in letter order, letters that link to their panel, and every answer
+  // followed by the box it leads to (what answerTarget relies on)
+  const fs = require('fs');
+  const path = require('path');
+  const sheetFile = path.join(__dirname, '..', 'data', 'sheets', 'c15_sheet.json');
+  const chart = fs.existsSync(sheetFile) ? JSON.parse(fs.readFileSync(sheetFile, 'utf8')).chart : '';
+  const order = (chart.match(/<section class="ms-panel ms-p-(\w+)"/g) || []).map(function (t) { return t.replace(/^.*ms-p-|"$/g, ''); });
+  check('C15 chart: one row of seven panels in letter order, Start then A to F',
+    /^<div class="ms-cols ms-row">/.test(chart) && order.join(' ') === 'start a b c d e f' && !/class="ms-col"/.test(chart));
+  const letters = (chart.match(/<a class="ms-goto" href="#c15-h-\w+"/g) || []).map(function (t) { return t.replace(/^.*#c15-h-|"$/g, ''); });
+  check('C15 chart: the seven panel letters link to their panels (E, C, B, D, A and F in Start, E in panel F)', letters.join(' ') === 'e c b d a f e' &&
+    letters.every(function (x) { return chart.indexOf('id="c15-h-' + x + '"') >= 0; }));
+  check('C15 chart: no panel letter is left without its link', !/<(div|span) class="ms-goto"/.test(chart));
+  function followed(answer, next) {
+    const all = (chart.match(new RegExp('<div class="' + answer + '">', 'g')) || []).length;
+    const ok = (chart.match(new RegExp('<div class="' + answer + '"><span>(?:(?!</span>).)*</span></div>\\s*<(?:div|a) class="(?:' + next + ')', 'gs')) || []).length;
+    return all > 0 && all === ok ? all : -1;
+  }
+  check('C15 chart: each of the 6 side answers is followed by a model box or a panel letter', followed('ms-exit', 'ms-node|ms-goto') === 6);
+  check('C15 chart: each of the 6 downward answers is followed by a question or the end', followed('ms-down', 'ms-node ms-q|ms-end') === 6);
+  check('C15 chart: each of the 46 answers in the trees is followed by a question tree, a model box or a panel letter', followed('ms-edge', 'ms-tree|ms-node|ms-goto') === 46);
+  const trees = (chart.match(/<div class="ms-tree">/g) || []).length;
+  check('C15 chart: each of the 16 question trees starts with its question', trees === 16 &&
+    (chart.match(/<div class="ms-tree">\s*<div class="ms-node ms-q[ "]/g) || []).length === trees);
+  check('C15 chart: the end of the Start panel is the letter A, as a link', /<div class="ms-end"><a class="ms-goto" href="#c15-h-a"/.test(chart));
+  const cssFile = path.join(__dirname, '..', 'assets', 'css', 'sheet-c15.css');
+  const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, 'utf8') : '';
+  check('C15 styles: the panels sit in one flex row, and the rule that stacked them is gone',
+    /\.mip-standalone-c15 \.ms-cols\.ms-row \{[^}]*display: flex/.test(css) && !/grid-template-columns: max-content/.test(css));
+  const page = fs.readFileSync(path.join(__dirname, '..', '..', '03_practice', 'c15-choosing-a-model.qmd'), 'utf8');
+  check('C15 page: the chart starts the model-flow script', /sheet_open\("c15", widget = "model-flow"\)/.test(page));
 }
 
 console.log(failed === 0 ? 'all ' + count + ' widget tests passed' : failed + ' of ' + count + ' widget tests FAILED');

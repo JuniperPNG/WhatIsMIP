@@ -4,6 +4,12 @@ pagetitle: "WhatIsMIP: mixed integer programming for landscapes"
 page-layout: full
 toc: false
 sidebar: false
+# the title is also written inside the hero's text half (see below), so that the live map beside it
+# is as tall as heading, introduction, button and progress together; course.scss hides Quarto's own
+# title block on this page. That block stays in the page, because with title-block-style: none
+# Quarto still writes a title and then lifts it into a header of its own. The course map closes with
+# the three cards just above the footer, with no next-page link under them (15 Dec 2026)
+page-navigation: false
 execute:
   freeze: false   # built from the YAML files in 90_support/data/, so it must re-run on every build
 ---
@@ -13,6 +19,13 @@ execute:
 source("90_support/R/course_helpers.R"); course_setup()
 reg <- yaml::read_yaml(file.path("90_support", "data", "modules.yml"))
 esc <- htmltools::htmlEscape
+
+# the page's own title, read from the front matter above, for the heading in the hero's text half:
+# one place to change it
+front <- readLines("index.qmd", warn = FALSE)
+fence <- which(front == "---")[1:2]
+page_title <- yaml::yaml.load(paste(front[(fence[1] + 1):(fence[2] - 1)], collapse = "\n"))$title
+stopifnot(is.character(page_title), length(page_title) == 1, nzchar(page_title))
 
 # ---- the live map: one toy landscape, the proven-best plan for every budget ---------------------
 land    <- make_landscape(seed = 9, n_side = 8, n_species = 20)
@@ -34,6 +47,8 @@ hero <- list(n_side = land$n_side, n_species = land$n_species,
 
 ::::: {.mip-hero}
 :::: {.mip-hero-text}
+
+`r sprintf('<h1 class="title">%s</h1>', esc(page_title))`
 
 [A visual course, in R, for people who already model space and now need to decide with it: where to restore, what to protect, which land use goes where, and how to show that a plan is the best the budget allows.]{.mip-hero-lede}
 

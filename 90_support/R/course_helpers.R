@@ -93,6 +93,38 @@ embed_json <- function(x, id) {
               jsonlite::toJSON(x, auto_unbox = TRUE, digits = NA, null = "null")))
 }
 
+#' Raw HTML that reaches the page exactly as written: Pandoc does not read it as Markdown. Use in a
+#' chunk with `results: asis`.
+raw_html <- function(...) {
+  cat("\n```{=html}\n", ..., "\n```\n\n", sep = "")
+}
+
+#' The parts of one of the learner's standalone sheets (modules C15 and C16), as written by
+#' 90_support/tools/sheet_to_course.py. A page re-reads them only when its R runs again (render with
+#' --fresh after running that script).
+read_sheet <- function(name) {
+  path <- file.path("90_support", "data", "sheets", paste0(name, "_sheet.json"))
+  if (!file.exists(path)) {
+    stop("FAIL-FAST: no sheet at '", path, "': run python 90_support/tools/sheet_to_course.py.", call. = FALSE)
+  }
+  jsonlite::fromJSON(path, simplifyVector = FALSE)
+}
+
+#' Open and close one panel of a sheet across the page's wide column: the sheet's own look, in its
+#' own scoped styles (90_support/assets/css/sheet-<name>.css). Markdown may sit between the two
+#' calls. `widget` names a script in 90_support/assets/js/widgets/ that the course starts on it.
+#' `sheet = FALSE` leaves out the sheet's own panel, for parts that sit outside it on the sheet
+sheet_open <- function(name, widget = NULL, sheet = TRUE) {
+  cat("\n::: {.column-screen-inset-right}\n\n")
+  raw_html(sprintf('<div class="mip-standalone mip-standalone-%s"%s>%s', name,
+                   if (is.null(widget)) "" else sprintf(' data-widget="%s"', widget),
+                   if (sheet) '<div class="ms-sheet">' else ""))
+}
+sheet_close <- function(sheet = TRUE) {
+  raw_html(if (sheet) "</div></div>" else "</div>")
+  cat(":::\n\n")
+}
+
 #' Show a code file in a fold-out block, so a page can share code with other pages and still
 #' let the reader see it. Use in a chunk with `echo: false` and `results: asis`.
 show_code <- function(path, summary = paste("Show the code in", path)) {

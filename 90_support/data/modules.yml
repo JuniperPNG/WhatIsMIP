@@ -286,8 +286,15 @@ modules:
   - id: c15
     part: c
     title: Which model should I build?
-    blurb: "The model-choice chart to click through: questions that lead to one of 37 kinds of model, each with what it fits, R code and packages, recent studies, the maths read aloud, and where the course teaches it or comes closest."
+    blurb: "The model-choice chart, whole on one page: questions that lead to one of 37 kinds of model, each with what it fits, R code and packages, recent studies and where the course teaches it or comes closest, and a field guide with the maths of each family read aloud."
     href: 03_practice/c15-choosing-a-model.html
+    minutes: 60
+    status: ready
+  - id: c16
+    part: c
+    title: From ecological theory to restoration decisions
+    blurb: "The theory map: 28 ecological theories in eight blocks, the plant and animal traits that inform them, the eight ways a theory can enter an optimisation model and the ten ecosystem services they bear on, with definitions, worked R examples and the modules that teach each way."
+    href: 03_practice/c16-theory-map.html
     minutes: 60
     status: ready
 

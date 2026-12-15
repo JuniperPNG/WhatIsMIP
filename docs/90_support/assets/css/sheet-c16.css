@@ -1,0 +1,86 @@
+/* The theory map's styles, scoped to .mip-standalone-c16: written by 90_support/tools/sheet_to_course.py from the learner's sheet;
+   edit the sheet or the script, not this file */
+.mip-standalone-c16, body.quarto-light .mip-standalone-c16 { --b0:#440154;--b1:#472C7A;--b2:#3C508B;--b3:#2D708E;--b4:#228D8D;--b5:#1F9A76;--b6:#3DA653;--b7:#76AB1E; }
+body.quarto-dark .mip-standalone-c16 { --b0:#A05CB5;--b1:#8A78C8;--b2:#6F8BCB;--b3:#4B9ABD;--b4:#2FA9A9;--b5:#24AA83;--b6:#52C569;--b7:#9AD93C; }
+.mip-standalone-c16, body.quarto-light .mip-standalone-c16 { --page:#fff;--sheet:#fff;--ink:#14141c;--ink2:#35353f;--muted:#5c5c68;--line:#73737f;--node:#fff;--edge:#b9b9c4;--code:#f4f4f7;--link:#2d708e;--rule:#dcdce3;--tint:9% }
+body.quarto-dark .mip-standalone-c16 { --page:#101014;--sheet:#16161b;--ink:#ececf1;--ink2:#cbcbd4;--muted:#a6a6b2;--line:#7f7f8c;--node:#1f1f26;--edge:#4c4c58;--code:#0e0e12;--link:#9ad93c;--rule:#2e2e37;--tint:26% }
+.mip-standalone-c16, .mip-standalone-c16 * { box-sizing:border-box;border-radius:0 }
+.mip-standalone-c16 { font:16px/1.5 Aptos,"Segoe UI",system-ui,sans-serif; color:var(--ink); }
+.mip-standalone-c16 a { color:var(--link);text-underline-offset:2px }
+.mip-standalone-c16 :focus-visible { outline:2px solid var(--link);outline-offset:2px }
+.mip-standalone-c16 .ms-sheet { max-width:2420px;margin:0 auto;padding:30px 36px 50px;background:var(--sheet) }
+.mip-standalone-c16 .ms-top { display:flex;justify-content:space-between;gap:24px;align-items:flex-start }
+.mip-standalone-c16 h1 { font-size:38px;line-height:1.15;margin:0 0 8px }
+.mip-standalone-c16 .ms-sub { font-size:18px;color:var(--ink2);margin:0 0 8px;max-width:78ch }
+.mip-standalone-c16 button { font:inherit;color:var(--ink);background:none;border:1px solid var(--line);padding:7px 14px;cursor:pointer;white-space:nowrap }
+.mip-standalone-c16 .ms-how { font-size:16px;color:var(--ink2);margin:0 0 20px;max-width:110ch }
+.mip-standalone-c16 .ms-scroll { overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0 }
+.mip-standalone-c16 #c16-map { display:block;width:100%;min-width:1500px;height:auto;font-family:inherit }
+.mip-standalone-c16 #c16-map text { fill:var(--ink) }
+.mip-standalone-c16 #c16-map .ms-hd { font-size:20px;font-weight:700 }
+.mip-standalone-c16 #c16-map .ms-nm { font-size:17px;font-weight:600 }
+.mip-standalone-c16 #c16-map .ms-sb { font-size:14.5px;fill:var(--ink2) }
+.mip-standalone-c16 #c16-map .ms-bn { font-size:18px;font-weight:700 }
+.mip-standalone-c16 #c16-map .ms-cd { font-size:13.5px;fill:var(--ink2) }
+.mip-standalone-c16 #c16-map .ms-ck { font-weight:700;fill:var(--ink) }
+.mip-standalone-c16 #c16-map .ms-cr { stroke:var(--edge);stroke-width:1 }
+.mip-standalone-c16 #c16-map .ms-gh { font-size:18px;font-weight:700 }
+.mip-standalone-c16 #c16-map .ms-gr { stroke:var(--ink);stroke-width:1.2 }
+.mip-standalone-c16 #c16-map .ms-te { font-size:12.5px;fill:var(--muted);text-anchor:end }
+.mip-standalone-c16 #c16-map .ms-tv { font-size:13.5px;fill:var(--ink2) }
+.mip-standalone-c16 #c16-map .ms-tc { font-size:13.5px;font-weight:600;text-anchor:end }
+.mip-standalone-c16 .ms-key { font-size:15px;color:var(--ink2);margin:12px 0 0;max-width:150ch }
+.mip-standalone-c16 .ms-nd rect:first-child { fill:var(--node);stroke:var(--edge) }
+.mip-standalone-c16 .ms-theory rect:first-child { fill:color-mix(in srgb,var(--f) var(--tint),var(--sheet));stroke:color-mix(in srgb,var(--f) 45%,var(--sheet)) }
+.mip-standalone-c16 .ms-nd { cursor:pointer }
+.mip-standalone-c16 .ms-tl { text-decoration:none }
+.mip-standalone-c16 .ms-lk { fill:none;opacity:.5 }
+.mip-standalone-c16 .ms-lk.ms-agg { opacity:.3 }
+.mip-standalone-c16 .ms-on-any .ms-lk { opacity:.04 }
+.mip-standalone-c16 .ms-on-any .ms-nd { opacity:.28 }
+.mip-standalone-c16 .ms-on-any .ms-lk.ms-on { opacity:1;stroke-width:2.6 }
+.mip-standalone-c16 .ms-on-any .ms-lk.ms-agg.ms-on { opacity:.75;stroke-width:1.6 }
+.mip-standalone-c16 .ms-on-any .ms-nd.ms-on { opacity:1 }
+.mip-standalone-c16 .ms-on-any .ms-nd.ms-on rect:first-child { stroke:var(--ink) }
+.mip-standalone-c16 h3.ms-part { font-size:28px;margin:46px 0 6px }
+.mip-standalone-c16 .ms-band { margin-top:30px }
+.mip-standalone-c16 .ms-band header { display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:14px;padding:9px 18px;background:var(--c);color:var(--on) }
+.mip-standalone-c16 .ms-band h3 { font-size:24px;margin:0 }
+.mip-standalone-c16 .ms-band header p { margin:0;font-size:17px }
+.mip-standalone-c16 .ms-band .ms-card { border-color:color-mix(in srgb,var(--f) 45%,var(--sheet));background:color-mix(in srgb,var(--f) calc(var(--tint)/2),var(--sheet)) }
+.mip-standalone-c16 .ms-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:20px }
+.mip-standalone-c16 .ms-few { max-width:1180px }
+.mip-standalone-c16 .ms-card { background:var(--node);border:1px solid var(--edge);padding:14px 18px 16px;scroll-margin-top:16px }
+.mip-standalone-c16 .ms-card:target { outline:3px solid var(--link) }
+.mip-standalone-c16 .ms-card h4 { font-size:19px;margin:0 0 8px;line-height:1.3 }
+.mip-standalone-c16 .ms-card p { margin:0 0 10px;color:var(--ink2);max-width:80ch }
+.mip-standalone-c16 .ms-card p.ms-def { color:var(--ink);font-size:17px }
+.mip-standalone-c16 .ms-card b { color:var(--ink) }
+.mip-standalone-c16 dl { display:grid;grid-template-columns:118px 1fr;gap:4px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--edge);font-size:14.5px }
+.mip-standalone-c16 dt { color:var(--muted) }
+.mip-standalone-c16 dd { margin:0 }
+.mip-standalone-c16 .ms-math { background:var(--code);padding:9px 12px;font-size:17px;font-family:Aptos,"Segoe UI","Cambria Math",sans-serif }
+.mip-standalone-c16 .ms-card p.ms-math { color:var(--ink) }
+.mip-standalone-c16 pre { background:var(--code);margin:0 0 10px;padding:10px 12px;overflow-x:auto;font:13.5px/1.45 "Cascadia Mono",Consolas,monospace }
+.mip-standalone-c16 sub { font-size:.72em;line-height:0 }
+.mip-standalone-c16 .ms-used { font-size:14.5px }
+.mip-standalone-c16 .ms-notes { max-width:100ch;color:var(--ink2) }
+@media(max-width:700px) {
+.mip-standalone-c16 .ms-sheet { padding:18px 14px }
+.mip-standalone-c16 .ms-top { flex-direction:column }
+.mip-standalone-c16 h1 { font-size:28px }
+.mip-standalone-c16 dl { grid-template-columns:1fr }
+.mip-standalone-c16 dd { margin-bottom:6px }
+}
+
+/* ---- the course's additions ---- */
+.mip-standalone-c16 { margin: 0.4rem 0 1.6rem; }
+.mip-standalone-c16 .ms-sheet { max-width: none; margin: 0; padding: 22px 24px 26px; }
+.mip-standalone-c16 h3, .mip-standalone-c16 h4 { border: 0; padding: 0; color: inherit; font-family: inherit; font-weight: 700; letter-spacing: normal; text-transform: none; }
+.mip-standalone-c16 dt { font-weight: 400; }
+.mip-standalone-c16 .anchorjs-link { display: none; }    /* the sheet has no hover anchors on its headings */
+.mip-standalone-c16 .ms-band:first-child { margin-top: 0; }
+.mip-standalone-c16 .ms-tl { cursor: pointer; }
+.mip-standalone-c16 #c16-map { min-width: 1440px; }    /* the sheet's floor is 1500px; 1440px lets the whole map fit beside the sidebar on a 1920-pixel screen */
+.mip-standalone-c16 .ms-card div.sourceCode { margin: 0 0 10px; }
+.mip-standalone-c16 .ms-card div.sourceCode pre { margin: 0; }

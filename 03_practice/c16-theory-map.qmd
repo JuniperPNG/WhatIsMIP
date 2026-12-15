@@ -1,0 +1,165 @@
+---
+title: "From ecological theory to restoration decisions"
+subtitle: "Which theories link plant and animal traits to the services restored land provides, and how does each one enter an optimisation model?"
+css: [../90_support/assets/css/fonts.css, ../90_support/assets/css/sheet-c16.css]
+---
+
+```{r}
+#| include: false
+source("90_support/R/course_helpers.R"); course_setup()
+sheet <- read_sheet("c16")      # the learner's theory map, copied in by 90_support/tools/sheet_to_course.py
+n <- sheet$counts
+stopifnot(n$traits == 15, n$theories == 28, n$blocks == 8, n$forms == 8, n$services == 10,
+          n$theory_cards == 28, n$form_cards == 8, n$examples == 5)
+
+# Every R example runs here, and the numbers after each # must be what R prints. A comment states
+# numbers first and may end in words ("# 4 5 6  scattered" states 4, 5 and 6); a comment that starts
+# with a word is a remark, not a result
+stated_numbers <- function(code) {
+  lines <- strsplit(code, "\n", fixed = TRUE)[[1]]
+  after <- trimws(sub("^[^#]*#", "", lines[grepl("#", lines, fixed = TRUE)]))
+  after <- after[grepl("^-?[0-9.]", after)]
+  as.numeric(unlist(lapply(strsplit(after, "\\s+"), function(w) w[cumprod(grepl("^-?[0-9.]+$", w)) == 1])))
+}
+printed_numbers <- function(code) {
+  env <- new.env(parent = globalenv())
+  shown <- utils::capture.output(for (e in parse(text = code)) {
+    v <- withVisible(eval(e, env))
+    if (v$visible) print(v$value)
+  })
+  as.numeric(unlist(strsplit(trimws(sub("^\\s*\\[[0-9]+\\]", "", shown)), "\\s+")))
+}
+for (ex in sheet$examples$items) {
+  said <- stated_numbers(ex$code)
+  got <- printed_numbers(ex$code)
+  if (length(said) == 0 || length(said) != length(got) || !isTRUE(all.equal(said, got, tolerance = 1e-9))) {
+    stop("FAIL-FAST: the R example '", ex$title, "' prints ", paste(got, collapse = " "),
+         " but its comments say ", paste(said, collapse = " "), call. = FALSE)
+  }
+}
+```
+
+## Why theory comes before the numbers
+
+Every optimisation model of a restored landscape makes claims about ecology, whether or not they are written down. A benefit per hectare in the [objective]{.g k="objective"} says that the benefit grows in a straight line with area. A pair of neighbouring patches that earns extra says that neighbours affect each other. A plan for one year says that nothing that happens later changes what is best now. Ecological theory says which of these claims hold, and when. [Module C6](c06-benefit-numbers.qmd) is about where the numbers themselves come from; this module is about the shape they take.
+
+This module is the theory map: `r n$theories` theories in `r n$blocks` blocks, the plant and animal traits that inform them, the `r n$forms` ways a theory can enter an optimisation model, and the `r n$services` [ecosystem services]{.g k="ecosystem-service"} they bear on. Each way of entering a model names the course modules that teach it, so the map is also a route back into the course.
+
+## The map
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c16", widget = "theory-map")
+raw_html(sprintf('<p class="ms-sub">%s</p>\n<p class="ms-how">%s</p>', sheet$sub, sheet$how), "\n",
+         sheet$drawing, "\n", sheet$key)
+sheet_close()
+```
+
+## Definitions and use in restoration
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c16")
+raw_html(sprintf('<p class="ms-notes">%s</p>\n', sheet$definitions$notes), sheet$definitions$html)
+sheet_close()
+```
+
+## How a theory enters an optimisation model
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c16")
+raw_html(sprintf('<p class="ms-notes">%s</p>\n', sheet$forms$notes), sheet$forms$html)
+sheet_close()
+```
+
+## Worked examples in R
+
+Each example ran when this page was built, and the build stops if a number after a `#` is not what R prints.
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c16")
+raw_html(sprintf('<p class="ms-notes">%s</p>\n<div class="ms-grid">', sheet$examples$notes))
+for (ex in sheet$examples$items) {
+  raw_html(sprintf('<article class="ms-card"><h4>%s</h4>\n%s', ex$title, ex$head))
+  # tildes, not backticks: with the course's collapse = TRUE, knitr would merge a backtick code block
+  # into the raw HTML block before it, and the code would lose its box
+  cat("~~~r\n", ex$code, "\n~~~\n\n", sep = "")
+  raw_html(ex$foot, "</article>")
+}
+raw_html("</div>")
+sheet_close()
+```
+
+## Sources and limits
+
+```{r}
+#| echo: false
+#| results: asis
+sheet_open("c16")
+raw_html(sprintf('<p class="ms-notes">%s</p>', sheet$sources$notes))
+sheet_close()
+```
+
+## What the map cannot decide
+
+- **Whether a theory holds at your site.** A link on the map says that a theory can bear on a service, not that it does here. Which relationships hold, and how strongly, is a question for data ([modules C1](c01-model-inputs.qmd) and [C6](c06-benefit-numbers.qmd)).
+- **Which form to write.** The map lists the ways a theory can enter a model, from simplest to hardest. The simplest form that still gives the same decision is the one to use: the fifth R example shows the decision changing when a pair term is added, and [module B7](../02_theory/b07-formulation.qmd) shows how the way a form is written changes the time a solver needs.
+- **What to count once.** The map treats habitat and diversity as conditions that support services, not as services people use directly, and its notes advise against counting them and the services they support in the same [objective]{.g k="objective"}.
+- **Which kind of model.** A threshold, a time step or a set of [scenarios]{.g k="scenario"} each moves a problem along the questions of [module C15](c15-choosing-a-model.qmd); answer those after choosing the forms.
+
+## Exercises
+
+1. Pick one theory card and write the constraint or objective term its form would add to the coffee landscape of [lab D3](../04_labs/d03-coffee-landscape.qmd). Which numbers would you need, and from which data?
+2. The links between theories, forms and services are a reading of the literature, not a rule. Find one link you would draw differently, and say what evidence would settle it.
+3. Point at one service box and list the theories that reach it. Which of them could change the best plan, and which would only change the size of its benefit?
+
+## Check yourself
+
+::: {.quiz}
+A restoration benefit appears only once at least 5 ha of a patch are restored, and then grows with area. Which form carries this?
+
+- [Threshold or minimum size: a yes-or-no variable switches the benefit on, with the area between a minimum and a maximum.]{.ok why="Nothing is gained below the minimum, which a straight line or a smooth curve through zero cannot say."}
+- [Fixed benefit per patch.]{.no why="That adds the same benefit whatever the area, and gives something for any restoration at all."}
+- [Simulation linked to optimisation.]{.no why="A simulation could score it, but a minimum size is written exactly, and solved exactly, with one yes-or-no variable."}
+:::
+
+::: {.quiz}
+In the fifth R example, the weight on neighbours goes from 0 to 4. What happens to the best three of the six patches?
+
+- [They move from the scattered patches, 4, 5 and 6, to the cluster, 1, 2 and 3.]{.ok why="Once pairs of close patches earn extra, the cluster's pair terms outweigh the scattered patches' larger benefits of their own."}
+- [Nothing: the same three patches are best, with a higher score.]{.no why="The code prints 4 5 6 for a weight of 0 and 1 2 3 for a weight of 4."}
+- [The scattered patches lose their own benefit.]{.no why="Their own benefit stays at 6 each; the cluster simply scores more once neighbours count."}
+:::
+
+::: {.quiz}
+Why should an objective not add up a site's habitat and the services that habitat supports?
+
+- [Habitat supports those services, so the same benefit would be counted twice.]{.ok why="The map treats habitat and diversity as conditions behind services, not as services people use directly."}
+- [Habitat cannot be measured.]{.no why="It can be, as area, condition or suitability; the problem is counting it twice."}
+- [A solver cannot add two benefits in different units.]{.no why="Weights or targets can join different units (module C9); the problem is counting one benefit twice."}
+:::
+
+::: {.onebreath}
+**In one breath.** Ecological theory decides the shape of a benefit, a sum, a threshold, a pair, a time step, a mix, a curve, a spread of futures or a simulation, and the shape decides how the model is written; write the simplest shape that still gives the same decision.
+:::
+
+## Recommended reading and training
+
+**Publications**
+
+- Silliman and colleagues (2024), [*Harnessing ecological theory to enhance ecosystem restoration*](https://doi.org/10.1016/j.cub.2024.03.043): ten theories for restoration planning, and how to choose among them.
+- Beyer and colleagues (2016, older), [*Solving conservation planning problems with integer linear programming*](https://doi.org/10.1016/j.ecolmodel.2016.02.005): background on exact methods for these problems.
+- Hanson and colleagues (2025), [*Systematic conservation prioritization with the prioritizr R package*](https://doi.org/10.1111/cobi.14376): the [prioritizr](https://prioritizr.net/) R package, described by its authors.
+
+**Training material**
+
+- The five R examples above use base R only: copy one into R and change one number at a time.
+- Then the modules each form card names, starting with the form your own problem needs.
+
+Full references are on the [further reading](../06_shelf/02-further-reading.qmd) page. The map's own sources are linked on its cards.

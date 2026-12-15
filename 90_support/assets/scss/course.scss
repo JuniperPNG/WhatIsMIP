@@ -203,6 +203,109 @@ figcaption, .figure-caption { font-family: $font-heading; font-size: 0.9rem; col
 // looks washed out on a dark page)
 .aa-DetachedOverlay { background-color: rgba($paper, 0.72); }
 
+// ---- the Course map menu in the top bar (site-tools.js; 15 Dec 2026) -------------------------------
+// The link becomes a button: the whole map first, then the five parts; a part opens its modules
+// beside the list where the top bar is unfolded (from 992px), and under it where it is folded
+.mip-mm-host { position: relative; }
+.navbar .mip-mm-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-family: inherit; background: none; border: 0; cursor: pointer; }
+.mip-mm-caret { width: 0.42em; height: 0.42em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-0.12em) rotate(45deg); }
+.mip-mm-toggle[aria-expanded="true"] .mip-mm-caret { transform: translateY(0.12em) rotate(225deg); }
+.mip-mm { font-family: $font-heading; font-size: 0.95rem; line-height: 1.3; }
+.mip-mm ul { list-style: none; margin: 0; padding: 0; }
+.mip-mm a, .mip-mm button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.42rem 0.9rem;
+  font: inherit;
+  color: $ink;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.mip-mm a:hover, .mip-mm button:hover, .mip-mm-part.is-open > .mip-mm-part-btn { background: rgba($ink, 0.08); }
+.mip-mm a:focus-visible, .mip-mm button:focus-visible { outline: 2px solid $forest; outline-offset: -2px; }
+.mip-mm .mip-mm-item { border-bottom: 1px solid $rule; }
+.mip-mm-all { font-weight: 600; }
+.mip-mm-letter, .mip-mm-code { flex: none; font-weight: 700; color: $forest; font-variant-numeric: tabular-nums; }
+.mip-mm-letter { width: 1.1rem; }
+.mip-mm-code { width: 2.3rem; }
+.mip-mm-name { flex: 1 1 auto; font-weight: 600; }
+.mip-mm-title { flex: 1 1 auto; }
+.mip-mm-chev { flex: none; align-self: center; width: 0.42em; height: 0.42em; margin-left: 0.6rem; border-right: 2px solid $muted; border-bottom: 2px solid $muted; transform: rotate(-45deg); }
+.mip-mm [aria-current="page"] { font-weight: 700; box-shadow: inset 3px 0 0 $forest; }
+@media (min-width: 992px) {
+  .mip-mm { position: absolute; top: 100%; left: 0; min-width: 16rem; padding: 0.3rem 0; background: $surface; border: 1px solid $axis; border-top: 3px solid $forest; }
+  // beside the parts and level with their top; a long part (B and C have 16 and 17 modules)
+  // scrolls inside the window's height instead of running off it
+  .mip-mm-sub { position: absolute; top: -3px; left: 100%; width: 25rem; max-height: calc(100vh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding: 0.3rem 0; background: $surface; border: 1px solid $axis; border-top: 3px solid $forest; }
+}
+@media (max-width: 991.98px) {
+  .mip-mm { margin: 0.1rem 0 0.5rem; border-left: 2px solid $forest; }
+  .mip-mm-sub { padding-left: 1.2rem; }
+  .mip-mm-chev { transform: rotate(45deg); }
+  .mip-mm-part.is-open .mip-mm-chev { transform: rotate(225deg); }
+}
+
+// ---- the footer: the note runs across; the credit and the theme switch sit at its right ----------
+// Quarto gives its three columns equal widths, so the note wrapped to four lines in a third of the
+// window, and the empty centre column added a blank block on a phone (15 Dec 2026). The left and
+// right edges are the top bar's: its padding plus its container's, 1.8125rem
+body footer.footer div.nav-footer { padding: 0.5rem 1.8125rem 0.55rem; min-height: 0; align-items: flex-start; gap: 0.3rem 2.5rem; }
+body footer.footer div.nav-footer .nav-footer-center { display: none; }
+body footer.footer div.nav-footer p { margin: 0; line-height: 1.55; }
+body footer.footer div.nav-footer p + p { margin-top: 0.3rem; }
+// the note's column shares the row with the credit and wraps inside it, rather than pushing the
+// credit and the switch onto a row of their own when the window is narrower than the note
+@media (min-width: 768px) {
+  body footer.footer .nav-footer-left { flex: 1 1 0; min-width: 0; }
+  body footer.footer .nav-footer-right { flex: 0 0 auto; }
+}
+@media (max-width: 767.98px) {
+  body footer.footer .nav-footer-left, body footer.footer .nav-footer-right { flex: 1 1 100%; margin-bottom: 0; text-align: left; }
+}
+
+// ---- the theme switch in the footer (site-tools.js): a label and two buttons -----------------------
+.mip-theme { display: inline-flex; align-items: center; margin-top: 0.3rem; font-family: $font-heading; }
+.mip-theme-label { margin-right: 0.55rem; color: $ink-2; }
+.mip-theme-opt { font: inherit; line-height: 1.2; padding: 0.14rem 0.65rem; color: $ink; background: transparent; border: 1px solid $muted; border-radius: 0; cursor: pointer; }
+.mip-theme-opt + .mip-theme-opt { border-left: 0; }
+.mip-theme-opt:not([aria-pressed="true"]):hover { background: rgba($ink, 0.08); }
+.mip-theme-opt[aria-pressed="true"] { color: $on-accent; background: $forest; border-color: $forest; cursor: default; }
+.mip-theme-opt:focus-visible { outline: 2px solid $link-blue; outline-offset: 2px; }
+
+// ---- the button back to the top (site-tools.js): square, as everything else in the course ------
+// --mip-top-lift is how much of the footer is in view: the button rises by that much
+.mip-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: calc(1.25rem + var(--mip-top-lift, 0px));
+  z-index: 1010;                    // under the top bar (1030) and the glossary pop-up (1080)
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: $forest;
+  background: $surface;
+  border: 2px solid $forest;
+  border-radius: 0;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;               // hidden means out of the tab order as well
+  transition: opacity 0.15s ease, visibility 0.15s;
+}
+.mip-top.is-visible { opacity: 1; visibility: visible; }
+.mip-top:hover { color: $on-accent; background: $forest; }
+.mip-top:focus-visible { outline: 2px solid $ink; outline-offset: 2px; }
+.mip-top svg { width: 1.35rem; height: 1.35rem; }
+@media (max-width: 575.98px) { .mip-top { right: 0.75rem; bottom: calc(0.75rem + var(--mip-top-lift, 0px)); } }
+@media print { .mip-mm, .mip-theme, .mip-top { display: none !important; } }
+
 // ==== module header strip and "mark as done" ====================================================
 
 .mip-sheet {
@@ -260,14 +363,39 @@ figcaption, .figure-caption { font-family: $font-heading; font-size: 0.9rem; col
 
 // ==== dashboard (home page) =====================================================================
 
+// The course map is the only page with page-layout: full. Quarto keeps the sidebar's column free on
+// it even without a sidebar, so the page sat in the middle (x 375 to 1545 on a 1920-pixel screen).
+// It now uses the whole window, between the same edges as the logo and the search button (15 Dec 2026)
+#quarto-content.page-layout-full > main.content { grid-column: screen-start / screen-end; padding-left: 1.8125rem; padding-right: 1.8125rem; }
+
 .mip-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 2rem 3rem;
   align-items: stretch;
-  margin: 1.2rem 0 2.8rem;
+  margin: 0 0 2.8rem;   // was 1.2rem on top, under Quarto's title block, which this page no longer has
+}
+// The page title sits in the text half (index.qmd writes it there), so the map plate beside it is as
+// tall as heading, introduction, button and progress together. Quarto's own title block above is
+// hidden wherever a hero carries the heading: one heading on the screen and for screen readers
+// (display: none takes it out of both). site-tools.js sends focus to the heading that is drawn
+main.content:has(.mip-hero-text > h1) > #title-block-header { display: none; }
+.mip-hero-text h1.title { margin: 0 0 1rem; }
+// From 1200px the text and the live map are two equal halves, the same size and in line at top and
+// bottom: the plate takes its height from the text, and the map inside grows with that height
+// (15 Dec 2026; was a plate of fixed width at the right edge, with a wide gap before it)
+@media (min-width: 1200px) { .mip-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1600px) {
+  // three lines of up to about 78 characters at 1920px. The span is made a block so that its own
+  // width applies, and the paragraph's 68ch limit (main.content p) is lifted for it
+  .mip-hero .mip-hero-text p { max-width: none; }
+  .mip-hero .mip-hero-lede { display: block; font-size: 1.3rem; max-width: 64ch; }
 }
 .mip-hero-lede { font-size: 1.2rem; line-height: 1.55; color: $ink-2; max-width: 46ch; }
+// no single word alone on the introduction's last line ("allows." at 1366px, 15 Dec 2026). Set on the
+// paragraph too, because below 1600px the introduction is a span inside it, and the paragraph breaks
+// the lines. Browsers without it break the lines as before
+.mip-hero-text p, .mip-hero-lede { text-wrap: pretty; }
 .mip-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-top: 1.4rem; font-family: $font-heading; }
 .mip-hero-actions a.mip-btn { text-decoration: none; font-size: 1.02rem; padding: 0.5rem 1rem 0.55rem; }
 .mip-hero .mip-widget { margin: 0; max-width: none; align-self: start; }
@@ -300,13 +428,17 @@ figcaption, .figure-caption { font-family: $font-heading; font-size: 0.9rem; col
   padding: 0;
   border: 0;
 }
+// main.content h2 (2.6rem above every page heading) outranks .mip-part h2, and gave the part headings
+// a 44px empty band under the map's top rule; only that space is reset here (15 Dec 2026). The size the
+// reader sees, 1.55rem, also comes from main.content h2 and stays as it was
+main.content .mip-part h2 { margin-top: 0; }
 .mip-part-letter { font-weight: 700; color: $forest; }
 .mip-part-blurb { font-family: $font-reading; font-size: 0.95rem; line-height: 1.45; color: $ink-2; margin: 0 0 0.9rem; min-height: 4.35em; }
 .mip-rows { list-style: none; margin: 0; padding: 0; }
 .mip-row { margin: 0; border-top: 1px solid $rule; }
 .mip-row-inner {
   display: grid;
-  grid-template-columns: 2.1rem minmax(0, 1fr);
+  grid-template-columns: 3.1rem minmax(0, 1fr);   // wide enough for a done module's tick and a two-digit code ("✓ B16"); was 2.1rem, where they ran into the title (15 Dec 2026)
   column-gap: 0.4rem;
   padding: 0.55rem 0.3rem 0.6rem 0;
   color: $ink;
@@ -323,9 +455,35 @@ a.mip-row-inner:hover .mip-row-title { text-decoration: underline; text-underlin
 .mip-row.is-next .mip-row-inner { padding-left: 0.4rem; }
 .mip-row.is-next .mip-row-meta { color: $ink-2; }   // $muted is too faint on the band
 
-.mip-howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 0 0 2.5rem; }
-.mip-howto h3 { font-size: 1.1rem; margin: 0 0 0.3rem; }
-.mip-howto p { font-size: 1rem; line-height: 1.55; color: $ink-2; margin: 0; }
+// On a wide screen the five parts sit in one box as tall as part A: it ends just under A5, and its
+// own scroll bar, on the right, shows the rest of all five together while the part headings stay at
+// its top. site-tools.js measures that height, since titles wrap differently at each width, and
+// sets --mip-preview-h; the fallback, for a page without scripts, is about the same. The box opens at
+// its top and never scrolls itself. Narrower, the parts stack and the page scrolls (15 Dec 2026)
+@media (min-width: 1200px) {
+  .mip-index { max-height: var(--mip-preview-h, 30rem); overflow-y: auto; scrollbar-gutter: stable; border-bottom: 1px solid $rule; }
+  .mip-part h2 { position: sticky; top: 0; z-index: 1; padding: 0.3rem 0 0.25rem; background: $paper; }
+}
+@media print { .mip-index { max-height: none; overflow: visible; } }
+
+// the three notes under the map, as cards in the style of the Recent posts on juniperkiss.com: a raised
+// box, a thin border and a thick top edge in viridis green, teal and lime; square corners, no lift
+// They close the page and sit just above the footer, stacked on it: no bottom margin of their own,
+// and the page grid's bottom row, which Quarto keeps at least 60px tall for the next-page links, is
+// closed, since the course map has none (index.qmd). The gap left is the page's own margin, 18px
+.mip-howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; }
+#quarto-content.page-rows-contents:has(.mip-howto) { grid-template-rows: [content-top] minmax(max-content, 1fr) [content-bottom] 0 [page-bottom]; }
+// In a window taller than the page, Quarto's grid keeps the footer at the window's foot. The page's
+// column then becomes a stack whose spare space goes above the cards, so they stay 18px above the
+// footer; in a window no taller than the page nothing moves (15 Dec 2026)
+main.content:has(.mip-howto) { display: flex; flex-direction: column; }
+main.content:has(.mip-howto) > * { flex-shrink: 0; }
+main.content > .mip-howto { margin-top: auto; }
+.mip-howto > * { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem; background: $surface; border: 1px solid $axis; border-top: 4px solid #35b779; }
+.mip-howto > :nth-child(3n + 2) { border-top-color: #1f9e89; }
+.mip-howto > :nth-child(3n + 3) { border-top-color: #6dcd59; }
+main.content .mip-howto h3 { font-size: 1.23rem; line-height: 1.2; margin: 0; }   // main.content: Quarto's own heading rule is that specific
+main.content .mip-howto p { font-size: 0.88rem; line-height: 1.65; color: $ink-2; margin: 0; max-width: none; }
 
 // ==== glossary terms and their pop-up ===========================================================
 

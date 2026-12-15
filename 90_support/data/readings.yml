@@ -2353,3 +2353,12 @@
   link: https://doi.org/10.1007/s10479-026-07289-5
   why: "How many stages each rolling-horizon plan should look ahead: a bound from a discounted infinite-horizon model and a rule learnt from the system's state, tested on hydro-thermal power planning."
   verified: "full text read 30 November 2026 on the publisher's open-access page (CC BY): sections 1 to 6; title, authors and online year from Crossref (no issue yet), 30 November 2026"
+
+- tier: Land use, restoration and ecosystem services
+  authors: Silliman BR and colleagues
+  year: 2024
+  title: "Harnessing ecological theory to enhance ecosystem restoration"
+  venue: Current Biology
+  link: https://doi.org/10.1016/j.cub.2024.03.043
+  why: "Ten foundational ecological theories that have received little attention in restoration planning, from hierarchical facilitation to macroecology, and a simple, systematic way to choose those that fit a project's goals."
+  verified: "title, authors, print year (volume 34, issue 9, May 2024) and DOI from Crossref, and the abstract read through Semantic Scholar, 14 December 2026"

@@ -18,13 +18,16 @@ website:
   description: "A visual course in mixed integer programming for conservation and land-use planning, in R."
   favicon: 90_support/assets/img/favicon.svg
   page-navigation: true
-  page-footer:                    # on every page, for publication on GitHub Pages (added 10 Dec 2026)
+  # the footer is on every page, for publication on GitHub Pages (added 10 Dec 2026). Since 15 Dec 2026
+  # a shorter note runs across on one line at 1920px, with the licences under it; site-tools.js adds
+  # the labelled theme switch under the credit
+  page-footer:
     left: |
-      This course was built with [Claude Code](https://claude.com/claude-code) (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. It was designed for a starting PhD student's self-directed training, around that PhD and its training needs, such as learning how to read mathematical formulas aloud in English.
-    right: |
-      Published and designed by [Juniper Kiss](https://juniperkiss.com)
+      Built with [Claude Code](https://claude.com/claude-code) (Claude Fable 5.2 and Claude Opus 5.5), so it may contain errors: please double-check anything you rely on. Designed for a starting PhD student's self-directed training.
 
       Text, figures and data: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Code: [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+    right: |
+      Published and designed by [Juniper Kiss](https://juniperkiss.com)
   search:
     location: navbar
     type: overlay
@@ -94,6 +97,7 @@ website:
           - 03_practice/c13-effects-of-actions.qmd
           - 03_practice/c14-who-decides.qmd
           - 03_practice/c15-choosing-a-model.qmd
+          - 03_practice/c16-theory-map.qmd
       - section: "D. R labs"
         contents:
           - 04_labs/d01-three-ways.qmd

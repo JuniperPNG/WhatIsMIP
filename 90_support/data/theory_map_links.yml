@@ -1,0 +1,20 @@
+# =================================================================================================
+# theory_map_links.yml — module C16: what the course adds to the theory map
+# (../98_Theory_map_13122026/, copied in by 90_support/tools/sheet_to_course.py)
+# =================================================================================================
+# For each of the map's eight ways a theory can enter an optimisation model (keyed by the map's own
+# data-key), the course modules that teach it ("taught") or, when none does, the nearest one
+# ("closest"). Chosen on 14 December 2026 by searching the module pages for each form's key words and
+# reading the passages found. A module is listed under "taught" only if its page explains the device,
+# not merely names it, the same rule as 90_support/data/model_chart_links.yml
+# =================================================================================================
+
+forms:
+  coef:  {taught: [c2, d3]}         # C2 writes the sum of c_i x_i over chosen sites; D3 one action per plot, each with its income
+  thr:   {taught: [b7]}             # B7, "The switch: big-M": a yes-or-no variable turns an amount on
+  conn:  {taught: [b7, c7, d3]}     # B7 linearises the product of two yes-or-no variables; C7 lists pairs of neighbouring sites; D3 has a neighbour effect
+  time:  {taught: [c4, d8]}         # C4 plans several years ahead and re-plans; D8 builds a model with dated actions
+  mix:   {closest: [c8]}            # C8 chooses the mix of land uses that meets a target share: shares of land, not of species
+  curve: {taught: [b11]}            # B11, "Straight pieces: the practical route"
+  risk:  {taught: [b13, c3, d7]}    # B13 scenarios and recourse; C3 carries uncertainty through; D7 scenarios and CVaR
+  sim:   {taught: [b12, c11]}       # B12 searches a slow simulation with a surrogate; C11, "Searching a simulator"
